@@ -1,0 +1,633 @@
+{
+  "schema": "rusteda.native-development-results.v1",
+  "updated": "2026-11-01",
+  "status": "retained_qualified_native_runs",
+  "comparative_status": "unverified_no_new_matched_reference",
+  "design": {
+    "family": "Ibex",
+    "top": "ibex_sram_bench",
+    "sram_instances_required": 2
+  },
+  "technology": {
+    "process": "IHP SG13G2",
+    "standard_cell_library": "EZ130 8T v1.1"
+  },
+  "analysis_scope": {
+    "corners": [
+      "tt",
+      "ss"
+    ],
+    "rc_corner": "nom",
+    "wire_model": "spef_rc",
+    "clock_model": "propagated",
+    "cppr": "off",
+    "precision": "f64",
+    "unconstrained_endpoints_per_corner": 156,
+    "active_unconstrained_endpoints": 0
+  },
+  "runtime_scope": "whole worker including parsing/plans/tool I/O/extraction/signoff; no tool installation or source build",
+  "host": {
+    "cpu": "Intel Core i9-13900HX",
+    "assigned_logical_cpus": 16,
+    "ram_limit_mib": 8192,
+    "swap_limit_mib": 2048,
+    "foreign_logical_cpus_average": 0.36,
+    "thermal_scope": "runs reached 98-100 C and throttled; single-host observations"
+  },
+  "source_status": "qualified source snapshots published; measurements retain their original frozen ELF identities, not a claim that a new checkout was rebuilt to the same ELF",
+  "measurements": [
+    {
+      "id": "R20-early-sta",
+      "status": "completed",
+      "steps_completed": 129,
+      "required_gate_count": 16,
+      "gates": {
+        "drc": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/drc.json",
+          "sha256": "40907051be56c36068a060a2931dc57a91130a1ba8c76e9438bf96945726179c",
+          "bytes": 1560
+        },
+        "antenna": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/antenna.json",
+          "sha256": "77a00356b3c6f089657fff95c2809f6cccabb227d2fad74ad047a700205566b1",
+          "bytes": 1546
+        },
+        "lvs": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/lvs.json",
+          "sha256": "062b2f77503c56932f7785a0f226c3b16e690905d534f82b83d127d737272d5c",
+          "bytes": 43217
+        },
+        "timing": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/timing.json",
+          "sha256": "be23706398c7f7a4f5640c35872c2dbc797675f7b706f8a0310c503e73304165",
+          "bytes": 327583
+        },
+        "timing_accuracy": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/timing_accuracy.json",
+          "sha256": "866c17cc203dd6a46d1aa7fda180df5a6e4f796f3d090e556dc5c98b53a2d2fb",
+          "bytes": 2447
+        },
+        "synthesis_equivalence": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/synthesis_equivalence.json",
+          "sha256": "c7ae871ba444047a420bf63472a4df1c69b0d784996b0ab86155265cd629f5bc",
+          "bytes": 5963
+        },
+        "final_equivalence": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/final_equivalence.json",
+          "sha256": "951c45d03d819b32637e57f5faac006f3f5657def13052efedd687e77b4b6ad2",
+          "bytes": 5934
+        },
+        "simulation": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/simulation.json",
+          "sha256": "790a5f1f5fd6733ff62b5edd3becdc097893b6866335b0518562d3081aa40615",
+          "bytes": 1422
+        },
+        "controls": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/controls.json",
+          "sha256": "8540ee759058fef7efabd4efe88ed6ca8e1860d8529b11822704f6867d73adcb",
+          "bytes": 17786
+        },
+        "cts": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/cts.json",
+          "sha256": "2a19078a5759bd8cdc0b0a8d8bae43398ffc46c26a06b5435ff50ba90fdf9ca6",
+          "bytes": 6082
+        },
+        "extraction": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/extraction.json",
+          "sha256": "d469d45050dfbbfcafd235648a1c0486414eba6a955644b39a30e40d020385f2",
+          "bytes": 11500
+        },
+        "inputs_frozen": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/inputs_frozen.json",
+          "sha256": "9eeca84c309dfdb69a330ae721bd343c5b1d406fa28e4ab0196aa45aaca4f118",
+          "bytes": 33141
+        },
+        "macros": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/macros.json",
+          "sha256": "d7c8517d199bdd7f013edc6acd328a40de9ff88d6bf051b7ce3e68aa65718f16",
+          "bytes": 6724
+        },
+        "placement": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/placement.json",
+          "sha256": "1c10baa9b05bbd7422adbc0f7b081f6d4195033dad78594bb53aa0b797592525",
+          "bytes": 10591
+        },
+        "power_connectivity": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/power_connectivity.json",
+          "sha256": "b388a054bafdd774a9845d406532b6508fe660ddbd6aebae00eefa6af09c0d94",
+          "bytes": 6078
+        },
+        "routing": {
+          "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/routing.json",
+          "sha256": "0dacf723da177970318c7a7337dc8131a1a551caa27d2487b0129d6b64fc4228",
+          "bytes": 7035
+        }
+      },
+      "summary": {
+        "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/summary.json",
+        "sha256": "43a0cb6734c8788e45a0584782f0b0ce0ce6651ffebca0b045a7239e79fcf1fb",
+        "bytes": 7367
+      },
+      "qualification": {
+        "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/qualification.json",
+        "sha256": "7dedb106d37d089339db80b19be33e90ed4e9f870eea747f32058917b3da31d1",
+        "bytes": 19795
+      },
+      "receipts": {
+        "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/step-receipts.json",
+        "sha256": "6a8a57556cdf148c0bbd9d3c96f87488a121c4ba2f142c125a94912bbec27a88",
+        "bytes": 81491
+      },
+      "metrics": {
+        "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/worker-metrics.json",
+        "sha256": "334c519dc345d0c764909e60b6689ac8549868aa9384105d0a376e54eaf11b6e",
+        "bytes": 329
+      },
+      "elapsed_seconds": 472.16867780394387,
+      "peak_reaped_process_rss_kib": 2134644,
+      "cgroup": {
+        "memory_peak_bytes": 6509391872,
+        "swap_peak_bytes": 0
+      },
+      "artifacts": {
+        "gds": {
+          "sha256": "16ce5a0761a87a8a4783b01882fd003c0da1d97368ffebcd3d941163d0c8a95d",
+          "bytes": 28120726
+        },
+        "def": {
+          "sha256": "3551be231f9884563ba0cf4d034de753891214cf7faafd696c9f458f6aa86c10",
+          "bytes": 17279669
+        },
+        "netlist_synth": {
+          "sha256": "0cc1704499268b63f9f42080cf60c17986fd48f4167d8a8bd481d564a221d561",
+          "bytes": 1585397
+        },
+        "netlist_final": {
+          "sha256": "1a4d1152bd87fb0b4ab3ad716bed665d659ce73d532c1f356d58f7d31360c4ca",
+          "bytes": 2145172
+        },
+        "netlist_powered_final": {
+          "sha256": "0d69d083ed38dd7ce2ee2d743677674fc68558934ad90ece28211afdeb94c9dd",
+          "bytes": 5369171
+        },
+        "spef_native_nom": {
+          "sha256": "e27326d1c21dd4bf803ed45a7396bb9522e14978e3ed09dff20cb7cdb153c4d2",
+          "bytes": 36141441
+        },
+        "spef_openrcx_nom": {
+          "sha256": "5fc7d9415dc0aadc83e26539f2d66847f8f0aeb893575f9deb780f0bcd21dd7b",
+          "bytes": 25747114
+        }
+      },
+      "same_spef_max_difference_ps": 0.4754439128123594,
+      "maximal_categories": 272,
+      "main_categories": 547
+    },
+    {
+      "id": "R21-early-sta",
+      "status": "completed",
+      "steps_completed": 129,
+      "required_gate_count": 16,
+      "gates": {
+        "drc": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/drc.json",
+          "sha256": "d7b3adf2a2bd19b0ae20c9205e4c6574743b13f9d6002e484d0dacf59fc3fb40",
+          "bytes": 1560
+        },
+        "antenna": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/antenna.json",
+          "sha256": "1b2de7b31704dcfc11ba9beb79a58227796827019502e4f483d27005045ce655",
+          "bytes": 1546
+        },
+        "lvs": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/lvs.json",
+          "sha256": "e8bfe9877e8067dcf7eaf6f808400f31f765e21c02f90c2fedb09c4be33d2eea",
+          "bytes": 43218
+        },
+        "timing": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/timing.json",
+          "sha256": "bc2b7cc05aa42899a9c2f6d65f32bef6eeb34789917f2d8ec246c3963c9b42e0",
+          "bytes": 327583
+        },
+        "timing_accuracy": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/timing_accuracy.json",
+          "sha256": "b86fd2b94bd5bacfda6770855a392a6c3513f79a284eb1ef943780fe0cdc545d",
+          "bytes": 2447
+        },
+        "synthesis_equivalence": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/synthesis_equivalence.json",
+          "sha256": "1845c47266c82ad2e11efe9f3b3e21bc920e23ae90657004cc28059c36742211",
+          "bytes": 5964
+        },
+        "final_equivalence": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/final_equivalence.json",
+          "sha256": "ce99a8437b89a22805b7726123725dd1ed526cc3e541281f26fed6b1ad32860b",
+          "bytes": 5934
+        },
+        "simulation": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/simulation.json",
+          "sha256": "aaf742b92568c3a00e18c9c83ff054fc9e30a7f14f7966a296d2eb23bf67105c",
+          "bytes": 1422
+        },
+        "controls": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/controls.json",
+          "sha256": "365c9e5f7f792b82c09bf071e194b3225fe50d61c985e0dd605ae2c281dfe121",
+          "bytes": 17788
+        },
+        "cts": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/cts.json",
+          "sha256": "3a6a3530601f012af6f4b7f74f0ce85d9e813a7f01bc1aa20d5dabed10281d17",
+          "bytes": 6082
+        },
+        "extraction": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/extraction.json",
+          "sha256": "667f484fc94a30de11e092d3c8fd8aca125bcda9d311873ef07deb771d80ef42",
+          "bytes": 11500
+        },
+        "inputs_frozen": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/inputs_frozen.json",
+          "sha256": "da8ccb0c3e831816a6058b9b2dc884246028dec1e726096ed9aedc09ae88b2e0",
+          "bytes": 33141
+        },
+        "macros": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/macros.json",
+          "sha256": "18c7380b0bd66f4f55937b8c9115eda9471a2a4ad007bcae73e640f298d184b1",
+          "bytes": 6724
+        },
+        "placement": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/placement.json",
+          "sha256": "3d2bac5c1d69cdbc6362d902e83e9f8c8a2ee1bd7d434ebb2755a4d74c0320d9",
+          "bytes": 10591
+        },
+        "power_connectivity": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/power_connectivity.json",
+          "sha256": "69f16ac8c3556103d9186a6bc540c584de411e98d5c4fb5da4833a0ba95dd189",
+          "bytes": 6078
+        },
+        "routing": {
+          "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/routing.json",
+          "sha256": "291f58f61a8542781bb24c93683298cc5f6a54d97430d83a2411dcee6d0d83ab",
+          "bytes": 7035
+        }
+      },
+      "summary": {
+        "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/summary.json",
+        "sha256": "054bce10319c2807352106780c333e8428658bd1a521a783637e306a45366927",
+        "bytes": 7366
+      },
+      "qualification": {
+        "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/qualification.json",
+        "sha256": "2752def784c9176c8a11e8d846909787b244f3b36f136f9b60d653ebacb65073",
+        "bytes": 19797
+      },
+      "receipts": {
+        "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/step-receipts.json",
+        "sha256": "e1e257b126f9802de616a4a686dd58bfa6037fcb3527e2af9ebd5dc59f0bdc90",
+        "bytes": 81476
+      },
+      "metrics": {
+        "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/worker-metrics.json",
+        "sha256": "b73e0720e9741cb69dd51858ac37cbc925e8cfa077b4121d708f6302495ecbe2",
+        "bytes": 328
+      },
+      "elapsed_seconds": 472.5745794719551,
+      "peak_reaped_process_rss_kib": 2153172,
+      "cgroup": {
+        "memory_peak_bytes": 6481956864,
+        "swap_peak_bytes": 0
+      },
+      "artifacts": {
+        "gds": {
+          "sha256": "16ce5a0761a87a8a4783b01882fd003c0da1d97368ffebcd3d941163d0c8a95d",
+          "bytes": 28120726
+        },
+        "def": {
+          "sha256": "3551be231f9884563ba0cf4d034de753891214cf7faafd696c9f458f6aa86c10",
+          "bytes": 17279669
+        },
+        "netlist_synth": {
+          "sha256": "0cc1704499268b63f9f42080cf60c17986fd48f4167d8a8bd481d564a221d561",
+          "bytes": 1585397
+        },
+        "netlist_final": {
+          "sha256": "1a4d1152bd87fb0b4ab3ad716bed665d659ce73d532c1f356d58f7d31360c4ca",
+          "bytes": 2145172
+        },
+        "netlist_powered_final": {
+          "sha256": "0d69d083ed38dd7ce2ee2d743677674fc68558934ad90ece28211afdeb94c9dd",
+          "bytes": 5369171
+        },
+        "spef_native_nom": {
+          "sha256": "e27326d1c21dd4bf803ed45a7396bb9522e14978e3ed09dff20cb7cdb153c4d2",
+          "bytes": 36141441
+        },
+        "spef_openrcx_nom": {
+          "sha256": "08b4275dcdf33c4ef0e30bbb164c99d0b89309869aed2c0baf4cc70689468f97",
+          "bytes": 25747114
+        }
+      },
+      "same_spef_max_difference_ps": 0.4754439128123594,
+      "maximal_categories": 272,
+      "main_categories": 547
+    }
+  ],
+  "comparative_speedup": null,
+  "comparative_memory_ratio": null,
+  "qor": {
+    "nonfiller_standard_cell_area_um2": 204053.9,
+    "signal_wirelength_um": 1190522,
+    "via_count": 168381
+  },
+  "evidence_inventory": [
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/drc.json",
+      "sha256": "40907051be56c36068a060a2931dc57a91130a1ba8c76e9438bf96945726179c",
+      "bytes": 1560
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/antenna.json",
+      "sha256": "77a00356b3c6f089657fff95c2809f6cccabb227d2fad74ad047a700205566b1",
+      "bytes": 1546
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/lvs.json",
+      "sha256": "062b2f77503c56932f7785a0f226c3b16e690905d534f82b83d127d737272d5c",
+      "bytes": 43217
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/timing.json",
+      "sha256": "be23706398c7f7a4f5640c35872c2dbc797675f7b706f8a0310c503e73304165",
+      "bytes": 327583
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/timing_accuracy.json",
+      "sha256": "866c17cc203dd6a46d1aa7fda180df5a6e4f796f3d090e556dc5c98b53a2d2fb",
+      "bytes": 2447
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/synthesis_equivalence.json",
+      "sha256": "c7ae871ba444047a420bf63472a4df1c69b0d784996b0ab86155265cd629f5bc",
+      "bytes": 5963
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/final_equivalence.json",
+      "sha256": "951c45d03d819b32637e57f5faac006f3f5657def13052efedd687e77b4b6ad2",
+      "bytes": 5934
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/simulation.json",
+      "sha256": "790a5f1f5fd6733ff62b5edd3becdc097893b6866335b0518562d3081aa40615",
+      "bytes": 1422
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/controls.json",
+      "sha256": "8540ee759058fef7efabd4efe88ed6ca8e1860d8529b11822704f6867d73adcb",
+      "bytes": 17786
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/cts.json",
+      "sha256": "2a19078a5759bd8cdc0b0a8d8bae43398ffc46c26a06b5435ff50ba90fdf9ca6",
+      "bytes": 6082
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/extraction.json",
+      "sha256": "d469d45050dfbbfcafd235648a1c0486414eba6a955644b39a30e40d020385f2",
+      "bytes": 11500
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/inputs_frozen.json",
+      "sha256": "9eeca84c309dfdb69a330ae721bd343c5b1d406fa28e4ab0196aa45aaca4f118",
+      "bytes": 33141
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/macros.json",
+      "sha256": "d7c8517d199bdd7f013edc6acd328a40de9ff88d6bf051b7ce3e68aa65718f16",
+      "bytes": 6724
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/placement.json",
+      "sha256": "1c10baa9b05bbd7422adbc0f7b081f6d4195033dad78594bb53aa0b797592525",
+      "bytes": 10591
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/power_connectivity.json",
+      "sha256": "b388a054bafdd774a9845d406532b6508fe660ddbd6aebae00eefa6af09c0d94",
+      "bytes": 6078
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/gates/routing.json",
+      "sha256": "0dacf723da177970318c7a7337dc8131a1a551caa27d2487b0129d6b64fc4228",
+      "bytes": 7035
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/tap/latchup/summary.json",
+      "sha256": "1b5c579f5053abfb2fe14dcf3fb79e8c831ce157ee90feb43b4447a90ba6bfa9",
+      "bytes": 6146
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/tap/backend/tap-coverage-inputs.json",
+      "sha256": "cc5fac3abd612fdadcb5f2e971dec12a10ff89b886909023221672f978c54794",
+      "bytes": 905
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/tap/tap-coverage/controller.json",
+      "sha256": "c72cc66759f607e698a0adc832288a86c34a267b8e2b4bd6379bf62dc3479dfb",
+      "bytes": 1610
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/tap/tap-coverage/summary.json",
+      "sha256": "6147099443bac3cd0ab1ee95aa84babf16b5379b7a4190c7b7265e761f75d1b4",
+      "bytes": 3349
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/tap/physical/routing-writer-audit.json",
+      "sha256": "b4152fb560d56d0afb153ea4d105f40162882804510a7af677d3f2a1014aa249",
+      "bytes": 666
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/tap/latchup-execution/result.json",
+      "sha256": "5dc313b03f13e029c6f04f71654fba32a8e8a2364f1628afc1dbb1e58774553c",
+      "bytes": 5003
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/tap/tap-coverage-execution/result.json",
+      "sha256": "5cea3f489757fe4936702d1d601ef6cfe6992800aa0555afd1760295bffb5722",
+      "bytes": 4579
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/summary.json",
+      "sha256": "43a0cb6734c8788e45a0584782f0b0ce0ce6651ffebca0b045a7239e79fcf1fb",
+      "bytes": 7367
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/qualification.json",
+      "sha256": "7dedb106d37d089339db80b19be33e90ed4e9f870eea747f32058917b3da31d1",
+      "bytes": 19795
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/step-receipts.json",
+      "sha256": "6a8a57556cdf148c0bbd9d3c96f87488a121c4ba2f142c125a94912bbec27a88",
+      "bytes": 81491
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-early-sta/worker-metrics.json",
+      "sha256": "334c519dc345d0c764909e60b6689ac8549868aa9384105d0a376e54eaf11b6e",
+      "bytes": 329
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/drc.json",
+      "sha256": "d7b3adf2a2bd19b0ae20c9205e4c6574743b13f9d6002e484d0dacf59fc3fb40",
+      "bytes": 1560
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/antenna.json",
+      "sha256": "1b2de7b31704dcfc11ba9beb79a58227796827019502e4f483d27005045ce655",
+      "bytes": 1546
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/lvs.json",
+      "sha256": "e8bfe9877e8067dcf7eaf6f808400f31f765e21c02f90c2fedb09c4be33d2eea",
+      "bytes": 43218
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/timing.json",
+      "sha256": "bc2b7cc05aa42899a9c2f6d65f32bef6eeb34789917f2d8ec246c3963c9b42e0",
+      "bytes": 327583
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/timing_accuracy.json",
+      "sha256": "b86fd2b94bd5bacfda6770855a392a6c3513f79a284eb1ef943780fe0cdc545d",
+      "bytes": 2447
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/synthesis_equivalence.json",
+      "sha256": "1845c47266c82ad2e11efe9f3b3e21bc920e23ae90657004cc28059c36742211",
+      "bytes": 5964
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/final_equivalence.json",
+      "sha256": "ce99a8437b89a22805b7726123725dd1ed526cc3e541281f26fed6b1ad32860b",
+      "bytes": 5934
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/simulation.json",
+      "sha256": "aaf742b92568c3a00e18c9c83ff054fc9e30a7f14f7966a296d2eb23bf67105c",
+      "bytes": 1422
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/controls.json",
+      "sha256": "365c9e5f7f792b82c09bf071e194b3225fe50d61c985e0dd605ae2c281dfe121",
+      "bytes": 17788
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/cts.json",
+      "sha256": "3a6a3530601f012af6f4b7f74f0ce85d9e813a7f01bc1aa20d5dabed10281d17",
+      "bytes": 6082
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/extraction.json",
+      "sha256": "667f484fc94a30de11e092d3c8fd8aca125bcda9d311873ef07deb771d80ef42",
+      "bytes": 11500
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/inputs_frozen.json",
+      "sha256": "da8ccb0c3e831816a6058b9b2dc884246028dec1e726096ed9aedc09ae88b2e0",
+      "bytes": 33141
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/macros.json",
+      "sha256": "18c7380b0bd66f4f55937b8c9115eda9471a2a4ad007bcae73e640f298d184b1",
+      "bytes": 6724
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/placement.json",
+      "sha256": "3d2bac5c1d69cdbc6362d902e83e9f8c8a2ee1bd7d434ebb2755a4d74c0320d9",
+      "bytes": 10591
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/power_connectivity.json",
+      "sha256": "69f16ac8c3556103d9186a6bc540c584de411e98d5c4fb5da4833a0ba95dd189",
+      "bytes": 6078
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/gates/routing.json",
+      "sha256": "291f58f61a8542781bb24c93683298cc5f6a54d97430d83a2411dcee6d0d83ab",
+      "bytes": 7035
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/tap/latchup/summary.json",
+      "sha256": "841c87e6f73debea92f4697b36622019aedae57a2a3071abbb5c4167e2edb885",
+      "bytes": 6146
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/tap/backend/tap-coverage-inputs.json",
+      "sha256": "76399db71ab4313f94e5f2e6e87966497c3a151271987b479b05dbcaf94e1041",
+      "bytes": 905
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/tap/tap-coverage/controller.json",
+      "sha256": "a482ea113e9d11b04a44aefbf0a245ad6f3491a7a547e4b6297aac64b6abb1bb",
+      "bytes": 1610
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/tap/tap-coverage/summary.json",
+      "sha256": "cca1dcf80e478c1e75c15d495ee233c71e268490af8efc76224a20e1f34ab725",
+      "bytes": 3349
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/tap/physical/routing-writer-audit.json",
+      "sha256": "f05d6a072596e2ef819e36601499bd01f9a1de2f68ade8493a03a731717efd52",
+      "bytes": 666
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/tap/latchup-execution/result.json",
+      "sha256": "137fc694cf4156bac15ffdb78beb2e603741bf9077bf0c9712476ce86c2ad92b",
+      "bytes": 5004
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/tap/tap-coverage-execution/result.json",
+      "sha256": "8a7057ab67f454cb60257d2c0f9d7e32767c072af841260a437530757904ad6d",
+      "bytes": 4580
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/summary.json",
+      "sha256": "054bce10319c2807352106780c333e8428658bd1a521a783637e306a45366927",
+      "bytes": 7366
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/qualification.json",
+      "sha256": "2752def784c9176c8a11e8d846909787b244f3b36f136f9b60d653ebacb65073",
+      "bytes": 19797
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/step-receipts.json",
+      "sha256": "e1e257b126f9802de616a4a686dd58bfa6037fcb3527e2af9ebd5dc59f0bdc90",
+      "bytes": 81476
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R21-early-sta/worker-metrics.json",
+      "sha256": "b73e0720e9741cb69dd51858ac37cbc925e8cfa077b4121d708f6302495ecbe2",
+      "bytes": 328
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/sta-source-qa.json",
+      "sha256": "61f80153e7ac476c2572110c3d0e6f0fc6fed5f24e5b16f59006ae1eb7f8c320",
+      "bytes": 2777
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/sta-dual-replay.json",
+      "sha256": "74a1029aa3ff796578a2c74d1e61728f2857b9792cce9e11e400d33741068e1f",
+      "bytes": 3971
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R20-negative-controls.json",
+      "sha256": "9eebdf50cd9e62ef64988712eff1cf225f56cb8030f521c7bb43219f9c809e45",
+      "bytes": 3708
+    },
+    {
+      "path": "benchmarks/evidence/ibex-20261101/R17-negative-controls.json",
+      "sha256": "8c50ae09e1841eb1cf9595266e3c60b9860e914a861872da76292d0816b57b8d",
+      "bytes": 3704
+    }
+  ]
+}
