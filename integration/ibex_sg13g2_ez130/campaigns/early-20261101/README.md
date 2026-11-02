@@ -28,18 +28,13 @@ are recipe inputs, not library-specific engine heuristics.
 
 ## R20 recipe files
 
-Five R20/R21 recipe inputs pinned in
-[`inputs_frozen.json`](../../../../docs/benchmarks/evidence/ibex-20261101/R20-early-sta/gates/inputs_frozen.json)
-differ from the run16 baseline (`native-physical-r20.json`,
+All five hash-pinned R20/R21 recipe files (`native-physical-r20.json`,
 `native-routing-r20.json`, `native_frontend_inputs_r20.py`,
-`rc-estimate-policy-r20.json`, and `contract-r20.json`). The run16 files stay
-intact for earlier receipts.
-
-- `contract-r20.json` matches the T1 tap contract (`native_tap_max_gap_um: 30`,
-  SHA-256 `96d227ad…`, 5,666 B).
-- [r20_recipe.py](r20_recipe.py) supports `import`, `verify [--manifest]`, and
-  `overlay --config --output`, accepting only exact SHA-256 and byte-length
-  matches against the frozen pins.
+`rc-estimate-policy-r20.json`, and `contract-r20.json`) are committed beside
+the run16 files and verified by [r20_recipe.py](r20_recipe.py) against
+[`inputs_frozen.json`](../../../../docs/benchmarks/evidence/ibex-20261101/R20-early-sta/gates/inputs_frozen.json).
+Full end-to-end R20 reproduction remains open because host-side backend composer
+and foundry-bundle identities are not stored in this repository.
 
 [Native results and scope](https://lab-emi.github.io/RustEDA/benchmarks/) ·
 [Portable evidence inventory](https://lab-emi.github.io/RustEDA/benchmarks/ibex-sg13g2-ez130-development.json)

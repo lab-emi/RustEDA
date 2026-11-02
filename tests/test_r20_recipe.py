@@ -1,4 +1,4 @@
-"""Hash-pinned R20 recipe import, verification, and overlay tests."""
+"""Hash-pinned R20 recipe import, verification, overlay, and prepare-helper tests."""
 from __future__ import annotations
 
 import importlib.util
@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +35,11 @@ class R20RecipeTests(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(payload)
         return host_root
+
+    def test_checkout_contains_all_pinned_r20_files(self) -> None:
+        verdict = r20.verify(r20.RECIPE_DIR)
+        self.assertEqual(verdict['recipe'], {role: 'match' for role in r20.RECIPE})
+        self.assertTrue(verdict['ok'])
 
     def test_contract_matches_frozen_pin(self) -> None:
         self.assertEqual(r20.check('contract', CONTRACT, self.contract_pin), 'match')
@@ -66,6 +72,15 @@ class R20RecipeTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             r20.import_files(self._stage_host(CONTRACT.read_bytes()), self.recipe, ['contract'])
 
+    def test_verify_manifest_matches_complete_r20_manifest(self) -> None:
+        manifest_path = self.root / 'complete-manifest.json'
+        manifest_path.write_text(
+            json.dumps({'files': {role: r20.identity(RECIPE_DIR / name) for role, name in r20.RECIPE.items()}})
+        )
+        verdict = r20.verify(RECIPE_DIR, manifest_path)
+        self.assertEqual(verdict['manifest'], {role: 'match' for role in r20.RECIPE})
+        self.assertTrue(verdict['ok'])
+
     def test_verify_manifest_enforces_required_r20_roles(self) -> None:
         shutil.copy2(CONTRACT, self.recipe / 'contract-r20.json')
         run16_phys = RECIPE_DIR / 'native-physical.json'
@@ -93,6 +108,56 @@ class R20RecipeTests(unittest.TestCase):
         self.assertEqual(updated['files']['contract']['bytes'], self.contract_pin[1])
         with self.assertRaises(SystemExit):
             r20.overlay({'files': {'physical': {'path': 'stale', 'sha256': '0', 'bytes': 0}}}, self.recipe)
+
+
+class PrepareCompatibilityTests(unittest.TestCase):
+    """R20 and run16 preparation helpers validate their own tap/decap templates."""
+
+    def _run_physical(self, helper: Path, physical: Path, routing: Path) -> Path:
+        spec = importlib.util.spec_from_file_location('prepare_' + helper.stem, helper)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve()
+        out = root / 'frontend/physical'
+        out.mkdir(parents=True)
+        (root / 'roots.json').write_text(json.dumps({'clock_root': 'n1'}))
+        files = {
+            role: {'path': str(p)}
+            for role, p in (
+                ('physical', physical),
+                ('routing', routing),
+                ('floorplan', RECIPE_DIR / 'native-floorplan.json'),
+            )
+        }
+        module.physical({'root': root, 'files': files}, SimpleNamespace(roots=str(root / 'roots.json')), out)
+        return out
+
+    def test_r20_prepare_accepts_r20_recipe_and_writes_audit(self) -> None:
+        out = self._run_physical(
+            RECIPE_DIR / 'native_frontend_inputs_r20.py',
+            RECIPE_DIR / 'native-physical-r20.json',
+            RECIPE_DIR / 'native-routing-r20.json',
+        )
+        self.assertEqual(json.loads((out / 'routing-writer-audit.json').read_text())['status'], 'passed')
+
+    def test_r20_prepare_rejects_run16_physical(self) -> None:
+        with self.assertRaisesRegex(ValueError, 'matched decap/tap template differs'):
+            self._run_physical(
+                RECIPE_DIR / 'native_frontend_inputs_r20.py',
+                RECIPE_DIR / 'native-physical.json',
+                RECIPE_DIR / 'native-routing.json',
+            )
+
+    def test_run16_prepare_rejects_r20_physical(self) -> None:
+        with self.assertRaisesRegex(ValueError, 'matched decap/tap template differs'):
+            self._run_physical(
+                RECIPE_DIR / 'native_frontend_inputs.py',
+                RECIPE_DIR / 'native-physical-r20.json',
+                RECIPE_DIR / 'native-routing-r20.json',
+            )
 
 
 if __name__ == '__main__':
