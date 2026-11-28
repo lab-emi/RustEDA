@@ -13,3 +13,6 @@
 [submodule "modules/RustSpice"]
 	path = modules/RustSpice
 	url = https://github.com/lab-emi/RustSpice.git
+[submodule "modules/RustLayout"]
+	path = modules/RustLayout
+	url = https://github.com/lab-emi/RustLayout.git
