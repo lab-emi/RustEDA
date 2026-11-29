@@ -82,6 +82,12 @@ Under genuine tight-clock stress (`DELAY 4` in LibreLane), RustEDA leads IHP 25 
 
     [Explore RustROAD →](modules/rustroad/index.md)
 
+- ![RustLayout](modules/rustlayout/assets/rustlayout-logo.svg){ width="44" } **RustLayout**
+
+    Pure-Rust `wgpu` GDSII/OASIS viewer: 120–400+ FPS Retina GPU rendering, trackpad pinch-zoom, `0.048 ms` `.rlay` cache & live XOR diff.
+
+    [Explore RustLayout →](modules/rustlayout/index.md)
+
 - ![RustSpice](modules/rustspice/assets/rustspice-logo.svg){ width="44" } **RustSpice**
 
     4.1–7.0× faster RC simulation vs ngspice-45, SoA SIMD, Cranelift JIT sparse LU & `1× LᵀUᵀ` discrete adjoints.

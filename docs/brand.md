@@ -1,6 +1,6 @@
 # Signal Forge v2 visual identity
 
-Every RustEDA repository — the suite, five core engine/foundation modules, and RustEDA Studio — shares one precision IC die architecture, palette, typography, and animation contract.
+Every RustEDA repository — the suite, six core engine/foundation modules, and RustEDA Studio — shares one precision IC die architecture, palette, typography, and animation contract.
 
 ## Mark geometry
 
@@ -12,6 +12,7 @@ Each `256 × 256` emblem places a distinct hardware glyph inside a chamfered Pin
 | **RustSys** | ![RustSys mark](../modules/RustSys/docs/assets/rustsys-logo.svg){ width="40" } | Logic gate with formal proof check | `SYNTHESIS` |
 | **RustSTA** | ![RustSTA mark](../modules/RustSTA/docs/assets/ruststa-logo.svg){ width="40" } | Clock launch edge, slew ramp & capture deadline | `TIMING` |
 | **RustROAD** | ![RustROAD mark](../modules/RustROAD/docs/assets/rustroad-logo.svg){ width="40" } | Orthogonal multi-layer metal tracks & vias | `PHYSICAL` |
+| **RustLayout** | ![RustLayout mark](../modules/RustLayout/docs/assets/rustlayout-logo.svg){ width="40" } | Overlapping stippled GDS masks & optical zoom reticle | `LAYOUT VIEWER` |
 | **RustSpice** | ![RustSpice mark](../modules/RustSpice/docs/assets/rustspice-logo.svg){ width="40" } | Step excitation, transient wave & adjoint tangent | `SPICE + AD` |
 | **RustEDA Common** | ![RustEDA Common mark](../modules/RustEDA-Common/docs/assets/rusteda-common-logo.svg){ width="40" } | Isometric arena, mmap & compute planes | `FOUNDATION` |
 | **RustEDA Studio** | ![RustEDA Studio mark](../apps/docs/assets/rusteda-studio-logo.svg){ width="40" } | Split die viewport & cross-probed path | `WORKBENCH` |
@@ -34,7 +35,7 @@ Each `256 × 256` emblem places a distinct hardware glyph inside a chamfered Pin
 - **Banners** use a `1200 × 400` (3:1) Signal Forge v2 canvas with an 8.4-second loop (`84` frames × `100 ms`, `< 750 KB` GIF) showing stage-by-stage illumination, a runnable CLI command, and a matching `1200 × 400` SVG static poster paired via `<picture>` with `prefers-reduced-motion: reduce`.
 - **Illustrative only**: animations depict data flow and architecture; quantitative benchmark claims belong strictly in receipt-backed tables with explicit scope.
 
-Regenerate all seven asset sets offline via [`scripts/generate_brand.py`](../scripts/generate_brand.py):
+Regenerate all eight asset sets offline via [`scripts/generate_brand.py`](../scripts/generate_brand.py):
 
 ```sh
 python3 scripts/generate_brand.py

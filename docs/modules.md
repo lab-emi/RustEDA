@@ -1,6 +1,6 @@
 # Architecture
 
-RustEDA is a single clean-room EDA product organized around an integrated application workspace (`apps/`) and five independently versioned engine/foundation submodules (`modules/`). There is no root Cargo workspace; engines exchange versioned binary workspaces (`.rbin`), standard EDA formats (Verilog, Liberty, SDC, SPEF, LEF/DEF, GDSII, AIGER), and structured `rusteda.v1` JSON CLI contracts.
+RustEDA is a single clean-room EDA product organized around an integrated application workspace (`apps/`) and six independently versioned engine/foundation submodules (`modules/`). There is no root Cargo workspace; engines exchange versioned binary workspaces (`.rbin`), standard EDA formats (Verilog, Liberty, SDC, SPEF, LEF/DEF, GDSII, OASIS, AIGER), and structured `rusteda.v1` JSON CLI contracts.
 
 | Component | Responsibility | Location |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ RustEDA is a single clean-room EDA product organized around an integrated applic
 | **[RustSys](modules/rustsys/index.md)** | Bounded RTL synthesis, AIG optimization, Liberty mapping & formal LEC | `modules/RustSys` |
 | **[RustSTA](modules/ruststa/index.md)** | Deterministic multi-corner NLDM + SPEF RC static timing analysis | `modules/RustSTA` |
 | **[RustROAD](modules/rustroad/index.md)** | Electrostatic placement, CTS, routing, antenna repair, RC extraction & GDSII | `modules/RustROAD` |
+| **[RustLayout](modules/rustlayout/index.md)** | Pure-Rust `wgpu` GDSII/OASIS viewer, `.rlay` mmap cache & real-time GPU XOR diff | `modules/RustLayout` |
 | **[RustSpice](modules/rustspice/index.md)** | Differentiable SPICE circuit simulation & discrete adjoint sensitivities | `modules/RustSpice` |
 | **[RustEDA Common](modules/rusteda-common/index.md)** | Pinned foundation: arenas, format parsers, mmap workspaces & SoA compute | `modules/RustEDA-Common` |
 

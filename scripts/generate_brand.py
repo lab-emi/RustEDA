@@ -59,6 +59,7 @@ PRODUCTS = [
     ("RustSys", "rustsys", "RustSys", "Bounded synthesis & formal LEC", "SYNTHESIS", ROOT / "modules/RustSys/docs/assets"),
     ("RustSTA", "ruststa", "RustSTA", "Multi-corner static timing", "TIMING", ROOT / "modules/RustSTA/docs/assets"),
     ("RustROAD", "rustroad", "RustROAD", "Place, CTS, route & GDSII", "PHYSICAL", ROOT / "modules/RustROAD/docs/assets"),
+    ("RustLayout", "rustlayout", "RustLayout", "GPU-accelerated GDSII/OASIS viewer", "LAYOUT VIEWER", ROOT / "modules/RustLayout/docs/assets"),
     ("RustSpice", "rustspice", "RustSpice", "Differentiable SPICE & adjoints", "SPICE + AD", ROOT / "modules/RustSpice/docs/assets"),
     ("RustEDA-Common", "rusteda-common", "RustEDA Common", "Typed arenas, formats & compute", "FOUNDATION", ROOT / "modules/RustEDA-Common/docs/assets"),
     ("RustEDA-Studio", "rusteda-studio", "RustEDA Studio", "Revisioned layout & timing view", "WORKBENCH", ROOT / "apps/docs/assets"),
@@ -178,6 +179,23 @@ def mark(slug: str, uid: str = "m") -> str:
             f'<rect x="99" y="155" width="10" height="10" rx="2" fill="{INK}"/>'
             f'<rect x="142" y="150" width="20" height="20" rx="4" fill="{PAPER}"/>'
             f'<rect x="147" y="155" width="10" height="10" rx="2" fill="{INK}"/>'
+        )
+    elif slug == "rustlayout":
+        # Multi-layer overlapping GDS mask polygons + precision optical zoom reticle
+        body += (
+            f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+            # Lower metal / diffusion mask layer (copper, stippled)
+            f'<rect x="74" y="92" width="68" height="68" rx="6" fill="#2A1D17" stroke="{COPPER}" stroke-width="8"/>'
+            f'<line x1="88" y1="146" x2="128" y2="106" stroke="{COPPER}" stroke-width="4.5" opacity="0.7"/>'
+            # Upper metal mask layer (mint, overlapping)
+            f'<rect x="114" y="96" width="68" height="68" rx="6" fill="#123030" stroke="{TEAL}" stroke-width="8"/>'
+            f'<line x1="128" y1="112" x2="168" y2="152" stroke="{TEAL}" stroke-width="4.5" opacity="0.7"/>'
+            # Precision optical viewport corner brackets (warm paper)
+            f'<path d="M68 88 V72 H84 M172 72 H188 V88 M68 168 V184 H84 M172 184 H188 V168" stroke="{PAPER}" stroke-width="7.5"/>'
+            f'</g>'
+            # Central exact-DBU snap crosshair marker
+            f'<circle cx="128" cy="128" r="8" fill="{INK}" stroke="{PAPER}" stroke-width="4"/>'
+            f'<circle cx="128" cy="128" r="3" fill="{COPPER}"/>'
         )
     elif slug == "rustspice":
         # Copper step input -> damped transient response curve + mint adjoint slope tangent
@@ -930,11 +948,110 @@ def banner_studio(frame: int) -> str:
                "Engineers and agents cross-probe hierarchy, timing cones and RTL through shared revision-bound selections.")
 
 
+def banner_rustlayout(frame: int) -> str:
+    """RustLayout: GDSII/OASIS/.rlay -> Hilbert BVH & GPU HLOD mask cache -> Interactive Viewer & XOR Diff."""
+    t = frame / FRAMES
+    stage = min(3, int(t * 4))
+    active_card = 0 if stage == 0 else (1 if stage in (1, 2) else 2)
+    cards = [
+        (28, 294, "01", "MULTI-FORMAT INGEST"),
+        (388, 424, "02", "HILBERT BVH & GPU HLOD"),
+        (878, 294, "03", "WORKBENCH & XOR DIFF"),
+    ]
+    body = base_canvas(
+        "rustlayout",
+        "RustLayout",
+        "GDSII · OASIS · RLAY  →  GPU HLOD  →  VIEW & XOR DIFF",
+        cards,
+        active_card,
+    )
+
+    for i, (name, label) in enumerate([
+        ("chip.gds / .gds.gz", "parallel pread & unexpanded AREF"),
+        ("chip.oas (SEMI P39)", "parallel CBLOCK inflate"),
+        ("chip.rlay + .lyp", "zero-copy mmap & 32x32 stipples"),
+    ]):
+        y = 166 + 46 * i
+        color = COPPER if (i == stage or stage >= 1) else MUTED
+        body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
+        body += text(82, y, name, 14, PAPER, weight=700, mono=True)
+        body += text(82, y + 18, label, 11.5, MUTED)
+    body += text(46, 308, "100% pure Rust · zero C/C++ FFI", 12, TEAL, weight=700, mono=True)
+    body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
+
+    # Center card: live GPU multi-layer layout viewport with SRAM banks, metal tracks & optical zoom box
+    body += f'<rect x="410" y="148" width="380" height="136" rx="9" fill="{PANEL_WELL}" stroke="{TEAL if stage >= 1 else BORDER}" stroke-width="1.6"/>'
+    # Subtle coordinate grid
+    for gx in range(446, 780, 38):
+        body += wire(f"M{gx} 152 V280", "#142333", 1.0)
+    for gy in (180, 214, 248):
+        body += wire(f"M414 {gy} H786", "#142333", 1.0)
+
+    # SRAM banks (left & right) + central wordline spine
+    for bx in (424, 650):
+        body += f'<rect x="{bx}" y="160" width="124" height="110" rx="4" fill="#132535" stroke="{BORDER}" stroke-width="1.4"/>'
+        for row in range(4):
+            ry = 168 + row * 24
+            body += f'<rect x="{bx + 8}" y="{ry}" width="48" height="16" rx="2" fill="{COPPER_SOFT}" stroke="{COPPER}" stroke-width="1.2"/>'
+            body += f'<rect x="{bx + 64}" y="{ry}" width="52" height="16" rx="2" fill="{TEAL_SOFT}" stroke="{TEAL}" stroke-width="1.2"/>'
+
+    # Central wordline/routing spine
+    body += f'<rect x="558" y="160" width="82" height="110" rx="4" fill="#101D2A" stroke="#2D465E" stroke-width="1.2"/>'
+    for my in (176, 198, 220, 242, 260):
+        body += wire(f"M548 {my} H650", COPPER if (my // 22) % 2 == 0 else TEAL, 2.0)
+    for mx in (574, 598, 622):
+        body += wire(f"M{mx} 166 V264", PAPER if stage >= 2 else MUTED, 1.5)
+
+    # Animated zoom-box / pinch-zoom inspection window gliding across die
+    phase = 0.5 - 0.5 * math.cos(t * math.tau)
+    zx = 468 + 124 * phase
+    zy = 172 + 24 * math.sin(t * math.tau)
+    zw, zh = 122, 74
+    body += f'<rect x="{zx:.1f}" y="{zy:.1f}" width="{zw}" height="{zh}" rx="4" fill="{TEAL}" opacity="0.10"/>'
+    body += f'<rect x="{zx:.1f}" y="{zy:.1f}" width="{zw}" height="{zh}" rx="4" fill="none" stroke="{COPPER if stage == 1 else TEAL}" stroke-width="2.0"/>'
+    # Snap reticle corners
+    body += f'<circle cx="{zx + zw / 2:.1f}" cy="{zy + zh / 2:.1f}" r="4.0" fill="{COPPER}"/>'
+    if stage >= 1:
+        body += pulse((548, 198), (650, 198), ((t - 0.15) * 3.0) % 1.0, TEAL)
+        body += pulse((548, 242), (650, 242), ((t - 0.45) * 3.0) % 1.0, COPPER)
+
+    body += status_pill(600, 309, [
+        "PARSE & HILBERT SORT",
+        "TRAVERSE 4-WIDE BVH",
+        "COMPOSITE MASK CACHE",
+        "GPU VISUAL XOR DIFF",
+    ][stage], COPPER if stage == 0 else TEAL)
+
+    # Right card: interactive workbench capabilities
+    body += text(896, 168, "wgpu", 24, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "Signal Forge", 13.5, COPPER, weight=700, mono=True, text_anchor="end")
+    for i, (k, v, col) in enumerate([
+        ("backends", "Metal / Vulkan / DX12", PAPER),
+        ("precision", "16-bit split i64 DBU", PAPER),
+        ("input", "Pinch-zoom & KLayout", TEAL),
+        ("xor diff", "1-DBU live GPU diff", COPPER),
+    ]):
+        y = 202 + i * 26
+        body += text(896, y, k, 13, MUTED, mono=True)
+        body += text(1154, y, v, 12.5, col, weight=700, mono=True, text_anchor="end")
+    body += text(896, 308, "Bounded VRAM · 0% idle GPU", 12, TEAL, weight=700, mono=True)
+
+    body += cli_bar("rustlayout view chip.oas --lyp sky130A.lyp --diff ref.oas", "gds · oas → gpu")
+    return svg(
+        WIDTH,
+        HEIGHT,
+        body,
+        "RustLayout: GPU-accelerated IC layout viewer and toolkit",
+        "GDSII, gzipped GDSII, SEMI P39 OASIS and zero-copy RLAY caches feed Hilbert 4-wide BVH spatial indexes and a wgpu GPU renderer with real-time XOR diff.",
+    )
+
+
 BANNERS = {
     "rusteda": banner_rusteda,
     "rustsys": banner_rustsys,
     "ruststa": banner_ruststa,
     "rustroad": banner_rustroad,
+    "rustlayout": banner_rustlayout,
     "rustspice": banner_rustspice,
     "rusteda-common": banner_common,
     "rusteda-studio": banner_studio,
