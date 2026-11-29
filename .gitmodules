@@ -16,3 +16,6 @@
 [submodule "modules/RustLayout"]
 	path = modules/RustLayout
 	url = https://github.com/lab-emi/RustLayout.git
+[submodule "modules/RustRCX"]
+	path = modules/RustRCX
+	url = https://github.com/lab-emi/RustRCX.git

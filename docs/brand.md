@@ -12,6 +12,7 @@ Each `256 × 256` emblem places a distinct hardware glyph inside a chamfered Pin
 | **RustSys** | ![RustSys mark](../modules/RustSys/docs/assets/rustsys-logo.svg){ width="40" } | Logic gate with formal proof check | `SYNTHESIS` |
 | **RustSTA** | ![RustSTA mark](../modules/RustSTA/docs/assets/ruststa-logo.svg){ width="40" } | Clock launch edge, slew ramp & capture deadline | `TIMING` |
 | **RustROAD** | ![RustROAD mark](../modules/RustROAD/docs/assets/rustroad-logo.svg){ width="40" } | Orthogonal multi-layer metal tracks & vias | `PHYSICAL` |
+| **RustRCX** | ![RustRCX mark](../modules/RustRCX/docs/assets/rustrcx-logo.svg){ width="40" } | Multi-layer metal bars, coupling capacitor & sheet-resistance trace | `EXTRACTION` |
 | **RustLayout** | ![RustLayout mark](../modules/RustLayout/docs/assets/rustlayout-logo.svg){ width="40" } | Overlapping stippled GDS masks & optical zoom reticle | `LAYOUT VIEWER` |
 | **RustSpice** | ![RustSpice mark](../modules/RustSpice/docs/assets/rustspice-logo.svg){ width="40" } | Step excitation, transient wave & adjoint tangent | `SPICE + AD` |
 | **RustEDA Common** | ![RustEDA Common mark](../modules/RustEDA-Common/docs/assets/rusteda-common-logo.svg){ width="40" } | Isometric arena, mmap & compute planes | `FOUNDATION` |

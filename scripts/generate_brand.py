@@ -59,6 +59,7 @@ PRODUCTS = [
     ("RustSys", "rustsys", "RustSys", "Bounded synthesis & formal LEC", "SYNTHESIS", ROOT / "modules/RustSys/docs/assets"),
     ("RustSTA", "ruststa", "RustSTA", "Multi-corner static timing", "TIMING", ROOT / "modules/RustSTA/docs/assets"),
     ("RustROAD", "rustroad", "RustROAD", "Place, CTS, route & GDSII", "PHYSICAL", ROOT / "modules/RustROAD/docs/assets"),
+    ("RustRCX", "rustrcx", "RustRCX", "2.5D/3D RC extraction & field solvers", "EXTRACTION", ROOT / "modules/RustRCX/docs/assets"),
     ("RustLayout", "rustlayout", "RustLayout", "GPU-accelerated GDSII/OASIS viewer", "LAYOUT VIEWER", ROOT / "modules/RustLayout/docs/assets"),
     ("RustSpice", "rustspice", "RustSpice", "Differentiable SPICE & adjoints", "SPICE + AD", ROOT / "modules/RustSpice/docs/assets"),
     ("RustEDA-Common", "rusteda-common", "RustEDA Common", "Typed arenas, formats & compute", "FOUNDATION", ROOT / "modules/RustEDA-Common/docs/assets"),
@@ -179,6 +180,27 @@ def mark(slug: str, uid: str = "m") -> str:
             f'<rect x="99" y="155" width="10" height="10" rx="2" fill="{INK}"/>'
             f'<rect x="142" y="150" width="20" height="20" rx="4" fill="{PAPER}"/>'
             f'<rect x="147" y="155" width="10" height="10" rx="2" fill="{INK}"/>'
+        )
+    elif slug == "rustrcx":
+        # Multi-layer metal bars with capacitive coupling plates & distributed sheet-resistance trace
+        body += (
+            f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+            # Top metal conductor bar (mint)
+            f'<rect x="68" y="76" width="120" height="18" rx="5" fill="{TEAL_SOFT}" stroke="{TEAL}" stroke-width="6"/>'
+            # Bottom metal conductor bar (copper)
+            f'<rect x="68" y="162" width="120" height="18" rx="5" fill="{COPPER_SOFT}" stroke="{COPPER}" stroke-width="6"/>'
+            # Distributed resistive zigzag on left side
+            f'<path d="M84 96 V109 L74 115 L94 125 L74 135 L94 145 L84 150 V160" stroke="{PAPER}" stroke-width="7"/>'
+            # Parallel-plate coupling capacitor symbol on right side + E-field arcs
+            f'<line x1="158" y1="96" x2="158" y2="119" stroke="{TEAL}" stroke-width="7"/>'
+            f'<line x1="136" y1="119" x2="180" y2="119" stroke="{PAPER}" stroke-width="8"/>'
+            f'<line x1="136" y1="137" x2="180" y2="137" stroke="{PAPER}" stroke-width="8"/>'
+            f'<line x1="158" y1="137" x2="158" y2="160" stroke="{COPPER}" stroke-width="7"/>'
+            # Subtle dielectric coupling field lines in center
+            f'<path d="M116 98 C122 118 122 138 116 158" stroke="{TEAL}" stroke-width="4.5" stroke-dasharray="6 7" opacity="0.85"/>'
+            f'</g>'
+            f'<circle cx="84" cy="85" r="4.5" fill="{TEAL}"/>'
+            f'<circle cx="158" cy="171" r="4.5" fill="{COPPER}"/>'
         )
     elif slug == "rustlayout":
         # Multi-layer overlapping GDS mask polygons + precision optical zoom reticle
@@ -1046,11 +1068,122 @@ def banner_rustlayout(frame: int) -> str:
     )
 
 
+def banner_rustrcx(frame: int) -> str:
+    """RustRCX: GDSII/OASIS + PDK stack -> 2.5D/3D Field & 2D FVM -> SPICE, SPEF & RustLayout Overlay."""
+    t = frame / FRAMES
+    stage = min(3, int(t * 4))
+    active_card = 0 if stage == 0 else (1 if stage in (1, 2) else 2)
+    cards = [
+        (28, 294, "01", "LAYOUT & PDK STACK"),
+        (388, 424, "02", "2.5D / 3D FIELD & FVM"),
+        (878, 294, "03", "VERIFIED PARASITICS"),
+    ]
+    body = base_canvas(
+        "rustrcx",
+        "RustRCX",
+        "GDSII · PDK STACK  →  2.5D / 3D + FVM  →  SPICE · SPEF",
+        cards,
+        active_card,
+    )
+
+    for i, (name, label) in enumerate([
+        ("chip.gds / .oas / .rlay", "exact i64 DBU & devices"),
+        ("SKY130 · SG13G2 · GF180", "min · nom · max corners"),
+        ("Magic .tech / OpenRCX", "multi-layer dielectric stack"),
+    ]):
+        y = 166 + 46 * i
+        color = COPPER if (i == stage or stage >= 1) else MUTED
+        body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
+        body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
+        body += text(82, y + 18, label, 11.5, MUTED)
+    body += text(46, 308, "Zero external Tcl/KLayout deps", 11.5, TEAL, weight=700, mono=True)
+    body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
+
+    # Center card: layered dielectric cross-section with M1/M2/M3 conductors, vias & animated E-field lines
+    body += f'<rect x="410" y="148" width="380" height="136" rx="9" fill="{PANEL_WELL}" stroke="{TEAL if stage >= 1 else BORDER}" stroke-width="1.6"/>'
+    # Dielectric strata bands
+    body += f'<rect x="412" y="264" width="376" height="18" rx="3" fill="#122130"/>'
+    body += text(420, 277, "SUBSTRATE (z = 0 · pwell / nwell)", 9.5, MUTED, weight=700, mono=True)
+    for dy, dlabel in [(176, "SiO2 · M3"), (208, "SiO2 · M2"), (240, "PMD · M1")]:
+        body += wire(f"M414 {dy} H786", "#182A3B", 1.0)
+        body += text(780, dy - 3, dlabel, 9.0, DIM, mono=True, text_anchor="end")
+
+    # Metal conductors across M1, M2, M3 (leaving right margin clear for dielectric labels)
+    m1_bars = [(426, 236, 92, 14), (544, 236, 92, 14), (658, 236, 56, 14)]
+    m2_bars = [(448, 200, 122, 16), (602, 200, 108, 16)]
+    m3_bars = [(498, 164, 164, 16)]
+    for x, y, w, h in m1_bars:
+        body += f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{COPPER_SOFT}" stroke="{COPPER}" stroke-width="1.6"/>'
+    for x, y, w, h in m2_bars:
+        body += f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{TEAL_SOFT}" stroke="{TEAL}" stroke-width="1.6"/>'
+    for x, y, w, h in m3_bars:
+        body += f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="#1C2E40" stroke="{PAPER}" stroke-width="1.6"/>'
+
+    # Via plugs connecting M1 -> M2 -> M3
+    for vx, vy, vh in [(472, 216, 20), (674, 216, 20), (534, 180, 20)]:
+        body += f'<rect x="{vx}" y="{vy}" width="10" height="{vh}" fill="{PAPER}" opacity="0.85"/>'
+
+    # Animated electrostatic coupling lines (overlap, sidewall, fringe) + 2D FVM sweep
+    field_col = TEAL if stage >= 2 else COPPER
+    # Vertical overlap field lines (M3 <-> M2, M2 <-> M1, M1 <-> Sub)
+    for fx in (566, 622, 646):
+        body += f'<path d="M{fx} 180 V200" fill="none" stroke="{field_col}" stroke-width="1.5" stroke-dasharray="3 3"/>'
+    for fx in (458, 504, 616):
+        body += f'<path d="M{fx} 216 V236" fill="none" stroke="{field_col}" stroke-width="1.5" stroke-dasharray="3 3"/>'
+    for fx in (446, 578, 686):
+        body += f'<path d="M{fx} 250 V264" fill="none" stroke="{COPPER}" stroke-width="1.4" stroke-dasharray="3 3"/>'
+    # Lateral sidewall coupling between M2 wires & M1 wires
+    body += f'<path d="M570 208 H602" fill="none" stroke="{TEAL}" stroke-width="2.0" stroke-dasharray="4 3"/>'
+    body += f'<path d="M518 243 H544" fill="none" stroke="{COPPER}" stroke-width="2.0" stroke-dasharray="4 3"/>'
+
+    if stage >= 1:
+        p = ((t - 0.1) * 3.5) % 1.0
+        body += pulse((570, 208), (602, 208), p, TEAL)
+        body += pulse((518, 243), (544, 243), (p + 0.5) % 1.0, COPPER)
+        body += pulse((622, 180), (622, 200), (p + 0.25) % 1.0, PAPER)
+        body += pulse((578, 250), (578, 264), (p + 0.75) % 1.0, COPPER)
+
+    # Animated 3D grid scan bar sweeping across the dielectric stack
+    scan_x = 420 + 294 * (0.5 - 0.5 * math.cos(t * math.tau))
+    body += f'<line x1="{scan_x:.1f}" y1="152" x2="{scan_x:.1f}" y2="262" stroke="{TEAL}" stroke-width="1.5" opacity="0.45"/>'
+
+    body += status_pill(600, 309, [
+        "BOOLEAN & DEVICES",
+        "2.5D SHIELDED CAP",
+        "3D FD/BEM & 2D FVM",
+        "TICER & Y(JW) CHECK",
+    ][stage], COPPER if stage == 0 else TEAL)
+
+    # Right card: verified parasitic outputs & integrations
+    body += text(896, 168, "SPICE · SPEF", 20, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "overlay.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    for i, (k, v, col) in enumerate([
+        ("2.5D + FVM", "shielded C & L-bend R", PAPER),
+        ("3D native", "FD Laplace & BEM", TEAL),
+        ("reduction", "TICER + Y(jw) ≤ 1%", PAPER),
+        ("shared by", "RustROAD · RustLayout", COPPER),
+    ]):
+        y = 202 + i * 26
+        body += text(896, y, k, 12.5, MUTED, mono=True)
+        body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
+    body += text(896, 308, "Pure Rust · #![deny(unsafe)]", 11.5, TEAL, weight=700, mono=True)
+
+    body += cli_bar("rustrcx extract-gds chip.gds --pdk ihp-sg13g2 --engine hybrid --mode rcc --reduce ticer", "2.5d · 3d → rc")
+    return svg(
+        WIDTH,
+        HEIGHT,
+        body,
+        "RustRCX: pure-Rust 2.5D and 3D parasitic extraction engine",
+        "GDSII layouts and multi-corner PDK stacks feed polygon booleans, device recognition, 2.5D shielded capacitance, 3D FD/BEM field solvers, 2D FVM sheet resistance, and TICER reduction to emit SPICE, IEEE 1481 SPEF, and RustLayout overlays.",
+    )
+
+
 BANNERS = {
     "rusteda": banner_rusteda,
     "rustsys": banner_rustsys,
     "ruststa": banner_ruststa,
     "rustroad": banner_rustroad,
+    "rustrcx": banner_rustrcx,
     "rustlayout": banner_rustlayout,
     "rustspice": banner_rustspice,
     "rusteda-common": banner_common,

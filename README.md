@@ -114,8 +114,9 @@ Published Ibex layouts (**RustEDA left**, **LibreLane right**; embedded captions
 | **RustEDA Studio** | Interactive hierarchy, timing cone & RTL cross-probing synced over shared selections | [`apps/`](apps/docs/index.md) |
 | **[RustSys](https://github.com/lab-emi/RustSys)** | Bounded RTL synthesis, AIG optimization, Liberty mapping & formal LEC | `modules/RustSys` |
 | **[RustSTA](https://github.com/lab-emi/RustSTA)** | Deterministic multi-corner NLDM + SPEF RC static timing analysis | `modules/RustSTA` |
-| **[RustROAD](https://github.com/lab-emi/RustROAD)** | Electrostatic placement, CTS, routing, antenna repair, RC extraction & GDSII | `modules/RustROAD` |
-| **[RustLayout](https://github.com/lab-emi/RustLayout)** | Pure-Rust `wgpu` GDSII/OASIS layout viewer (120–400+ FPS), `.rlay` cache & live GPU XOR diff | `modules/RustLayout` |
+| **[RustROAD](https://github.com/lab-emi/RustROAD)** | Electrostatic placement, CTS, routing, antenna repair & GDSII | `modules/RustROAD` |
+| **[RustRCX](https://github.com/lab-emi/RustRCX)** | Clean-room 2.5D/3D parasitic extraction (`fd3d`, `bem3d`, 2D FVM, TICER, SPEF/SPICE, shared by `RustROAD` & `RustLayout`) | `modules/RustRCX` |
+| **[RustLayout](https://github.com/lab-emi/RustLayout)** | Pure-Rust `wgpu` GDSII/OASIS layout viewer (120–400+ FPS), `.rlay` cache, live GPU XOR diff & interactive `RustRCX` PEX | `modules/RustLayout` |
 | **[RustSpice](https://github.com/lab-emi/RustSpice)** | Differentiable SPICE simulator (SoA SIMD, Cranelift JIT LU, discrete adjoints) | `modules/RustSpice` |
 | **[RustEDA Common](https://github.com/lab-emi/RustEDA-Common)** | Pinned foundation: generational arenas, format parsers, mmap workspaces & SoA compute | `modules/RustEDA-Common` |
 

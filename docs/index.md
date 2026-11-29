@@ -78,9 +78,15 @@ Under genuine tight-clock stress (`DELAY 4` in LibreLane), RustEDA leads IHP 25 
 
 - ![RustROAD](modules/rustroad/assets/rustroad-logo.svg){ width="44" } **RustROAD**
 
-    Exact `i64` DBU placement, CTS, routing (`7.8×` faster), antenna repair, RC extraction & GDSII streamout (`2.8×`).
+    Exact `i64` DBU placement, CTS, routing (`7.8×` faster), antenna repair & GDSII streamout (`2.8×`).
 
     [Explore RustROAD →](modules/rustroad/index.md)
+
+- ![RustRCX](modules/rustrcx/assets/rustrcx-logo.svg){ width="44" } **RustRCX**
+
+    18–229× faster 2.5D/3D parasitic extraction vs Magic & KPEX, native `3d-fd`/`3d-bem`, 2D FVM sheet R, TICER & SPEF/SPICE.
+
+    [Explore RustRCX →](modules/rustrcx/index.md)
 
 - ![RustLayout](modules/rustlayout/assets/rustlayout-logo.svg){ width="44" } **RustLayout**
 
