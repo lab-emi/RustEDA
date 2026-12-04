@@ -1,6 +1,9 @@
 # Benchmarks & Verification Receipts
 
-**Latest benchmark suites (2026-11-20):**
+**Latest benchmark suites (2026-11-20 – 2026-12-04):**
+
+- **[RustSRAM vs IHP SG13G2 prebuilt SRAMs & RustSys](../modules/RustSRAM/docs/benchmarks.md)** — Drawn transistor-level periphery wins **94/94** measured single-port metrics (16 sizes up to `4096×16`) and **58/58** two-port metrics (10 sizes up to `1024×32`) with **zero losses** under matched Magic+ngspice extraction; compiled register files cut outline area **4.3–32.5%** vs `RustSys` (`≥ 128` bits).
+- **[RustRCX vs Magic & KPEX](../modules/RustRCX/docs/benchmarks.md)** — **18–229×** faster standard-cell extraction (`6–67×` less RAM) and `7.61 s` flattened 30,764-MOSFET SRAM extraction with native 3D FD/BEM solvers.
 
 - **[Ibex across three open PDKs](benchmarks/ibex-three-pdk.md)** — Paired quiet-host 3-block medians on **IHP SG13G2** (`7.95×`, `9/9 PASS`), **clean single-binary non-PGO SKY130A** (`3.55×`, `631 MiB` RSS, `0/0` DRC, `0/0/0` DRVs, `−35.3%` power), and **GF180MCU D** (`1.50×` with fill), plus full fairness audit.
 - **[Multi-design generalization](benchmarks/multi-design.md)** — Three non-Ibex permissive RTL cores (`picorv32_top` `8.39×`, `aes_core` `6.62×`, `sha256_core` `5.40×` on IHP SG13G2, all **8/8 PASS**, plus SKY130A `sha256_core` `1.59×`).

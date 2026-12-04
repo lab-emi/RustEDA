@@ -94,6 +94,12 @@ Under genuine tight-clock stress (`DELAY 4` in LibreLane), RustEDA leads IHP 25 
 
     [Explore RustLayout →](modules/rustlayout/index.md)
 
+- ![RustSRAM](modules/rustsram/assets/rustsram-logo.svg){ width="44" } **RustSRAM**
+
+    IHP SG13G2 memory compiler (1P/2P/1R1W SRAM & multi-port register files): **94/94 1P** &amp; **58/58 2P** scoreboard wins vs prebuilt macros, 0 losses.
+
+    [Explore RustSRAM →](modules/rustsram/index.md)
+
 - ![RustSpice](modules/rustspice/assets/rustspice-logo.svg){ width="44" } **RustSpice**
 
     4.1–7.0× faster RC simulation vs ngspice-45, SoA SIMD, Cranelift JIT sparse LU & `1× LᵀUᵀ` discrete adjoints.

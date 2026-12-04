@@ -1,14 +1,17 @@
 # Engine development
 
-Updated **2026-11-20**. RustEDA’s five engine repositories keep independent Git histories pinned by the superproject; flow, CLI, and Studio live in `apps/`.
+Updated **2026-12-04**. RustEDA’s eight engine and foundation repositories keep independent Git histories pinned by the superproject; flow, CLI, and Studio live in `apps/`.
 
-## Latest milestones (2026-11-15 – 2026-11-20)
+## Latest milestones (2026-11-15 – 2026-12-04)
 
 | Engine | Key Recent Advances | Evidence |
 | --- | --- | --- |
 | **RustSys** | `--aligned-selects` dynamic part-select decoding; reset-reachable FSM state-correspondence discovery with proved valid-code invariants (`verify_state_map`). | [Multi-design](benchmarks/multi-design.md) · [RustSys](../modules/RustSys/docs/index.md) |
 | **RustSTA** | Modular source layout; worst peak RSS 12.6–29.5% below OpenSTA at 4/2 threads with `≤ 0.270 ps` parity; per-endpoint setup-gated hold ECOs. | [Tight-clock Fmax](benchmarks/tight-clock-fmax.md) · [RustSTA](../modules/RustSTA/docs/index.md) |
 | **RustROAD** | Opt-in `pin_density_sites_milli` electrostatic spreading, `scouts.first_pass_expansions` cap, multi-cut antenna fix, clean single-binary SKY130A Ibex (`3.55×`, `631 MiB` RSS, `0/0` DRC, `0` DRV), and 8/8 multi-design physical closure. | [Three-PDK Ibex](benchmarks/ibex-three-pdk.md#clean-single-binary-sky130a-comparison-2026-11-20) · [RustROAD](../modules/RustROAD/docs/index.md) |
+| **RustRCX** | Clean-room 2.5D/3D parasitic extraction (`18–229×` faster than Magic/KPEX on stdcells, `7.61 s` flattened 30.8k-FET SRAM, native `fd3d`/`bem3d`, 2D FVM sheet R, TICER). | [RustRCX Benchmarks](../modules/RustRCX/docs/benchmarks.md) · [RustRCX](../modules/RustRCX/docs/index.md) |
+| **RustLayout** | Pure-Rust `wgpu` GDSII/OASIS viewer (`120–400+ FPS`, `3.3–12.7×` faster parse than KLayout, `.rlay` mmap cache, live GPU XOR diff, interactive `RustRCX` PEX). | [RustLayout](../modules/RustLayout/docs/index.md) |
+| **RustSRAM** | IHP SG13G2 memory compiler (drawn periphery 1P/2P/1R1W SRAMs & multi-port register files): **94/94 1P** &amp; **58/58 2P** scoreboard wins vs prebuilt macros (`0` losses), RF `−4.3%` to `−32.5%` area vs RustSys, 14 released macros, Ibex 1D closure. | [RustSRAM Benchmarks](../modules/RustSRAM/docs/benchmarks.md) · [RustSRAM](../modules/RustSRAM/docs/index.md) |
 | **RustSpice** | Verified 4.1–7.0× RC speedup vs ngspice-45, Cranelift JIT sparse LU, and `1× LᵀUᵀ` discrete adjoint sensitivities. | [RustSpice](../modules/RustSpice/docs/index.md) |
 | **RustEDA Common** | Single pinned five-crate foundation powering arenas, tri-PDK parsers, mmap workspaces, and shared CLI contracts (`./dev shared`). | [Shared workflow](shared-foundation.md) · [Common](../modules/RustEDA-Common/docs/index.md) |
 

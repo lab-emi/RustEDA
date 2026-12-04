@@ -61,6 +61,7 @@ PRODUCTS = [
     ("RustROAD", "rustroad", "RustROAD", "Place, CTS, route & GDSII", "PHYSICAL", ROOT / "modules/RustROAD/docs/assets"),
     ("RustRCX", "rustrcx", "RustRCX", "2.5D/3D RC extraction & field solvers", "EXTRACTION", ROOT / "modules/RustRCX/docs/assets"),
     ("RustLayout", "rustlayout", "RustLayout", "GPU-accelerated GDSII/OASIS viewer", "LAYOUT VIEWER", ROOT / "modules/RustLayout/docs/assets"),
+    ("RustSRAM", "rustsram", "RustSRAM", "Memory compiler for open PDKs", "SRAM COMPILER", ROOT / "modules/RustSRAM/docs/assets"),
     ("RustSpice", "rustspice", "RustSpice", "Differentiable SPICE & adjoints", "SPICE + AD", ROOT / "modules/RustSpice/docs/assets"),
     ("RustEDA-Common", "rusteda-common", "RustEDA Common", "Typed arenas, formats & compute", "FOUNDATION", ROOT / "modules/RustEDA-Common/docs/assets"),
     ("RustEDA-Studio", "rusteda-studio", "RustEDA Studio", "Revisioned layout & timing view", "WORKBENCH", ROOT / "apps/docs/assets"),
@@ -218,6 +219,32 @@ def mark(slug: str, uid: str = "m") -> str:
             # Central exact-DBU snap crosshair marker
             f'<circle cx="128" cy="128" r="8" fill="{INK}" stroke="{PAPER}" stroke-width="4"/>'
             f'<circle cx="128" cy="128" r="3" fill="{COPPER}"/>'
+        )
+    elif slug == "rustsram":
+        # 2x2 SRAM bitcell matrix with copper wordlines, mint differential bitlines & bottom sense latch
+        body += (
+            f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+            # Horizontal wordlines (copper)
+            f'<line x1="66" y1="96" x2="190" y2="96" stroke="{COPPER}" stroke-width="7"/>'
+            f'<line x1="66" y1="138" x2="190" y2="138" stroke="{COPPER}" stroke-width="7"/>'
+            # Vertical differential bitline pairs (mint)
+            f'<line x1="94" y1="70" x2="94" y2="168" stroke="{TEAL}" stroke-width="6"/>'
+            f'<line x1="112" y1="70" x2="112" y2="168" stroke="{TEAL}" stroke-width="6" opacity="0.65"/>'
+            f'<line x1="144" y1="70" x2="144" y2="168" stroke="{TEAL}" stroke-width="6"/>'
+            f'<line x1="162" y1="70" x2="162" y2="168" stroke="{TEAL}" stroke-width="6" opacity="0.65"/>'
+            # 2x2 bitcell storage cores (paper frames)
+            f'<rect x="85" y="83" width="36" height="26" rx="5" fill="#162637" stroke="{PAPER}" stroke-width="6.5"/>'
+            f'<rect x="135" y="83" width="36" height="26" rx="5" fill="#162637" stroke="{PAPER}" stroke-width="6.5"/>'
+            f'<rect x="85" y="125" width="36" height="26" rx="5" fill="#162637" stroke="{PAPER}" stroke-width="6.5"/>'
+            f'<rect x="135" y="125" width="36" height="26" rx="5" fill="#162637" stroke="{PAPER}" stroke-width="6.5"/>'
+            # Bottom sense-amplifier differential bar
+            f'<path d="M84 176 H172" stroke="{PAPER}" stroke-width="7.5"/>'
+            f'</g>'
+            f'<circle cx="103" cy="96" r="4.5" fill="{TEAL}"/>'
+            f'<circle cx="153" cy="96" r="4.5" fill="{COPPER}"/>'
+            f'<circle cx="103" cy="138" r="4.5" fill="{COPPER}"/>'
+            f'<circle cx="153" cy="138" r="4.5" fill="{TEAL}"/>'
+            f'<circle cx="128" cy="176" r="7.5" fill="{TEAL}" stroke="{INK}" stroke-width="3"/>'
         )
     elif slug == "rustspice":
         # Copper step input -> damped transient response curve + mint adjoint slope tangent
@@ -1178,6 +1205,112 @@ def banner_rustrcx(frame: int) -> str:
     )
 
 
+def banner_rustsram(frame: int) -> str:
+    """RustSRAM: Memory Spec & PDK -> Bitcell Array & Drawn Periphery -> Verified Views & .lib."""
+    t = frame / FRAMES
+    stage = min(3, int(t * 4))
+    active_card = 0 if stage == 0 else (1 if stage in (1, 2) else 2)
+    cards = [
+        (28, 294, "01", "SPEC & PDK KIT"),
+        (388, 424, "02", "ARRAY & DRAWN PERIPHERY"),
+        (878, 294, "03", "VERIFIED VIEWS"),
+    ]
+    body = base_canvas(
+        "rustsram",
+        "RustSRAM",
+        "SPEC · PDK KIT  →  ARRAY · DRAWN SA  →  GDS · LEF · LIB",
+        cards,
+        active_card,
+    )
+
+    for i, (name, label) in enumerate([
+        ("spec.toml", "1rw · 2rw · 1r1w · NrMw"),
+        ("IHP SG13G2 v0.3.0", "43 SHA-256 pinned files"),
+        ("6T/8T kit + drawn cells", "rs_pm · rs_rm · rs_sa · rs_rep"),
+    ]):
+        y = 166 + 46 * i
+        color = COPPER if (i == stage or stage >= 1) else MUTED
+        body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
+        body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
+        body += text(82, y + 18, label, 11.5, MUTED)
+    body += text(46, 308, "No daemon · deterministic GDS", 11.5, TEAL, weight=700, mono=True)
+    body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
+
+    # Center card: SRAM array (row decoder + 4x6 bitcell grid + replica col) over drawn periphery band
+    body += f'<rect x="410" y="148" width="380" height="136" rx="9" fill="{PANEL_WELL}" stroke="{TEAL if stage >= 1 else BORDER}" stroke-width="1.6"/>'
+    # Row decoder block on left
+    body += f'<rect x="422" y="158" width="44" height="72" rx="4" fill="{COPPER_SOFT}" stroke="{COPPER}" stroke-width="1.5"/>'
+    body += text(444, 189, "ROW", 9.5, PAPER, weight=700, mono=True, text_anchor="middle")
+    body += text(444, 203, "DEC", 9.5, COPPER, weight=700, mono=True, text_anchor="middle")
+
+    active_row = int((t * 4) % 4)
+    # 4 wordlines x 6 bitcell columns + 1 replica column
+    for r in range(4):
+        wy = 167 + r * 17
+        wl_col = COPPER if (stage >= 1 and r == active_row) else "#2B4358"
+        body += wire(f"M466 {wy} H774", wl_col, 2.0 if r == active_row else 1.2)
+    for c in range(6):
+        cx = 486 + c * 40
+        is_sel = (c % 2 == (active_row % 2))
+        bl_col = TEAL if (stage >= 1 and is_sel) else "#24394B"
+        body += wire(f"M{cx} 158 V244", bl_col, 1.8 if is_sel else 1.1)
+        body += wire(f"M{cx + 12} 158 V244", bl_col, 1.3 if is_sel else 1.0)
+        for r in range(4):
+            wy = 167 + r * 17
+            cell_fill = "#18363A" if (r == active_row and is_sel and stage >= 1) else "#122130"
+            cell_stroke = TEAL if (r == active_row and is_sel and stage >= 1) else "#273D52"
+            body += f'<rect x="{cx - 4}" y="{wy - 5}" width="20" height="10" rx="2" fill="{cell_fill}" stroke="{cell_stroke}" stroke-width="1.1"/>'
+
+    # Replica timing column on right
+    body += f'<rect x="738" y="158" width="38" height="72" rx="4" fill="{TEAL_SOFT}" stroke="{TEAL}" stroke-width="1.5"/>'
+    body += text(757, 189, "REP", 9.5, TEAL, weight=700, mono=True, text_anchor="middle")
+    body += text(757, 203, "RBL", 9.5, PAPER, weight=700, mono=True, text_anchor="middle")
+
+    # Drawn periphery band below bitcell array: Precharge / Mux / Sense Amp / Control
+    body += f'<rect x="422" y="242" width="166" height="32" rx="5" fill="#132435" stroke="{COPPER if stage >= 1 else BORDER}" stroke-width="1.4"/>'
+    body += text(505, 262, "PCH · COL MUX · WR", 10.5, PAPER, weight=700, mono=True, text_anchor="middle")
+    body += f'<rect x="598" y="242" width="178" height="32" rx="5" fill="{TEAL_SOFT if stage >= 2 else "#132435"}" stroke="{TEAL if stage >= 2 else BORDER}" stroke-width="1.5"/>'
+    body += text(687, 262, "DRAWN SENSE AMP · SAE", 10.5, TEAL if stage >= 2 else PAPER, weight=700, mono=True, text_anchor="middle")
+
+    if stage >= 1:
+        p = ((t - 0.1) * 4.0) % 1.0
+        wy = 167 + active_row * 17
+        body += pulse((466, wy), (738, wy), p, COPPER)
+        body += pulse((757, 167), (757, 242), (p + 0.3) % 1.0, TEAL)
+        body += pulse((526, wy), (526, 242), (p + 0.5) % 1.0, TEAL)
+        body += pulse((646, wy), (646, 242), (p + 0.5) % 1.0, PAPER)
+
+    body += status_pill(600, 309, [
+        "TILE & PLACE",
+        "ROUTE & POLY FILL",
+        "DRC / LVS + CONTROLS",
+        "5-CORNER SPICE + .LIB",
+    ][stage], COPPER if stage == 0 else TEAL)
+
+    # Right card: verified views & release bundle
+    body += text(896, 168, "GDS · LEF · LIB", 18.5, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "rusteda.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    for i, (k, v, col) in enumerate([
+        ("products", "1rw · 2rw · 1r1w · RF", PAPER),
+        ("periphery", "Drawn SA & replica BL", TEAL),
+        ("views", "GDS · LEF · CDL · .v/.lib", PAPER),
+        ("gates", "DRC · LVS · 5-corner MC", COPPER),
+    ]):
+        y = 202 + i * 26
+        body += text(896, y, k, 12.5, MUTED, mono=True)
+        body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
+    body += text(896, 308, "Pure Rust · #![deny(unsafe)]", 11.5, TEAL, weight=700, mono=True)
+
+    body += cli_bar("rustsram compile -w ws --base-rev rev0 --spec sram_1024x32.toml && rustsram verify", "spec → gds · lib")
+    return svg(
+        WIDTH,
+        HEIGHT,
+        body,
+        "RustSRAM: clean-room memory compiler for open PDKs",
+        "TOML memory specifications and pinned PDK descriptions drive bitcell array tiling, drawn sense-amplifier periphery placement, track routing, DRC/LVS with defect controls, and 5-corner post-layout SPICE characterization into GDS, LEF, Verilog, and Liberty.",
+    )
+
+
 BANNERS = {
     "rusteda": banner_rusteda,
     "rustsys": banner_rustsys,
@@ -1185,6 +1318,7 @@ BANNERS = {
     "rustroad": banner_rustroad,
     "rustrcx": banner_rustrcx,
     "rustlayout": banner_rustlayout,
+    "rustsram": banner_rustsram,
     "rustspice": banner_rustspice,
     "rusteda-common": banner_common,
     "rusteda-studio": banner_studio,

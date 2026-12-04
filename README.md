@@ -20,7 +20,7 @@
 
 ## Why RustEDA
 
-Legacy open-source EDA flows wrap multiple C++/Tcl processes with opaque state and 10–30 minute turnaround loops. **RustEDA** rebuilds the core stack from scratch in Rust — synthesis (`RustSys`), static timing (`RustSTA`), physical implementation (`RustROAD`), GPU GDSII/OASIS layout viewing (`RustLayout`), differentiable SPICE (`RustSpice`), shared arenas/formats (`RustEDA-Common`), and an interactive workbench (`RustEDA Studio`) — around **fast, deterministic, machine-inspectable closed-loop design**:
+Legacy open-source EDA flows wrap multiple C++/Tcl processes with opaque state and 10–30 minute turnaround loops. **RustEDA** rebuilds the core stack from scratch in Rust — synthesis (`RustSys`), static timing (`RustSTA`), physical implementation (`RustROAD`), 2.5D/3D parasitic extraction (`RustRCX`), GPU GDSII/OASIS layout viewing (`RustLayout`), SRAM & register-file compilation (`RustSRAM`), differentiable SPICE (`RustSpice`), shared arenas/formats (`RustEDA-Common`), and an interactive workbench (`RustEDA Studio`) — around **fast, deterministic, machine-inspectable closed-loop design**:
 
 - **3.55×–8.39× faster RTL-to-GDS** than LibreLane 3.0.17 across `IHP SG13G2`, `SKY130A`, and `GF180MCU D` on four open-source designs (`Ibex`, `PicoRV32`, `AES-128`, `SHA-256`), with bit-exact GDS reproducibility and up to **4.8× less peak RAM**.
 - **Built for AI agents & closed-loop iteration**: Zero background daemons. Every CLI mutation acquires `workspace.lock`, guards optimistic concurrency via `--base-rev` (`REVISION_CONFLICT`), emits bounded `rusteda.v1` JSON with shell-safe handles (`rev3`, `path1`, `sel1`), and shares live mmap views with `RustEDA Studio`.
@@ -89,7 +89,9 @@ Measured on identical prepared Ibex SG13G2 inputs (2026-11-13 campaign + Nov 13�
 | **[RustROAD](modules/RustROAD)** routing vs OpenROAD | **7.8× faster** (in-flow) | — | −7.7% routed wire, −1.3% vias, `i64` DBU-exact GDS |
 | **[RustROAD](modules/RustROAD)** GDS export vs KLayout | **2.8× faster** | **2.0× less** | DBU-exact native GDSII streamout |
 | **[RustROAD](modules/RustROAD)** extract vs OpenRCX | **0.85× faster** at 4T (**1.52× slower** at 2T) | 1.31× more | Total capacitance +6.0% vs OpenRCX |
+| **[RustRCX](modules/RustRCX)** vs Magic & KPEX | **18–229× faster** (stdcells), **5.9× / >12×** (SRAM) | **6–67× less** | Native 3D FD/BEM, 2D FVM sheet R, TICER `≤ 1%` Y(jω) |
 | **[RustLayout](modules/RustLayout)** vs KLayout 0.30.13 | **3.3–12.7× faster** parse (**9.0× / 101×** 4K PNG) | **20–35% less** (1–5 GiB) | **120–400+ FPS** Retina GPU, 100% parity, 66.9 FPS XOR diff |
+| **[RustSRAM](modules/RustSRAM)** vs IHP SG13G2 prebuilt SRAMs | **−8.8% to −42.2%** 1P & **−13.0% to −40.0%** 2P slow cycle | **−2.7% to −39.3%** macro area | **94/94 1P** & **58/58 2P** measured better (0 losses); RF **−4.3% to −32.5%** area vs RustSys |
 | **[RustSpice](modules/RustSpice)** vs ngspice-45 (RC nets) | **4.1–7.0× faster** | **1.4–2.1× less** | 10/10 nominal-grid pass; 857 pass / 0 fail ngspice-47 suite; `1x L^T U^T` adjoints |
 
 ---
@@ -117,6 +119,7 @@ Published Ibex layouts (**RustEDA left**, **LibreLane right**; embedded captions
 | **[RustROAD](https://github.com/lab-emi/RustROAD)** | Electrostatic placement, CTS, routing, antenna repair & GDSII | `modules/RustROAD` |
 | **[RustRCX](https://github.com/lab-emi/RustRCX)** | Clean-room 2.5D/3D parasitic extraction (`fd3d`, `bem3d`, 2D FVM, TICER, SPEF/SPICE, shared by `RustROAD` & `RustLayout`) | `modules/RustRCX` |
 | **[RustLayout](https://github.com/lab-emi/RustLayout)** | Pure-Rust `wgpu` GDSII/OASIS layout viewer (120–400+ FPS), `.rlay` cache, live GPU XOR diff & interactive `RustRCX` PEX | `modules/RustLayout` |
+| **[RustSRAM](https://github.com/lab-emi/RustSRAM)** | Clean-room IHP SG13G2 SRAM & register-file compiler (drawn periphery; GDS, LEF, SPICE, Verilog, multi-corner Liberty) | `modules/RustSRAM` |
 | **[RustSpice](https://github.com/lab-emi/RustSpice)** | Differentiable SPICE simulator (SoA SIMD, Cranelift JIT LU, discrete adjoints) | `modules/RustSpice` |
 | **[RustEDA Common](https://github.com/lab-emi/RustEDA-Common)** | Pinned foundation: generational arenas, format parsers, mmap workspaces & SoA compute | `modules/RustEDA-Common` |
 
@@ -156,7 +159,7 @@ cd RustEDA
 ./rusteda flow --workspace .work/counter report --summary-only
 ```
 
-Use `./dev build <Module> --release` to build individual engines (`RustSys`, `RustSTA`, `RustROAD`, `RustLayout`, `RustSpice`, `RustEDA-Common`) inside bounded cgroup RAM/timeout caps. See [Development Guide](docs/development.md) and [PDK Setup](docs/pdks.md).
+Use `./dev build <Module> --release` to build individual engines (`RustSys`, `RustSTA`, `RustROAD`, `RustRCX`, `RustLayout`, `RustSRAM`, `RustSpice`, `RustEDA-Common`) inside bounded cgroup RAM/timeout caps. See [Development Guide](docs/development.md) and [PDK Setup](docs/pdks.md).
 
 ---
 

@@ -158,7 +158,7 @@ def main():
     check_current_benchmark()
     check_development_results()
     check_host_benchmarks()
-    products=[('RustEDA',ROOT)]+[(name,ROOT/'modules'/name) for name in ('RustSys','RustSTA','RustROAD','RustRCX','RustLayout','RustSpice','RustEDA-Common')]
+    products=[('RustEDA',ROOT)]+[(name,ROOT/'modules'/name) for name in ('RustSys','RustSTA','RustROAD','RustRCX','RustLayout','RustSRAM','RustSpice','RustEDA-Common')]
     logos=set()
     for name,repo in products:
         slug=name.lower();assets=repo/'docs/assets'
@@ -181,7 +181,7 @@ def main():
         assert 'AGENTS.md' in (repo/'.gitignore').read_text().splitlines()
         tracked=subprocess.check_output(['git','-C',str(repo),'ls-files','AGENTS.md','HANDOFF.md'],text=True)
         assert not tracked, (name,'private instructions remain tracked')
-    assert len(logos)==8
+    assert len(logos)==9
 
     html=sorted(SITE.rglob('*.html'));assert 7<=len(html)<=2500
     assert sum(p.stat().st_size for p in html)<256*1024*1024

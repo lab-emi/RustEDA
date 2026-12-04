@@ -1,6 +1,6 @@
 # Architecture
 
-RustEDA is a single clean-room EDA product organized around an integrated application workspace (`apps/`) and six independently versioned engine/foundation submodules (`modules/`). There is no root Cargo workspace; engines exchange versioned binary workspaces (`.rbin`), standard EDA formats (Verilog, Liberty, SDC, SPEF, LEF/DEF, GDSII, OASIS, AIGER), and structured `rusteda.v1` JSON CLI contracts.
+RustEDA is a single clean-room EDA product organized around an integrated application workspace (`apps/`) and eight independently versioned engine/foundation submodules (`modules/`). There is no root Cargo workspace; engines exchange versioned binary workspaces (`.rbin`), standard EDA formats (Verilog, Liberty, SDC, SPEF, LEF/DEF, GDSII, OASIS, AIGER), and structured `rusteda.v1` JSON CLI contracts.
 
 | Component | Responsibility | Location |
 | --- | --- | --- |
@@ -12,16 +12,19 @@ RustEDA is a single clean-room EDA product organized around an integrated applic
 | **[RustROAD](modules/rustroad/index.md)** | Electrostatic placement, CTS, routing, antenna repair & GDSII | `modules/RustROAD` |
 | **[RustRCX](modules/rustrcx/index.md)** | Pure-Rust 2.5D/3D RC extraction (`fd3d`, `bem3d`, 2D FVM, TICER, SPEF/SPICE) shared by `RustROAD` & `RustLayout` | `modules/RustRCX` |
 | **[RustLayout](modules/rustlayout/index.md)** | Pure-Rust `wgpu` GDSII/OASIS viewer, `.rlay` mmap cache, live GPU XOR diff & interactive `RustRCX` PEX | `modules/RustLayout` |
+| **[RustSRAM](modules/rustsram/index.md)** | Clean-room IHP SG13G2 memory compiler: 1P/2P/1R1W SRAMs (drawn transistor-level periphery) & multi-port register files | `modules/RustSRAM` |
 | **[RustSpice](modules/rustspice/index.md)** | Differentiable SPICE circuit simulation & discrete adjoint sensitivities | `modules/RustSpice` |
 | **[RustEDA Common](modules/rusteda-common/index.md)** | Pinned foundation: arenas, format parsers, mmap workspaces & SoA compute | `modules/RustEDA-Common` |
 
 ## Shared Foundation Boundary
 
-`RustEDA-Common` is the sole owner of `rusteda-core`, `rusteda-workspace`, `rusteda-formats`, `rusteda-compute`, and `rusteda-cli-common`. Downstream repositories (`RustSys`, `RustSTA`, and `apps/`) pin one exact `RustEDA-Common` commit revision rather than copying shared code, enforced by `./dev shared`.
+`RustEDA-Common` is the sole owner of `rusteda-core`, `rusteda-workspace`, `rusteda-formats`, `rusteda-compute`, and `rusteda-cli-common`. Downstream repositories (`RustSys`, `RustSTA`, `RustSRAM`, and `apps/`) pin one exact `RustEDA-Common` commit revision rather than copying shared code, enforced by `./dev shared`.
 
 [Flow guide](flows.md) · [RustEDA Studio](workbench/index.md) · [Shared foundation workflow](shared-foundation.md) · [Application integration](application-integration.md)
 
-## Latest Verification Milestones (2026-11-20)
+## Latest Verification Milestones (2026-12-04)
+
+- **Compiled SRAM & register-file compiler (`RustSRAM`)**: Drawn transistor-level periphery beats IHP SG13G2 prebuilt macros across every measured metric — **94/94** single-port metrics (16 sizes up to `4096×16`) and **58/58** two-port metrics (10 sizes up to `1024×32`) with **zero losses**; compiled register files cut outline area **4.3–32.5%** vs `RustSys` at `≥ 128` bits; 14 reference macros pass all 8 release gates with defect controls; Ibex RTL-to-GDS closes `114/114` steps on `sg13g2_stdcell` with two compiled `1024×32` SRAM macros. [RustSRAM Benchmarks](modules/rustsram/benchmarks.md)
 
 - **Three open PDKs (Ibex + hard SRAM)**: Paired quiet-host 3-block confirmations on **IHP SG13G2** (`7.95×` to GDS, `3.27×` signoff, `9/9 PASS`), **clean single-binary non-PGO SKY130A** (`3.55×` to GDS, `631 MiB` RSS, `0/0` DRC, `0/0/0` TT/SS DRVs, `−35.3%` vectorless power, `3/3` bit-exact GDS), and **GF180MCU D** (`1.50×` with metal fill). [Three-PDK benchmark](benchmarks/ibex-three-pdk.md)
 - **Multi-design generalization**: `picorv32_top` (`8.39×`), `aes_core` (`6.62×`), and `sha256_core` (`5.40×`) all pass **8/8 independent signoff gates** on IHP SG13G2 (`3.6–4.8×` less RAM), plus dual-PDK SKY130A `sha256_core` (`1.59×`, `0/0` DRC). [Multi-design report](benchmarks/multi-design.md)

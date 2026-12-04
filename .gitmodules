@@ -19,3 +19,6 @@
 [submodule "modules/RustRCX"]
 	path = modules/RustRCX
 	url = https://github.com/lab-emi/RustRCX.git
+[submodule "modules/RustSRAM"]
+	path = modules/RustSRAM
+	url = https://github.com/lab-emi/RustSRAM.git
