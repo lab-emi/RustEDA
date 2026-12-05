@@ -345,12 +345,21 @@ impl Run<'_> {
         if let Some(error) = &error {
             receipt.set("capture_error", Json::str(error.clone()));
         }
+        let verification = match (&error, &job.artifact, &step.kind) {
+            (None, Some(spec), Kind::Command(command)) => {
+                self.verify_layout(command, spec, &job.logs, &mut receipt)
+            }
+            _ => None,
+        };
         observed.insert(job.index, receipt);
         self.publish(&observed.values().cloned().collect::<Vec<_>>(), false)?;
-        let failure = match &error {
-            Some(error) => Some(("STEP_CANCELLED", error.clone())),
-            None if code != 0 => Some(("STEP_FAILED", format!("step failed: {tag}, exit={code}"))),
-            None => None,
+        let failure = match (&error, &verification) {
+            (Some(error), _) => Some(("STEP_CANCELLED", error.clone())),
+            (None, Some(failure)) => Some((failure.code, failure.message.clone())),
+            (None, None) if code != 0 => {
+                Some(("STEP_FAILED", format!("step failed: {tag}, exit={code}")))
+            }
+            (None, None) => None,
         };
         self.finished_event(
             step,
@@ -361,6 +370,9 @@ impl Run<'_> {
                 .as_ref()
                 .map(|(code, message)| (*code, message.as_str())),
         );
+        if let Some(failure) = verification {
+            return Err(failure.at(tag));
+        }
         Ok(code)
     }
 }

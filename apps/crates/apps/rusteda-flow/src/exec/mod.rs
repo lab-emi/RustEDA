@@ -16,6 +16,7 @@
 //! The memory limit of a run, its deadline and the cleanup of everything it started are
 //! the owning controller's control group (see `docs/flow/native-executor.md`).
 
+#[cfg(target_os = "linux")]
 mod events;
 #[cfg(target_os = "linux")]
 mod group;

@@ -590,12 +590,7 @@ fn execute_physical(ex: &mut Execution<'_>, state: &State, step: &PhysicalStep) 
     for arg in &step.arguments {
         args.push(expand(arg, &replacements)?);
     }
-    let tool = match step.tool {
-        crate::config::PhysicalTool::Openroad => &ex.config.tools.openroad,
-        crate::config::PhysicalTool::Klayout => &ex.config.tools.klayout,
-        crate::config::PhysicalTool::Magic => &ex.config.tools.magic,
-        crate::config::PhysicalTool::Netgen => &ex.config.tools.netgen,
-    };
+    let tool = step.tool.program(&ex.config.tools);
     ex.command(tool, args, "physical")?;
     let root = fs::canonicalize(&output_dir)?;
     for output in &step.outputs {

@@ -18,7 +18,10 @@ use super::{
     sys::{self, Exit, Launch, Sink},
     template::{Context, resolve_lenient},
 };
-use crate::error::{Error, Result};
+use crate::{
+    error::{Error, Result},
+    layout::{LayoutCommand, execution::Verification},
+};
 use fs2::FileExt;
 use serde_json::json;
 use std::{
@@ -236,10 +239,48 @@ impl Run<'_> {
             utf8(&logs.time)?,
             tool.path.clone(),
         ];
-        for argument in &command.arguments {
-            argv.push(self.context.expand(argument)?);
-        }
+        argv.extend(self.context.expand_command(command)?);
         Ok(argv)
+    }
+
+    pub(super) fn verify_layout(
+        &self,
+        command: &manifest::Command,
+        artifact: &ArtifactSpec,
+        logs: &Logs,
+        receipt: &mut Json,
+    ) -> Option<Failure> {
+        let verified = (|| -> Result<()> {
+            let Some(layout) = LayoutCommand::parse(command)? else {
+                return Ok(());
+            };
+            let verification = layout.verify(&self.context, &logs.stdout, artifact.max_bytes)?;
+            receipt.set(
+                "layout_verification",
+                Json::parse(&serde_json::to_vec(&verification)?)?,
+            );
+            if let Verification::Xor(report) = verification
+                && !report.identical
+            {
+                return Err(Error::new(
+                    "LAYOUT_XOR_DIFFERENT",
+                    format!(
+                        "exact layout XOR found {} difference boxes",
+                        report.total_diff_boxes
+                    ),
+                ));
+            }
+            Ok(())
+        })();
+        let failure = verified.err()?;
+        receipt.set(
+            "verification_error",
+            Json::object([
+                ("code", Json::str(failure.code)),
+                ("message", Json::str(failure.message.clone())),
+            ]),
+        );
+        Some(failure.into())
     }
 
     /// Instantiate a template into the output directory and return the step's receipt.
@@ -378,20 +419,26 @@ impl Run<'_> {
         if let Err(failure) = &outcome {
             receipt.set("capture_error", Json::str(failure.message.clone()));
         }
-        self.receipts.push(receipt);
-        self.publish(&[], false)?;
         let verdict = match &outcome {
             Err(failure) => Some(Failure::new(failure.code, failure.message.clone())),
             Ok(_) if self.log_bytes > self.manifest.scope.max_log_bytes => Some(Failure::new(
                 "LOG_BUDGET_EXCEEDED",
                 "aggregate log byte budget exceeded",
             )),
-            Ok(exit) if exit.code != 0 => Some(Failure::new(
-                "STEP_FAILED",
-                format!("step failed: {tag}, exit={}", exit.code),
-            )),
-            Ok(_) => None,
+            Ok(exit) => artifact
+                .as_ref()
+                .and_then(|spec| self.verify_layout(command, spec, &logs, &mut receipt))
+                .or_else(|| {
+                    (exit.code != 0).then(|| {
+                        Failure::new(
+                            "STEP_FAILED",
+                            format!("step failed: {tag}, exit={}", exit.code),
+                        )
+                    })
+                }),
         };
+        self.receipts.push(receipt);
+        self.publish(&[], false)?;
         self.finished_event(
             step,
             exit,
@@ -854,11 +901,9 @@ pub(super) fn execute(options: &Options) -> Result<Outcome> {
     let last = stop_after.unwrap_or(manifest.steps.len() - 1);
     for step in &manifest.steps[..=last] {
         if let Kind::Command(command) = &step.kind {
-            for argument in &command.arguments {
-                context.expand(argument).map_err(|error| {
-                    refused(error.code, format!("step {}: {}", step.id, error.message))
-                })?;
-            }
+            context.expand_command(command).map_err(|error| {
+                refused(error.code, format!("step {}: {}", step.id, error.message))
+            })?;
         }
     }
     let mut events = match &options.events {

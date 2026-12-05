@@ -14,7 +14,10 @@
 //! is O(steps + group edges); nothing is launched and no path is enumerated here.
 
 use super::pyjson::Json;
-use crate::error::{Error, Result};
+use crate::{
+    error::{Error, Result},
+    layout::{self, LayoutCommand},
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const SCHEMA: &str = "rusteda.ihp-flow.v1";
@@ -159,6 +162,7 @@ pub fn artifact_cap(format: &str) -> Option<u64> {
         "verilog" | "pin_capacitance" | "timing_drv" | "timing_endpoints" => 16 << 20,
         "timing_hold_fix" | "placement_seed" => 64 << 20,
         "def" => 128 << 20,
+        layout::RENDER_REPORT | layout::XOR_REPORT => layout::MAX_RECEIPT_BYTES,
         _ => return None,
     })
 }
@@ -324,6 +328,10 @@ pub fn stdout_artifact_format(command: &Command, identity: &FlowIdentity) -> Opt
     }
     let args: Vec<&str> = command.arguments.iter().map(String::as_str).collect();
     match command.tool.as_str() {
+        layout::TOOL => LayoutCommand::parse(command)
+            .ok()
+            .flatten()
+            .map(LayoutCommand::report_format),
         "pin_caps"
             if args.len() == 1
                 && args[0]
@@ -472,12 +480,19 @@ fn step(value: &Json, seen: &mut BTreeSet<String>) -> Result<Step> {
                         .to_owned(),
                 ),
             };
-            Kind::Command(Command {
+            let command = Command {
                 tool: tool.to_owned(),
                 arguments,
                 timeout_s,
                 stdout_artifact,
-            })
+            };
+            if LayoutCommand::parse(&command)?.is_some() && command.stdout_artifact.is_none() {
+                return Err(bad(
+                    "STDOUT_ARTIFACT_POLICY",
+                    format!("step {id} requires a declared RustLayout receipt"),
+                ));
+            }
+            Kind::Command(command)
         }
         _ => {
             return Err(bad("STEP_INVALID", format!("unsupported step kind: {id}")));
@@ -919,14 +934,35 @@ pub fn parse(bytes: &[u8]) -> Result<Manifest> {
         artifacts,
         raw,
     };
+    let mut layout_images = BTreeSet::new();
     for step in &manifest.steps {
-        if let Kind::Command(command) = &step.kind
-            && !manifest.has_tool(&command.tool)
-        {
+        let Kind::Command(command) = &step.kind else {
+            continue;
+        };
+        if !manifest.has_tool(&command.tool) {
             return Err(bad(
                 "STEP_INVALID",
                 format!("step {} names an unpinned tool: {}", step.id, command.tool),
             ));
+        }
+        if let Some(layout) = LayoutCommand::parse(command)? {
+            for name in layout.file_pins() {
+                if !manifest.has_file(name) {
+                    return Err(bad(
+                        "STEP_INVALID",
+                        format!("step {} names an unpinned layout input: {name}", step.id),
+                    ));
+                }
+            }
+            if let Some(png) = layout.png_relative() {
+                let path = super::template::relative(png)?;
+                if !layout_images.insert(path) {
+                    return Err(bad(
+                        "STEP_INVALID",
+                        "layout steps must use distinct PNG outputs",
+                    ));
+                }
+            }
         }
     }
     for tool in ["rustroad", "gnu_time"] {

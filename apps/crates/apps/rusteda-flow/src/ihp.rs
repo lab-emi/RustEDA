@@ -9,7 +9,7 @@ use crate::{
     config::{self, Config},
     engine,
     error::{Error, Result},
-    integration,
+    integration, layout,
     workspace::{self, FileIdentity, StageResult, State},
 };
 use serde_json::{Value, json};
@@ -150,6 +150,30 @@ fn descriptor(value: &Value, base: &Path) -> Result<FileIdentity> {
     Ok(spec)
 }
 
+fn rustlayout_pin(config: &Config, manifest: &Value) -> Result<Option<PathBuf>> {
+    let Some(pin) = manifest["tools"].get(layout::TOOL) else {
+        return Ok(None);
+    };
+    let project = &config
+        .road
+        .as_ref()
+        .ok_or_else(|| bad("missing producer"))?
+        .project;
+    let pinned = engine::resolve_tool(&descriptor(pin, project)?.path)?;
+    let configured = &config.tools.rustlayout;
+    if configured != Path::new(layout::TOOL) && engine::resolve_tool(configured)? != pinned {
+        return Err(Error::new(
+            "TOOL_ARGUMENT_MISMATCH",
+            "tools.rustlayout differs from the native manifest's RustLayout pin",
+        ));
+    }
+    Ok(Some(pinned))
+}
+
+pub(crate) fn rustlayout_tool(config: &Config) -> Result<Option<PathBuf>> {
+    rustlayout_pin(config, &manifest(config)?)
+}
+
 pub fn input_paths(config: &Config) -> Result<Vec<PathBuf>> {
     let producer = config
         .road
@@ -157,6 +181,9 @@ pub fn input_paths(config: &Config) -> Result<Vec<PathBuf>> {
         .ok_or_else(|| bad("missing producer"))?;
     let value = manifest(config)?;
     let native = config.native_executor();
+    if native {
+        rustlayout_pin(config, &value)?;
+    }
     let mut files = BTreeSet::from([producer.manifest.clone()]);
     if !native {
         files.insert(producer.driver.clone());

@@ -19,6 +19,7 @@ use serde_json::{Map, Value, json};
 use std::{
     collections::BTreeSet,
     fs::{self, File},
+    io::Read,
     path::{Path, PathBuf},
     time::UNIX_EPOCH,
 };
@@ -47,7 +48,11 @@ pub(super) fn load_manifest(
     if !meta.is_file() || meta.len() > manifest::MAX_MANIFEST_BYTES {
         return Err(refused());
     }
-    let manifest = manifest::parse(&fs::read(path)?)?;
+    let mut bytes = Vec::new();
+    File::open(path)?
+        .take(manifest::MAX_MANIFEST_BYTES + 1)
+        .read_to_end(&mut bytes)?;
+    let manifest = manifest::parse(&bytes)?;
     let stop = match stop_after {
         None => None,
         Some(target) => Some(manifest.step_index(target).ok_or_else(|| {
@@ -262,11 +267,9 @@ pub fn plan(options: &Options) -> Result<Value> {
                         utf8(&logs.join(format!("{}.time", step.id)))?,
                         tool.map(|tool| tool.path.clone()).unwrap_or_default(),
                     ];
-                    for argument in &command.arguments {
-                        argv.push(context.expand(argument).map_err(|error| {
-                            Error::new(error.code, format!("step {}: {}", step.id, error.message))
-                        })?);
-                    }
+                    argv.extend(context.expand_command(command).map_err(|error| {
+                        Error::new(error.code, format!("step {}: {}", step.id, error.message))
+                    })?);
                     row.insert("tool".into(), json!(command.tool));
                     row.insert("argv".into(), json!(argv));
                     row.insert("cwd".into(), json!(output_text));
@@ -403,6 +406,7 @@ pub fn status(output: &Path, manifest: Option<&Path>) -> Result<Value> {
         .iter()
         .filter(|row| {
             row.get("capture_error").is_some()
+                || row.get("verification_error").is_some()
                 || row
                     .get("exit_code")
                     .is_some_and(|code| code.as_i64() != Some(0))

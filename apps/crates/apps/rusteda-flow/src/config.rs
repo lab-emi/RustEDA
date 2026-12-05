@@ -72,6 +72,7 @@ pub struct Tools {
     pub rustsys: PathBuf,
     pub rusteda: PathBuf,
     pub ruststa: PathBuf,
+    pub rustlayout: PathBuf,
     pub openroad: PathBuf,
     pub klayout: PathBuf,
     pub magic: PathBuf,
@@ -88,6 +89,7 @@ impl Default for Tools {
             rustsys: "rustsys".into(),
             rusteda: "rusteda".into(),
             ruststa: "ruststa".into(),
+            rustlayout: crate::layout::TOOL.into(),
             openroad: "openroad".into(),
             klayout: "klayout".into(),
             magic: "magic".into(),
@@ -137,6 +139,7 @@ pub enum PhysicalTool {
     Klayout,
     Magic,
     Netgen,
+    Rustlayout,
 }
 
 impl PhysicalTool {
@@ -146,6 +149,17 @@ impl PhysicalTool {
             Self::Klayout => "klayout",
             Self::Magic => "magic",
             Self::Netgen => "netgen",
+            Self::Rustlayout => crate::layout::TOOL,
+        }
+    }
+
+    pub(crate) fn program(self, tools: &Tools) -> &Path {
+        match self {
+            Self::Openroad => &tools.openroad,
+            Self::Klayout => &tools.klayout,
+            Self::Magic => &tools.magic,
+            Self::Netgen => &tools.netgen,
+            Self::Rustlayout => &tools.rustlayout,
         }
     }
 }
@@ -436,6 +450,7 @@ impl Config {
             &mut self.tools.rustsys,
             &mut self.tools.rusteda,
             &mut self.tools.ruststa,
+            &mut self.tools.rustlayout,
             &mut self.tools.openroad,
             &mut self.tools.klayout,
             &mut self.tools.magic,

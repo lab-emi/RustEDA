@@ -9,6 +9,7 @@ pub mod exec;
 pub mod flow;
 pub mod ihp;
 pub mod integration;
+pub mod layout;
 pub mod process;
 pub mod worker;
 pub mod workspace;

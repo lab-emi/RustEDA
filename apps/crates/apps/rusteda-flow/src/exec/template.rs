@@ -10,9 +10,13 @@
 
 use super::{
     identity::{self, Identity},
+    manifest::Command,
     pyjson::Json,
 };
-use crate::error::{Error, Result};
+use crate::{
+    error::{Error, Result},
+    layout::LayoutCommand,
+};
 use std::path::{Component, Path, PathBuf};
 
 const MAX_NODES: usize = 65536;
@@ -91,6 +95,20 @@ impl Context {
         }
         text.shrink_to_fit();
         Ok(text)
+    }
+
+    pub(crate) fn expand_command(&self, command: &Command) -> Result<Vec<String>> {
+        let layout = LayoutCommand::parse(command)?.is_some();
+        command
+            .arguments
+            .iter()
+            .map(|arg| {
+                if layout && let Some(path) = arg.strip_prefix("{output}/") {
+                    self.output_path(path)?;
+                }
+                self.expand(arg)
+            })
+            .collect()
     }
 
     /// Instantiate a template. `$identity` and `$sha256` hash files of this run.

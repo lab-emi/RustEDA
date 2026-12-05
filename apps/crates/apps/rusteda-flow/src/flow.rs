@@ -5,6 +5,7 @@ use crate::{
     config::{Config, FlowKind},
     engine,
     error::{Error, Result},
+    layout,
     workspace::{self, Manifest, Stage, StageResult, StageStatus, State, Workspace},
 };
 use serde_json::{Value, json};
@@ -119,12 +120,12 @@ pub fn plan(root: &Path, rev: &str) -> Result<Value> {
 pub fn doctor(root: &Path, rev: &str) -> Result<Value> {
     let ws = Workspace::open(root, false, false)?;
     let state = load_checked(&ws, rev)?;
-    let mut requested = if state.config.flow == FlowKind::Rusteda {
+    let mut requested: Vec<(&str, &Path)> = if state.config.flow == FlowKind::Rusteda {
         let mut tools = vec![
-            ("python", &state.config.tools.python),
-            ("rustroad", &state.config.tools.rustroad),
-            ("gnu_time", &state.config.tools.gnu_time),
-            ("podman", &state.config.tools.podman),
+            ("python", state.config.tools.python.as_path()),
+            ("rustroad", state.config.tools.rustroad.as_path()),
+            ("gnu_time", state.config.tools.gnu_time.as_path()),
+            ("podman", state.config.tools.podman.as_path()),
         ];
         if state.config.native_executor() {
             // The native executor is this program; step interpreters are manifest pins.
@@ -143,16 +144,30 @@ pub fn doctor(root: &Path, rev: &str) -> Result<Value> {
         if requested.iter().any(|(n, _)| *n == name) {
             continue;
         }
-        let p = match step.tool {
-            crate::config::PhysicalTool::Openroad => &state.config.tools.openroad,
-            crate::config::PhysicalTool::Klayout => &state.config.tools.klayout,
-            crate::config::PhysicalTool::Magic => &state.config.tools.magic,
-            crate::config::PhysicalTool::Netgen => &state.config.tools.netgen,
-        };
-        requested.push((name, p));
+        requested.push((name, step.tool.program(&state.config.tools)));
     }
+    let layout_tool = if requested.iter().any(|(name, _)| *name == layout::TOOL) {
+        None
+    } else {
+        let configured = &state.config.tools.rustlayout;
+        let pinned = if state.config.native_executor() {
+            crate::ihp::rustlayout_tool(&state.config)
+        } else {
+            Ok(None)
+        };
+        match pinned {
+            Ok(Some(path)) => Some(Ok(path)),
+            Ok(None) if configured != Path::new(layout::TOOL) => {
+                Some(engine::resolve_tool(configured))
+            }
+            Ok(None) => None,
+            Err(error) => Some(Err(error)),
+        }
+    };
     let mut healthy = true;
-    let checks: Vec<_> = requested.into_iter().map(|(name,p)| match engine::resolve_tool(p) {
+    let checks: Vec<_> = requested.into_iter().map(|(name, path)| (name, engine::resolve_tool(path)))
+        .chain(layout_tool.map(|result| (layout::TOOL, result)))
+        .map(|(name,result)| match result {
         Ok(path) => json!({"tool":name,"availability":"available","path":path,"execution_verified":false}),
         Err(e) => { healthy=false; json!({"tool":name,"availability":"unavailable","code":e.code,"message":e.message}) }
     }).collect();

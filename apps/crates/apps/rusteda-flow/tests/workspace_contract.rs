@@ -3,11 +3,7 @@
 
 //! Orchestrator contracts only. These fixtures do not validate EDA algorithms;
 //! actual dual-PDK/external-oracle checks live in scripts/verify_engines.py.
-use rusteda_flow::{
-    config::Config,
-    flow,
-    workspace::{StageStatus, Workspace},
-};
+use rusteda_flow::{config::Config, flow, workspace::Workspace};
 use serde_json::json;
 use std::{
     fs,
@@ -152,9 +148,14 @@ fn checksum_corruption_is_diagnosed_before_use() {
     );
 }
 
-#[cfg(unix)]
+#[cfg(all(
+    target_os = "linux",
+    target_endian = "little",
+    any(target_arch = "x86_64", target_arch = "aarch64")
+))]
 #[test]
 fn zero_exit_undecided_cec_cannot_become_a_success() {
+    use rusteda_flow::workspace::StageStatus;
     use std::os::unix::fs::PermissionsExt;
     let (root, config) = fixture();
     let ws = root.path().join("ws");
