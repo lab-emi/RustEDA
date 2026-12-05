@@ -377,7 +377,17 @@ def guarded(chosen: list[Module], args: argparse.Namespace) -> dict:
                                            suffix=".log", dir=logs)
             os.close(fd)
             stats = log_name + ".time"
-            gnu_time = shutil.which("time")
+            gnu_time = None
+            for candidate in ("gtime", "time"):
+                found = shutil.which(candidate)
+                if found and subprocess.run(
+                    [found, "-v", "true"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
+                ).returncode == 0:
+                    gnu_time = found
+                    break
             measure = [gnu_time, "-v", "-o", stats] if gnu_time else [
                 sys.executable, str(ROOT / "scripts/measure.py"), "--output", stats, "--"]
             prefix = ["timeout", "--signal=TERM", "--kill-after=10s", f"{args.timeout}s", *measure]
@@ -391,19 +401,20 @@ def guarded(chosen: list[Module], args: argparse.Namespace) -> dict:
                 inherited = min(v for v in (soft, hard, limit) if v != resource.RLIM_INFINITY)
                 resource.setrlimit(resource.RLIMIT_AS, (inherited, inherited))
 
+            use_rlimit = (not scoped) and sys.platform != "darwin"
             started = time.monotonic()
             with open(log_name, "w") as stream:
                 process = subprocess.run(prefix + command, cwd=module.path, env=environment,
                                          stdin=subprocess.DEVNULL,
                                          stdout=stream, stderr=subprocess.STDOUT,
-                                         preexec_fn=None if scoped else cpu_limit, check=False)
+                                         preexec_fn=cpu_limit if use_rlimit else None, check=False)
             results.append({"module": module.name, "exit_code": process.returncode,
                             "source_head": before["head"], "source_dirty": before["dirty"],
                             "wall_seconds": round(time.monotonic() - started, 3),
                             "log": str(Path(log_name).relative_to(ROOT)),
                             "resource_usage": str(Path(stats).relative_to(ROOT)),
                             "measurement": "gnu_time" if gnu_time else "python_rusage",
-                            "guard": "cgroup" if scoped else "cpu_address_space",
+                            "guard": "cgroup" if scoped else ("cpu_address_space" if use_rlimit else "timeout_rusage"),
                             "eda_validation": "unchecked"})
             if process.returncode:
                 break
