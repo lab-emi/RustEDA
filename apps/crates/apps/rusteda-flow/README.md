@@ -48,7 +48,9 @@ and `liberty`. Optional `liberty_ss` and `liberty_ff` override its timing
 views. `placements` maps each mapped macro instance name to an `origin_um`
 pair and optional `orientation` (`N` or `FS`), and `pin_buses` maps
 macro port names to Verilog ranges. Set `resize` or `layout_render` to
-`true` to enable those stages. `limits.resources` holds file, parser,
+`true` to enable those stages. RustROAD checks the routed workspace for
+antenna violations and attempts repairs before GDS export. Set
+`close_antenna` to `false` to disable repairs. `limits.resources` holds file, parser,
 time, and routing budgets. `limits` also accepts wirelength, pin
 connectivity, core utilization, and IR drop thresholds.
 
@@ -59,11 +61,12 @@ Steps outside the selection can supply previously verified artifacts.
 The output contains `flow-receipt.json`, individual receipts in `steps`,
 and the native reports and layout in `artifacts`.
 
-The manufacturability JSON and Markdown include the verification scope.
-Native DRC evidence covers the rules checked by RustROAD's route validator.
-Core utilization and antenna model coverage are reported separately.
-An incomplete native model produces a partial verdict with a diagnostic.
-A failed or missing check produces a failed manufacturability verdict.
+The manufacturability JSON and Markdown include the RustROAD route check,
+RustDRC main and process-order antenna checks on the final GDS, and RustLVS
+comparison against the powered routed Verilog. LVS discovers the standard-cell
+CDL or SPICE in `libs.ref/<scl>/`. Set `cell_cdl` to override that input.
+A failed, unverified, or missing signoff check fails manufacturability.
+The optional renderer includes the available DRC, antenna, and LVS overlays.
 
 Referee mode also invokes the native executable specified by `tools.referee`
 or found on `PATH` as `rusteda-referee`. It receives the PDK, root, top,

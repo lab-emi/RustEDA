@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 RustEDA contributors
 
-use super::{Graph, args};
+use super::{Graph, Invocation, args};
+use crate::design_flow::signoff::OVERLAYS;
 use crate::{
     checks,
     design::{self, VerifyMode},
@@ -297,8 +298,8 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
     }
     let step = "route";
     let work = g.path(step, "workspace");
-    let commands = vec![
-        g.road(
+    let route = g
+        .road(
             Some(&work),
             args![
                 "route",
@@ -310,12 +311,9 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
                 p(g, "routing.json").display()
             ],
         )?
-        .capture(g.path(step, "route.json")),
-        g.road(Some(&work), args!["export-def"])?
-            .capture(g.path(step, "routed.def")),
-        g.road(Some(&work), args!["export-verilog"])?
-            .capture(g.path(step, "routed.v")),
-    ];
+        .capture(g.path(step, "route.json"));
+    let mut commands = vec![route];
+    commands.extend(physical_exports(g, step)?);
     g.add(
         step,
         "route-and-export-physical-design",
@@ -323,7 +321,46 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
         [],
         &["workspace", "route.json", "routed.def", "routed.v"],
         commands,
-    )
+    )?;
+    if g.design.close_antenna {
+        let step = "close_antenna";
+        let command = g
+            .road(
+                Some(&g.path(step, "workspace")),
+                args![
+                    "close-antenna",
+                    "--base-rev",
+                    format!("rev{}", revision + 1),
+                    "--pdk",
+                    g.design.pdk.family(),
+                    "--routing-config",
+                    p(g, "routing.json").display(),
+                    "--json"
+                ],
+            )?
+            .capture(g.path(step, "report.json"));
+        let mut commands = vec![command];
+        commands.extend(physical_exports(g, step)?);
+        g.add(
+            step,
+            "repair-routed-process-antenna",
+            &["prepare_inputs", "route"],
+            [],
+            &["workspace", "report.json", "routed.def", "routed.v"],
+            commands,
+        )?;
+    }
+    Ok(())
+}
+
+fn physical_exports(g: &Graph, step: &str) -> Result<[Invocation; 2]> {
+    let work = g.path(step, "workspace");
+    Ok([
+        g.road(Some(&work), args!["export-def"])?
+            .capture(g.path(step, "routed.def")),
+        g.road(Some(&work), args!["export-verilog"])?
+            .capture(g.path(step, "routed.v")),
+    ])
 }
 
 fn verification(
@@ -331,24 +368,25 @@ fn verification(
     libraries: &BTreeMap<&str, Vec<PathBuf>>,
     gds: &[PathBuf],
 ) -> Result<()> {
-    let route = g.path("route", "workspace");
+    let physical = g.physical_stage();
+    let route = g.path(physical, "workspace");
     let prepared = |g: &Graph, name| g.path("prepare_inputs", name);
     let pdk = g.design.pdk;
     for (name, action, deps) in [
         (
             "check_disconnected_pins",
             "check-disconnected-pins",
-            &["prepare_inputs", "route"][..],
+            &["prepare_inputs", physical][..],
         ),
         (
             "report_wirelength",
             "report-wirelength",
-            &["prepare_inputs", "route"],
+            &["prepare_inputs", physical],
         ),
         (
             "report_cell_frequency",
             "report-cell-frequency",
-            &["prepare_inputs", "route"],
+            &["prepare_inputs", physical],
         ),
     ] {
         g.add(name, action, deps, [], &["report.json"], vec![])?;
@@ -392,11 +430,12 @@ fn verification(
     g.add(
         step,
         "stream-gds-and-inspect-layout",
-        &["prepare_inputs", "route"],
+        &["prepare_inputs", physical],
         gds.iter().cloned(),
         &["design.gds", "export.json", "layout.json"],
         commands,
     )?;
+    signoff(g, &gds_path, physical)?;
 
     let step = "extract";
     let spef = g.path(step, "design.nom.spef");
@@ -419,7 +458,7 @@ fn verification(
     g.add(
         step,
         "extract-nominal-spef",
-        &["prepare_inputs", "route"],
+        &["prepare_inputs", physical],
         [],
         &["design.nom.spef", "extraction.json"],
         vec![extract],
@@ -455,7 +494,7 @@ fn verification(
     g.add(
         step,
         "solve-supply-and-return-grids",
-        &["prepare_inputs", "route", "power"],
+        &["prepare_inputs", physical, "power"],
         [],
         &["power.json", "ground.json"],
         commands,
@@ -476,19 +515,7 @@ fn verification(
     g.add(
         step,
         "verify-native-route-rules",
-        &["route"],
-        [],
-        &["report.json"],
-        vec![command],
-    )?;
-    let step = "check_antenna";
-    let command = g
-        .road(Some(&route), args!["check-antenna"])?
-        .capture(g.path(step, "report.json"));
-    g.add(
-        step,
-        "screen-process-antenna",
-        &["route"],
+        &[physical],
         [],
         &["report.json"],
         vec![command],
@@ -503,7 +530,7 @@ fn verification(
                 "--mode",
                 "utilization",
                 "--def",
-                g.path("route", "routed.def").display(),
+                g.path(physical, "routed.def").display(),
                 "--lef",
                 prepared(g, "cells.lef").display(),
                 "--floorplan",
@@ -518,7 +545,7 @@ fn verification(
     g.add(
         step,
         "check-core-utilization",
-        &["prepare_inputs", "floorplan", "route"],
+        &["prepare_inputs", "floorplan", physical],
         [],
         &["report.json"],
         vec![command],
@@ -550,7 +577,7 @@ fn verification(
     )?;
     if g.design.layout_render {
         let step = "layout_render";
-        let command = g
+        let mut command = g
             .command(
                 "rustlayout",
                 args![
@@ -568,10 +595,17 @@ fn verification(
                 ],
             )?
             .capture(g.path(step, "report.json"));
+        command.optional_overlays = OVERLAYS
+            .map(|(producer, name)| g.path(producer, name))
+            .into();
+        let deps: Vec<_> = ["export_gds"]
+            .into_iter()
+            .chain(OVERLAYS.map(|(producer, _)| producer))
+            .collect();
         g.add(
             step,
             "render-layout",
-            &["export_gds"],
+            &deps,
             [],
             &["layout.png", "report.json"],
             vec![command],
@@ -594,7 +628,7 @@ fn verification(
                     "--gds",
                     gds_path.display(),
                     "--netlist",
-                    g.path("route", "routed.v").display(),
+                    g.path(physical, "routed.v").display(),
                     "--sdc",
                     prepared(g, "design.sdc").display(),
                     "--json"
@@ -605,7 +639,7 @@ fn verification(
         g.add(
             step,
             "independent-foundry-referee",
-            &["prepare_inputs", "route", "export_gds"],
+            &["prepare_inputs", physical, "export_gds"],
             [],
             &["report.json"],
             vec![command],
@@ -619,6 +653,105 @@ fn verification(
         [],
         &["manufacturability.json", "manufacturability.md"],
         vec![],
+    )
+}
+
+fn signoff(g: &mut Graph, gds: &Path, physical: &'static str) -> Result<()> {
+    let bounds = &g.limits.resources;
+    let max_input_bytes = bounds.max_file_bytes.min(256 << 20);
+    let max_memory_bytes = bounds.memory_mib << 20;
+    for (step, suite, rdb, overlay) in [
+        ("drc_main", "main", "drc_main.lyrdb", OVERLAYS[0].1),
+        ("drc_antenna", "antenna", "drc_antenna.lyrdb", OVERLAYS[1].1),
+    ] {
+        let command = g
+            .command(
+                "rustdrc",
+                args![
+                    "check",
+                    "--gds",
+                    gds.display(),
+                    "--pdk",
+                    g.design.pdk.name(),
+                    "--top",
+                    g.design.top(),
+                    "--suite",
+                    suite,
+                    "--threads",
+                    g.threads.min(64),
+                    "--max-input-bytes",
+                    max_input_bytes,
+                    "--max-memory-bytes",
+                    max_memory_bytes,
+                    "--json",
+                    "--out-rdb",
+                    g.path(step, rdb).display(),
+                    "--out-overlay",
+                    g.path(step, overlay).display()
+                ],
+            )?
+            .capture(g.path(step, "report.json"))
+            .findings();
+        g.add(
+            step,
+            "check-native-gds-rules",
+            &["export_gds"],
+            [],
+            &["report.json", rdb, overlay],
+            vec![command],
+        )?;
+    }
+    let step = "lvs";
+    let powered = g.path(step, "powered.v");
+    let overlay = OVERLAYS[2].1;
+    let bounds = &g.limits.resources;
+    let commands = vec![
+        g.road(
+            Some(&g.path(physical, "workspace")),
+            args![
+                "export-verilog",
+                "--include-power",
+                "--max-output-mib",
+                bounds
+                    .max_text_bytes
+                    .min(bounds.max_log_bytes)
+                    .div_ceil(1 << 20),
+                "--export-memory-mib",
+                bounds.memory_mib
+            ],
+        )?
+        .capture(powered.clone()),
+        g.command(
+            "rustlvs",
+            args![
+                "compare",
+                "--layout",
+                gds.display(),
+                "--schematic",
+                powered.display(),
+                "--cell-cdl",
+                g.assets.cell_cdl.display(),
+                "--pdk",
+                g.design.pdk.name(),
+                "--top",
+                g.design.top(),
+                "--threads",
+                g.threads.min(256),
+                "--json",
+                "--out-overlay",
+                g.path(step, overlay).display()
+            ],
+        )?
+        .capture(g.path(step, "report.json"))
+        .findings(),
+    ];
+    g.add(
+        step,
+        "compare-gds-with-powered-verilog",
+        &["export_gds", physical],
+        g.cell_cdl_inputs.clone(),
+        &["powered.v", "report.json", overlay],
+        commands,
     )
 }
 
@@ -640,7 +773,7 @@ fn timing(g: &mut Graph, spef: &Path, libraries: &BTreeMap<&str, Vec<PathBuf>>) 
             "--base-rev",
             "rev0",
             "--netlist",
-            g.path("route", "routed.v").display(),
+            g.path(g.physical_stage(), "routed.v").display(),
             "--sdc",
             g.path("prepare_inputs", "design.sdc").display()
         ],
@@ -715,7 +848,7 @@ fn timing(g: &mut Graph, spef: &Path, libraries: &BTreeMap<&str, Vec<PathBuf>>) 
     g.add(
         step,
         "analyze-extracted-timing",
-        &["prepare_inputs", "route", "extract"],
+        &["prepare_inputs", g.physical_stage(), "extract"],
         libraries.values().flatten().cloned(),
         &outputs,
         commands,

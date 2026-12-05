@@ -9,7 +9,7 @@ use crate::{
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     path::{Path, PathBuf},
 };
 
@@ -20,6 +20,7 @@ pub(super) struct Assets {
     pub cell_lef: PathBuf,
     pub liberty: BTreeMap<&'static str, PathBuf>,
     pub cell_gds: PathBuf,
+    pub cell_cdl: PathBuf,
     pub gds_map: PathBuf,
     pub rc_rules: PathBuf,
     pub magic: PathBuf,
@@ -27,7 +28,7 @@ pub(super) struct Assets {
 }
 
 impl Assets {
-    pub fn load(root: PathBuf, pdk: Pdk, scl: &str) -> Result<Self> {
+    pub fn load(root: PathBuf, pdk: Pdk, scl: &str, cell_cdl: Option<PathBuf>) -> Result<Self> {
         let pdk_file = |name: &str| {
             regular(&root.join(name)).map_err(|error| Error::new("PDK_ASSET", error.message))
         };
@@ -75,6 +76,10 @@ impl Assets {
             cell_lef: pdk_file(&format!("{reference}/lef/{scl}.lef"))?,
             liberty,
             cell_gds: pdk_file(&format!("{reference}/gds/{scl}.gds"))?,
+            cell_cdl: match cell_cdl {
+                Some(path) => path,
+                None => cell_netlist(&root.join(reference), scl)?,
+            },
             gds_map: pdk_file(&format!("libs.tech/klayout/tech/{map}.map"))?,
             rc_rules: pdk_file(&format!("libs.tech/librelane/{rc}"))?,
             magic: pdk_file(&format!("libs.tech/magic/{}.tech", pdk.name()))?,
@@ -104,6 +109,105 @@ impl Assets {
         .chain(&self.magic_extract)
         .map(PathBuf::as_path)
     }
+}
+
+fn cell_netlist(reference: &Path, scl: &str) -> Result<PathBuf> {
+    let cdl_first = &["cdl", "spice", "spi", "sp", "cir"];
+    let spice_first = &["spice", "spi", "sp", "cir", "cdl"];
+    for (directory, extensions) in [
+        ("cdl", cdl_first),
+        ("spice", spice_first),
+        ("lvs", cdl_first),
+        ("", cdl_first),
+    ] {
+        for extension in extensions {
+            let path = reference.join(directory).join(format!("{scl}.{extension}"));
+            if path.is_file() {
+                return regular(&path).map_err(|error| Error::new("PDK_ASSET", error.message));
+            }
+        }
+    }
+    Err(Error::new(
+        "PDK_ASSET",
+        format!(
+            "no standard-cell CDL or SPICE in {}; set cell_cdl",
+            reference.display()
+        ),
+    ))
+}
+
+/// Pin the standard-cell netlist and every SPICE include read by RustLVS.
+pub(super) fn cell_netlist_inputs(
+    root: &Path,
+    bounds: &ResourceLimits,
+) -> Result<BTreeSet<PathBuf>> {
+    let mut inputs = BTreeSet::from([root.to_path_buf()]);
+    let mut pending = vec![root.to_path_buf()];
+    let mut total_bytes = 0;
+    while let Some(path) = pending.pop() {
+        let text = read_text(&path, bounds)?;
+        total_bytes = super::storage::append_bytes(total_bytes, text.len() as u64, bounds)?;
+        let mut lines = text
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty() && !line.starts_with(['*', ';', '$']))
+            .peekable();
+        while let Some(line) = lines.next() {
+            let (keyword, rest) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
+            if keyword.eq_ignore_ascii_case(".end") {
+                break;
+            }
+            if !keyword.eq_ignore_ascii_case(".include") && !keyword.eq_ignore_ascii_case(".inc") {
+                continue;
+            }
+            let mut statement = spice_argument(rest).to_owned();
+            while let Some(continuation) = lines.next_if(|line| line.starts_with('+')) {
+                statement.push(' ');
+                statement.push_str(spice_argument(continuation[1..].trim_start()));
+            }
+            let statement = statement.trim();
+            let name = match statement.as_bytes().first() {
+                Some(quote @ (b'\'' | b'"')) => statement[1..]
+                    .split_once(char::from(*quote))
+                    .map(|(name, _)| name),
+                Some(_) => statement.split_whitespace().next(),
+                None => None,
+            };
+            let name = name.filter(|name| !name.is_empty()).ok_or_else(|| {
+                Error::new(
+                    "PDK_ASSET",
+                    format!("invalid SPICE include in {}", path.display()),
+                )
+            })?;
+            let include = regular(&path.with_file_name(name))
+                .map_err(|error| Error::new("PDK_ASSET", error.message))?;
+            if inputs.insert(include.clone()) {
+                if inputs.len() > 511 {
+                    return Err(Error::new("DESIGN_BUDGET", "too many LVS netlist inputs"));
+                }
+                pending.push(include);
+            }
+        }
+    }
+    Ok(inputs)
+}
+
+fn spice_argument(text: &str) -> &str {
+    let text = text.trim();
+    let mut quote = None;
+    for (index, c) in text.char_indices() {
+        match (quote, c) {
+            (Some(end), c) if c == end => quote = None,
+            (None, '\'' | '"') => quote = Some(c),
+            (None, ';' | '*' | '$')
+                if index == 0 || text.as_bytes()[index - 1].is_ascii_whitespace() =>
+            {
+                return &text[..index];
+            }
+            _ => {}
+        }
+    }
+    text
 }
 
 fn corner_file(directory: &Path, pdk: Pdk, corner: &str) -> Result<PathBuf> {

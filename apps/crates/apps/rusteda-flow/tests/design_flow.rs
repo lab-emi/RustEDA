@@ -382,7 +382,9 @@ fn manufacturability_reports_failed_missing_and_changed_evidence() {
     fs::create_dir(&steps).unwrap();
     for step in [
         "drc",
-        "check_antenna",
+        "drc_main",
+        "drc_antenna",
+        "lvs",
         "check_latchup",
         "check_density",
         "check_disconnected_pins",
@@ -405,6 +407,38 @@ fn manufacturability_reports_failed_missing_and_changed_evidence() {
     }
     let run = || design_flow::report_manufacturability(root, None, VerifyMode::Native).unwrap();
     assert!(run().ok);
+    for (step, code, metrics) in [
+        (
+            "drc_main",
+            "DRC_MAIN_VIOLATIONS",
+            json!({"total_violations": 1}),
+        ),
+        ("lvs", "LVS_MISMATCH", json!({"mismatches": 1})),
+    ] {
+        let path = steps.join(format!("{step}.receipt.json"));
+        let good = read(&path);
+        let mut bad = good.clone();
+        bad["status"] = json!("failed");
+        bad["evidence"] = json!({
+            "verdict": "failed", "error": {"code": code, "message": "planted defect"}, "metrics": metrics
+        });
+        fs::write(&path, bad.to_string()).unwrap();
+        let report = run();
+        assert!(!report.ok);
+        assert_eq!(report.details["verdict"], "failed");
+        assert_eq!(report.metrics["failed_or_blocked"], 1);
+        assert_eq!(report.details["checks"][step]["error"]["code"], code);
+        assert!(
+            fs::read_to_string(root.join("manufacturability.md"))
+                .unwrap()
+                .contains(&format!(
+                    "| {} | Failed | {code} planted defect |",
+                    step.replace('_', " ")
+                ))
+        );
+        fs::write(&path, good.to_string()).unwrap();
+        assert!(run().ok);
+    }
     let sta = steps.join("sta.receipt.json");
     let mut failed = read(&sta);
     failed["status"] = json!("failed");
@@ -480,7 +514,7 @@ fn schema_is_strict_and_pdk_aliases_canonicalize() {
     );
 }
 
-const DESIGNS: [(&str, &str); 4] = [
+const DESIGNS: [(&str, &str); 5] = [
     (
         "datapath",
         "module datapath(input clk, input [7:0] a, b, output reg [7:0] q);
@@ -523,14 +557,23 @@ const DESIGNS: [(&str, &str); 4] = [
         end
       endmodule\n",
     ),
+    (
+        "and2",
+        "module and2(input data_in, control, output data_out);
+        assign data_out = data_in & control;
+      endmodule\n",
+    ),
 ];
 
 fn rusteda() -> Option<PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(4)?;
     let explicit = std::env::var_os("RUSTEDA_TEST_CLI").map(PathBuf::from);
-    let test_target = std::env::current_exe()
-        .ok()
-        .and_then(|path| path.parent()?.parent().map(|dir| dir.join("rusteda")));
+    let test_target = std::env::current_exe().ok().and_then(|path| {
+        path.ancestors()
+            .skip(1)
+            .map(|dir| dir.join("rusteda"))
+            .find(|bin| bin.is_file())
+    });
     let default = root.join(".work/target/RustEDA/debug/rusteda");
     explicit
         .into_iter()
@@ -546,7 +589,12 @@ fn rusteda() -> Option<PathBuf> {
 }
 
 fn check_cli(bin: &Path, args: &[&OsStr]) -> (bool, Value) {
-    let output = Command::new(bin).arg("flow").args(args).output().unwrap();
+    let output = Command::new(bin)
+        .env("RUSTLVS_RUSTRCX", "/missing-test-extractor")
+        .arg("flow")
+        .args(args)
+        .output()
+        .unwrap();
     let json: Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
         panic!(
             "{args:?}: {e}: {} / {}",
@@ -586,6 +634,88 @@ fn stage<'a>(receipt: &'a Value, name: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("missing step {name}: {receipt}"))
 }
 
+fn check_signoff(target: &Path, first: &Value, pdk: &str, name: &str) {
+    let report = read(target.join("manufacturability.json"));
+    let checks = &report["details"]["checks"];
+    assert_eq!(report["metrics"]["missing"], 0, "{pdk}/{name}: {report}");
+    assert_eq!(report["metrics"]["partial"], 0, "{pdk}/{name}: {report}");
+    assert_eq!(first["ok"], report["ok"]);
+    assert_eq!(
+        first["manufacturability"]["verdict"],
+        report["details"]["verdict"]
+    );
+    let markdown = fs::read_to_string(target.join("manufacturability.md")).unwrap();
+    for (step, suite) in [("drc_main", "main"), ("drc_antenna", "antenna")] {
+        let dir = target.join("artifacts").join(step);
+        let raw = read(dir.join("report.json"));
+        assert_eq!(raw["schema"], "rusteda.v1");
+        assert_eq!(raw["pdk"], first["pdk"]);
+        assert_eq!(raw["top"], name);
+        assert_eq!(raw["suite"], suite);
+        assert!(raw["rules_evaluated"].as_u64().unwrap() > 0);
+        assert!(matches!(
+            raw["status"].as_str(),
+            Some("clean" | "violations")
+        ));
+        assert_eq!(
+            raw["total_violations"],
+            checks[step]["metrics"]["total_violations"]
+        );
+        let clean = raw["status"] == "clean";
+        assert_eq!(raw["ok"], clean);
+        assert_eq!(
+            checks[step]["verdict"],
+            if clean { "passed" } else { "failed" }
+        );
+        assert_eq!(checks[step]["metrics"]["engine"], "rustdrc");
+        assert!(dir.join(format!("{step}.lyrdb")).is_file());
+        assert_eq!(
+            read(dir.join(format!("{step}_overlay.json")))["schema"],
+            "rustlayout.overlay.v1"
+        );
+        assert!(markdown.contains(&format!("| {} |", step.replace('_', " "))));
+        if suite == "antenna" || name == "and2" {
+            assert!(clean, "{pdk}/{name}: {raw}");
+        }
+        if suite == "antenna" {
+            assert_eq!(checks[step]["metrics"]["scope"], "gds_process_order");
+        }
+    }
+    let lvs = target.join("artifacts/lvs");
+    let raw = read(lvs.join("report.json"));
+    assert_eq!(raw["schema"], "rusteda.v1");
+    assert!(
+        matches!(raw["verdict"].as_str(), Some("pass" | "fail")),
+        "{raw}"
+    );
+    assert_eq!(
+        checks["lvs"]["verdict"],
+        if raw["verdict"] == "pass" {
+            "passed"
+        } else {
+            "failed"
+        }
+    );
+    assert_eq!(
+        checks["lvs"]["metrics"]["mismatches"],
+        raw["mismatches"].as_array().unwrap().len()
+    );
+    assert_eq!(read(lvs.join("lvs_overlay.json"))["kind"], "lvs");
+    assert!(
+        fs::read_to_string(lvs.join("powered.v"))
+            .unwrap()
+            .contains("inout wire VDD")
+    );
+    assert!(markdown.contains("| lvs |"));
+    let main_count = checks["drc_main"]["metrics"]["total_violations"]
+        .as_u64()
+        .unwrap();
+    eprintln!(
+        "{pdk}/{name} main DRC {main_count} violations, LVS {}",
+        raw["verdict"]
+    );
+}
+
 fn run_family(bin: &Path, root: &Path, pdk: &str) {
     let started = Instant::now();
     for (name, code) in DESIGNS {
@@ -593,6 +723,13 @@ fn run_family(bin: &Path, root: &Path, pdk: &str) {
         fs::create_dir_all(&dir).unwrap();
         let rtl = write(&dir, &format!("{name}.v"), code);
         let mut settings = config(name, pdk);
+        let close_antenna = name != "and2" || pdk != "sky130";
+        if name == "and2" {
+            write(&dir, "design.sdc", "# Combinational fixture\n");
+            settings.as_object_mut().unwrap().remove("clock_port");
+            settings["sdc"] = json!("design.sdc");
+            settings["close_antenna"] = json!(close_antenna);
+        }
         if name == "sha_round" {
             settings["reset_ports"] = json!(["rst_n", "rst_p"]);
         }
@@ -603,13 +740,35 @@ fn run_family(bin: &Path, root: &Path, pdk: &str) {
         assert!(!target.exists());
         assert_eq!(plan["design_name"], name);
         assert!(plan["pdk_assets"]["liberty"]["ff"].is_string());
+        assert!(
+            plan["pdk_assets"]["cell_cdl"]
+                .as_str()
+                .is_some_and(|path| Path::new(path).is_file()),
+            "{pdk}/{name}: missing cell netlist in plan"
+        );
+        for tool in ["rustdrc", "rustlvs"] {
+            assert!(
+                plan["tools"][tool]["sha256"]
+                    .as_str()
+                    .is_some_and(|sha| sha.len() == 64)
+            );
+        }
         assert!(plan["steps"].as_array().unwrap().iter().all(|step| {
             step["cache_key"]
                 .as_str()
                 .is_some_and(|key| key.len() == 64)
         }));
         let (ok, first) = flow_cli(bin, "run", &source, &target, &[]);
-        assert!(ok, "{pdk}/{name}: {first}");
+        assert_eq!(ok, first["ok"]);
+        if close_antenna {
+            assert_eq!(
+                stage(&first, "close_antenna")["status"],
+                "completed",
+                "{first}"
+            );
+        } else {
+            assert!(!target.join("steps/close_antenna.receipt.json").exists());
+        }
         for step in [
             "check_netlist_assigns",
             "check_disconnected_pins",
@@ -648,6 +807,12 @@ fn run_family(bin: &Path, root: &Path, pdk: &str) {
             read(target.join("manufacturability.json"))["python_subprocesses"],
             0
         );
+        check_signoff(&target, &first, pdk, name);
+
+        if name == "datapath" && pdk == "sky130" {
+            assert_eq!(stage(&first, "drc_main")["status"], "completed");
+            planted_gds_defect(bin, &source, &target, name);
+        }
 
         if name == "datapath" && pdk == "gf180" {
             let raw = fs::read_to_string(artifact("synth/raw.v")).unwrap();
@@ -656,7 +821,6 @@ fn run_family(bin: &Path, root: &Path, pdk: &str) {
             assert!(!mapped.contains(r"\q[0]"));
             assert!(!mapped.contains("assign"));
             assert_eq!(stage(&first, "cts")["status"], "completed");
-            assert!(first["manufacturability"]["ok"].as_bool().unwrap());
             exercise_cache(bin, &source, &target, &rtl, code, &first);
         }
         eprintln!(
@@ -671,16 +835,84 @@ fn run_family(bin: &Path, root: &Path, pdk: &str) {
     );
 }
 
+fn planted_gds_defect(bin: &Path, source: &Path, target: &Path, top: &str) {
+    let path = fs::canonicalize(target.join("artifacts/export_gds/design.gds")).unwrap();
+    let mut bytes = fs::read(&path).unwrap();
+    let mut offset = 0;
+    let mut in_top = false;
+    // Locate the top cell's ENDSTR so the marker is placed in the routed design.
+    while offset < bytes.len() {
+        let size = usize::from(u16::from_be_bytes([bytes[offset], bytes[offset + 1]]));
+        assert!(size >= 4 && offset + size <= bytes.len());
+        let kind = bytes[offset + 2];
+        if kind == 0x06 {
+            let name = &bytes[offset + 4..offset + size];
+            in_top = name.strip_suffix(&[0]).unwrap_or(name) == top.as_bytes();
+        }
+        if kind == 0x07 && in_top {
+            break;
+        }
+        offset += size;
+    }
+    assert!(offset < bytes.len());
+    // GDSII boundary on SKY130 met1 drawing (68/20) with an off-grid edge.
+    let mut shape = vec![
+        0, 4, 8, 0, 0, 6, 13, 2, 0, 68, 0, 6, 14, 2, 0, 20, 0, 44, 16, 3,
+    ];
+    for (x, y) in [
+        (1_000_001i32, 1_000_000i32),
+        (1_001_000, 1_000_000),
+        (1_001_000, 1_001_000),
+        (1_000_001, 1_001_000),
+        (1_000_001, 1_000_000),
+    ] {
+        shape.extend(x.to_be_bytes());
+        shape.extend(y.to_be_bytes());
+    }
+    shape.extend([0, 4, 17, 0]);
+    bytes.splice(offset..offset, shape);
+    fs::write(&path, &bytes).unwrap();
+    // Bind the mutated GDS as an exporter output so cache validation admits it.
+    let export = target.join("steps/export_gds.receipt.json");
+    let mut receipt = read(&export);
+    receipt["outputs"][path.to_str().unwrap()] = json!({
+        "sha256": format!("{:x}", Sha256::digest(&bytes)), "bytes": bytes.len(), "directory": false
+    });
+    fs::write(export, receipt.to_string()).unwrap();
+    let (ok, flow) = flow_cli(bin, "run", source, target, &["--skip", "export_gds"]);
+    assert!(!ok, "{flow}");
+    let drc = &stage(&flow, "drc_main")["evidence"];
+    assert_eq!(drc["error"]["code"], "DRC_MAIN_VIOLATIONS", "{drc}");
+    assert!(
+        drc["metrics"]["rule_counts"]["m1_OFFGRID"]
+            .as_u64()
+            .is_some_and(|count| count > 0),
+        "{drc}"
+    );
+    assert_eq!(flow["manufacturability"]["verdict"], "failed");
+    let report = read(target.join("manufacturability.json"));
+    assert_eq!(report["details"]["checks"]["drc_main"], *drc);
+    assert!(
+        fs::read_to_string(target.join("manufacturability.md"))
+            .unwrap()
+            .contains("| drc main | Failed | DRC_MAIN_VIOLATIONS")
+    );
+}
+
 fn exercise_cache(bin: &Path, source: &Path, target: &Path, rtl: &Path, text: &str, first: &Value) {
     let (ok, second) = flow_cli(bin, "run", source, target, &[]);
-    assert!(ok, "{second}");
-    assert!(
-        second["steps"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|step| step["status"] == "cached")
-    );
+    assert_eq!(ok, first["ok"]);
+    for step in first["steps"].as_array().unwrap() {
+        let expected = if step["status"] == "completed" {
+            "cached"
+        } else {
+            "failed"
+        };
+        assert_eq!(
+            stage(&second, step["step"].as_str().unwrap())["status"],
+            expected
+        );
+    }
     let (ok, selected) = flow_cli(
         bin,
         "run",
@@ -732,12 +964,21 @@ fn exercise_cache(bin: &Path, source: &Path, target: &Path, rtl: &Path, text: &s
     assert!(!target.join("dry-run-check").exists());
     fs::write(rtl, text.replace("a ^ b", "a & b")).unwrap();
     let (ok, changed) = flow_cli(bin, "run", source, target, &[]);
-    assert!(ok, "{changed}");
+    assert_eq!(ok, changed["ok"]);
+    assert_eq!(
+        stage(&changed, "export_gds")["status"],
+        "completed",
+        "{changed}"
+    );
     assert_eq!(stage(&changed, "prepare_inputs")["status"], "cached");
     for id in [
         "synth",
         "import_pdk",
         "route",
+        "close_antenna",
+        "drc_main",
+        "drc_antenna",
+        "lvs",
         "sta",
         "report_manufacturability",
     ] {

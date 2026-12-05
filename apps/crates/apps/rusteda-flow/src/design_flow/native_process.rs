@@ -13,6 +13,7 @@ pub(super) fn run(
     cwd: &Path,
     log: &Path,
     limits: &ProcessLimits,
+    inherit_environment: bool,
 ) -> Result<ProcessReceipt> {
     if args.len() > 256 || args.iter().map(String::len).sum::<usize>() > 1024 * 1024 {
         return Err(Error::new(
@@ -21,15 +22,23 @@ pub(super) fn run(
         ));
     }
     #[cfg(target_os = "macos")]
-    return macos::run(program, args, cwd, log, limits);
+    return macos::run(program, args, cwd, log, limits, inherit_environment);
     #[cfg(not(target_os = "macos"))]
-    crate::process::run(program, args, cwd, log, limits)
+    crate::process::run_with_environment(program, args, cwd, log, limits, inherit_environment)
 }
 
 pub(super) fn require_native(path: &Path) -> Result<()> {
     use std::{fs::File, io::Read};
     let mut magic = [0; 4];
-    File::open(path)?.read_exact(&mut magic)?;
+    File::open(path)?.read_exact(&mut magic).map_err(|error| {
+        Error::new(
+            "DESIGN_TOOL_FORMAT",
+            format!(
+                "cannot read native executable magic at {}: {error}",
+                path.display()
+            ),
+        )
+    })?;
     #[cfg(target_os = "macos")]
     let valid = matches!(
         u32::from_be_bytes(magic),
@@ -74,6 +83,7 @@ mod macos {
         cwd: &Path,
         log: &Path,
         limits: &ProcessLimits,
+        inherit_environment: bool,
     ) -> Result<ProcessReceipt> {
         fs::create_dir(log)?;
         let stdout = log.join("stdout.log");
@@ -86,7 +96,11 @@ mod macos {
         out.set_nonblocking(true)?;
         err.set_nonblocking(true)?;
         let start = Instant::now();
-        let mut child = Command::new(program)
+        let mut command = Command::new(program);
+        if !inherit_environment {
+            command.env_clear();
+        }
+        let mut child = command
             .args(args)
             .current_dir(cwd)
             .stdin(Stdio::null())

@@ -41,6 +41,8 @@ pub(super) struct Invocation {
     pub stdout: Option<PathBuf>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub report_on_failure: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub optional_overlays: Vec<PathBuf>,
 }
 
 impl Invocation {
@@ -96,6 +98,7 @@ pub(super) struct Graph {
     pub assets: Assets,
     pub profile: Profile,
     pub tech: Technology,
+    pub cell_cdl_inputs: BTreeSet<PathBuf>,
     pub clock: Option<String>,
     pub lefs: Vec<PathBuf>,
     pub sdc_source: Option<PathBuf>,
@@ -125,6 +128,14 @@ impl Graph {
         self.dir(step).join(name)
     }
 
+    pub fn physical_stage(&self) -> &'static str {
+        if self.design.close_antenna {
+            "close_antenna"
+        } else {
+            "route"
+        }
+    }
+
     pub fn receipt_path(&self, step: &str) -> PathBuf {
         self.output
             .join("steps")
@@ -152,6 +163,7 @@ impl Graph {
             args,
             stdout: None,
             report_on_failure: false,
+            optional_overlays: Vec::new(),
         })
     }
 
@@ -345,7 +357,13 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         )?,
         design.pdk,
         design.scl(),
+        design
+            .cell_cdl
+            .as_deref()
+            .map(|path| design::resolve(base, path))
+            .transpose()?,
     )?;
+    let cell_cdl_inputs = super::profiles::cell_netlist_inputs(&assets.cell_cdl, bounds)?;
     let tools = tools(&design, base, verify, bounds)?;
     let implementation = Identity::file(&env::current_exe()?, bounds)?;
     let profile = Profile::new(&design, threads, bounds);
@@ -373,6 +391,7 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
     }
     let external: BTreeSet<_> = assets
         .inputs()
+        .chain(cell_cdl_inputs.iter().map(PathBuf::as_path))
         .chain(rtl_sources.iter().map(PathBuf::as_path))
         .chain(
             lefs.iter()
@@ -419,6 +438,7 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         assets,
         profile,
         tech,
+        cell_cdl_inputs,
         clock,
         lefs,
         sdc_source,
@@ -454,6 +474,8 @@ fn tools(
         ("ruststa", "RustSTA", choices.ruststa),
         ("rustrcx", "RustRCX", choices.rustrcx),
         ("rustlayout", "RustLayout", choices.rustlayout),
+        ("rustdrc", "RustDRC", choices.rustdrc),
+        ("rustlvs", "RustLVS", choices.rustlvs),
         ("rusteda", "RustEDA", choices.rusteda),
     ]
     .into_iter()
@@ -482,8 +504,9 @@ fn tools(
                 None => engine::resolve_tool(Path::new(name))?,
             }
         };
-        native_process::require_native(&path)?;
         let (identity, stamp) = FileStamp::pin(&path, bounds)?;
+        native_process::require_native(&path)?;
+        stamp.verify(&path)?;
         tools.insert(
             name,
             Tool {

@@ -60,13 +60,24 @@ pub fn run(
     log_dir: &Path,
     limits: &ProcessLimits,
 ) -> Result<ProcessReceipt> {
+    run_with_environment(program, args, cwd, log_dir, limits, true)
+}
+
+pub(crate) fn run_with_environment(
+    program: &Path,
+    args: &[String],
+    cwd: &Path,
+    log_dir: &Path,
+    limits: &ProcessLimits,
+    inherit_environment: bool,
+) -> Result<ProcessReceipt> {
     #[cfg(all(
         target_os = "linux",
         target_endian = "little",
         any(target_arch = "x86_64", target_arch = "aarch64")
     ))]
     {
-        linux::run(program, args, cwd, log_dir, limits)
+        linux::run(program, args, cwd, log_dir, limits, inherit_environment)
     }
     #[cfg(not(all(
         target_os = "linux",
@@ -74,7 +85,7 @@ pub fn run(
         any(target_arch = "x86_64", target_arch = "aarch64")
     )))]
     {
-        let _ = (program, args, cwd, log_dir, limits);
+        let _ = (program, args, cwd, log_dir, limits, inherit_environment);
         Err(Error::new(
             "UNSUPPORTED_PLATFORM",
             "guarded tool execution requires Linux x86_64 or aarch64",
@@ -119,6 +130,7 @@ mod linux {
         cwd: &Path,
         log_dir: &Path,
         limits: &ProcessLimits,
+        inherit_environment: bool,
     ) -> Result<ProcessReceipt> {
         let memory_bytes = limits
             .memory_mib
@@ -289,11 +301,13 @@ mod linux {
                 for (index, arg) in argument_cstrings.iter().enumerate() {
                     argv[index + 1] = arg.as_ptr();
                 }
-                libc::execve(
-                    executable_cstring.as_ptr(),
-                    argv.as_ptr(),
-                    environ as *const *const libc::c_char,
-                );
+                let empty_environment = [std::ptr::null()];
+                let environment = if inherit_environment {
+                    environ as *const *const libc::c_char
+                } else {
+                    empty_environment.as_ptr()
+                };
+                libc::execve(executable_cstring.as_ptr(), argv.as_ptr(), environment);
                 Err(io::Error::last_os_error())
             });
         }

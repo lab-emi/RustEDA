@@ -79,6 +79,8 @@ pub struct ToolOverrides {
     pub ruststa: Option<PathBuf>,
     pub rustrcx: Option<PathBuf>,
     pub rustlayout: Option<PathBuf>,
+    pub rustdrc: Option<PathBuf>,
+    pub rustlvs: Option<PathBuf>,
     /// Native workspace driver used to prepare the RustSTA input revision.
     pub rusteda: Option<PathBuf>,
     /// Independent native executable that emits a referee check report.
@@ -229,6 +231,7 @@ pub struct Design {
     pub pdk: Pdk,
     pub scl: Option<String>,
     pub pdk_root: Option<PathBuf>,
+    pub cell_cdl: Option<PathBuf>,
     pub sdc: Option<PathBuf>,
     pub clock_port: Option<String>,
     pub clock_period_ns: f64,
@@ -247,8 +250,14 @@ pub struct Design {
     pub limits: Option<DesignLimits>,
     #[serde(default)]
     pub resize: bool,
+    #[serde(default = "close_antenna_by_default")]
+    pub close_antenna: bool,
     #[serde(default)]
     pub layout_render: bool,
+}
+
+fn close_antenna_by_default() -> bool {
+    true
 }
 
 impl Design {

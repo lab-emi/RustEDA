@@ -854,7 +854,9 @@ pub(crate) fn clock_port_from_sdc(sdc: &str) -> Result<Option<&str>> {
 
 pub(crate) const REQUIRED_REPORTS: &[&str] = &[
     "drc",
-    "check_antenna",
+    "drc_main",
+    "drc_antenna",
+    "lvs",
     "check_latchup",
     "check_density",
     "check_disconnected_pins",

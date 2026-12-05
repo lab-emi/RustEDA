@@ -8,6 +8,7 @@
 mod graph;
 mod native_process;
 mod profiles;
+mod signoff;
 mod storage;
 
 use crate::{
@@ -246,6 +247,9 @@ impl Runner<'_> {
             return None;
         }
         step.depends_on.iter().copied().find(|dep| {
+            if step.id == "layout_render" && signoff::OVERLAYS.iter().any(|(id, _)| id == dep) {
+                return false;
+            }
             self.receipts.get(dep).is_none_or(|receipt| {
                 let consumed_report = matches!(
                     (step.id, *dep),
@@ -312,10 +316,20 @@ impl Runner<'_> {
         if receipt.evidence.verdict == Verdict::Failed && receipt.outputs.is_empty() {
             return Some(receipt);
         }
-        if receipt.outputs.len() != step.outputs.len() {
+        if receipt
+            .outputs
+            .keys()
+            .any(|path| !step.outputs.contains(path))
+        {
             return None;
         }
         for path in &step.outputs {
+            if !receipt.outputs.contains_key(path)
+                && signoff_output_optional(step, path, &receipt.evidence)
+                && !storage::ensure_kind(path, false).ok()?
+            {
+                continue;
+            }
             let actual = Identity::artifact(path, &self.graph.limits.resources).ok()?;
             if receipt.outputs.get(path) != Some(&actual) {
                 return None;
@@ -348,7 +362,7 @@ impl Runner<'_> {
             graph.verify_inputs(step)?;
             self.before_commands(step)?;
             self.commands(step, &mut receipt, &work)?;
-            let evidence = self.after_commands(step)?;
+            let evidence = self.after_commands(step, &receipt)?;
             graph.verify_inputs(step)?;
             if evidence.verdict == Verdict::Passed
                 && receipt.processes.iter().any(|process| !process.success())
@@ -365,12 +379,17 @@ impl Runner<'_> {
             let captured = step
                 .outputs
                 .iter()
-                .map(|path| {
+                .try_fold(BTreeMap::new(), |mut outputs, path| {
+                    if signoff_output_optional(step, path, evidence)
+                        && !storage::ensure_kind(path, false)?
+                    {
+                        return Ok(outputs);
+                    }
                     let identity = Identity::artifact(path, bounds)?;
                     size = storage::append_bytes(size, identity.bytes, bounds)?;
-                    Ok((path.clone(), identity))
-                })
-                .collect::<Result<_>>();
+                    outputs.insert(path.clone(), identity);
+                    Ok(outputs)
+                });
             match captured {
                 Ok(outputs) => {
                     receipt.outputs = outputs;
@@ -444,7 +463,7 @@ impl Runner<'_> {
                     profiles::floorplan(&g.design, None, &g.tech, &g.profile, &cells, bounds)?;
                 storage::json(&p("floorplan.json"), &floor, bounds.max_text_bytes)?;
             }
-            "place" | "cts" | "resize" | "route" => {
+            "place" | "cts" | "resize" | "route" | "close_antenna" => {
                 let prior = step
                     .depends_on
                     .last()
@@ -482,8 +501,21 @@ impl Runner<'_> {
                 .get(invocation.tool)
                 .ok_or_else(|| Error::new("DESIGN_GRAPH", "missing tool identity"))?;
             pin.stamp.verify(&invocation.program)?;
-            let result =
-                native_process::run(&invocation.program, &invocation.args, work, &log, &limits)?;
+            let mut args = invocation.args.clone();
+            for overlay in &invocation.optional_overlays {
+                if receipt.inputs.get(overlay).is_some_and(Option::is_some) {
+                    args.extend(["--overlay".into(), overlay.display().to_string()]);
+                }
+            }
+            // RustLVS uses its in-process extractor with an empty environment.
+            let result = native_process::run(
+                &invocation.program,
+                &args,
+                work,
+                &log,
+                &limits,
+                invocation.tool != "rustlvs",
+            )?;
             let usable = result.success()
                 || (invocation.report_on_failure
                     && result.exit_code.is_some()
@@ -526,7 +558,7 @@ impl Runner<'_> {
         Ok(())
     }
 
-    fn after_commands(&self, step: &Step) -> Result<Evidence> {
+    fn after_commands(&self, step: &Step, receipt: &Receipt) -> Result<Evidence> {
         let g = self.graph;
         let bounds = &g.limits.resources;
         let output = |name| {
@@ -535,7 +567,12 @@ impl Runner<'_> {
         };
         let prepared = g.path("prepare_inputs", "cells.lef");
         let mapped = g.path("synth", "mapped.v");
-        let def = g.path("route", "routed.def");
+        let physical = g.physical_stage();
+        let def = g.path(physical, "routed.def");
+        let exit = receipt
+            .processes
+            .last()
+            .and_then(|process| process.exit_code);
         let check = match step.id {
             "synth" => {
                 let generated = read_text(output("raw.v")?, bounds)?;
@@ -603,7 +640,7 @@ impl Runner<'_> {
                     .map(|m| (m.master.clone(), m.pin_buses.clone()))
                     .collect();
                 Some(checks::disconnected_pins_with_buses(
-                    &g.path("route", "routed.v"),
+                    &g.path(physical, "routed.v"),
                     &[&prepared],
                     &[],
                     g.limits.max_disconnected_pins,
@@ -657,7 +694,27 @@ impl Runner<'_> {
                     "one or more timing corners have violations",
                 ));
             }
-            "drc" | "check_antenna" | "check_density" | "check_latchup" | "power" | "referee" => {
+            "close_antenna" => {
+                let base = read_text(&g.path("route", "workspace/HEAD"), bounds)?;
+                let head = read_text(&output("workspace")?.join("HEAD"), bounds)?;
+                return signoff::closure(
+                    &json_file(output("report.json")?, bounds)?,
+                    g.design.pdk.name(),
+                    base.trim(),
+                    head.trim(),
+                );
+            }
+            "drc_main" | "drc_antenna" => {
+                return signoff::drc(
+                    step.id,
+                    &json_file(output("report.json")?, bounds)?,
+                    g.design.pdk.name(),
+                    g.design.top(),
+                    exit,
+                );
+            }
+            "lvs" => return signoff::lvs(&json_file(output("report.json")?, bounds)?, exit),
+            "drc" | "check_density" | "check_latchup" | "power" | "referee" => {
                 return native_evidence(step.id, &json_file(output("report.json")?, bounds)?);
             }
             "report_manufacturability" => {
@@ -693,6 +750,16 @@ impl Runner<'_> {
             Ok(passed(Value::Null))
         }
     }
+}
+
+fn signoff_output_optional(step: &Step, path: &Path, evidence: &Evidence) -> bool {
+    evidence.verdict == Verdict::Failed
+        && evidence.metrics["status"] == "unverified"
+        && signoff::OVERLAYS.iter().any(|&(id, overlay)| {
+            step.id == id
+                && (path.file_name().is_some_and(|name| name == overlay)
+                    || path.extension().is_some_and(|ext| ext == "lyrdb"))
+        })
 }
 
 fn primary_sdc(port: &str, period: f64) -> String {
@@ -821,27 +888,6 @@ fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
             "ROUTE_VALIDATION",
             "native route geometry failed validation",
         ),
-        "check_antenna" => {
-            let violations = report["violations"].as_u64().ok_or_else(protocol)?;
-            let lef = report["lef_violations"].as_u64().ok_or_else(protocol)?;
-            let metrics = json!({"violations":violations,"lef_violations":lef,"status":status});
-            if status == "partial" && violations == 0 && lef == 0 {
-                return Ok(Evidence {
-                    verdict: Verdict::Partial,
-                    metrics,
-                    error: Some(Diagnostic {
-                        code: "ANTENNA_COVERAGE".into(),
-                        message: "native antenna model reports incomplete coverage".into(),
-                    }),
-                });
-            }
-            findings(
-                metrics,
-                status == "passed" && violations == 0 && lef == 0,
-                "ANTENNA_CHECK",
-                format!("native antenna status {status}, {violations} violations"),
-            )
-        }
         "check_density" => {
             let utilization = report["final_nonfiller_utilization_percent"]
                 .as_f64()
