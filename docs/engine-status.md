@@ -1,8 +1,8 @@
 # Engine development
 
-Updated **2026-12-04**. RustEDA’s eight engine and foundation repositories keep independent Git histories pinned by the superproject; flow, CLI, and Studio live in `apps/`.
+Updated **2026-12-05**. RustEDA’s eight engine and foundation repositories keep independent Git histories pinned by the superproject; flow, CLI, and Studio live in `apps/`.
 
-## Latest milestones (2026-11-15 – 2026-12-04)
+## Latest milestones (2026-11-15 – 2026-12-05)
 
 | Engine | Key Recent Advances | Evidence |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Updated **2026-12-04**. RustEDA’s eight engine and foundation repositories kee
 | **RustRCX** | Clean-room 2.5D/3D parasitic extraction (`18–229×` faster than Magic/KPEX on stdcells, `7.61 s` flattened 30.8k-FET SRAM, native `fd3d`/`bem3d`, 2D FVM sheet R, TICER). | [RustRCX Benchmarks](../modules/RustRCX/docs/benchmarks.md) · [RustRCX](../modules/RustRCX/docs/index.md) |
 | **RustLayout** | Pure-Rust `wgpu` GDSII/OASIS viewer (`120–400+ FPS`, `3.3–12.7×` faster parse than KLayout, `.rlay` mmap cache, live GPU XOR diff, interactive `RustRCX` PEX). | [RustLayout](../modules/RustLayout/docs/index.md) |
 | **RustSRAM** | IHP SG13G2 memory compiler (drawn periphery 1P/2P/1R1W SRAMs & multi-port register files): **94/94 1P** &amp; **58/58 2P** scoreboard wins vs prebuilt macros (`0` losses), RF `−4.3%` to `−32.5%` area vs RustSys, 14 released macros, Ibex 1D closure. | [RustSRAM Benchmarks](../modules/RustSRAM/docs/benchmarks.md) · [RustSRAM](../modules/RustSRAM/docs/index.md) |
-| **RustSpice** | Verified 4.1–7.0× RC speedup vs ngspice-45, Cranelift JIT sparse LU, and `1× LᵀUᵀ` discrete adjoint sensitivities. | [RustSpice](../modules/RustSpice/docs/index.md) |
+| **RustSpice** | Verified **435/435** tests, **874/951 PASS / 0 FAIL / 0 known gaps** (`720/720` `--teeth`), **400** fuzz + **200** mutants clean; closed all 16 capability gaps + `.ac`/`.noise` + live OpenVAF OSDI v0.3/v0.4; new KLU-class `CircuitSparseLu` beats `ngspice-47` SPARSE/KLU on **all 69/69** timed perf cases (**1.91–11.5×**, `0` losses) and 10k–13.8k MOS/SRAM arrays (**1.47–2.49×** vs KLU); live Apple M6 Metal GPU ETH Ozaki-II FP64 DGEMM (`298.6` GFLOP/s, `4.89×` vs 1T CPU, `1.51e-15`). | [RustSpice Benchmarks](../modules/RustSpice/docs/benchmark_report.md) · [Ozaki-II GPU](../modules/RustSpice/docs/ozaki_gpu_acceleration.md) · [RustSpice](../modules/RustSpice/docs/index.md) |
 | **RustEDA Common** | Single pinned five-crate foundation powering arenas, tri-PDK parsers, mmap workspaces, and shared CLI contracts (`./dev shared`). | [Shared workflow](shared-foundation.md) · [Common](../modules/RustEDA-Common/docs/index.md) |
 
 ---
@@ -298,22 +298,16 @@ LibreLane's 969,571.6 µm and 122,194.
 
 ## RustSpice
 
-The simulator source includes adaptive transient integration and breakpoint
-handling, strict SPICE parsing with expressions/includes and explicit resource
-limits, extended diode/level-1 MOS and controlled-source coverage, and adjoint
-parameter sensitivities. Batched FP64 DC has a deterministic CPU reference and
-an optional CUDA kernel with explicit fallback for unsupported/nonconverged cases.
+The simulator source (`67.7k` LOC across 11 crates + `5.5k` LOC integration tests) provides a production pure-Rust CPU engine (`rustspice-core`, `rustspice-ir`, `rustspice-macros`, `rustspice-backend-cpu`, `rustspice-solver`, `rustspice-cli`) with four-tier adaptive sparse LU (`Cranelift` JIT, KLU-class `CircuitSparseLu`, `FaerSupernodal`, dense/PCG), adaptive LTE transient integration (`BE -> BE -> BDF-2 -> Trapezoidal`) and `O(1)` streaming rawfiles, complex `.ac` and single-pass adjoint `.noise`, strict SPICE parsing (`.if`, `.param`/`.func`, `.include`/`.lib`, `.osdi`, `ResourceLimits`), full built-in device coverage (`R`/`C`/`L`/`K`, `V`/`I`/`E`/`F`/`G`/`H`/`B`, `S`/`W`, `T`/`O`, extended diodes, BJT `Q`, JFET `J`, MESFET `Z`, MOSFET `LEVEL=1/2/3/4/6`), a live **OpenVAF OSDI v0.3/v0.4** Verilog-A dynamic runtime, and `1× LᵀUᵀ` discrete DC adjoints. GPU backends include optional NVIDIA `cuda-oxide` FP64 batched DC (`rustspice-backend-cuda-simt::batch` with rayon `cpu_ref`) and a live **Apple Silicon Metal GPU ETH Ozaki-II** FP64 DGEMM/ZGEMM engine (`rustspice-backend-metal::{ozaki, metal_gpu}`).
 
-The retained ngspice-47 accuracy suite reports 857 passing, 16 documented gaps,
-77 informational and one unverified case out of 951, with no failing cases;
-400 random decks and 200 hostile inputs are recorded separately. These are
-accuracy/robustness results from the existing campaign, not new performance
-measurements made for this publication.
+**2026-12-05 Apple M6 verification & `ngspice-47` benchmark.** All **435 / 435** workspace tests and `cargo clippy --all-targets -- -D warnings` pass cleanly (`rustc 1.100.0`). Against black-box **`ngspice-47`** (SPARSE 1.3 and KLU):
 
-RustSpice is not timed in Ibex RTL-to-GDS and has no transistor-level Ibex
-result. BJT, JFET, MESFET and MOS levels above 1 remain unsupported. The
-benchmark command writes its report outside published documentation unless an
-output is explicit.
+- **Accuracy & robustness (0 known gaps)**: 951-case `bench-suite --teeth` returns **PASS** (**874 pass, 0 known gaps, 77 info, 0 unverified, 0 fail**; **720/720** mutation-sensitive, **0 blunt**), closing all 16 historical static capability gaps (`.if`, `Q`/`J`/`Z`/`B`/`S`/`W`/`T`/`O`, MOS `LEVEL=2/3/4/6`), `.ac` (BJT amp `6.33e-10` rel. complex error), `.noise` (MOSFET amp `1.74e-7` rel. PSD error), and `perf_med_diode_mesh_op_32x32`. Live `openvaf-r v24.0.2mob` OSDI Verilog-A NMOS matches `ngspice-47` (`pre_osdi`) to **`3.25e-19 A`** in DC sweep (`27.2 µs`) and `0.11%` in transient (`0` rejected steps). Seeded fuzzing returns **400/400 PASS** and **200/200 hostile mutants clean** (`0` panics); **14/15** independent Python physics/oracle scripts pass.
+- **Performance (`bench-suite --group performance` 5 reps, large arrays 5 reps & `bench-ngspice` 7 reps)**: Faster end-to-end than the faster of `ngspice-47` SPARSE/KLU on **all 69 / 69 timed performance cases (`0` losses!)** (**1.91×–11.5×** e2e, up to **15.3×** solve-only; **5.62×** faster & **3.5×** less RAM on 100k diodes; **3.24×** vs KLU on `15³` 3D meshes; constant `2.3 MiB` streaming RSS from `10⁴` to `10⁶` steps) and all 6 `bench-ngspice` families (**1.03×–4.69×** e2e; **4.69×** vs `.sens` / **49.2×** vs `.control` FD loop). KLU-class `CircuitSparseLu` closes every historical `faer-nonlinear-slow` cliff: `fam_mos_array_tran_20` jumps from `0.16×` to **`2.05×` e2e (`17.12` vs `35.17 ms`)**, `perf_med_diode_mesh_op_32x32` jumps to **`2.25×` (`8.00` vs `18.00 ms`)**, `fam_mos_array_tran_71` (15k unknowns, 10k MOS) drops from `>90 s` timeout to **`414 ms` (`1.47×` vs KLU)**, `fam_sram6t_tran_32` to **`205 ms` (`1.60×`)**, and `fam_sram6t_tran_48` (11.8k unknowns, 13.8k MOS) from `166 s` / `605 MiB` to **`469 ms` (`2.49×` e2e, `2.51×` solve-only, `83.4` vs `96.3 MiB` RSS — 354× faster & 7.3× less RAM)**!
+- **Apple M6 Metal GPU Ozaki-II (`bench-ozaki --reps 5`)**: Emulates full 53-bit FP64 DGEMM on Apple's zero-FP64 GPU (`MPS` FP16→FP32 + GPU `U192→FP64` CRT) to **`4.88e-16`–`1.51e-15`** error, reaching **`298.6` GFLOP/s** (`4.89×` vs 1T CPU, `0.81×` vs 12T CPU) at $n = 4096$ and **`151.9` GFLOP/s** on Complex 3M ZGEMM ($n = 1024$); power-of-two Ruiz equilibration eliminates $10^8$ SPICE intra-row skew (`6.07e-16`, `0` extra GEMMs).
+- **Remaining boundaries**: Built-in BSIM3/BSIM4/PSP103 (`LEVEL=8/14/49/54`) and `.tf`/`.pz`/`.disto`/`.sens`/`.step` remain refused loudly (Verilog-A BSIM4/PSP103 can now be loaded via `.osdi`, pending full Ibex PDK qualification); `b4_cmos_100` runs `1.03×` e2e / `0.78×` like-for-like analysis (at `5.2×` tighter error).
+
+RustSpice is not timed in Ibex RTL-to-GDS and has no transistor-level Ibex result yet. [Full 2026-12-05 benchmark & accuracy report](../modules/RustSpice/docs/benchmark_report.md) · [ETH Ozaki-II GPU study](../modules/RustSpice/docs/ozaki_gpu_acceleration.md) · [Crate audit](../modules/RustSpice/docs/development-status.md)
 
 **2026-11-13 host campaign.** On the RC decks of the new route (eight single
 nets of 173–237 unknowns, decks of 10 and 40 nets with 1,836 and 5,614 unknowns)

@@ -102,7 +102,7 @@ Under genuine tight-clock stress (`DELAY 4` in LibreLane), RustEDA leads IHP 25 
 
 - ![RustSpice](modules/rustspice/assets/rustspice-logo.svg){ width="44" } **RustSpice**
 
-    4.1–7.0× faster RC simulation vs ngspice-45, SoA SIMD, Cranelift JIT sparse LU & `1× LᵀUᵀ` discrete adjoints.
+    1.03–11.5× faster vs ngspice-47 (`69/69` perf cases, `0` losses; `1.47–2.49×` 10k–13.8k MOS/SRAM vs KLU; `4.1–7.0×` Ibex RC), 874/951 PASS (`0` known gaps) + `.ac`/`.noise` + OpenVAF OSDI + Apple Metal Ozaki-II FP64 (`298.6` GFLOP/s).
 
     [Explore RustSpice →](modules/rustspice/index.md)
 

@@ -22,7 +22,9 @@ RustEDA is a single clean-room EDA product organized around an integrated applic
 
 [Flow guide](flows.md) · [RustEDA Studio](workbench/index.md) · [Shared foundation workflow](shared-foundation.md) · [Application integration](application-integration.md)
 
-## Latest Verification Milestones (2026-12-04)
+## Latest Verification Milestones (2026-12-05)
+
+- **Differentiable SPICE accuracy, KLU-class solver & Apple Metal Ozaki-II (`RustSpice`)**: Verified **435/435** workspace tests (`0` clippy warnings), **874/951 PASS / 0 FAIL / 0 known gaps** differential accuracy (`720/720` `--teeth` sharp, `0` blunt), **400/400** random fuzz decks + **200/200** hostile mutants (`0` panics), closing all 16 historical static capability gaps (`.if`, `Q`/`J`/`Z`/`B`/`S`/`W`/`T`/`O`, MOS `LEVEL=2/3/4/6`), adding `.ac`/`.noise` (`6.33e-10` / `1.74e-7` vs `ngspice-47`) and live OpenVAF OSDI v0.3/v0.4 (`3.25e-19 A` vs `ngspice-47`), beating `ngspice-47` SPARSE/KLU on **all 69/69** timed performance cases (**1.91×–11.5×**, `0` losses) plus large 10k–13.8k MOS/SRAM arrays (**1.47×–2.49×** vs KLU via `CircuitSparseLu`), and demonstrating live Apple M6 Metal GPU ETH Ozaki-II FP64 DGEMM at **`298.6` GFLOP/s** (`4.89×` vs 1T CPU, `1.51e-15` rel. error). [RustSpice Benchmarks](modules/rustspice/benchmark_report.md) · [Ozaki-II GPU Study](modules/rustspice/ozaki_gpu_acceleration.md)
 
 - **Compiled SRAM & register-file compiler (`RustSRAM`)**: Drawn transistor-level periphery beats IHP SG13G2 prebuilt macros across every measured metric — **94/94** single-port metrics (16 sizes up to `4096×16`) and **58/58** two-port metrics (10 sizes up to `1024×32`) with **zero losses**; compiled register files cut outline area **4.3–32.5%** vs `RustSys` at `≥ 128` bits; 14 reference macros pass all 8 release gates with defect controls; Ibex RTL-to-GDS closes `114/114` steps on `sg13g2_stdcell` with two compiled `1024×32` SRAM macros. [RustSRAM Benchmarks](modules/rustsram/benchmarks.md)
 

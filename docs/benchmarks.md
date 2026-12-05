@@ -1,7 +1,8 @@
 # Benchmarks & Verification Receipts
 
-**Latest benchmark suites (2026-11-20 – 2026-12-04):**
+**Latest benchmark suites (2026-11-20 – 2026-12-05):**
 
+- **[RustSpice vs ngspice-47 (SPARSE 1.3 & KLU)](../modules/RustSpice/docs/benchmark_report.md)** — **874/951 PASS / 0 FAIL / 0 known gaps** (`720/720` `--teeth` sharp), **400/400** fuzz + **200/200** hostile mutants clean, closing all 16 capability gaps + `.ac`/`.noise` + live OpenVAF OSDI v0.3/v0.4; beats the faster of `ngspice-47` SPARSE/KLU end-to-end on **all 69/69** timed performance cases (**1.91×–11.5×**, `0` losses, `O(1)` `2.3 MiB` streaming RSS, `3.5×` less RAM on 100k diodes), all 6 `bench-ngspice` families (**1.03×–4.69×** e2e; **4.69×** vs `.sens` / **49.2×** vs `.control` FD loop), and huge 2D nonlinear MOS/SRAM arrays via `CircuitSparseLu` (`fam_mos_array_tran_20` **`2.05×`**, `fam_mos_array_tran_71` **`1.47×`**, `fam_sram6t_tran_48` **`2.49×`** & `13.4%` less RAM vs KLU), plus live Apple M6 Metal GPU [ETH Ozaki-II FP64 DGEMM](../modules/RustSpice/docs/ozaki_gpu_acceleration.md) (`298.6` GFLOP/s, `4.89×` vs 1T CPU, `1.51e-15`).
 - **[RustSRAM vs IHP SG13G2 prebuilt SRAMs & RustSys](../modules/RustSRAM/docs/benchmarks.md)** — Drawn transistor-level periphery wins **94/94** measured single-port metrics (16 sizes up to `4096×16`) and **58/58** two-port metrics (10 sizes up to `1024×32`) with **zero losses** under matched Magic+ngspice extraction; compiled register files cut outline area **4.3–32.5%** vs `RustSys` (`≥ 128` bits).
 - **[RustRCX vs Magic & KPEX](../modules/RustRCX/docs/benchmarks.md)** — **18–229×** faster standard-cell extraction (`6–67×` less RAM) and `7.61 s` flattened 30,764-MOSFET SRAM extraction with native 3D FD/BEM solvers.
 

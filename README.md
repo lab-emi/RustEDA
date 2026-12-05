@@ -92,7 +92,7 @@ Measured on identical prepared Ibex SG13G2 inputs (2026-11-13 campaign + Nov 13�
 | **[RustRCX](modules/RustRCX)** vs Magic & KPEX | **18–229× faster** (stdcells), **5.9× / >12×** (SRAM) | **6–67× less** | Native 3D FD/BEM, 2D FVM sheet R, TICER `≤ 1%` Y(jω) |
 | **[RustLayout](modules/RustLayout)** vs KLayout 0.30.13 | **3.3–12.7× faster** parse (**9.0× / 101×** 4K PNG) | **20–35% less** (1–5 GiB) | **120–400+ FPS** Retina GPU, 100% parity, 66.9 FPS XOR diff |
 | **[RustSRAM](modules/RustSRAM)** vs IHP SG13G2 prebuilt SRAMs | **−8.8% to −42.2%** 1P & **−13.0% to −40.0%** 2P slow cycle | **−2.7% to −39.3%** macro area | **94/94 1P** & **58/58 2P** measured better (0 losses); RF **−4.3% to −32.5%** area vs RustSys |
-| **[RustSpice](modules/RustSpice)** vs ngspice-45 (RC nets) | **4.1–7.0× faster** | **1.4–2.1× less** | 10/10 nominal-grid pass; 857 pass / 0 fail ngspice-47 suite; `1x L^T U^T` adjoints |
+| **[RustSpice](modules/RustSpice)** vs ngspice-47 (SPARSE/KLU) & ngspice-45 (Ibex RC) | **1.03–11.5× faster** e2e (`69/69` perf cases, `0` losses; **1.47–2.49×** on 10k–13.8k MOS/SRAM vs KLU; **4.1–7.0×** Ibex RC; **4.69×** vs `.sens` / **49.2×** FD loop) | **O(1)** `2.3 MiB` streaming RSS; **3.5× less** (100k diodes); **13.4% less** (13.8k SRAM); **1.4–2.1× less** (Ibex RC) | **874/951 PASS, 0 FAIL, 0 known gaps** (`720/720` `--teeth`), **400** fuzz + **200** mutants clean; `.ac`/`.noise` + live OpenVAF OSDI + Apple Metal Ozaki-II (`298.6` GFLOP/s FP64) |
 
 ---
 
@@ -167,7 +167,7 @@ Use `./dev build <Module> --release` to build individual engines (`RustSys`, `Ru
 
 - **Timing-driven macro synthesis & setup sizing**: `rustsys synth --timing-period` does not yet support opaque macro buses and `RustROAD` lacks post-placement setup cell upsizing — explaining why LibreLane `DELAY 4` stretches higher on ultra-tight 20 ns IHP and 65 ns GF180 clocks.
 - **2-thread RC extraction**: Native extraction beats OpenRCX narrowly at 4 threads (`0.85×`) but stays `1.52×` slower at 2 threads (`1.31×` RSS).
-- **Compact transistor models & full-SoC signoff**: RustSpice supports diodes and Level-1 MOS (not BSIM4/PSP103); IR/EM, crosstalk/SI, CPPR, full-SoC routing (PULPissimo / OpenC910), and foundry tapeout signoff remain outside current qualification.
+- **Foundry PDK SPICE qualification & full-SoC signoff**: RustSpice now closes all 16 historical static capability gaps (BJT/JFET/MESFET, `B`/`S`/`W`/`T`/`O`, `.if`, MOS `LEVEL=1/2/3/4/6`), supports `.ac`/`.noise`, beats `ngspice-47` KLU on all 69/69 timed perf cases and 10k–13.8k MOS/SRAM arrays via `CircuitSparseLu`, and loads compiled Verilog-A models via its live OpenVAF OSDI v0.3/v0.4 runtime, while built-in BSIM4/PSP103 (`LEVEL=8/14/49/54`), full transistor-level Ibex PDK qualification, IR/EM, crosstalk/SI, CPPR, full-SoC routing (PULPissimo / OpenC910), and foundry tapeout signoff remain outside current qualification.
 - **Withdrawn archive**: Historical full-SoC PULPissimo synthesis timings were withdrawn after an AXI width-cast error and remain archived with full provenance in [PULPissimo Archive](docs/benchmarks/pulpissimo.md).
 
 See [Qualification Scope](docs/verification.md) and [Provenance](docs/provenance.md).
