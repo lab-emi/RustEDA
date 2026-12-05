@@ -1,0 +1,574 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 RustEDA contributors
+
+use super::{
+    Options, native_process,
+    profiles::{Assets, Profile, Technology},
+    storage::{self, FileStamp, Identity},
+};
+use crate::{
+    checks,
+    design::{self, Design, DesignLimits, ResourceLimits, VerifyMode, read_text},
+    engine,
+    error::{Error, Result},
+};
+use serde::Serialize;
+use serde_json::{Value, json};
+use std::{
+    collections::{BTreeMap, BTreeSet, VecDeque},
+    env,
+    path::{Path, PathBuf},
+};
+
+mod steps;
+
+#[derive(Debug, Serialize)]
+pub(super) struct Tool {
+    pub path: PathBuf,
+    #[serde(flatten)]
+    pub identity: Identity,
+    #[serde(skip)]
+    pub stamp: FileStamp,
+}
+
+#[derive(Debug, Serialize)]
+pub(super) struct Invocation {
+    pub tool: &'static str,
+    pub program: PathBuf,
+    pub tool_sha256: String,
+    pub args: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stdout: Option<PathBuf>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub report_on_failure: bool,
+}
+
+impl Invocation {
+    fn capture(mut self, path: PathBuf) -> Self {
+        self.stdout = Some(path);
+        self
+    }
+
+    fn findings(mut self) -> Self {
+        self.report_on_failure = true;
+        self
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub(super) struct Step {
+    pub id: &'static str,
+    pub action: &'static str,
+    pub depends_on: Vec<&'static str>,
+    pub commands: Vec<Invocation>,
+    pub inputs: Vec<Input>,
+    pub outputs: Vec<PathBuf>,
+    pub timeout_secs: u64,
+    pub cache_key: String,
+    pub selected: bool,
+}
+
+impl Step {
+    pub fn file(&self, name: &str) -> Option<&Path> {
+        self.outputs
+            .iter()
+            .find(|p| p.file_name().is_some_and(|n| n == name))
+            .map(PathBuf::as_path)
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub(super) struct Input {
+    pub path: PathBuf,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub producer: Option<&'static str>,
+}
+
+pub(super) struct Graph {
+    pub design: Design,
+    pub limits: DesignLimits,
+    pub verify: VerifyMode,
+    pub threads: usize,
+    pub output: PathBuf,
+    pub tools: BTreeMap<&'static str, Tool>,
+    pub assets: Assets,
+    pub profile: Profile,
+    pub tech: Technology,
+    pub clock: Option<String>,
+    pub lefs: Vec<PathBuf>,
+    pub sdc_source: Option<PathBuf>,
+    pub steps: Vec<Step>,
+    pub identities: BTreeMap<PathBuf, (Identity, FileStamp)>,
+    pub config: PathBuf,
+    pub implementation: Identity,
+}
+
+impl Graph {
+    pub fn verify_inputs(&self, step: &Step) -> Result<()> {
+        for input in step.inputs.iter().filter(|input| input.producer.is_none()) {
+            let (_, stamp) = self
+                .identities
+                .get(&input.path)
+                .ok_or_else(|| Error::new("DESIGN_GRAPH", "missing static input identity"))?;
+            stamp.verify(&input.path)?;
+        }
+        Ok(())
+    }
+
+    pub fn dir(&self, step: &str) -> PathBuf {
+        self.output.join("artifacts").join(step)
+    }
+
+    pub fn path(&self, step: &str, name: &str) -> PathBuf {
+        self.dir(step).join(name)
+    }
+
+    pub fn receipt_path(&self, step: &str) -> PathBuf {
+        self.output
+            .join("steps")
+            .join(format!("{step}.receipt.json"))
+    }
+
+    fn command(&self, tool: &'static str, args: Vec<String>) -> Result<Invocation> {
+        let binary = self
+            .tools
+            .get(tool)
+            .ok_or_else(|| Error::new("DESIGN_TOOL", format!("tool {tool} was not resolved")))?;
+        if args.len() > 256
+            || args.iter().any(|a| a.contains('\0'))
+            || args.iter().map(String::len).sum::<usize>() > 1024 * 1024
+        {
+            return Err(Error::new(
+                "DESIGN_COMMAND",
+                "invalid tool argument count, size or content",
+            ));
+        }
+        Ok(Invocation {
+            tool,
+            program: binary.path.clone(),
+            tool_sha256: binary.identity.sha256.clone(),
+            args,
+            stdout: None,
+            report_on_failure: false,
+        })
+    }
+
+    fn road(&self, workspace: Option<&Path>, args: Vec<String>) -> Result<Invocation> {
+        let b = &self.limits.resources;
+        let mut prefix = args![
+            "--threads",
+            self.threads,
+            "--max-cells",
+            b.max_records.min(250_000),
+            "--max-input-mib",
+            (b.max_text_bytes >> 20).max(1),
+            "--max-rows",
+            b.max_rows,
+            "--max-expansions",
+            b.max_route_expansions,
+            "--max-nets",
+            b.max_records.min(250_000),
+            "--max-pins",
+            b.max_records.min(1_000_000),
+            "--max-aliases",
+            b.max_records.min(500_000),
+        ];
+        if let Some(workspace) = workspace {
+            prefix.extend(args!["--workspace", workspace.display()]);
+        }
+        prefix.extend(args);
+        self.command("rustroad", prefix)
+    }
+
+    fn add(
+        &mut self,
+        id: &'static str,
+        action: &'static str,
+        deps: &[&'static str],
+        external: impl IntoIterator<Item = PathBuf>,
+        names: &[&str],
+        commands: Vec<Invocation>,
+    ) -> Result<()> {
+        let mut inputs = BTreeMap::new();
+        for path in external.into_iter().chain([self.config.clone()]) {
+            let (hash, _) = self.identities.get(&path).ok_or_else(|| {
+                Error::new(
+                    "DESIGN_GRAPH",
+                    format!("missing SHA-256 for {}", path.display()),
+                )
+            })?;
+            inputs.insert(
+                path.clone(),
+                Input {
+                    path,
+                    sha256: Some(hash.sha256.clone()),
+                    producer: None,
+                },
+            );
+        }
+        let mut upstream = Vec::new();
+        for &dep in deps {
+            let producer = self
+                .steps
+                .iter()
+                .find(|step| step.id == dep)
+                .ok_or_else(|| {
+                    Error::new("DESIGN_GRAPH", format!("unknown dependency {dep} of {id}"))
+                })?;
+            upstream.push((dep, &producer.cache_key));
+            for path in &producer.outputs {
+                inputs.insert(
+                    path.clone(),
+                    Input {
+                        path: path.clone(),
+                        sha256: None,
+                        producer: Some(dep),
+                    },
+                );
+            }
+        }
+        if id == "report_manufacturability" {
+            for dep in deps {
+                let path = self.receipt_path(dep);
+                inputs.insert(
+                    path.clone(),
+                    Input {
+                        path,
+                        sha256: None,
+                        producer: Some(dep),
+                    },
+                );
+            }
+        }
+        let outputs: Vec<_> = names
+            .iter()
+            .map(|name| {
+                if id == "report_manufacturability" {
+                    self.output.join(name)
+                } else {
+                    self.path(id, name)
+                }
+            })
+            .collect();
+        let inputs: Vec<_> = inputs.into_values().collect();
+        let timeout_secs = self
+            .limits
+            .timeout_secs
+            .unwrap_or(self.limits.resources.timeout_secs);
+        let cache_key = storage::key((
+            design::DESIGN_SCHEMA,
+            &self.implementation,
+            id,
+            action,
+            &inputs,
+            &outputs,
+            &commands,
+            &upstream,
+            timeout_secs,
+            self.threads,
+            &self.limits,
+        ))?;
+        self.steps.push(Step {
+            id,
+            action,
+            depends_on: deps.to_vec(),
+            commands,
+            inputs,
+            outputs,
+            timeout_secs,
+            cache_key,
+            selected: true,
+        });
+        Ok(())
+    }
+
+    pub fn view(&self) -> Value {
+        json!({
+            "schema": design::REPORT_SCHEMA, "ok": true, "command": "rusteda flow plan",
+            "design_schema": design::DESIGN_SCHEMA, "design_name": self.design.design_name,
+            "top_module": self.design.top(), "pdk": self.design.pdk.name(), "scl": self.design.scl(),
+            "clock_port": self.clock, "threads": self.threads, "verify_mode": self.verify, "output": self.output,
+            "pdk_assets": self.assets, "tools": self.tools, "resource_limits": self.limits.resources,
+            "cache_key_kind": "recipe", "steps": self.steps, "python_subprocesses": 0
+        })
+    }
+}
+
+macro_rules! arguments {
+    ($($arg:expr),* $(,)?) => { vec![$($arg.to_string()),*] }
+}
+use arguments as args;
+
+pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
+    let path = design::regular(path)?;
+    let base = path
+        .parent()
+        .ok_or_else(|| Error::new("DESIGN_CONFIG", "design config has no parent directory"))?;
+    let design = Design::load(&path)?;
+    let limits = design.limits.clone().unwrap_or_default();
+    limits.validate()?;
+    let bounds = &limits.resources;
+    let threads = options.threads.or(design.threads).unwrap_or(2);
+    design::validate_threads(threads)?;
+    let verify = options.verify.unwrap_or(design.verify_mode);
+    let output = storage::absolute_output(
+        &options
+            .output
+            .clone()
+            .unwrap_or_else(|| base.join(format!("{}-flow", design.design_name))),
+    )?;
+    let rtl = design
+        .rtl_files
+        .iter()
+        .map(|path| design::resolve(base, path))
+        .collect::<Result<Vec<_>>>()?;
+    let rtl_sources = rtl_inputs(&rtl, bounds)?;
+    let sdc_source = design
+        .sdc
+        .as_deref()
+        .map(|p| design::resolve(base, p))
+        .transpose()?;
+    let clock = match (&design.clock_port, &sdc_source) {
+        (Some(port), _) => Some(port.clone()),
+        (None, Some(source)) => {
+            checks::clock_port_from_sdc(&read_text(source, bounds)?)?.map(str::to_owned)
+        }
+        _ => None,
+    };
+    let assets = Assets::load(
+        design::discover_pdk(
+            design.pdk,
+            design.scl(),
+            design.pdk_root.as_ref().map(|p| base.join(p)),
+        )?,
+        design.pdk,
+        design.scl(),
+    )?;
+    let tools = tools(&design, base, verify, bounds)?;
+    let implementation = Identity::file(&env::current_exe()?, bounds)?;
+    let profile = Profile::new(&design, threads, bounds);
+    let tech = Technology::load(&assets, &profile, bounds)?;
+    let mut lefs = vec![assets.cell_lef.clone()];
+    let mut gds = vec![assets.cell_gds.clone()];
+    let mut liberty: BTreeMap<&str, Vec<PathBuf>> = assets
+        .liberty
+        .iter()
+        .map(|(&key, path)| (key, vec![path.clone()]))
+        .collect();
+    for spec in &design.macros {
+        lefs.push(design::resolve(base, &spec.lef)?);
+        gds.push(design::resolve(base, &spec.gds)?);
+        for (corner, p) in [
+            ("tt", &spec.liberty),
+            ("ss", spec.liberty_ss.as_ref().unwrap_or(&spec.liberty)),
+            ("ff", spec.liberty_ff.as_ref().unwrap_or(&spec.liberty)),
+        ] {
+            liberty
+                .entry(corner)
+                .or_default()
+                .push(design::resolve(base, p)?);
+        }
+    }
+    let external: BTreeSet<_> = assets
+        .inputs()
+        .chain(rtl_sources.iter().map(PathBuf::as_path))
+        .chain(
+            lefs.iter()
+                .chain(&gds)
+                .chain(liberty.values().flatten())
+                .map(PathBuf::as_path),
+        )
+        .chain(sdc_source.as_deref())
+        .chain([path.as_path()])
+        .collect();
+    let overlaps = |path: &Path| {
+        path.starts_with(output.join("artifacts")) || path.starts_with(output.join("steps"))
+    };
+    let mut bytes = 0;
+    for tool in tools.values() {
+        if overlaps(&tool.path) {
+            return Err(Error::new(
+                "DESIGN_INPUT",
+                format!("tool overlaps managed output: {}", tool.path.display()),
+            ));
+        }
+        bytes = storage::append_bytes(bytes, tool.identity.bytes, bounds)?;
+    }
+    let mut identities = BTreeMap::new();
+    for p in external {
+        if overlaps(p) {
+            return Err(Error::new(
+                "DESIGN_INPUT",
+                format!("input overlaps managed flow output: {}", p.display()),
+            ));
+        }
+        let (identity, stamp) = FileStamp::pin(p, bounds)?;
+        bytes = storage::append_bytes(bytes, identity.bytes, bounds)?;
+        identities.insert(p.to_path_buf(), (identity, stamp));
+    }
+
+    let mut graph = Graph {
+        design,
+        limits,
+        verify,
+        threads,
+        output,
+        tools,
+        assets,
+        profile,
+        tech,
+        clock,
+        lefs,
+        sdc_source,
+        steps: Vec::new(),
+        identities,
+        config: path,
+        implementation,
+    };
+    steps::compile(&mut graph, &gds, &rtl, rtl_sources, &liberty)?;
+    select(&mut graph.steps, options)?;
+    Ok(graph)
+}
+
+fn tools(
+    design: &Design,
+    base: &Path,
+    verify: VerifyMode,
+    bounds: &ResourceLimits,
+) -> Result<BTreeMap<&'static str, Tool>> {
+    let choices = design.tools.clone().unwrap_or_default();
+    let current = env::current_exe()?;
+    let cwd = env::current_dir()?;
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = base
+        .ancestors()
+        .chain(cwd.ancestors())
+        .chain(current.ancestors())
+        .chain(manifest.ancestors())
+        .find(|path| path.join(".work/target").is_dir() && path.join("apps/Cargo.toml").is_file());
+    let mut choices = vec![
+        ("rustsys", "RustSys", choices.rustsys),
+        ("rustroad", "RustROAD", choices.rustroad),
+        ("ruststa", "RustSTA", choices.ruststa),
+        ("rustrcx", "RustRCX", choices.rustrcx),
+        ("rustlayout", "RustLayout", choices.rustlayout),
+        ("rusteda", "RustEDA", choices.rusteda),
+    ]
+    .into_iter()
+    .chain((verify == VerifyMode::Referee).then_some(("referee", "", choices.referee)));
+    choices.try_fold(BTreeMap::new(), |mut tools, (name, module, choice)| {
+        let path = if let Some(path) = choice {
+            engine::resolve_tool(&base.join(path))?
+        } else if name == "rusteda" && current.file_name().is_some_and(|n| n == "rusteda") {
+            engine::resolve_tool(&current)?
+        } else if name == "referee" {
+            engine::resolve_tool(Path::new("rusteda-referee")).map_err(|_| {
+                Error::new(
+                    "REFEREE_UNAVAILABLE",
+                    "set tools.referee or install rusteda-referee for independent verification",
+                )
+            })?
+        } else {
+            let local = root.map(|root| {
+                root.join(".work/target")
+                    .join(module)
+                    .join("release")
+                    .join(name)
+            });
+            match local.as_deref().filter(|p| p.is_file()) {
+                Some(local) => engine::resolve_tool(local)?,
+                None => engine::resolve_tool(Path::new(name))?,
+            }
+        };
+        native_process::require_native(&path)?;
+        let (identity, stamp) = FileStamp::pin(&path, bounds)?;
+        tools.insert(
+            name,
+            Tool {
+                path,
+                identity,
+                stamp,
+            },
+        );
+        Ok(tools)
+    })
+}
+
+/// Pin statically named include files as well as root synthesis inputs. Match
+/// quoted directives outside comments so an include edit invalidates synthesis.
+fn rtl_inputs(roots: &[PathBuf], limits: &ResourceLimits) -> Result<BTreeSet<PathBuf>> {
+    let mut pending: VecDeque<_> = roots.iter().cloned().collect();
+    let mut inputs = BTreeSet::new();
+    let mut bytes = 0;
+    while let Some(file) = pending.pop_front() {
+        if !inputs.insert(file.clone()) {
+            continue;
+        }
+        if inputs.len() > 1024 {
+            return Err(Error::new(
+                "DESIGN_BUDGET",
+                "RTL include file count exceeds 1024",
+            ));
+        }
+        let format = file
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or_default();
+        if matches!(format, "aag" | "aig" | "blif") {
+            continue;
+        }
+        let text = read_text(&file, limits)?;
+        bytes = storage::append_bytes(bytes, text.len() as u64, limits)?;
+        let parent = file
+            .parent()
+            .ok_or_else(|| Error::new("DESIGN_RTL_INCLUDE", "RTL include has no parent"))?;
+        for include in checks::rtl_includes(&text, limits)? {
+            if pending.len() >= 1024 {
+                return Err(Error::new(
+                    "DESIGN_BUDGET",
+                    "RTL include queue exceeds 1024",
+                ));
+            }
+            pending.push_back(design::resolve(parent, Path::new(include))?);
+        }
+    }
+    Ok(inputs)
+}
+
+fn select(steps: &mut [Step], options: &Options) -> Result<()> {
+    let index = |id: &str| {
+        let id = id.replace('-', "_");
+        steps
+            .iter()
+            .position(|step| step.id == id)
+            .ok_or_else(|| Error::new("DESIGN_STEP", format!("unknown or disabled step {id}")))
+    };
+    let from = options.from.as_deref().map(index).transpose()?.unwrap_or(0);
+    let to = options
+        .to
+        .as_deref()
+        .map(index)
+        .transpose()?
+        .unwrap_or(steps.len().saturating_sub(1));
+    let only: BTreeSet<_> = options
+        .only
+        .iter()
+        .map(|s| index(s))
+        .collect::<Result<_>>()?;
+    let skip: BTreeSet<_> = options
+        .skip
+        .iter()
+        .map(|s| index(s))
+        .collect::<Result<_>>()?;
+    for (i, step) in steps.iter_mut().enumerate() {
+        step.selected = (from..=to).contains(&i)
+            && (only.is_empty() || only.contains(&i))
+            && !skip.contains(&i);
+    }
+    if !steps.iter().any(|step| step.selected) {
+        return Err(Error::new("DESIGN_STEP", "the step selection is empty"));
+    }
+    Ok(())
+}

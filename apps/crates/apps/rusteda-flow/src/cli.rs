@@ -2,12 +2,19 @@
 // SPDX-FileCopyrightText: 2026 RustEDA contributors
 
 use crate::{
+    checks::{self, CellSource},
+    design::{REPORT_SCHEMA, ResourceLimits, VerifyMode},
+    design_flow,
     error::{Error, Result},
     exec, flow,
 };
 use clap::{Parser, Subcommand};
 use serde_json::{Value, json};
-use std::{io::Write, path::PathBuf, process::ExitCode};
+use std::{
+    io::Write,
+    path::{Path, PathBuf},
+    process::ExitCode,
+};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -63,6 +70,94 @@ struct ExecArguments {
     dry_run: bool,
 }
 
+#[derive(Debug, clap::Args)]
+struct RunArguments {
+    /// Strict rusteda.design.v1 input for the native RTL-to-GDS flow.
+    #[arg(long, conflicts_with = "base_rev")]
+    config: Option<PathBuf>,
+    /// Expected HEAD revision for the revisioned workspace flow.
+    #[arg(long, required_unless_present = "config")]
+    base_rev: Option<String>,
+    #[arg(long, requires = "base_rev")]
+    until: Option<String>,
+    #[arg(long, requires = "base_rev")]
+    retry_failed: bool,
+    /// Directory for design artifacts and reusable step receipts.
+    #[arg(long, requires = "config")]
+    output: Option<PathBuf>,
+    #[arg(long, requires = "config")]
+    from: Option<String>,
+    #[arg(long, requires = "config")]
+    to: Option<String>,
+    #[arg(long, requires = "config")]
+    skip: Vec<String>,
+    #[arg(long, requires = "config")]
+    only: Vec<String>,
+    #[arg(long, value_enum, requires = "config")]
+    verify: Option<VerifyMode>,
+    #[arg(long, requires = "config")]
+    threads: Option<usize>,
+    /// Print the design graph and resolved commands without creating the output directory.
+    #[arg(long, requires = "config")]
+    dry_run: bool,
+}
+
+#[derive(Debug, Subcommand)]
+enum NativeCheck {
+    /// Detect floating inputs, undriven nets, disconnected outputs, and multiple drivers.
+    CheckDisconnectedPins {
+        #[arg(long, visible_alias = "input")]
+        netlist: PathBuf,
+        #[arg(long, visible_alias = "cell-lef")]
+        lef: Vec<PathBuf>,
+        #[arg(long, visible_alias = "lib")]
+        liberty: Vec<PathBuf>,
+        #[arg(long, default_value_t = 0)]
+        max_disconnected_pins: usize,
+    },
+    /// Measure pin HPWL, routed centerlines, and vias.
+    ReportWirelength {
+        #[arg(long, visible_alias = "input")]
+        def: PathBuf,
+        #[arg(long, visible_alias = "cell-lef")]
+        lef: Vec<PathBuf>,
+        #[arg(long)]
+        max_wirelength_um: Option<f64>,
+    },
+    /// Count instances by master and classify their cell area.
+    ReportCellFrequency {
+        #[arg(long, required_unless_present = "netlist", conflicts_with = "netlist")]
+        def: Option<PathBuf>,
+        #[arg(long)]
+        netlist: Option<PathBuf>,
+        #[arg(long, visible_alias = "cell-lef")]
+        lef: Vec<PathBuf>,
+        #[arg(long, visible_alias = "lib")]
+        liberty: Vec<PathBuf>,
+    },
+    /// Find continuous assign statements in a structural Verilog file.
+    CheckNetlistAssigns {
+        #[arg(long, visible_alias = "input")]
+        netlist: PathBuf,
+        #[arg(long)]
+        allow_const: bool,
+    },
+    /// Verify a native IR drop or PDN connectivity report.
+    CheckPowerGrid {
+        #[arg(long, visible_alias = "input")]
+        report: PathBuf,
+    },
+    /// Aggregate design flow evidence into JSON and Markdown.
+    ReportManufacturability {
+        #[arg(long, visible_alias = "input")]
+        receipts: PathBuf,
+        #[arg(long)]
+        output: Option<PathBuf>,
+        #[arg(long, value_enum, default_value = "native")]
+        verify: VerifyMode,
+    },
+}
+
 /// `--pdk`: a PDK name of `[A-Za-z0-9_.-]{1,64}`.
 fn pdk_argument(text: &str) -> std::result::Result<String, String> {
     if exec::manifest::pdk_name(text) {
@@ -83,8 +178,19 @@ enum Action {
     },
     /// Show the bounded sequence and unsupported capabilities.
     Plan {
-        #[arg(long, default_value = "HEAD")]
-        rev: String,
+        #[arg(long, conflicts_with = "config")]
+        rev: Option<String>,
+        #[arg(long)]
+        config: Option<PathBuf>,
+        #[arg(long, requires = "config")]
+        output: Option<PathBuf>,
+    },
+    /// Compile the native RTL-to-GDS graph for a rusteda.design.v1 input.
+    DesignPlan {
+        #[arg(long)]
+        config: PathBuf,
+        #[arg(long)]
+        output: Option<PathBuf>,
     },
     /// Inspect configured executable paths and input identity, without executing tools.
     Doctor {
@@ -92,13 +198,11 @@ enum Action {
         rev: String,
     },
     /// Run pending steps with immutable checkpoints; completed steps are validated and reused.
-    Run {
-        #[arg(long)]
-        base_rev: String,
-        #[arg(long)]
-        until: Option<String>,
-        #[arg(long)]
-        retry_failed: bool,
+    Run(Box<RunArguments>),
+    /// Run one native design check.
+    Check {
+        #[command(subcommand)]
+        kind: NativeCheck,
     },
     /// Claim an external task and release the workspace lock while it executes.
     Prepare {
@@ -166,6 +270,93 @@ fn failure(error: &Error) -> Value {
     json!({"schema":"rustlane.v1","ok":false,"error":{"code":error.code,"message":error.message}})
 }
 
+fn design_reply(result: Result<Value>) -> Reply {
+    Reply::from(result.unwrap_or_else(|error| {
+        json!({"schema":REPORT_SCHEMA,"ok":false,"python_subprocesses":0,
+            "error":{"code":error.code,"message":error.message}})
+    }))
+}
+
+fn check(kind: NativeCheck) -> Result<Value> {
+    fn paths(paths: &[PathBuf]) -> Vec<&Path> {
+        paths.iter().map(PathBuf::as_path).collect()
+    }
+    let bounds = ResourceLimits::default();
+    let report = match kind {
+        NativeCheck::CheckDisconnectedPins {
+            netlist,
+            lef,
+            liberty,
+            max_disconnected_pins,
+        } => checks::disconnected_pins(
+            &netlist,
+            &paths(&lef),
+            &paths(&liberty),
+            max_disconnected_pins,
+            &bounds,
+        ),
+        NativeCheck::ReportWirelength {
+            def,
+            lef,
+            max_wirelength_um,
+        } => checks::wirelength(&def, &paths(&lef), max_wirelength_um, &bounds),
+        NativeCheck::ReportCellFrequency {
+            def,
+            netlist,
+            lef,
+            liberty,
+        } => {
+            let source = def
+                .as_deref()
+                .map(CellSource::Def)
+                .or_else(|| netlist.as_deref().map(CellSource::Netlist))
+                .ok_or_else(|| Error::new("CHECK_INPUT", "pass --def or --netlist"))?;
+            checks::cell_frequency(source, &paths(&lef), &paths(&liberty), &bounds)
+        }
+        NativeCheck::CheckNetlistAssigns {
+            netlist,
+            allow_const,
+        } => checks::netlist_assigns(&netlist, allow_const, &bounds),
+        NativeCheck::CheckPowerGrid { report } => checks::power_grid(&report, &bounds),
+        NativeCheck::ReportManufacturability {
+            receipts,
+            output,
+            verify,
+        } => design_flow::report_manufacturability(&receipts, output.as_deref(), verify),
+    }?;
+    Ok(serde_json::to_value(report)?)
+}
+
+fn run_design(arguments: RunArguments, workspace: Option<PathBuf>) -> Reply {
+    let result = (|| {
+        let config = arguments
+            .config
+            .ok_or_else(|| Error::new("DESIGN_CONFIG", "pass --config <file>"))?;
+        let output = arguments.output.or(workspace);
+        if output.is_none() && !arguments.dry_run {
+            return Err(Error::new(
+                "OUTPUT_REQUIRED",
+                "pass --output <dir> or -w <dir>",
+            ));
+        }
+        let options = design_flow::Options {
+            output,
+            from: arguments.from,
+            to: arguments.to,
+            skip: arguments.skip,
+            only: arguments.only,
+            verify: arguments.verify,
+            threads: arguments.threads,
+        };
+        if arguments.dry_run {
+            design_flow::plan(&config, &options)
+        } else {
+            design_flow::run(&config, &options)
+        }
+    })();
+    design_reply(result)
+}
+
 /// `exec`: 0 completed, 1 a started run failed, 2 refused before any step ran,
 /// 4 the output directory is not empty, 130 cancelled by a signal.
 fn exec(options: &exec::Options, dry_run: bool) -> Reply {
@@ -201,6 +392,24 @@ fn execute(cli: Cli) -> Result<Reply> {
             .ok_or_else(|| Error::new("OUTPUT_REQUIRED", "pass --output <dir>"))
     };
     let (root, command) = match cli.command {
+        Action::Plan {
+            config: Some(config),
+            output,
+            ..
+        }
+        | Action::DesignPlan { config, output } => {
+            return Ok(design_reply(design_flow::plan(
+                &config,
+                &design_flow::Options {
+                    output: output.or(cli.workspace),
+                    ..Default::default()
+                },
+            )));
+        }
+        Action::Run(arguments) if arguments.config.is_some() => {
+            return Ok(run_design(*arguments, cli.workspace));
+        }
+        Action::Check { kind } => return Ok(design_reply(check(kind))),
         Action::Exec(arguments) => {
             let ExecArguments {
                 manifest,
@@ -249,13 +458,17 @@ fn execute(cli: Cli) -> Result<Reply> {
     };
     match command {
         Action::Init { config, base_rev } => flow::init(&root, &config, &base_rev),
-        Action::Plan { rev } => flow::plan(&root, &rev),
+        Action::Plan { rev, .. } => flow::plan(&root, rev.as_deref().unwrap_or("HEAD")),
         Action::Doctor { rev } => flow::doctor(&root, &rev),
-        Action::Run {
-            base_rev,
-            until,
-            retry_failed,
-        } => flow::run(&root, &base_rev, until.as_deref(), retry_failed),
+        Action::Run(arguments) => flow::run(
+            &root,
+            arguments
+                .base_rev
+                .as_deref()
+                .ok_or_else(|| Error::new("BASE_REV_REQUIRED", "pass --base-rev <rev>"))?,
+            arguments.until.as_deref(),
+            arguments.retry_failed,
+        ),
         Action::Prepare {
             base_rev,
             retry_failed,
@@ -263,7 +476,10 @@ fn execute(cli: Cli) -> Result<Reply> {
         Action::Worker { rev } => crate::worker::request(&root, &rev),
         Action::Finish { base_rev, receipt } => crate::worker::finish(&root, &base_rev, &receipt),
         Action::Report { rev } | Action::Status { rev } => flow::report(&root, &rev),
-        Action::Exec(_) | Action::ExecStatus { .. } => Err(Error::new(
+        Action::DesignPlan { .. }
+        | Action::Check { .. }
+        | Action::Exec(_)
+        | Action::ExecStatus { .. } => Err(Error::new(
             "INTERNAL",
             "executor commands are handled above",
         )),

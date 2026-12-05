@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 RustEDA contributors
 
+pub mod checks;
 pub mod cli;
 pub mod config;
+pub mod design;
+pub mod design_flow;
 pub mod engine;
 pub mod error;
 pub mod exec;

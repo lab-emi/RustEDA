@@ -1,0 +1,724 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 RustEDA contributors
+
+use crate::{
+    checks::{self, BufferCell, CellPin, lef},
+    design::{Design, Pdk, ResourceLimits, read_text, regular},
+    error::{Error, Result},
+};
+use serde::Serialize;
+use serde_json::{Value, json};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+};
+
+#[derive(Debug, Serialize)]
+pub(super) struct Assets {
+    pub root: PathBuf,
+    pub tech_lef: PathBuf,
+    pub cell_lef: PathBuf,
+    pub liberty: BTreeMap<&'static str, PathBuf>,
+    pub cell_gds: PathBuf,
+    pub gds_map: PathBuf,
+    pub rc_rules: PathBuf,
+    pub magic: PathBuf,
+    pub magic_extract: Option<PathBuf>,
+}
+
+impl Assets {
+    pub fn load(root: PathBuf, pdk: Pdk, scl: &str) -> Result<Self> {
+        let pdk_file = |name: &str| {
+            regular(&root.join(name)).map_err(|error| Error::new("PDK_ASSET", error.message))
+        };
+        let reference = format!("libs.ref/{scl}");
+        let (tech, map, rc, nominal, slow, fast) = match pdk {
+            Pdk::Ihp => (
+                format!("{reference}/lef/sg13g2_tech.lef"),
+                "sg13g2",
+                "openrcx/ihp-sg13g2.nom.magic.rules",
+                "_typ_1p50V_25C",
+                "_slow_1p35V_125C",
+                "_fast_1p65V_m40C",
+            ),
+            Pdk::Sky130 => (
+                format!("{reference}/techlef/{scl}__nom.tlef"),
+                "sky130A",
+                "rules.openrcx.sky130A.nom.calibre",
+                "__tt_025C_1v80",
+                "__ss_100C_1v60",
+                "__ff_n40C_1v95",
+            ),
+            Pdk::Gf180 => (
+                format!("{reference}/techlef/{scl}__nom.tlef"),
+                "gf180mcu",
+                "rules.openrcx.gf180mcuD.nom",
+                "__tt_025C_5v00",
+                "__ss_125C_4v50",
+                "__ff_n40C_5v50",
+            ),
+        };
+        let liberty = [("tt", nominal), ("ss", slow), ("ff", fast)]
+            .into_iter()
+            .map(|(corner, file)| {
+                let path = root.join(format!("{reference}/lib/{scl}{file}.lib"));
+                let path = if path.is_file() {
+                    regular(&path)?
+                } else {
+                    corner_file(&root.join(format!("{reference}/lib")), pdk, corner)?
+                };
+                Ok((corner, path))
+            })
+            .collect::<Result<_>>()?;
+        Ok(Self {
+            tech_lef: pdk_file(&tech)?,
+            cell_lef: pdk_file(&format!("{reference}/lef/{scl}.lef"))?,
+            liberty,
+            cell_gds: pdk_file(&format!("{reference}/gds/{scl}.gds"))?,
+            gds_map: pdk_file(&format!("libs.tech/klayout/tech/{map}.map"))?,
+            rc_rules: pdk_file(&format!("libs.tech/librelane/{rc}"))?,
+            magic: pdk_file(&format!("libs.tech/magic/{}.tech", pdk.name()))?,
+            magic_extract: {
+                let split = format!("libs.tech/magic/{}-extract.tech", pdk.name());
+                if pdk == Pdk::Ihp || root.join(&split).is_file() {
+                    Some(pdk_file(&split)?)
+                } else {
+                    None
+                }
+            },
+            root,
+        })
+    }
+
+    pub fn inputs(&self) -> impl Iterator<Item = &Path> {
+        [
+            &self.tech_lef,
+            &self.cell_lef,
+            &self.cell_gds,
+            &self.gds_map,
+            &self.rc_rules,
+            &self.magic,
+        ]
+        .into_iter()
+        .chain(self.liberty.values())
+        .chain(&self.magic_extract)
+        .map(PathBuf::as_path)
+    }
+}
+
+fn corner_file(directory: &Path, pdk: Pdk, corner: &str) -> Result<PathBuf> {
+    let pattern = match (pdk, corner) {
+        (Pdk::Ihp, "tt") => "_typ_",
+        (Pdk::Ihp, "ss") => "_slow_",
+        (Pdk::Ihp, _) => "_fast_",
+        (_, "tt") => "__tt_",
+        (_, "ss") => "__ss_",
+        _ => "__ff_",
+    };
+    let entries = std::fs::read_dir(directory)
+        .map_err(|e| Error::new("PDK_ASSET", format!("{}: {e}", directory.display())))?;
+    let mut candidates = Vec::new();
+    for (i, entry) in entries.enumerate() {
+        if i >= 4096 {
+            return Err(Error::new(
+                "PDK_ASSET",
+                "Liberty candidate count exceeds discovery limit",
+            ));
+        }
+        let entry = entry?;
+        if let Some(name) = entry.file_name().to_str()
+            && name.ends_with(".lib")
+            && name.contains(pattern)
+            && !name.contains("ccs")
+        {
+            candidates.push(entry.path());
+        }
+    }
+    candidates.sort();
+    candidates
+        .first()
+        .ok_or_else(|| {
+            Error::new(
+                "PDK_ASSET",
+                format!("no {corner} Liberty file in {}", directory.display()),
+            )
+        })
+        .and_then(|path| regular(path))
+}
+
+pub(super) struct Technology {
+    pub dbu: u32,
+    pub grid: f64,
+    pub site: String,
+    pub size: [f64; 2],
+    pub gds_layers: Vec<String>,
+}
+
+impl Technology {
+    pub fn load(assets: &Assets, profile: &Profile, limits: &ResourceLimits) -> Result<Self> {
+        let tech = lef::parse(&read_text(&assets.tech_lef, limits)?, limits)?;
+        let cells = lef::parse(&read_text(&assets.cell_lef, limits)?, limits)?;
+        let site = cells
+            .masters
+            .get(&profile.buffer.cell)
+            .and_then(|cell| cell.site.clone())
+            .ok_or_else(|| {
+                Error::new(
+                    "PDK_CELL_ROLE",
+                    format!("{} has no placement site", profile.buffer.cell),
+                )
+            })?;
+        let size = tech
+            .sites
+            .get(&site)
+            .or_else(|| cells.sites.get(&site))
+            .copied()
+            .ok_or_else(|| {
+                Error::new(
+                    "PDK_CELL_ROLE",
+                    format!("LEF has no site definition for {site}"),
+                )
+            })?;
+        for (name, pin) in [
+            (&profile.high.cell, &profile.high.pin),
+            (&profile.low.cell, &profile.low.pin),
+            (&profile.buffer.cell, &profile.buffer.input),
+            (&profile.buffer.cell, &profile.buffer.output),
+        ] {
+            if !cells
+                .masters
+                .get(name)
+                .is_some_and(|cell| cell.pins.iter().any(|entry| &entry.name == pin))
+            {
+                return Err(Error::new(
+                    "PDK_CELL_ROLE",
+                    format!("LEF is missing {name}/{pin}"),
+                ));
+            }
+        }
+        let dbu = tech
+            .dbu
+            .or(cells.dbu)
+            .ok_or_else(|| Error::new("PDK_ASSET", "technology LEF lacks DBU units"))?;
+        let grid = tech
+            .grid
+            .or(cells.grid)
+            .filter(|v| *v > 0.0)
+            .unwrap_or(1.0 / f64::from(dbu));
+        let mut gds_layers = tech.routing_layers;
+        gds_layers.extend(
+            tech.cut_layers
+                .into_iter()
+                .filter(|n| profile.cuts.contains(&n.as_str())),
+        );
+        Ok(Self {
+            dbu,
+            grid,
+            site,
+            size,
+            gds_layers,
+        })
+    }
+}
+
+pub(super) struct Profile {
+    pub buffer: BufferCell,
+    pub high: CellPin,
+    pub low: CellPin,
+    pub ir_tech: &'static str,
+    pub voltage: f64,
+    pub cuts: &'static [&'static str],
+    pub physical: Value,
+    pub routing: Value,
+    pub io_pitch_um: f64,
+}
+
+impl Profile {
+    pub fn new(design: &Design, threads: usize, bounds: &ResourceLimits) -> Self {
+        match design.pdk {
+            Pdk::Ihp => Self::ihp(design, threads, bounds),
+            Pdk::Sky130 => Self::sky130(design, threads, bounds),
+            Pdk::Gf180 => Self::gf180(design, threads, bounds),
+        }
+    }
+
+    fn ihp(design: &Design, threads: usize, bounds: &ResourceLimits) -> Self {
+        let buffer = buffer("sg13g2_buf_1", "A", "X");
+        let high = pin("sg13g2_tiehi", "L_HI");
+        let low = pin("sg13g2_tielo", "L_LO");
+        let cuts = &["Via1", "Via2", "Via3", "Via4", "TopVia1", "TopVia2"];
+        let physical = json!({
+            "power_pin": "VDD", "ground_pin": "VSS", "body_power_pins": ["VDD!"], "body_ground_pins": ["VSS!"],
+            "rail_layer": "Metal1", "strap_layer": "Metal2", "via": "Via1_XX", "io_layer": "Metal3",
+            "io_width": 300, "io_spacing": 840, "strap_width": 500, "strap_spacing": 600,
+            "supply_left_inset": 840,
+            "filler_cells": ["sg13g2_fill_8", "sg13g2_fill_4", "sg13g2_fill_2", "sg13g2_fill_1"],
+            "macro_supply": {"collection_layer": "Metal5", "pin_layer": "Metal4",
+                "pin_via": "Via4_XX", "via_stack": ["Via2_XX", "Via3_XX", "Via4_XX"], "wire_width": 1000}
+        });
+        let mut routing = routing(
+            &[
+                ("Metal1", 180),
+                ("Metal2", 210),
+                ("Metal3", 210),
+                ("Metal4", 210),
+                ("Metal5", 210),
+                ("TopMetal1", 1640),
+                ("TopMetal2", 2000),
+            ],
+            &[
+                ("Via1_XX", 220),
+                ("Via2_XX", 220),
+                ("Via3_XX", 220),
+                ("Via4_XX", 220),
+                ("TopVia1EWNS", 420),
+                ("TopVia2EWNS", 1060),
+            ],
+            "Metal2",
+            "Metal2",
+            420,
+            13440,
+            2520,
+            bounds,
+        );
+        routing["track_router"]["tracks"] =
+            json!([{"layer":"Metal2","offset":0}, {"layer":"Metal4","offset":0}]);
+        Self {
+            physical: physical_roles(
+                physical,
+                design,
+                threads,
+                bounds,
+                &buffer,
+                &high,
+                &low,
+                "sg13g2_buf_4",
+                "CLK",
+            ),
+            routing,
+            buffer,
+            high,
+            low,
+            voltage: 1.5,
+            cuts,
+            io_pitch_um: 1.14,
+            ir_tech: include_str!(
+                "../../../../../../modules/RustROAD/fixtures/pdk/ihp-ir-tech.json"
+            ),
+        }
+    }
+
+    fn sky130(design: &Design, threads: usize, bounds: &ResourceLimits) -> Self {
+        let scl = design.scl();
+        let master = |role: &str| format!("{scl}__{role}");
+        let buffer = buffer(master("buf_1"), "A", "X");
+        let high = pin(master("conb_1"), "HI");
+        let low = pin(master("conb_1"), "LO");
+        let cuts = &["mcon", "via", "via2", "via3", "via4"];
+        let physical = json!({
+            "power_pin":"VPWR", "ground_pin":"VGND", "body_power_pins":["VPB","vccd1"], "body_ground_pins":["VNB","vssd1"],
+            "rail_layer":"met1", "strap_layer":"met4", "via":"M1M2_PR",
+            "rail_via_stack":["M1M2_PR","M2M3_PR","M3M4_PR"], "io_layer":"met3",
+            "io_width":400, "io_spacing":800, "strap_width":1600, "strap_spacing":1000,
+            "supply_left_inset":680, "cell_spacing_sites":1,
+            "filler_cells":[master("fill_8"),master("fill_4"),master("fill_2"),master("fill_1")],
+            "tap":{"cell":master("tapvpwrvgnd_1"),"max_gap":11500,"well_layer":"nwell","substrate_layer":"pwell",
+                "pattern":{"kind":"staggered","phase":5520,"unpaired":"both"}},
+            "constant_cells":[{"cell":master("conb_1"),"high":["HI"],"low":["LO"]}],
+            "macro_supply":{"collection_layer":"met5","pin_layer":"met4","pin_via":"M4M5_PR",
+                "via_stack":["M4M5_PR"],"wire_width":1600,"wire_spacing":1600,"nearest_spine":true}
+        });
+        let mut physical = physical_roles(
+            physical,
+            design,
+            threads,
+            bounds,
+            &buffer,
+            &high,
+            &low,
+            &master("clkbuf_1"),
+            "CLK",
+        );
+        // A conb pin at the top or bottom of a cell may be inaccessible after
+        // tie fanout cloning. The qualified rail-fed inverter keeps the route local.
+        physical["tie_high"] =
+            json!({"cell":master("inv_1"),"pin":"Y","rail_input":{"pin":"A","supply":"ground"}});
+        physical["tie_low"] =
+            json!({"cell":master("inv_1"),"pin":"Y","rail_input":{"pin":"A","supply":"power"}});
+        let routing = routing(
+            &[
+                ("li1", 170),
+                ("met1", 140),
+                ("met2", 140),
+                ("met3", 300),
+                ("met4", 300),
+                ("met5", 1600),
+            ],
+            &[
+                ("L1M1_PR", 190),
+                ("M1M2_PR", 170),
+                ("M2M3_PR", 200),
+                ("M3M4_PR", 200),
+                ("M4M5_PR", 800),
+            ],
+            "met2",
+            "met1",
+            680,
+            10880,
+            1360,
+            bounds,
+        );
+        Self {
+            physical,
+            routing,
+            buffer,
+            high,
+            low,
+            voltage: 1.8,
+            cuts,
+            io_pitch_um: 1.20,
+            ir_tech: include_str!(
+                "../../../../../../modules/RustROAD/fixtures/pdk/sky130-ir-tech.json"
+            ),
+        }
+    }
+
+    fn gf180(design: &Design, threads: usize, bounds: &ResourceLimits) -> Self {
+        let scl = design.scl();
+        let master = |role: &str| format!("{scl}__{role}");
+        let buffer = buffer(master("buf_1"), "I", "Z");
+        let high = pin(master("tieh"), "Z");
+        let low = pin(master("tiel"), "ZN");
+        let cuts = &["Via1", "Via2", "Via3", "Via4"];
+        let physical = json!({
+            "power_pin":"VDD", "ground_pin":"VSS", "body_power_pins":["VNW"], "body_ground_pins":["VPW"],
+            "rail_layer":"Metal1", "strap_layer":"Metal5", "via":"Via1_HV",
+            "rail_via_stack":["Via1_HV","Via2_VH","Via3_HV","Via4_VV"], "io_layer":"Metal3",
+            "io_width":1680, "io_spacing":1680, "strap_width":3200, "strap_spacing":3400,
+            "supply_left_inset":5600,
+            "filler_cells":[master("fill_64"),master("fill_32"),master("fill_16"),master("fill_8"),
+                master("fill_4"),master("fill_2"),master("fill_1")],
+            "tap":{"cell":master("filltie"),"max_gap":56000,"well_layer":"Nwell","substrate_layer":"Pwell"},
+            "macro_supply":{"collection_layer":"Metal4","pin_layer":"Metal3","pin_via":"Via3_HH",
+                "via_stack":["Via4_HV"],"wire_width":2000}
+        });
+        let mut routing = routing(
+            &[
+                ("Metal1", 460),
+                ("Metal2", 560),
+                ("Metal3", 560),
+                ("Metal4", 560),
+                ("Metal5", 920),
+            ],
+            &[
+                ("Via1_HV", 520),
+                ("Via2_HV", 520),
+                ("Via3_HV", 520),
+                ("Via4_HV", 520),
+            ],
+            "Metal2",
+            "Metal2",
+            1120,
+            31360,
+            6720,
+            bounds,
+        );
+        routing["track_router"]["tracks"] =
+            json!([{"layer":"Metal2","offset":560},{"layer":"Metal4","offset":560}]);
+        Self {
+            physical: physical_roles(
+                physical,
+                design,
+                threads,
+                bounds,
+                &buffer,
+                &high,
+                &low,
+                &master("clkbuf_1"),
+                "CLK",
+            ),
+            routing,
+            buffer,
+            high,
+            low,
+            voltage: 5.0,
+            cuts,
+            io_pitch_um: 1.68,
+            ir_tech: include_str!(
+                "../../../../../../modules/RustROAD/fixtures/pdk/gf180-ir-tech.json"
+            ),
+        }
+    }
+}
+
+fn pin(cell: impl Into<String>, pin: &str) -> CellPin {
+    CellPin {
+        cell: cell.into(),
+        pin: pin.into(),
+    }
+}
+
+fn buffer(cell: impl Into<String>, input: &str, output: &str) -> BufferCell {
+    BufferCell {
+        cell: cell.into(),
+        input: input.into(),
+        output: output.into(),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn physical_roles(
+    mut physical: Value,
+    design: &Design,
+    threads: usize,
+    bounds: &ResourceLimits,
+    buffer: &BufferCell,
+    high: &CellPin,
+    low: &CellPin,
+    clock_buffer: &str,
+    clock_pin: &str,
+) -> Value {
+    physical["power_net"] = json!("VDD");
+    physical["ground_net"] = json!("VSS");
+    physical["tie_high"] = json!({"cell":high.cell,"pin":high.pin});
+    physical["tie_low"] = json!({"cell":low.cell,"pin":low.pin});
+    physical["port_buffer"] =
+        json!({"cell":buffer.cell,"input_pin":buffer.input,"output_pin":buffer.output});
+    physical["alternating_rows"] = json!(true);
+    physical["max_tie_fanout"] = json!(1);
+    physical["max_added_cells"] = json!(bounds.max_records.min(250_000));
+    physical["io_min_area"] = json!(true);
+    physical["placer"] = json!({"retarget_isolated":true,"local_detail":true,"electrostatic":{
+        "target_density_milli": 500, "max_iterations": 100, "max_evaluations": 256,
+        "max_backtracks": 4, "workers":threads.min(16), "spacing_aware_density":true
+    }});
+    physical["clock"] = json!({
+        "port":"clk","cell":clock_buffer,"input_pin":buffer.input,"output_pin":buffer.output,
+        "sink_pin":clock_pin,"max_fanout":8,"max_buffers": bounds.max_records.min(4096),
+        "max_work": 1_000_000, "clustering":"hilbert","seed_from_placement":true
+    });
+    if design.macros.is_empty()
+        && let Some(obj) = physical.as_object_mut()
+    {
+        obj.remove("macro_supply");
+    }
+    physical
+}
+
+#[allow(clippy::too_many_arguments)]
+fn routing(
+    layers: &[(&str, i64)],
+    vias: &[(&str, i64)],
+    access: &str,
+    minimum: &str,
+    grid: i64,
+    gcell: i64,
+    via_cost: u64,
+    bounds: &ResourceLimits,
+) -> Value {
+    let layers: Vec<_> = layers
+        .iter()
+        .map(|&(name, spacing)| json!({"name":name,"spacing":spacing}))
+        .collect();
+    let vias: Vec<_> = vias
+        .iter()
+        .map(|&(name, spacing)| json!({"name":name,"cut_spacing":spacing}))
+        .collect();
+    json!({
+        "grid_step":grid,"access_layer":access,"layers":layers,"vias":vias,
+        "lef_rules":true,"max_skew_ns":1.0,
+        "limits": {
+            "max_axis":1048576,"max_grid_nodes":128000000,"max_obstacles":8000000,"max_bin_entries":48000000,
+            "max_segments":8000000,"max_expansions": bounds.max_route_expansions,
+            "max_search_expansions": bounds.max_route_expansions.min(2_000_000),
+            "max_comparisons": 1000000000, "max_heap":2000000
+        },
+        "track_router":{
+            "gcell":gcell,"via_cost":via_cost,"memory_mib":bounds.memory_mib,"min_routing_layer":minimum,
+            "heuristic_weight":2,"own_pin_index":"layer_ranges","instance_index":"template_layers",
+            "area_stacks":true, "qor": {"prim_order":true,"drop_portals":true,"net_aware_access":true,"def_tracks":true,
+                "path_aware_access":true,"notch_bridge":true,"strict_wide_cycles":true,"dedupe_vias":true}
+        }
+    })
+}
+
+/// Keep original PDK geometry and macro bodies, with one LEF library header.
+pub(super) fn combine_lef(paths: &[PathBuf], limits: &ResourceLimits) -> Result<String> {
+    let mut output = String::new();
+    for (i, path) in paths.iter().enumerate() {
+        let text = read_text(path, limits)?;
+        let text = if i == 0 {
+            text.as_str()
+        } else {
+            let first_macro = text
+                .lines()
+                .find(|line| line.trim_start().starts_with("MACRO "))
+                .ok_or_else(|| {
+                    Error::new(
+                        "MACRO_LEF",
+                        format!("no MACRO declaration in {}", path.display()),
+                    )
+                })?;
+            let start = text
+                .find(first_macro)
+                .ok_or_else(|| Error::new("MACRO_LEF", "could not locate macro declaration"))?;
+            &text[start..]
+        };
+        for line in text.lines() {
+            if !line.trim().eq_ignore_ascii_case("END LIBRARY") {
+                if (output.len() + line.len() + 1) as u64 > limits.max_text_bytes {
+                    return Err(Error::new(
+                        "DESIGN_BUDGET",
+                        "combined LEF exceeds text budget",
+                    ));
+                }
+                output.push_str(line);
+                output.push('\n');
+            }
+        }
+    }
+    output.push_str("END LIBRARY\n");
+    lef::parse(&output, limits)?;
+    Ok(output)
+}
+
+pub(super) fn floorplan(
+    design: &Design,
+    mapped: Option<&str>,
+    tech: &Technology,
+    profile: &Profile,
+    cells: &lef::Lef,
+    limits: &ResourceLimits,
+) -> Result<Value> {
+    let (area, pins, instances) = mapped
+        .map(|text| checks::netlist_footprint(text, &cells.masters, limits))
+        .transpose()?
+        .unwrap_or_default();
+    let um_to_dbu = |v: f64| (v * f64::from(tech.dbu)).round() as i64;
+    let [sw, sh] = tech.size;
+    let dbu_sw = um_to_dbu(sw);
+    let dbu_sh = um_to_dbu(sh);
+    let grid = um_to_dbu(tech.grid).max(1);
+    if dbu_sw < 1 || dbu_sh < 1 || dbu_sw % grid != 0 || dbu_sh % grid != 0 {
+        return Err(Error::new(
+            "FLOORPLAN_SITE",
+            "placement site is not on the manufacturing grid",
+        ));
+    }
+    let snap_down = |value: i64, step: i64| value.div_euclid(step) * step;
+    let snap_up = |value: i64, step: i64| snap_down(value + step - 1, step);
+    let mut placed = BTreeMap::new();
+    let mut pin_buses = BTreeMap::new();
+    let mut min_right = 0.0_f64;
+    let mut min_top = 0.0_f64;
+    for m in &design.macros {
+        let [w, h] = cells
+            .masters
+            .get(&m.master)
+            .and_then(|c| c.size)
+            .ok_or_else(|| Error::new("MACRO_LEF", format!("LEF lacks {}", m.master)))?;
+        if !m.pin_buses.is_empty() {
+            pin_buses.insert(m.master.clone(), m.pin_buses.clone());
+        }
+        for (instance, placement) in &m.placements {
+            if mapped.is_some() && instances.get(instance) != Some(&m.master) {
+                return Err(Error::new(
+                    "MACRO_PLACEMENT",
+                    format!("mapped instance {instance} is not a {}", m.master),
+                ));
+            }
+            let [x, y] = placement.origin_um;
+            min_right = min_right.max(x + w);
+            min_top = min_top.max(y + h);
+            placed.insert(
+                instance.clone(),
+                json!({
+                    "x":um_to_dbu(x),"y":um_to_dbu(y),"orientation":placement.orientation
+                }),
+            );
+        }
+        if let Some(name) = instances.iter().find_map(|(name, master)| {
+            (master == &m.master && !m.placements.contains_key(name)).then_some(name)
+        }) {
+            return Err(Error::new(
+                "MACRO_PLACEMENT",
+                format!("macro instance {name} has no placement"),
+            ));
+        }
+    }
+    // Reserve room for tap/tie cells and clock buffers, and room along the
+    // perimeter for the number of I/O bits. Core rows are exact site multiples.
+    let margin = match design.pdk {
+        Pdk::Ihp => 8.0,
+        Pdk::Sky130 => 8.0,
+        Pdk::Gf180 => 14.0,
+    };
+    let margin_dbu = snap_up(um_to_dbu(margin), grid);
+    let edge = (area * 1.25 / design.utilization())
+        .sqrt()
+        .max(pins as f64 * profile.io_pitch_um / 2.8)
+        .max(sh * 5.0)
+        .max(sw * 24.0);
+    if !edge.is_finite() || edge > 1_000_000.0 {
+        return Err(Error::new(
+            "FLOORPLAN_BUDGET",
+            "automatic core edge exceeds 1,000,000 µm",
+        ));
+    }
+    let explicit_die = design.die_area.map(|area| area.map(um_to_dbu));
+    let core = if let Some(area) = design.core_area {
+        area.map(um_to_dbu)
+    } else if let Some([lx, ly, ux, uy]) = explicit_die {
+        [
+            lx + margin_dbu,
+            ly + margin_dbu,
+            ux - margin_dbu,
+            uy - margin_dbu,
+        ]
+    } else {
+        [
+            margin_dbu,
+            margin_dbu,
+            um_to_dbu((edge + margin).max(min_right + margin)),
+            um_to_dbu((edge + margin).max(min_top + margin)),
+        ]
+    };
+    let [lx, ly, ux, uy] = core;
+    let core = [
+        snap_up(lx, grid),
+        snap_up(ly, grid),
+        snap_up(lx, grid) + snap_down(ux - snap_up(lx, grid), dbu_sw),
+        snap_up(ly, grid) + snap_down(uy - snap_up(ly, grid), dbu_sh),
+    ];
+    let die = explicit_die.unwrap_or([
+        core[0] - margin_dbu,
+        core[1] - margin_dbu,
+        core[2] + margin_dbu,
+        core[3] + margin_dbu,
+    ]);
+    let [lx, ly, ux, uy] = core;
+    let rows = (uy - ly) / dbu_sh;
+    if rows < 1
+        || rows as usize > limits.max_rows
+        || ux <= lx
+        || die[0] > lx
+        || die[1] > ly
+        || die[2] < ux
+        || die[3] < uy
+        || die.iter().any(|v| v % grid != 0)
+    {
+        return Err(Error::new(
+            "FLOORPLAN_BOUNDS",
+            "die and core bounds must fit the manufacturing grid and contain legal rows",
+        ));
+    }
+    let rows: Vec<_> = (0..rows)
+        .map(|row| json!({"x_start":lx,"x_end":ux,"y":ly + row * dbu_sh}))
+        .collect();
+    let rect = |[lx, ly, ux, uy]: [i64; 4]| json!({"lx":lx,"ly":ly,"ux":ux,"uy":uy});
+    Ok(json!({
+        "name":design.top(), "units_per_micron":tech.dbu, "die_area":rect(die), "core_area":rect(core),
+        "site":{"name":tech.site,"width":dbu_sw,"height":dbu_sh},
+        "rows":rows,"pin_buses":pin_buses,"macro_placements":placed
+    }))
+}

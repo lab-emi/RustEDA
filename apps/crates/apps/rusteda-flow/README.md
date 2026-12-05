@@ -8,6 +8,69 @@ See the [root flow guide](../../../../docs/flows.md), the
 The existing `rustlane.*` schema strings are retained solely for disk/receipt
 compatibility. This crate does not publish a separate product or binary.
 
+## Declarative RTL-to-GDS flow
+
+`rusteda flow plan --config design.json` resolves the native tools and PDK
+assets and prints the graph. Use the same output path for the plan and the
+run to compare the resolved command lines.
+
+```json
+{
+  "schema": "rusteda.design.v1",
+  "design_name": "datapath",
+  "rtl_files": ["rtl/datapath.sv"],
+  "pdk": "sky130A",
+  "clock_port": "clk",
+  "clock_period_ns": 20,
+  "macros": []
+}
+```
+
+```sh
+rusteda flow plan --config design.json --output build/datapath
+rusteda flow run --config design.json --output build/datapath
+rusteda flow run --config design.json -w build/datapath --from cts --to route
+rusteda flow check report-wirelength --def build/datapath/artifacts/route/routed.def
+```
+
+Paths in the design file are relative to that file. PDK aliases are `ihp`,
+`sky130`, and `gf180`. An explicit `pdk_root` takes precedence over
+`PDK_ROOT` and `$HOME/pdks`. Tool paths come from `tools`, the repository's
+release builds, or `PATH`. `top_module` defaults to `design_name`, and the
+flow generates SDC when `sdc` is omitted. `reset_port` and `reset_ports`
+identify RTL inputs. The RTL determines reset polarity and behavior.
+
+Automatic sizing uses 24% target utilization on SKY130A and 35% on IHP SG13G2
+and GF180MCU D before placement reserves space for taps, ties, clocks, and I/O.
+Set `core_utilization` as a fraction or a percentage, or give `die_area` and
+`core_area` in microns. Each macro entry supplies `master`, `lef`, `gds`,
+and `liberty`. Optional `liberty_ss` and `liberty_ff` override its timing
+views. `placements` maps each mapped macro instance name to an `origin_um`
+pair and optional `orientation` (`N` or `FS`), and `pin_buses` maps
+macro port names to Verilog ranges. Set `resize` or `layout_render` to
+`true` to enable those stages. `limits.resources` holds file, parser,
+time, and routing budgets. `limits` also accepts wirelength, pin
+connectivity, core utilization, and IR drop thresholds.
+
+A plan prints recipe keys for stages whose inputs are still being built.
+A run binds each receipt to the SHA-256 identities of its actual inputs,
+outputs, and tool binaries. Repeat `--skip` or `--only` to select stages.
+Steps outside the selection can supply previously verified artifacts.
+The output contains `flow-receipt.json`, individual receipts in `steps`,
+and the native reports and layout in `artifacts`.
+
+The manufacturability JSON and Markdown include the verification scope.
+Native DRC evidence covers the rules checked by RustROAD's route validator.
+Core utilization and antenna model coverage are reported separately.
+An incomplete native model produces a partial verdict with a diagnostic.
+A failed or missing check produces a failed manufacturability verdict.
+
+Referee mode also invokes the native executable specified by `tools.referee`
+or found on `PATH` as `rusteda-referee`. It receives the PDK, root, top,
+GDS, netlist, and SDC as explicit command arguments and returns a
+`rusteda.referee.v1` object with a `checks` map. Each entry supplies
+`passed` and `violations`. The report must include `drc` and `antenna`.
+
 ## Optional layout steps
 
 Pin an executable as `tools.rustlayout` in the native manifest. Use
