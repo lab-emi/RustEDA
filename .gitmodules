@@ -22,3 +22,6 @@
 [submodule "modules/RustSRAM"]
 	path = modules/RustSRAM
 	url = https://github.com/lab-emi/RustSRAM.git
+[submodule "modules/RustLVS"]
+	path = modules/RustLVS
+	url = https://github.com/lab-emi/RustLVS.git
