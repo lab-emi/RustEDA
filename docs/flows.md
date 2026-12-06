@@ -27,20 +27,39 @@ RustEDA compiles raw **SystemVerilog-2017** to verified **GDSII** through a sing
 ./dev build RustEDA RustSys RustSTA RustROAD RustRCX RustDRC RustLVS RustLayout \
   --release --no-default-features --memory-mib 4096 --timeout 600
 
-# 2. Inspect the compiled DAG, input hashes, and step graph without running tools
-./rusteda flow plan --config design.json --output .work/my-run --verify native
+# 2. Inspect the config schema & pipeline stages, or generate a starter design.json
+./rusteda flow schema
+./rusteda flow steps
+./rusteda flow init-config --name my_core --pdk ihp-sg13g2 --pdk-root "$PDK_ROOT" \
+  --rtl rtl/my_core.sv --clock clk --period-ns 10 --lint --lec --layout-render --out design.json
 
-# 3. Execute end-to-end with zero Python subprocesses (supports --from, --to, --only, --skip)
-./rusteda flow run --config design.json --output .work/my-run --verify native --threads 4
+# 3. Inspect the compiled DAG, input hashes, and step graph without running tools
+./rusteda flow plan --config design.json --output .work/my-run --verify native --format text
 
-# 4. Run the identical layout against external foundry referees (KLayout, Magic, Netgen, OpenSTA, ABC)
-./rusteda flow run --config design.json --output .work/my-run --verify referee --threads 4
+# 4. Execute end-to-end with zero Python subprocesses (--device auto & --threads 0 default)
+./rusteda flow run --config design.json --output .work/my-run --verify native --device auto --format text
+
+# 5. Query read-only flow status & stage receipts (exits 0 even when inspecting a failed run)
+./rusteda flow status --output .work/my-run --format text
+
+# 6. Run the identical layout against external foundry referees (KLayout, Magic, Netgen, OpenSTA, ABC)
+./rusteda flow run --config design.json --output .work/my-run --verify referee --format text
 ```
 
-Optional declarative features in `design.json`:
-- `"infer_sram": true`: Automatically infers behavioral SV-2017 memories into drawn `RustSRAM` hard macros (`24.6×–81.1×` fewer stdcells, `127.7×` lower VCD power on IHP SG13G2).
+### Unified `--device` & `--threads` Propagation
+
+All 11 RustEDA binaries share the same global accelerator policy (`--device <auto|cpu|gpu|metal|cuda>`, default **`auto`**, honoring `$RUSTEDA_DEVICE`) and worker-thread budget (`--threads <N>`, default `0` = all logical CPUs):
+
+- Under **`--device auto`** (default), each engine stage applies `rusteda-compute`'s 6-dimensional `HardwareProfile × WorkloadProfile` cost model — keeping small/latency-bound stages on multi-core CPU while automatically engaging Apple Silicon Metal or NVIDIA CUDA on large GPU-favorable stages (`ir-drop` PCG, `3d-fd`/`3d-bem`, batched SPICE, multi-frame rendering, large flat LVS), and **always falling back safely to pure-Rust CPU** whenever neither Metal nor CUDA is compiled or available.
+- Passing an explicit **`--device cpu`** (or `gpu`/`metal`/`cuda`) on `rusteda flow run` propagates that override cleanly to every downstream engine step without duplicate flag injection.
+
+### Optional Declarative Features in `design.json`
+
+- `"infer_sram": true` (or `init-config --infer-sram`): Automatically infers behavioral SV-2017 memories into drawn `RustSRAM` hard macros (`24.6×–81.1×` fewer stdcells, `127.7×` lower VCD power on IHP SG13G2).
 - `"macro_place": {"enabled": true, ...}`: Runs deterministic dataflow SA macro placement (`rustroad macro-place`) before PDK import and placement.
 - `"pdn": {"spec": "pdn.json", "validate_ir": true}`: Generates and validates single- or multi-VDD PDNs (`rustroad.pdn.v1`) directly against multi-corner `ruststa power` reports.
+- `"layout_render": true` (or `init-config --layout-render`): Renders a headless GDSII preview PNG via `RustLayout` (auto-selecting the fast Rayon CPU rasterizer for single-frame CLI rendering).
+- Relative `--rtl` and `--pdk-root` paths passed to `rusteda flow init-config --out <dir>/design.json` are automatically rebased relative to `--out`'s parent directory, and `sta` summaries distinguish setup/hold timing closure from DRV-only findings (`max_transition`, `max_capacitance`, `max_fanout`).
 
 ## Workspace CLI & Native Step-Graph Executor (`rusteda flow exec`)
 

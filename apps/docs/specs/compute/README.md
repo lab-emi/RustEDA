@@ -8,31 +8,38 @@ engines behind task traits, so that no engine depends on a GPU binding. Its spec
 - [timing.md](timing.md): the timing propagation task (COMPUTE-REQ-0010 to COMPUTE-REQ-0029);
 - [decisions.md](decisions.md): the decision record of the crate.
 
-The backends are:
+The backends and policies are:
 
 - `cpu`: pure Rust, always available, the authoritative implementation of every task;
+- `metal`: kernels written in Metal Shading Language (MSL) on Apple Silicon GPUs via zero-dependency macOS Objective-C FFI (Cargo feature `metal`);
 - `cuda`: kernels written in CUDA C on NVIDIA GPUs (Cargo feature `cuda`, COMPUTE-REQ-0002);
-- `gpu`: the first GPU runtime of the build whose preparation succeeds (COMPUTE-REQ-0001).
+- `gpu`: the first GPU runtime of the build whose preparation succeeds (COMPUTE-REQ-0001);
+- `auto` (CLI default, also via `$RUSTEDA_DEVICE`): selects between `cpu`, `metal`, and `cuda` using the `HardwareProfile` × `WorkloadProfile` analytical cost model (roofline, occupancy, cold-start/PCIe transfer, 75% VRAM guardrail, and `1.15×` hysteresis), and always falls back safely to `cpu` when no GPU runtime is compiled, present, or healthy.
 
 A task is a trait with one implementation per backend (`TimingPropagationBackend` for the timing
 task). Engines whose GPU work is not yet a task implement `GpuTask`, with one implementation per
 GPU runtime; this crate decides which compiled runtime executes it. The crate tests the device of
-each runtime once per process, turns set-up failures and panics into errors, and provides the CUDA
-device layer: device arrays, kernel compilation and launches. The `unsafe` code of this glue lives
-in the modules `cuda` and `timing::cuda` only, each block with a `// SAFETY:` comment.
+each runtime once per process, turns set-up failures and panics into errors, and provides the Metal
+and CUDA device layers: device/UMA buffers, kernel compilation, shared linear-algebra/EDA kernels,
+and launches. The `unsafe` code of this glue lives in the GPU backend modules (`cuda`, `metal`,
+`timing::{cuda,metal}`, `cut::{cuda,metal}`, `linalg::metal`) only, each block with a `// SAFETY:`
+comment.
 
-**COMPUTE-REQ-0001** Runtime selection and failures. The build feature `cuda` includes the CUDA
-runtime (COMPUTE-REQ-0002), the one GPU runtime so far. A task runs on the runtime its engine
-requests or, when none is requested, on the first runtime of the build whose preparation succeeds;
-it is not retried on another runtime. A requested runtime that the build lacks, and a build without
-any GPU runtime, are failures. Before first use in a process, a runtime must pass its preparation:
+**COMPUTE-REQ-0001** Runtime selection and failures. The build features `metal` (macOS Apple Silicon
+Objective-C FFI) and `cuda` (COMPUTE-REQ-0002) include GPU runtimes. Under explicit `--device gpu`,
+`metal`, or `cuda`, a task runs on the requested runtime or the first compiled runtime whose
+preparation succeeds; an uncompiled or unavailable explicitly requested runtime fails cleanly with
+`ComputeError::NotCompiled` / `ComputeError::Unavailable`. Under `--device auto` (the suite-wide CLI
+default), `select_device_with_profile` evaluates `HardwareProfile` × `WorkloadProfile` and always
+falls back to `BackendKind::Cpu` whenever neither Metal nor CUDA is available, prepared, or
+cost-effective. Before first use in a process, a runtime must pass its preparation:
 a device self-test (a small kernel whose results are compared exactly with the expected values) on
 the runtime's default device. The result is kept for the rest of the process. A runtime that fails
-its preparation, a missing CUDA driver or NVRTC library, a kernel that does not compile, an error
-of the CUDA driver (allocation, copy, launch or execution), a task without an implementation for
-the runtime, or a panic inside the runtime is a failure of the task, which the engine reports as an
-error, never as wrong values: every GPU task waits for its launches and collects their errors
-before it reads results.
+its preparation, a missing CUDA driver or NVRTC library, a missing Metal device or command queue, a
+kernel that does not compile, a driver error (allocation, copy, launch or execution), a task without
+an implementation for the runtime, or a panic inside the runtime is never turned into wrong values:
+every GPU task waits for its launches and collects their errors before it reads results (reporting an
+error for explicit GPU requests, or falling back to CPU under `auto`).
 
 **COMPUTE-REQ-0002** CUDA runtime. `cuda` runs kernels written in CUDA C, compiled at run time by
 NVRTC for the architecture of the device (`sm_<major><minor>`; from compute capability 9.0 on the
@@ -66,7 +73,8 @@ item keeps its signature and behaviour, and the layer adds:
 A compilation that fails at any step releases its NVRTC program.
 
 **COMPUTE-REQ-0005** Shared kinds and errors. Every task names its backends with `BackendKind`
-(`Cpu`, `Cuda`, `Gpu`; `cpu`, `cuda`, `gpu`), its arithmetic with `Precision` (`F64`, `F32`;
+(`Cpu`, `Cuda`, `Metal`, `Gpu`; `cpu`, `cuda`, `metal`, `gpu`), CLI device policy with `DeviceChoice`
+(`Auto` default, `Cpu`, `Gpu`, `Metal`, `Cuda`), its arithmetic with `Precision` (`F64`, `F32`;
 `f64`, `f32`) and its failures with `ComputeError` (`NotCompiled`, `Unavailable`, `TooLarge`,
 `Compile`, `Device`, `Invalid`, `Cancelled`), whose envelope codes and diagnostics are those of
 COMPUTE-REQ-0025: an uncompiled or unusable backend is `BACKEND_UNAVAILABLE` with diagnostic A0501.
@@ -87,10 +95,11 @@ match index, with an inverter from the opposite phase considered when it improve
 arrays shared by the CPU and GPU backends so that both backends read identical integer inputs.
 
 **COMPUTE-REQ-0104** Cross-backend bit-exactness. For the same `CutPassProblem` and pass sequence,
-every backend (`Cpu` for any thread count and `Cuda`) returns word-identical cuts and choices.
+every backend (`Cpu` for any thread count, `Metal`, and `Cuda`) returns word-identical cuts and choices.
 
 **COMPUTE-REQ-0105** CPU backend. The CPU backend evaluates each level in parallel across nodes with
-`rayon`, using the same integer costs and tie-breaking rules as the CUDA kernel.
+`rayon`, using the same integer costs and tie-breaking rules as the Metal and CUDA kernels.
 
-**COMPUTE-REQ-0106** CUDA backend. The CUDA backend keeps the cut table and choices resident on the
-device across passes of a session and launches one thread block per node of a level.
+**COMPUTE-REQ-0106** GPU backends (`Metal` and `Cuda`). The GPU backends keep the cut table and
+choices resident across passes of a session (UMA shared buffers on Apple Metal; device buffers on
+CUDA) and evaluate every node of a level in parallel.

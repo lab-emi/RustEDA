@@ -35,11 +35,11 @@
 | **[RustSRAM](https://github.com/lab-emi/RustSRAM)** | 3-PDK drawn-periphery SRAM (`1P`/`2P`/`1R1W`) & multi-port regfile compiler | OpenRAM / fixed prebuilt IP | **`94/94`** 1P & **`58/58`** 2P wins (`0` losses), `0` legacy calls, `8192×32` | [`modules/RustSRAM`](modules/RustSRAM) |
 | **[RustSTA](https://github.com/lab-emi/RustSTA)** | Multi-corner STA, Exact CPPR, generated clocks, PVT×RC, SI/crosstalk, CCS & VCD/SAIF power | OpenSTA | **`2.0×`** faster (`5.2×` in-flow), **`≤ 0.27 ps`** parity, `13–30%` less RAM | [`modules/RustSTA`](modules/RustSTA) |
 | **[RustRCX](https://github.com/lab-emi/RustRCX)** | 2.5D track-sweepline DEF & hier. GDS extraction, native 3D FD/BEM, 2D FVM & TICER | OpenRCX / Magic / KPEX / FasterCap | **`18–229×`** stdcells, **`41.2 ms`** 53k DEF, **`0.388 s`** 30.8k-FET SRAM | [`modules/RustRCX`](modules/RustRCX) |
-| **[RustSpice](https://github.com/lab-emi/RustSpice)** | Differentiable SPICE, live 3-PDK OpenVAF OSDI, KLU-class LU, discrete adjoints & Metal FP64 | ngspice (SPARSE 1.3 & KLU) | **`1.47–11.5×`** (`69/69`, `0` losses), `22/22` OSDI (`≤ 0.089%`), `874/874` PASS | [`modules/RustSpice`](modules/RustSpice) |
+| **[RustSpice](https://github.com/lab-emi/RustSpice)** | Differentiable SPICE, live 3-PDK OpenVAF OSDI, KLU-class LU, discrete adjoints & Metal FP64 | ngspice (SPARSE 1.3 & KLU) | **`1.47–11.5×`** (`69/69`, `0` losses), `22/22` OSDI (`≤ 0.089%`), **`672 GFLOP/s`** Metal FP64 | [`modules/RustSpice`](modules/RustSpice) |
 | **[RustDRC](https://github.com/lab-emi/RustDRC)** | Hierarchical + Hilbert halo-tiled GDSII/OASIS DRC, process-order antenna, density & latch-up | KLayout DRC / Magic DRC | **`108/108`** mutants caught, **`0` FN** vs KLayout/Magic, `109–229×` antenna | [`modules/RustDRC`](modules/RustDRC) |
 | **[RustLVS](https://github.com/lab-emi/RustLVS)** | Hierarchical device-level LVS (GDS/CDL vs powered Verilog) & ERC | Netgen / KLayout LVS | **`4.38×`** faster vs Netgen (`12.7k` FET SRAM), `30/30` parity, `60/60` mut. | [`modules/RustLVS`](modules/RustLVS) |
-| **[RustLayout](https://github.com/lab-emi/RustLayout)** | Pure-Rust `wgpu` GDSII/OASIS viewer, `.rlay` cache, exact-DBU XOR & IR/DRC/LVS overlays | KLayout Viewer / XOR | **`120–400+ FPS`** Retina GPU, `0.048 ms` reopen, `20/20` XOR mutants | [`modules/RustLayout`](modules/RustLayout) |
-| **[RustEDA-Common](https://github.com/lab-emi/RustEDA-Common)** | Pinned 5-crate foundation: generational arenas, tri-PDK parsers, mmap `.rbin` & SoA/CSR compute | Shared C++/Tcl/OpenDB glue | Zero `Rc<RefCell>`, zero daemons, deterministic `f64`, `rusteda.v1` JSON | [`modules/RustEDA-Common`](modules/RustEDA-Common) |
+| **[RustLayout](https://github.com/lab-emi/RustLayout)** | Pure-Rust `wgpu` + Rayon CPU GDSII/OASIS viewer, `.rlay` cache, exact-DBU XOR & overlays | KLayout Viewer / XOR | **`120–400+ FPS`** GPU, `69 ms` CPU render, `0.048 ms` reopen, `20/20` XOR | [`modules/RustLayout`](modules/RustLayout) |
+| **[RustEDA-Common](https://github.com/lab-emi/RustEDA-Common)** | Pinned 5-crate foundation: arenas, tri-PDK parsers, mmap `.rbin`, Metal/CUDA compute & `--device auto` | Shared C++/Tcl/OpenDB glue | Zero `Rc<RefCell>`, zero daemons, 6D `--device auto` (safe CPU fallback), `rusteda.v1` JSON | [`modules/RustEDA-Common`](modules/RustEDA-Common) |
 
 ---
 
@@ -143,9 +143,15 @@ Published matched Ibex layouts (**RustEDA left**, **LibreLane right**; embedded 
 
 ## Built for Silicon Engineers & AI Agents
 
-1. **Zero-Python, zero-daemon closed loops**: Run an entire chip flow from a single declarative `design.json` (`rusteda.design.v1`) with content-addressed step caching (`--from`, `--to`, `--only`, `--skip`), `--verify native` (pure Rust) or `--verify referee` (external foundry tools).
-2. **Optimistic concurrency & safe handles**: Every mutating command acquires `workspace.lock`, requires `--base-rev <rev>` (failing cleanly with `REVISION_CONFLICT` on stale state), emits bounded `rusteda.v1` JSON with shell-safe handles (`rev3`, `path1`, `sel1`), and shares live mmap `.rbin` views with `RustEDA Studio`.
-3. **Honest, hash-bound receipts**: Every stage records input/output SHA-256 hashes, process RSS, analysis scope (`corner`, `wire_model`, `unconstrained_endpoints`), and explicit `unverified` verdicts whenever a check is omitted, a tool is absent on the host, or a formal/routing budget cap is reached.
+1. **Zero-Python, zero-daemon closed loops with self-documenting schemas**: Generate validated starter configs in one command (`rusteda flow init-config`, `rusteda flow schema`, `rusteda flow steps`, `rustroad schema`, `rustsram schema` / `init-spec`), run end-to-end with content-addressed step caching (`--from`, `--to`, `--only`, `--skip`), and inspect results via `rusteda flow status` (read-only exit code `0`, separating setup/hold timing from DRV-only findings). Blind AI-agent RTL-to-GDS benchmarks dropped turns by **51.6%** (`31 → 15` turns) with **10/10** engines passing standalone.
+2. **Unified CLI & Task-/Hardware-Aware `--device auto` (Guaranteed CPU Fallback)**: All **11** binaries share global `--device <auto|cpu|gpu|metal|cuda>` (default **`auto`**, honoring `$RUSTEDA_DEVICE`), `--threads 0` (all logical CPUs), `--format <text|json>`, `-q`/`--quiet`, `-v`/`--verbose`, and case-insensitive PDK aliases. Backed by `rusteda-compute`'s 6-dimensional `HardwareProfile × WorkloadProfile` scheduler (roofline, occupancy, UMA vs PCIe transfer, cold-start amortization, 75% VRAM cap, `1.15×` hysteresis), `--device auto` automatically keeps small/latency-bound steps on multi-core CPU, engages **Apple Silicon Metal** or **NVIDIA CUDA** on GPU-favorable workloads, and **always falls back safely to pure-Rust CPU** whenever neither Metal nor CUDA is compiled, present, or healthy.
+3. **Suite-Wide Apple Metal GPU Acceleration** (measured on Apple M6, 12C CPU + 12C Metal GPU, 32 GiB UMA):
+   - **`RustSpice`**: Fused multi-modulus Barrett **Ozaki-II FP64 DGEMM** reaches **`672.0 GFLOP/s`** (`204.5 ms` @ $n=4096$, **1.81×** vs 12T CPU / **10.67×** vs 1T CPU, `1.51e-15` rel. err) and **Metal DF64 Batched DC Newton** hits **`1.56M corners/s`** (`84.1 ms` for 131k corners, **2.64×** vs 12T / **4.99×** vs CPU API, `0` fallbacks).
+   - **`RustROAD`**: Mixed-precision **Metal CSR-PCG IR-drop** solves 250k-node PDNs in **`92.7 ms`** (**4.02×** vs 2T / **3.30×** vs 12T CPU, `1.11e-16 V` diff vs CPU `f64`, automatic `f64` fallback on ill-conditioned grids).
+   - **`RustRCX`**: Metal multi-RHS **3D-FD PCG** (**2.0×** vs 12T / **8.5×** vs 1T on 112k-grid 16-net solve) and **3D-BEM** batched matvec (**1.42×** vs 12T on 2,016 panels, `< 1e-5` parity).
+   - **`RustLayout`**: New **Rayon CPU rasterizer** accelerates cold single-frame `render` by **3.2×** (`69.2 ms` vs `231.8 ms` cold GPU, `98.87%` IoU), while Metal GPU hits **173–400+ FPS** (`4.68×` render / `11.1×` toggle vs 12T CPU) and `XorDiffCache` cuts XOR P50 **1.92×** / max tail **3.77×**.
+   - **`RustSTA` / `RustLVS` / `RustSys` / `RustDRC`**: Metal DF64/F32 timing propagation (`10.2 ms` kernel on 722k nodes, **5.65×** vs 1T), Metal 1-WL LVS refinement (`>2×` WL1 stage on 36k MOSFETs), bit-exact Metal priority-cut mapping (`1.64×` vs 1T), and exact-`u64` sliding-window DRC density.
+4. **Optimistic concurrency & honest, hash-bound receipts**: Every mutating command acquires `workspace.lock`, requires `--base-rev <rev>` (`REVISION_CONFLICT` on stale state), emits bounded `rusteda.v1` JSON with shell-safe handles (`rev3`, `path1`, `sel1`), shares live mmap `.rbin` views with `RustEDA Studio`, and records SHA-256 hashes, analysis scope, and explicit `unverified` verdicts whenever a check is omitted or a budget cap is reached.
 
 [Flow Guide](docs/flows.md) · [RustEDA vs OpenROAD / LibreLane](docs/comparisons.md) · [FAQ](docs/faq.md) · [Executor Source](apps/crates/apps/rusteda-flow/src/exec/mod.rs)
 
@@ -169,13 +175,16 @@ cd RustEDA
   --release --no-default-features --memory-mib 4096 --timeout 600
 ./rusteda --help
 
-# 4. (Optional) Record and verify local tool SHA-256 identities (auto-discovers local builds & PATH tools)
-./rusteda tools configure
-./rusteda tools verify
+# 4. Generate a validated starter config (or inspect schema & pipeline stages)
+./rusteda flow schema
+./rusteda flow steps
+./rusteda flow init-config --name my_core --pdk ihp-sg13g2 --pdk-root "$PDK_ROOT" \
+  --rtl rtl/my_core.sv --lint --lec --layout-render --out design.json
 
-# 5. Plan and execute a pure-Rust zero-Python RTL-to-GDS flow
-./rusteda flow plan --config path/to/design.json --output .work/my-run --verify native
-./rusteda flow run  --config path/to/design.json --output .work/my-run --verify native --threads 4
+# 5. Plan, execute (--device auto & --threads 0 default), and inspect a zero-Python flow
+./rusteda flow plan --config design.json --output .work/my-run --verify native --format text
+./rusteda flow run  --config design.json --output .work/my-run --verify native --device auto --format text
+./rusteda flow status --output .work/my-run --format text
 ```
 
 Build any standalone module directly inside bounded memory/timeout caps:

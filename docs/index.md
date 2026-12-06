@@ -115,43 +115,43 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
 
 - ![RustSpice](modules/rustspice/assets/rustspice-logo.svg){ width="44" } **RustSpice**
 
-    1.47–11.5× faster vs ngspice-47 (`69/69`, `0` losses), `22/22` live 3-PDK OpenVAF OSDI fixtures (`≤ 0.089%`, `1.7–6.1×`), `874/874` PASS, adjoints &amp; Metal FP64.
+    1.47–11.5× faster vs ngspice-47 (`69/69`, `0` losses), `22/22` live 3-PDK OpenVAF OSDI (`≤ 0.089%`, `1.7–6.1×`), `874/874` PASS, adjoints, **672 GFLOP/s** Metal Ozaki-II FP64 & **1.56M corners/s** Metal DF64 batch DC.
 
     [Explore RustSpice →](modules/rustspice/index.md)
 
 - ![RustDRC](modules/rustdrc/assets/rustdrc-logo.svg){ width="44" } **RustDRC**
 
-    Hierarchical + Hilbert halo-tiled 3-PDK DRC, `109–229×` process-order antenna, density &amp; latch-up (`108/108` mutants, `0` FN vs KLayout/Magic, `.lyrdb` export).
+    Hierarchical + Hilbert halo-tiled 3-PDK DRC, `109–229×` process-order antenna, exact-`u64` CPU/Metal density & latch-up (`108/108` mutants, `0` FN vs KLayout/Magic, `.lyrdb` export).
 
     [Explore RustDRC →](modules/rustdrc/index.md)
 
 - ![RustLVS](modules/rustlvs/assets/rustlvs-logo.svg){ width="44" } **RustLVS**
 
-    4.38× faster hierarchical device-level LVS &amp; ERC vs Netgen 1.5.330 (`30/30` parity, `60/60` mutants, in-process `RustRCX` GDS LVS, DBU overlays).
+    4.38× faster hierarchical device-level LVS & ERC vs Netgen 1.5.330 (`30/30` parity, `60/60` mutants, in-process `RustRCX` GDS LVS, Metal 1-WL large-graph refinement, DBU overlays).
 
     [Explore RustLVS →](modules/rustlvs/index.md)
 
 - ![RustLayout](modules/rustlayout/assets/rustlayout-logo.svg){ width="44" } **RustLayout**
 
-    Pure-Rust `wgpu` GDSII/OASIS viewer (`120–400+ FPS` Retina GPU), `0.048 ms` `.rlay` cache, `55 ms` 4K render, `20/20` exact-DBU XOR &amp; DRC/LVS/IR overlays.
+    Pure-Rust `wgpu` + Rayon CPU GDSII/OASIS viewer (`120–400+ FPS` GPU, `69 ms` cold CPU render), `0.048 ms` `.rlay` cache, `20/20` exact-DBU XOR & DRC/LVS/IR overlays.
 
     [Explore RustLayout →](modules/rustlayout/index.md)
 
 - ![RustEDA](assets/rusteda-logo.svg){ width="44" } **RustEDA Flow**
 
-    Zero-Python declarative `rusteda.design.v1` step-graph executor, `--base-rev` locking, JSONL event streaming, caching &amp; `manufacturability.json`.
+    Zero-Python declarative `rusteda.design.v1` executor (`flow schema`, `steps`, `init-config`, `status`), unified `--device auto` propagation, `--base-rev` locking & `manufacturability.json`.
 
     [Run a flow →](flows.md)
 
 - ![RustEDA Studio](workbench/assets/rusteda-studio-logo.svg){ width="44" } **RustEDA Studio**
 
-    Zero-daemon hierarchy, timing cone &amp; RTL cross-probing synced live over mmap `.rbin` snapshots with CLI/agent selection handles.
+    Zero-daemon hierarchy, timing cone & RTL cross-probing synced live over mmap `.rbin` snapshots with CLI/agent selection handles.
 
     [Open Studio →](workbench/index.md)
 
 - ![RustEDA Common](modules/rusteda-common/assets/rusteda-common-logo.svg){ width="44" } **RustEDA Common**
 
-    Pinned five-crate foundation: generational arenas, strict tri-PDK format parsers, daemonless mmap workspaces &amp; deterministic SoA/CSR compute.
+    Pinned five-crate foundation: arenas, strict tri-PDK parsers, daemonless mmap workspaces, zero-dependency Metal/CUDA kernels & 6D `--device auto` scheduler with guaranteed CPU fallback.
 
     [Explore Foundation →](modules/rusteda-common/index.md)
 

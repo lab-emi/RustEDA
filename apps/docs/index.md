@@ -13,7 +13,7 @@ Interactive chip-design workbench built directly on the shared RustEDA disk work
 
 - **Zero-daemon live sync**: Reads memory-mapped `.rbin` workspace snapshots (`rev1`, `rev2`, …) without locking out concurrent CLI commands or flow runs.
 - **Revision-bound selections (`sel1`, `path1`)**: Engineers and AI agents coordinate over identical shell-safe selection handles persisted in the disk workspace.
-- **Headless + GUI modes**: Build full interactive UI via `./dev build RustEDA` or headless inspection (`--print`) via `--no-default-features`.
+- **Headless + GUI modes & unified CLI**: Build full interactive UI via `./dev build RustEDA` or headless inspection (`--print`) via `--no-default-features`; accepts unified global `--device <auto|cpu|gpu|metal|cuda>` (default `auto`), `--threads 0`, and `--format <text|json>`.
 
 ## Open a Workspace
 

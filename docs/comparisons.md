@@ -20,7 +20,7 @@ Every comparison below is backed by SHA-256-locked benchmark receipts in this re
 | **SystemVerilog-2017 input** | Native (`RustSys`, **`0` `sv2v`**) | Requires external `sv2v` / Yosys slang | Requires external `sv2v` / slang |
 | **Automatic SRAM inference** | Built-in (`--infer-sram` → `RustSRAM`, `16/16` live PASS) | Manual external macro instantiation | Manual external macro instantiation |
 | **In-flow signoff verification** | Native `RustDRC`, `RustLVS`, `RustSim`, `RustSys LEC`, `RustSTA`, `RustROAD ir-drop` + optional `--verify referee` | Spawns KLayout, Magic, Netgen, Verilator, 6× OpenSTA | Spawns KLayout / Calibre / external scripts |
-| **AI-agent & concurrency contract** | Daemonless `workspace.lock`, `--base-rev` (`REVISION_CONFLICT`), `rusteda.v1` JSON, mmap `.rbin` | File-tree step directories, no optimistic concurrency lock | File-tree Makefile targets |
+| **AI-agent & concurrency contract** | Self-documenting `flow/road/sram schema` & `init-config`, unified `--device auto` (safe CPU fallback) & `--threads 0`, daemonless `workspace.lock`, `--base-rev` (`REVISION_CONFLICT`), `rusteda.v1` JSON, mmap `.rbin` | File-tree step directories, no optimistic concurrency lock | File-tree Makefile targets |
 | **Foundry tapeout signoff decks** | Native `0` FN vs referees; use `--verify referee` for official foundry signoff | Invokes foundry KLayout/Magic/Netgen directly | Invokes foundry KLayout/Magic/Calibre |
 
 ## 2. Module-by-Module Comparison (Standalone Drop-In Adoption)
