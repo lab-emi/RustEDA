@@ -1,11 +1,12 @@
 # Engine development
 
-Updated **2026-12-05**. RustEDA’s eight engine and foundation repositories keep independent Git histories pinned by the superproject; flow, CLI, and Studio live in `apps/`.
+Updated **2026-12-06**. RustEDA’s eight engine and foundation repositories keep independent Git histories pinned by the superproject; flow, CLI, and Studio live in `apps/`.
 
-## Latest milestones (2026-11-15 – 2026-12-05)
+## Latest milestones (2026-11-15 – 2026-12-06)
 
 | Engine | Key Recent Advances | Evidence |
 | --- | --- | --- |
+| **Pure-Rust Flow (Phase 10)** | Zero-Python, zero-`sv2v` `rusteda-flow` with declarative `macro_place` (`rustroad macro-place`) and `pdn` (`rustroad pdn` / `rustroad.pdn.v1`) steps (`68/68` tests); 15 primary + 6 larger 3-PDK SV-2017 runs (`≤ 601.3 MiB` RSS), raw SV-2017 `--infer-sram` `15/15 PASS`, and **0 false negatives** across 9 live external referees (`klayout`, `magic`, `netgen`, `OpenSTA ≤ 0.2978 ps`, `yosys+abc 30/30`, `verilator`, `iverilog`, `ngspice-47`). | [Phase 10 Campaign](benchmarks/phase10-pure-rust-campaign.md) · [JSON Receipt](benchmarks/phase10-pure-rust-campaign.json) |
 | **RustSys** | `--aligned-selects` dynamic part-select decoding; reset-reachable FSM state-correspondence discovery with proved valid-code invariants (`verify_state_map`). | [Multi-design](benchmarks/multi-design.md) · [RustSys](../modules/RustSys/docs/index.md) |
 | **RustSTA** | Modular source layout; worst peak RSS 12.6–29.5% below OpenSTA at 4/2 threads with `≤ 0.270 ps` parity; per-endpoint setup-gated hold ECOs. | [Tight-clock Fmax](benchmarks/tight-clock-fmax.md) · [RustSTA](../modules/RustSTA/docs/index.md) |
 | **RustROAD** | Opt-in `pin_density_sites_milli` electrostatic spreading, `scouts.first_pass_expansions` cap, multi-cut antenna fix, clean single-binary SKY130A Ibex (`3.55×`, `631 MiB` RSS, `0/0` DRC, `0` DRV), and 8/8 multi-design physical closure. | [Three-PDK Ibex](benchmarks/ibex-three-pdk.md#clean-single-binary-sky130a-comparison-2026-11-20) · [RustROAD](../modules/RustROAD/docs/index.md) |

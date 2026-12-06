@@ -747,9 +747,11 @@ pub(super) fn floorplan(
                 }),
             );
         }
-        if let Some(name) = instances.iter().find_map(|(name, master)| {
-            (master == &m.master && !m.placements.contains_key(name)).then_some(name)
-        }) {
+        if !design.macro_place_enabled()
+            && let Some(name) = instances.iter().find_map(|(name, master)| {
+                (master == &m.master && !m.placements.contains_key(name)).then_some(name)
+            })
+        {
             return Err(Error::new(
                 "MACRO_PLACEMENT",
                 format!("macro instance {name} has no placement"),

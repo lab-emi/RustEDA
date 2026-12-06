@@ -165,6 +165,7 @@ def build(stage, site):
         {'Evidence': [
             {'Engine progress': 'engine-status.md'},
             {'Benchmarks': 'benchmarks.md'},
+            {'Phase 10 pure-Rust campaign': 'benchmarks/phase10-pure-rust-campaign.md'},
             {'Ibex across three open PDKs': 'benchmarks/ibex-three-pdk.md'},
             {'Tight-clock Fmax (three PDKs)': 'benchmarks/tight-clock-fmax.md'},
             {'Multi-design generalization': 'benchmarks/multi-design.md'},

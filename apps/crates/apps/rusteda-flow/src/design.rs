@@ -169,6 +169,74 @@ impl SimulationSpec {
     }
 }
 
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct MacroPlaceSpec {
+    pub enabled: bool,
+    pub halo_um: Option<f64>,
+    pub channel_um: Option<f64>,
+    pub peripheral_weight: Option<f64>,
+    pub seed: Option<u64>,
+    pub max_clusters: Option<usize>,
+}
+
+impl MacroPlaceSpec {
+    fn validate(&self) -> Result<()> {
+        if self
+            .halo_um
+            .is_some_and(|v| !v.is_finite() || !(0.0..=10_000.0).contains(&v))
+            || self
+                .channel_um
+                .is_some_and(|v| !v.is_finite() || !(0.0..=10_000.0).contains(&v))
+            || self
+                .peripheral_weight
+                .is_some_and(|v| !v.is_finite() || !(0.0..=1_000.0).contains(&v))
+            || self
+                .max_clusters
+                .is_some_and(|n| !(1..=100_000).contains(&n))
+        {
+            return Err(Error::new(
+                "DESIGN_MACRO_PLACE",
+                "invalid macro_place settings",
+            ));
+        }
+        Ok(())
+    }
+}
+
+fn validate_ir_by_default() -> bool {
+    true
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct PdnSpec {
+    pub spec: Option<PathBuf>,
+    #[serde(default = "validate_ir_by_default")]
+    pub validate_ir: bool,
+}
+
+impl Default for PdnSpec {
+    fn default() -> Self {
+        Self {
+            spec: None,
+            validate_ir: true,
+        }
+    }
+}
+
+impl PdnSpec {
+    fn validate(&self) -> Result<()> {
+        if self.spec.as_ref().is_some_and(|p| {
+            p.to_str()
+                .is_none_or(|s| s.is_empty() || s.len() > 4096 || s.contains('\0'))
+        }) {
+            return Err(Error::new("DESIGN_PDN", "invalid pdn spec path"));
+        }
+        Ok(())
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
 pub enum MacroOrientation {
     #[default]
@@ -347,6 +415,10 @@ pub struct Design {
     pub lec: bool,
     #[serde(default)]
     pub simulation: Option<SimulationSpec>,
+    #[serde(default)]
+    pub macro_place: Option<MacroPlaceSpec>,
+    #[serde(default)]
+    pub pdn: Option<PdnSpec>,
 }
 
 fn close_antenna_by_default() -> bool {
@@ -471,7 +543,21 @@ impl Design {
         if let Some(simulation) = &self.simulation {
             simulation.validate()?;
         }
+        if let Some(macro_place) = &self.macro_place {
+            macro_place.validate()?;
+        }
+        if let Some(pdn) = &self.pdn {
+            pdn.validate()?;
+        }
         Ok(())
+    }
+
+    pub(crate) fn macro_place_enabled(&self) -> bool {
+        self.macro_place.as_ref().is_some_and(|spec| spec.enabled)
+    }
+
+    pub(crate) fn pdn_enabled(&self) -> bool {
+        self.pdn.as_ref().is_some_and(|spec| spec.spec.is_some())
     }
 
     pub(crate) fn utilization(&self) -> f64 {

@@ -93,6 +93,38 @@ no testbench, `top` defaults to the design top. `vcd` is optional and its
 path is relative to `artifacts/sim`. The power stage uses the VCD when
 `vcd_scope` is supplied or simulation runs the design top directly.
 
+For automated hard-macro floorplanning, add a `macro_place` object:
+
+```json
+{
+  "enabled": true,
+  "halo_um": 8.0,
+  "channel_um": 10.0,
+  "peripheral_weight": 1.0,
+  "seed": 42,
+  "max_clusters": 128
+}
+```
+
+When `macro_place.enabled` is `true`, the flow inserts a `macro_place` stage
+immediately after `floorplan` invoking `rustroad macro-place` and feeds the
+generated floorplan and physical configuration into `import_pdk`, `place`,
+`route`, `check_density`, and `pdn`.
+
+For declarative power-delivery network generation and validation (`rustroad.pdn.v1`),
+add a `pdn` object:
+
+```json
+{
+  "spec": "pdn.json",
+  "validate_ir": true
+}
+```
+
+When `pdn.spec` is set, the flow inserts a `pdn` stage invoking `rustroad pdn`
+(passing `--power-report` when `validate_ir` is `true`, the default) and
+surfaces the `pdn` verdict in `manufacturability.json` and `manufacturability.md`.
+
 A plan prints recipe keys for stages whose inputs are still being built.
 A run binds each receipt to the SHA-256 identities of its actual inputs,
 outputs, and tool binaries. Repeat `--skip` or `--only` to select stages.

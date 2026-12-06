@@ -229,6 +229,8 @@ impl Runner<'_> {
             "design_name": self.graph.design.design_name, "top_module": self.graph.design.top(),
             "pdk": self.graph.design.pdk.name(), "scl": self.graph.design.scl(), "verify_mode": self.graph.verify,
             "infer_sram": self.graph.design.infer_sram,
+            "macro_place": self.graph.design.macro_place_enabled(),
+            "pdn": self.graph.design.pdn_enabled(),
             "threads": self.graph.threads, "output": self.graph.output,
             "elapsed_seconds": started.elapsed().as_secs_f64(), "python_subprocesses": 0,
             "steps": self.reports, "manufacturability": manufacturability, "error": error,
@@ -599,7 +601,11 @@ impl Runner<'_> {
                 && result.exit_code.is_some()
                 && !result.timed_out
                 && !result.log_limit_exceeded
-                && fs::metadata(&result.stdout).is_ok_and(|meta| meta.len() != 0));
+                && (fs::metadata(&result.stdout).is_ok_and(|meta| meta.len() != 0)
+                    || (invocation.stdout.is_none()
+                        && step
+                            .file("report.json")
+                            .is_some_and(|p| fs::metadata(p).is_ok_and(|meta| meta.len() != 0)))));
         receipt.processes.push(result);
         pin.stamp.verify(&invocation.program)?;
         let result = receipt
@@ -739,6 +745,43 @@ impl Runner<'_> {
                     bounds.max_text_bytes,
                 )?;
                 None
+            }
+            "macro_place" => {
+                let report = json_file(output("report.json")?, bounds)?;
+                let evidence = macro_place_evidence(&report, exit)?;
+                if evidence.verdict != Verdict::Passed {
+                    return Ok(evidence);
+                }
+                let floor = json_file(output("floorplan.json")?, bounds)?;
+                let physical_cfg = json_file(output("physical.json")?, bounds)?;
+                if !floor.is_object() || !physical_cfg.is_object() {
+                    return Err(Error::new(
+                        "DESIGN_CHECK_PROTOCOL",
+                        "macro_place must emit JSON objects for floorplan and physical config",
+                    ));
+                }
+                sync_macro_place_density_floorplan(
+                    g,
+                    &floor,
+                    &prepared,
+                    &mapped,
+                    output("density-floorplan.json")?,
+                    bounds,
+                )?;
+                return Ok(evidence);
+            }
+            "pdn" => {
+                let report = json_file(output("report.json")?, bounds)?;
+                let evidence = pdn_evidence(&report, exit)?;
+                if evidence.verdict == Verdict::Passed
+                    && !json_file(output("pdn.json")?, bounds)?.is_object()
+                {
+                    return Err(Error::new(
+                        "DESIGN_CHECK_PROTOCOL",
+                        "pdn must emit a JSON object for --out-pdn",
+                    ));
+                }
+                return Ok(evidence);
             }
             "check_netlist_assigns" => Some(checks::netlist_assigns(
                 &mapped,
@@ -888,6 +931,18 @@ fn output_optional(step: &Step, path: &Path, evidence: &Evidence) -> bool {
     if evidence.verdict == Verdict::Failed
         && step.id == "sim"
         && path.extension().is_some_and(|ext| ext == "vcd")
+    {
+        return true;
+    }
+    if evidence.verdict == Verdict::Failed
+        && step.id == "pdn"
+        && path.file_name().is_some_and(|name| name != "report.json")
+    {
+        return true;
+    }
+    if evidence.verdict == Verdict::Failed
+        && step.id == "macro_place"
+        && path.file_name().is_some_and(|name| name != "report.json")
     {
         return true;
     }
@@ -1136,6 +1191,213 @@ fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
     })
 }
 
+fn scalar_metrics(report: &Value) -> serde_json::Map<String, Value> {
+    let mut metrics = serde_json::Map::new();
+    let source = report
+        .get("metrics")
+        .and_then(Value::as_object)
+        .or_else(|| report.as_object());
+    if let Some(obj) = source {
+        for (key, value) in obj {
+            if matches!(
+                key.as_str(),
+                "schema" | "ok" | "error" | "command" | "engine"
+            ) {
+                continue;
+            }
+            if value.is_number() || value.is_boolean() || value.is_string() {
+                metrics.insert(key.clone(), value.clone());
+            }
+        }
+    }
+    if let Some(status) = report.get("status").and_then(Value::as_str) {
+        metrics.entry("status").or_insert_with(|| json!(status));
+    }
+    metrics
+}
+
+fn report_error_message(report: &Value, fallback: &str) -> String {
+    if let Some(err) = report.get("error") {
+        if let Some(msg) = err.get("message").and_then(Value::as_str) {
+            return msg.chars().take(1024).collect();
+        }
+        if let Some(msg) = err.as_str() {
+            return msg.chars().take(1024).collect();
+        }
+    }
+    if let Some(msg) = report.get("message").and_then(Value::as_str) {
+        return msg.chars().take(1024).collect();
+    }
+    fallback.into()
+}
+
+fn macro_place_evidence(report: &Value, exit: Option<i32>) -> Result<Evidence> {
+    if !report.is_object() {
+        return Err(Error::new(
+            "DESIGN_CHECK_PROTOCOL",
+            "incomplete macro_place tool report",
+        ));
+    }
+    let status = report.get("status").and_then(Value::as_str);
+    let ok = report.get("ok").and_then(Value::as_bool) != Some(false)
+        && !matches!(status, Some("failed" | "error" | "unverified"))
+        && report.get("error").is_none_or(Value::is_null)
+        && exit == Some(0);
+    let mut metrics = scalar_metrics(report);
+    metrics.insert("engine".into(), json!("rustroad"));
+    let message = report_error_message(report, "auto macro placement failed");
+    Ok(findings(
+        Value::Object(metrics),
+        ok,
+        "MACRO_PLACE_FAILED",
+        message,
+    ))
+}
+
+fn sync_macro_place_density_floorplan(
+    g: &Graph,
+    floor: &Value,
+    prepared_lef: &Path,
+    mapped_netlist: &Path,
+    output: &Path,
+    bounds: &ResourceLimits,
+) -> Result<()> {
+    let mut density = json_file(&g.path("floorplan", "density-floorplan.json"), bounds)?;
+    let dbu = floor["units_per_micron"]
+        .as_f64()
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .unwrap_or_else(|| f64::from(g.tech.dbu));
+    if let Some(die_obj) = floor.get("die_area").and_then(Value::as_object)
+        && ["lx", "ly", "ux", "uy"]
+            .iter()
+            .all(|k| die_obj.get(*k).and_then(Value::as_i64).is_some())
+    {
+        let die =
+            ["lx", "ly", "ux", "uy"].map(|k| die_obj[k].as_i64().unwrap_or_default() as f64 / dbu);
+        density["die_um"] = json!(die);
+    }
+    if let Some(halo_um) = g.design.macro_place.as_ref().and_then(|spec| spec.halo_um) {
+        density["macro_halo_um"] = json!(halo_um);
+    }
+    if let Some(placements) = floor.get("macro_placements").and_then(Value::as_object) {
+        let mut macros = density
+            .get("macros")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        let mut netlist_masters = None;
+        for (name, placement) in placements {
+            let x = placement["x"].as_i64().unwrap_or_default() as f64 / dbu;
+            let y = placement["y"].as_i64().unwrap_or_default() as f64 / dbu;
+            let orientation = placement
+                .get("orientation")
+                .cloned()
+                .unwrap_or_else(|| json!("N"));
+            let cell = macros
+                .get(name)
+                .and_then(|entry| entry.get("cell"))
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+                .or_else(|| {
+                    g.design.macros.iter().find_map(|spec| {
+                        spec.placements
+                            .contains_key(name)
+                            .then(|| spec.master.clone())
+                    })
+                })
+                .or_else(|| {
+                    let map = netlist_masters.get_or_insert_with(|| {
+                        let cells = read_text(prepared_lef, bounds)
+                            .ok()
+                            .and_then(|text| lef::parse(&text, bounds).ok());
+                        let mapped = read_text(mapped_netlist, bounds).ok();
+                        match (cells, mapped) {
+                            (Some(cells), Some(mapped)) => {
+                                checks::netlist_footprint(&mapped, &cells.masters, bounds)
+                                    .map(|(_, _, insts)| insts)
+                                    .unwrap_or_default()
+                            }
+                            _ => BTreeMap::new(),
+                        }
+                    });
+                    map.get(name).cloned()
+                });
+            if let Some(cell) = cell {
+                macros.insert(
+                    name.clone(),
+                    json!({
+                        "cell": cell,
+                        "location_um": [x, y],
+                        "orientation": orientation,
+                    }),
+                );
+            }
+        }
+        density["macros"] = Value::Object(macros);
+    }
+    storage::json(output, &density, bounds.max_text_bytes)
+}
+
+fn pdn_violation_count(report: &Value, key: &str) -> u64 {
+    let extract = |obj: &Value| {
+        obj.get(key).map(|v| match v {
+            Value::Number(n) => n.as_u64().unwrap_or(0),
+            Value::Array(arr) => arr.len() as u64,
+            _ => 0,
+        })
+    };
+    extract(report)
+        .or_else(|| report.get("metrics").and_then(extract))
+        .unwrap_or(0)
+}
+
+fn pdn_evidence(report: &Value, exit: Option<i32>) -> Result<Evidence> {
+    if !report.is_object() {
+        return Err(Error::new(
+            "DESIGN_CHECK_PROTOCOL",
+            "incomplete pdn tool report",
+        ));
+    }
+    let status = report.get("status").and_then(Value::as_str);
+    let violation_keys = [
+        "total_violations",
+        "short_violations",
+        "obstruction_violations",
+        "domain_crossing_violations",
+        "total_power_grid_violations",
+        "ir_drop_violations",
+        "open_nodes",
+        "floating_islands",
+        "unconnected_instances",
+        "em_violations",
+        "ir_violations",
+        "drc_violations",
+        "violations",
+    ];
+    let total_violations: u64 = violation_keys
+        .into_iter()
+        .map(|k| pdn_violation_count(report, k))
+        .fold(0, u64::saturating_add);
+    let ok = report.get("ok").and_then(Value::as_bool) != Some(false)
+        && !matches!(
+            status,
+            Some("failed" | "error" | "violations" | "unverified")
+        )
+        && report.get("error").is_none_or(Value::is_null)
+        && total_violations == 0
+        && exit == Some(0);
+    let mut metrics = scalar_metrics(report);
+    metrics.insert("engine".into(), json!("rustroad"));
+    metrics.insert("scope".into(), json!("declarative_pdn"));
+    let fallback = if total_violations > 0 {
+        format!("{total_violations} PDN validation violation(s)")
+    } else {
+        "declarative PDN generation or validation failed".into()
+    };
+    let message = report_error_message(report, &fallback);
+    Ok(findings(Value::Object(metrics), ok, "PDN_CHECK", message))
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RefereeReport {
@@ -1179,6 +1441,7 @@ pub fn report_manufacturability(
     for &id in checks::REQUIRED_REPORTS
         .iter()
         .chain((verify == VerifyMode::Referee).then_some(&"referee"))
+        .chain(storage::ensure_kind(&steps.join("pdn.receipt.json"), false)?.then_some(&"pdn"))
     {
         let path = steps.join(format!("{id}.receipt.json"));
         if !storage::ensure_kind(&path, false)? {

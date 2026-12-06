@@ -277,6 +277,15 @@ pub(super) fn command_inputs(g: &Graph, kind: SramInputs) -> Result<Vec<String>>
             .iter()
             .map(|m| display(g.path(STEP, &format!("views/{0}/{0}.v", m.name))))
             .collect(),
+        SramInputs::MacroLef => macros
+            .iter()
+            .flat_map(|m| {
+                [
+                    "--macro-lef".into(),
+                    display(g.path(STEP, &format!("views/{0}/{0}.lef", m.name))),
+                ]
+            })
+            .collect(),
     })
 }
 

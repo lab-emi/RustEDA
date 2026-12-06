@@ -56,6 +56,7 @@ pub(super) enum SramInputs {
     Resize,
     Lvs,
     Simulation,
+    MacroLef,
 }
 
 impl Invocation {
@@ -122,6 +123,7 @@ pub(super) struct Graph {
     pub clock: Option<String>,
     pub lefs: Vec<PathBuf>,
     pub sdc_source: Option<PathBuf>,
+    pub pdn_spec: Option<PathBuf>,
     pub rtl: Vec<PathBuf>,
     pub simulation: Option<SimulationInputs>,
     pub steps: Vec<Step>,
@@ -169,6 +171,22 @@ impl Graph {
             "compile_srams"
         } else {
             "synth"
+        }
+    }
+
+    pub fn floorplan_stage(&self) -> &'static str {
+        if self.design.macro_place_enabled() {
+            "macro_place"
+        } else {
+            "floorplan"
+        }
+    }
+
+    pub fn tech_lef(&self) -> PathBuf {
+        if self.design.infer_sram && self.design.pdk == design::Pdk::Ihp {
+            self.path("compile_srams", "tech.lef")
+        } else {
+            self.assets.tech_lef.clone()
         }
     }
 
@@ -373,6 +391,8 @@ impl Graph {
             "top_module": self.design.top(), "pdk": self.design.pdk.name(), "scl": self.design.scl(),
             "clock_port": self.clock, "threads": self.threads, "verify_mode": self.verify, "output": self.output,
             "infer_sram": self.design.infer_sram,
+            "macro_place": self.design.macro_place_enabled(),
+            "pdn": self.design.pdn_enabled(),
             "pdk_assets": self.assets, "tools": self.tools, "resource_limits": self.limits.resources,
             "cache_key_kind": "recipe", "steps": self.steps, "python_subprocesses": 0
         })
@@ -428,6 +448,12 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
     let sdc_source = design
         .sdc
         .as_deref()
+        .map(|p| design::resolve(base, p))
+        .transpose()?;
+    let pdn_spec = design
+        .pdn
+        .as_ref()
+        .and_then(|pdn| pdn.spec.as_deref())
         .map(|p| design::resolve(base, p))
         .transpose()?;
     let clock = match (&design.clock_port, &sdc_source) {
@@ -499,6 +525,7 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
                 .map(PathBuf::as_path),
         )
         .chain(sdc_source.as_deref())
+        .chain(pdn_spec.as_deref())
         .chain([path.as_path()])
         .collect();
     let overlaps = |path: &Path| {
@@ -541,6 +568,7 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         clock,
         lefs,
         sdc_source,
+        pdn_spec,
         rtl,
         simulation,
         steps: Vec::new(),

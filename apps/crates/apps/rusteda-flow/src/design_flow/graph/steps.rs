@@ -92,6 +92,7 @@ pub(super) fn compile(
         &floor_outputs,
         vec![],
     )?;
+    macro_place(graph)?;
     physical(graph, libraries)?;
     if graph.design.lec {
         lec(
@@ -390,16 +391,88 @@ fn simulation(g: &mut Graph, libraries: &[PathBuf]) -> Result<()> {
     )
 }
 
+fn macro_place(g: &mut Graph) -> Result<()> {
+    let Some(spec) = g.design.macro_place.as_ref().filter(|spec| spec.enabled) else {
+        return Ok(());
+    };
+    let step = "macro_place";
+    let tech = g.tech_lef();
+    let base_physical = if g.design.infer_sram {
+        g.path("floorplan", "physical.json")
+    } else {
+        g.path("prepare_inputs", "physical.json")
+    };
+    let mut args = args![
+        "macro-place",
+        "--tech-lef",
+        tech.display(),
+        "--cell-lef",
+        g.assets.cell_lef.display(),
+    ];
+    for macro_lef in &g.lefs[1..] {
+        args.extend(args!["--macro-lef", macro_lef.display()]);
+    }
+    args.extend(args![
+        "--netlist",
+        g.path(g.mapped_stage(), "mapped.v").display(),
+        "--floorplan",
+        g.path("floorplan", "floorplan.json").display(),
+        "--physical-config",
+        base_physical.display(),
+    ]);
+    if let Some(halo_um) = spec.halo_um {
+        args.extend(args!["--halo-um", halo_um]);
+    }
+    if let Some(channel_um) = spec.channel_um {
+        args.extend(args!["--channel-um", channel_um]);
+    }
+    if let Some(peripheral_weight) = spec.peripheral_weight {
+        args.extend(args!["--peripheral-weight", peripheral_weight]);
+    }
+    if let Some(seed) = spec.seed {
+        args.extend(args!["--seed", seed]);
+    }
+    if let Some(max_clusters) = spec.max_clusters {
+        args.extend(args!["--max-clusters", max_clusters]);
+    }
+    args.extend(args![
+        "--out-floorplan",
+        g.path(step, "floorplan.json").display(),
+        "--out-physical-config",
+        g.path(step, "physical.json").display(),
+        "--out-report",
+        g.path(step, "report.json").display(),
+    ]);
+    let command = g
+        .road(None, args)?
+        .with_srams(g.design.infer_sram, SramInputs::MacroLef);
+    let external: Vec<_> = [g.assets.tech_lef.clone()]
+        .into_iter()
+        .chain(g.lefs.iter().cloned())
+        .collect();
+    g.add(
+        step,
+        "auto-place-hard-macros",
+        &["prepare_inputs", g.mapped_stage(), "floorplan"],
+        external,
+        &[
+            "floorplan.json",
+            "physical.json",
+            "report.json",
+            "density-floorplan.json",
+        ],
+        vec![command],
+    )
+}
+
 fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<()> {
     let p = |g: &Graph, file| g.path("prepare_inputs", file);
     let step = "import_pdk";
     let workspace = g.path(step, "workspace");
-    let tech = if g.design.infer_sram && g.design.pdk == design::Pdk::Ihp {
-        g.path("compile_srams", "tech.lef")
-    } else {
-        g.assets.tech_lef.clone()
-    };
-    let physical_config = if g.design.infer_sram {
+    let tech = g.tech_lef();
+    let physical_config = if g.design.macro_place_enabled() {
+        g.path("macro_place", "physical.json")
+    } else if g.design.infer_sram {
         g.path("floorplan", "physical.json")
     } else {
         p(g, "physical.json")
@@ -418,7 +491,7 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
                 "--netlist",
                 g.path(g.mapped_stage(), "mapped.v").display(),
                 "--floorplan",
-                g.path("floorplan", "floorplan.json").display(),
+                g.path(g.floorplan_stage(), "floorplan.json").display(),
                 "--physical-config",
                 physical_config.display()
             ],
@@ -431,7 +504,7 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
             "prepare_inputs",
             g.mapped_stage(),
             "check_netlist_assigns",
-            "floorplan",
+            g.floorplan_stage(),
         ],
         [g.assets.tech_lef.clone()],
         &["workspace", "import.json"],
@@ -743,6 +816,60 @@ fn verification(
         &["report.json"],
         vec![],
     )?;
+    if let (Some(pdn_cfg), Some(pdn_spec)) = (&g.design.pdn, &g.pdn_spec) {
+        let step = "pdn";
+        let tech = g.tech_lef();
+        let mut args = args![
+            "pdn",
+            "--spec",
+            pdn_spec.display(),
+            "--tech-lef",
+            tech.display(),
+            "--cell-lef",
+            g.assets.cell_lef.display(),
+        ];
+        for macro_lef in &g.lefs[1..] {
+            args.extend(args!["--macro-lef", macro_lef.display()]);
+        }
+        args.extend(args![
+            "--floorplan",
+            g.path(g.floorplan_stage(), "floorplan.json").display(),
+            "--def",
+            g.path(physical, "routed.def").display(),
+        ]);
+        let mut deps = vec![g.floorplan_stage(), physical];
+        if pdn_cfg.validate_ir {
+            args.extend(args![
+                "--power-report",
+                g.path("power", "report.json").display(),
+            ]);
+            deps.push("power");
+        }
+        args.extend(args![
+            "--out-pdn",
+            g.path(step, "pdn.json").display(),
+            "--out-def",
+            g.path(step, "pdn.def").display(),
+            "--out-report",
+            g.path(step, "report.json").display(),
+        ]);
+        let command = g
+            .road(None, args)?
+            .with_srams(g.design.infer_sram, SramInputs::MacroLef)
+            .findings();
+        let external: Vec<_> = [pdn_spec.clone(), g.assets.tech_lef.clone()]
+            .into_iter()
+            .chain(g.lefs.iter().cloned())
+            .collect();
+        g.add(
+            step,
+            "generate-and-validate-pdn",
+            &deps,
+            external,
+            &["pdn.json", "pdn.def", "report.json"],
+            vec![command],
+        )?;
+    }
 
     let step = "drc";
     let command = g
@@ -770,7 +897,8 @@ fn verification(
                 "--lef",
                 g.cell_lef().display(),
                 "--floorplan",
-                g.path("floorplan", "density-floorplan.json").display(),
+                g.path(g.floorplan_stage(), "density-floorplan.json")
+                    .display(),
                 "--max-percent",
                 maximum,
                 "--json"
@@ -781,7 +909,7 @@ fn verification(
     g.add(
         step,
         "check-core-utilization",
-        &[lef_stage, "floorplan", physical],
+        &[lef_stage, g.floorplan_stage(), physical],
         [],
         &["report.json"],
         vec![command],
@@ -862,6 +990,9 @@ fn verification(
     let mut evidence = checks::REQUIRED_REPORTS.to_vec();
     if g.design.infer_sram {
         evidence.push("compile_srams");
+    }
+    if g.design.pdn_enabled() {
+        evidence.push("pdn");
     }
     if g.verify == VerifyMode::Referee {
         let step = "referee";
