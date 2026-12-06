@@ -102,7 +102,7 @@ struct Cli {
     /// Workspace or flow output directory.
     #[arg(long, short = 'w', global = true)]
     workspace: Option<PathBuf>,
-    /// Compute accelerator propagated to child engines (`cpu` default, `gpu`, `auto`, `metal`, `cuda`).
+    /// Compute accelerator propagated to child engines (`auto` default, `cpu`, `gpu`, `metal`, `cuda`).
     #[arg(long, global = true, value_enum, env = DEVICE_ENV_VAR)]
     device: Option<DeviceArg>,
     /// CPU worker thread count for flow stages.

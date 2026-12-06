@@ -413,7 +413,7 @@ pub(super) fn compile(
         let init = invoke(vec!["init".into(), "--workspace".into(), ws_arg.clone()])?;
         checked_command(&init, "rustsram init", "rev0")?;
         let mut compile_args = Vec::new();
-        if g.device != rusteda_compute::device::DeviceChoice::Cpu {
+        if g.device != rusteda_compute::device::DeviceChoice::Auto {
             compile_args.push("--device".into());
             compile_args.push(g.device.name().into());
         }

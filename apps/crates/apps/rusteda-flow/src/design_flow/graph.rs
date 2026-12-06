@@ -221,7 +221,7 @@ impl Graph {
             .tools
             .get(tool)
             .ok_or_else(|| Error::new("DESIGN_TOOL", format!("tool {tool} was not resolved")))?;
-        if self.device != rusteda_compute::device::DeviceChoice::Cpu
+        if self.device != rusteda_compute::device::DeviceChoice::Auto
             && tool != "referee"
             && !args
                 .iter()

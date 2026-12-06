@@ -69,7 +69,7 @@ pub(crate) fn schema_document() -> Value {
             "die_area": "[x0, y0, x1, y1] die rectangle in microns",
             "core_area": "[x0, y0, x1, y1] core rectangle in microns (must fit inside die_area)",
             "core_utilization": "Target utilization fraction (0..=1) or percent (1..=100)",
-            "device": "Default compute accelerator: \"cpu\" (default), \"gpu\", \"auto\", \"metal\", \"cuda\"",
+            "device": "Default compute accelerator: \"auto\" (default), \"cpu\", \"gpu\", \"metal\", \"cuda\"",
             "threads": "CPU worker thread count (1..=1024; default 2)",
             "verify_mode": "\"native\" (default) or \"referee\"",
             "lint": "Boolean: run RustSys RTL lint stage (default false; also --lint)",
@@ -370,7 +370,10 @@ pub(crate) fn format_text(value: &Value) -> String {
             .get("pdk")
             .and_then(Value::as_str)
             .unwrap_or("unknown");
-        let device = value.get("device").and_then(Value::as_str).unwrap_or("cpu");
+        let device = value
+            .get("device")
+            .and_then(Value::as_str)
+            .unwrap_or("auto");
         let elapsed = value.get("elapsed_seconds").and_then(Value::as_f64);
         let status_label = if ok { "PASS" } else { "FAIL" };
         if let Some(secs) = elapsed {

@@ -90,8 +90,8 @@ struct Args {
     /// How instance names are split into hierarchy levels.
     #[arg(long, value_name = "MODE", value_enum, default_value_t = SplitArg::Flattened)]
     split: SplitArg,
-    /// Compute accelerator (`cpu` default, `gpu`, `auto`, `metal`, `cuda`).
-    #[arg(long, value_enum, default_value_t = DeviceArg::Cpu, env = "RUSTEDA_DEVICE")]
+    /// Compute accelerator (`auto` default, `cpu`, `gpu`, `metal`, `cuda`).
+    #[arg(long, value_enum, default_value_t = DeviceArg::Auto, env = "RUSTEDA_DEVICE")]
     device: DeviceArg,
     /// Suppress non-essential output.
     #[arg(short = 'q', long)]
