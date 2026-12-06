@@ -291,7 +291,7 @@ RustEDA-Common `002f8f6`, every engine built with rustc 1.100.0) and LibreLane 3
 ran on a 4-vCPU cloud host from the same prepared RTL, SDC and floorplan contract, one timed sample per flow, and the
 same nine independent gate scripts checked both final layouts. The native step graph ran for the first time under the
 Rust executor `rusteda flow exec` instead of the Python `producer.py`: the same manifest, the same steps and the same
-output files ([executor notes](../apps/docs/flow/native-executor.md)).
+output files ([executor source](../apps/crates/apps/rusteda-flow/src/exec/mod.rs)).
 No frontend step runs Python any more; six backend steps still run Python wrappers, five around the external referee
 tools (`be_openrcx`, `be_timing`, `be_main`, `be_antenna`, `be_lvs`) and one for the SRAM macro contract
 (`be_macro_contract`). **RustEDA's producer completed all 114 manifest steps, including the

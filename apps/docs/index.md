@@ -2,7 +2,7 @@
 
 Interactive chip-design workbench built directly on the shared RustEDA disk workspace — inspect hierarchy, timing paths, bounded logic cones, and cross-probe RTL lines in sync with CLI and AI-agent sessions.
 
-[All RustEDA modules](https://lab-emi.github.io/RustEDA/) · [CLI spec](specs/studio/cli.md) · [Architecture](../application-integration.md)
+[All RustEDA modules](https://lab-emi.github.io/RustEDA/) · [CLI source](../crates/apps/rusteda-studio/src/cli.rs) · [Architecture](../application-integration.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/rusteda-studio-banner.svg">
@@ -24,6 +24,6 @@ Interactive chip-design workbench built directly on the shared RustEDA disk work
 
 For headless / CI use, build with `--no-default-features` and pass `--print` to `./rusteda studio`.
 
-## Specifications
+## Reference
 
-- [Workbench overview](specs/studio/README.md) · [CLI contract](specs/studio/cli.md) · [Workspace](specs/studio/workspace.md) · [Selections](specs/studio/selection.md) · [Verification](verification/requirements.md)
+- [Studio CLI](../crates/apps/rusteda-studio/src/cli.rs) · [Headless Model](../crates/apps/rusteda-studio/src/model/mod.rs) · [Shared Requirement Coverage](verification/requirements.md)

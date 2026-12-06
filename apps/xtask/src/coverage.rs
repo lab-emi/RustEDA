@@ -379,8 +379,9 @@ pub(crate) fn matrix(
     (out, gaps)
 }
 
-/// The `coverage` command on the repository at `root`.
-pub(crate) fn run(root: &Path) -> Result<(), String> {
+/// The `coverage` command on the repository at `root`. With `check_only`, verifies
+/// `docs/verification/requirements.md` matches the generated output without rewriting it.
+pub(crate) fn run_with_mode(root: &Path, check_only: bool) -> Result<(), String> {
     let defs = definitions(root)?;
     let mut refs: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for dir in ["crates", "xtask"] {
@@ -406,9 +407,20 @@ pub(crate) fn run(root: &Path) -> Result<(), String> {
         }
     }
     let (text, gaps) = matrix(&defs, &refs);
-    crate::write(&root.join("docs/verification/requirements.md"), &text)?;
-    println!("{} requirements, {} gaps", defs.spec.len(), gaps.len());
+    let matrix_path = root.join("docs/verification/requirements.md");
     let mut problems = Vec::new();
+    if check_only {
+        let existing = std::fs::read_to_string(&matrix_path).unwrap_or_default();
+        if existing != text {
+            problems.push(
+                "docs/verification/requirements.md is out of date; run `cargo xtask coverage`"
+                    .into(),
+            );
+        }
+    } else {
+        crate::write(&matrix_path, &text)?;
+    }
+    println!("{} requirements, {} gaps", defs.spec.len(), gaps.len());
     if !defs.duplicates.is_empty() {
         problems.push(format!(
             "requirements defined more than once: {}",
@@ -426,6 +438,11 @@ pub(crate) fn run(root: &Path) -> Result<(), String> {
     } else {
         Err(problems.join("\n"))
     }
+}
+
+/// The `coverage` command on the repository at `root`.
+pub(crate) fn run(root: &Path) -> Result<(), String> {
+    run_with_mode(root, false)
 }
 
 #[cfg(test)]

@@ -380,8 +380,11 @@ def main() -> int:
             }
 
         # Speed benchmark on real stdcell GDS pair + 4K render if available
-        ihp_gds = Path("/Users/cgao/pdks/ihp-open-pdk/0fb193056ce47b8dcc2d6634037123ff14fc49e5e65948bd024a630380e08842/root/ihp-sg13g2/libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds")
-        sky_gds = Path("/Users/cgao/pdks/sky130/3f30905e77ada11356a5098441448049bb2084ef83d9dcb23642006b5acd1ec2/root/ciel/sky130/versions/e7a6777d157a9d94c7ac757457b9e4309e9e9000/sky130A/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds")
+        pdk_base = Path(os.environ.get("PDK_ROOT", Path.home() / "pdks"))
+        ihp_candidates = sorted(pdk_base.glob("ihp-open-pdk/**/libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds"))
+        sky_candidates = sorted(pdk_base.glob("sky130/**/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds"))
+        ihp_gds = ihp_candidates[0] if ihp_candidates else pdk_base / "ihp-sg13g2/libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds"
+        sky_gds = sky_candidates[0] if sky_candidates else pdk_base / "sky130A/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds"
         soc_a = ROOT / "modules/RustLayout/.work/phase6_tmp/soc_100mb.gds"
         soc_b = ROOT / "modules/RustLayout/.work/phase6_tmp/soc_100mb_perturbed.gds"
 

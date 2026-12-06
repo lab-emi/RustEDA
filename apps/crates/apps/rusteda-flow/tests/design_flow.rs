@@ -545,3 +545,37 @@ fn simulation_configuration_validates_outputs_and_sdf_settings() {
         Some(Path::new("waves/run.vcd"))
     );
 }
+
+#[test]
+fn disconnected_pins_rejects_positional_and_mixed_connections() {
+    let dir = tempfile::tempdir().unwrap();
+    let lef = write(dir.path(), "cells.lef", LEF);
+    let mixed = write(
+        dir.path(),
+        "mixed.v",
+        "module top(input a, output y);\n  BUF_X1 u0(.A(a), y);\nendmodule\n",
+    );
+    let err =
+        checks::disconnected_pins(&mixed, &[lef.as_path()], &[], 0, &ResourceLimits::default())
+            .unwrap_err();
+    assert_eq!(err.code, "CHECK_VERILOG", "{err:?}");
+
+    let positional = write(
+        dir.path(),
+        "positional.v",
+        "module top(input a, output y);\n  BUF_X1 u0(a, y);\nendmodule\n",
+    );
+    let err = checks::disconnected_pins(
+        &positional,
+        &[lef.as_path()],
+        &[],
+        0,
+        &ResourceLimits::default(),
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "CHECK_PIN_DIRECTIONS", "{err:?}");
+    assert!(
+        err.message.contains("named connections"),
+        "unexpected error: {err:?}"
+    );
+}

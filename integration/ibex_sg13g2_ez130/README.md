@@ -782,9 +782,7 @@ signoff commands passing. The strict comparator retained a mismatch in KLayout's
 extra internal `.lvsdb`; a fresh serial replay also differs from published run16
 there. `audit_ihp_parallel_reports.py` verifies all bound raw timing reports and
 complete independent report fields, retaining the unresolved database identity
-explicitly. See the [B4 handoff](../../docs/handoffs/2026-10-30-parallel-signoff.md)
-for raw roots, resource measurements, the unverified internal graph comparison
-and source-freeze guidance.
+explicitly (verified by `tests/test_signoff_parallel_group.py`).
 
 On a four-CPU allocation (`threads: 4`, the campaign host) `parallel_signoff`
 selects a two-lane group over the foundry checks only: `be_main` on CPU slots

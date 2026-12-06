@@ -67,6 +67,35 @@ class RepositoryBoundaries(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "FILE_BUDGET"):
                 boundaries.audit(self.root)
 
+    def test_private_agent_files_and_local_machine_paths_are_rejected(self):
+        self.file("AGENTS.md", "# local notes\n")
+        self.file(".cursor/rules/foo.mdc", "rule\n")
+        self.file("docs/handoffs/2026-10-30-codex.md", "# handoff\n")
+        leaked = "/Users" + "/alice/pdks/sky130"
+        self.file("scripts/run.py", f'P = "{leaked}"\n')
+        self.file("docs/guide.md", f"see {leaked}\n")
+        placeholder = "/home" + "/user/RustEDA"
+        self.file("scripts/ok.py", f'P = "{placeholder}"\n')
+        result = boundaries.audit(self.root)
+        self.assertFalse(result["ok"])
+        got = {(r["path"], r["rule"]) for r in result["active_dependencies"]}
+        self.assertEqual(
+            got,
+            {
+                ("AGENTS.md", "private_agent_instructions"),
+                (".cursor/rules/foo.mdc", "private_agent_instructions"),
+                ("docs/handoffs/2026-10-30-codex.md", "private_agent_instructions"),
+                ("scripts/run.py", "local_machine_path"),
+                ("docs/guide.md", "local_machine_path"),
+            },
+        )
+
+    def test_unstaged_deletion_of_disallowed_file_is_ignored(self):
+        self.file("docs/handoffs/2026-10-30-codex.md", "# handoff\n")
+        self.assertFalse(boundaries.audit(self.root)["ok"])
+        (self.root / "docs/handoffs/2026-10-30-codex.md").unlink()
+        self.assertTrue(boundaries.audit(self.root)["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

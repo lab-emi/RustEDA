@@ -70,4 +70,4 @@ Every workspace mutation rejects stale `--base-rev` revisions with `REVISION_CON
 
 Reports retain source/tool/artifact SHA-256 identities, timing corners, wire models, unconstrained endpoint counts, `python_subprocesses`, and explicit `passed` / `failed` / `deviation_declared` / `unverified` verdicts. Missing host reference tools or exhausted budgets always emit `unverified`, never a silent pass.
 
-See [Native Executor Guide](workbench/flow/native-executor.md), [RustEDA Flow Worker Contract](workbench/flow/rusteda-worker.md), [Qualification Scope](verification.md), and [RustROAD Physical Flow](../modules/RustROAD/docs/rtl2gds.md).
+See [Executor Source](../apps/crates/apps/rusteda-flow/src/exec/mod.rs), [Qualification Scope](verification.md), and [RustROAD Physical Flow](../modules/RustROAD/docs/rtl2gds.md).

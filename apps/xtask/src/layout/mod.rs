@@ -122,10 +122,133 @@ fn top_ok(p: &str) -> bool {
     (p.contains('/') && DIRS.contains(&first)) || TOPS.contains(&p)
 }
 
+/// Private coding-agent instruction filenames that must never be tracked.
+fn is_private_agent_file(f: &str) -> bool {
+    let lower = f.to_ascii_lowercase();
+    let base = lower.rsplit('/').next().unwrap_or("");
+    matches!(
+        base,
+        "agents.md" | "claude.md" | "handoff.md" | ".cursorrules" | "skill.md"
+    ) || lower.starts_with(".cursor/")
+        || lower.starts_with(".claude/")
+}
+
+/// Returns the code portion of a Rust line before any `//` comment (best-effort string-aware).
+fn code_before_line_comment(line: &str) -> &str {
+    let bytes = line.as_bytes();
+    let mut in_str = false;
+    let mut escaped = false;
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if in_str {
+            if escaped {
+                escaped = false;
+            } else if b == b'\\' {
+                escaped = true;
+            } else if b == b'"' {
+                in_str = false;
+            }
+        } else if b == b'"' {
+            in_str = true;
+        } else if b == b'/' && bytes.get(i + 1) == Some(&b'/') {
+            return &line[..i];
+        }
+        i += 1;
+    }
+    line
+}
+
+/// Whether `f` is non-GUI Rust source code governed by Rule 3.1 (no `Rc<RefCell<_>>` graphs).
+fn forbids_rc_refcell(f: &str) -> bool {
+    f.ends_with(".rs")
+        && (f.starts_with("crates/core/")
+            || f.starts_with("crates/formats/")
+            || f.starts_with("crates/engines/")
+            || f.starts_with("crates/verify/")
+            || f.starts_with("crates/apps/rusteda-flow/src/")
+            || f.starts_with("crates/apps/rusteda-studio/src/model/"))
+}
+
+/// Checks for personal local-machine absolute paths (`/home/<user>/`, `/Users/<user>/`).
+fn check_local_paths(f: &str, text: &str, r: &mut Report) {
+    for (idx, line) in text.lines().enumerate() {
+        for prefix in ["/Users/", "/home/"] {
+            let mut rest = line;
+            while let Some(pos) = rest.find(prefix) {
+                let after = &rest[pos + prefix.len()..];
+                let user: String = after
+                    .chars()
+                    .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
+                    .collect();
+                let followed_by_slash = after[user.len()..].starts_with('/');
+                if !user.is_empty()
+                    && followed_by_slash
+                    && !matches!(user.as_str(), "user" | "author" | "runner" | "ci")
+                {
+                    r.errors.push(format!(
+                        "{f}:{}: local machine path `{prefix}{user}/` is forbidden (Lab policy)",
+                        idx + 1
+                    ));
+                    break;
+                }
+                rest = after;
+            }
+        }
+    }
+}
+
+/// Checks Rust code hygiene rules migrated from CONTRIBUTING.md:
+/// - Rule 3.1: no `Rc<` / `RefCell` in non-GUI core/model/flow source files.
+/// - Tests rule: no direct filesystem operations targeting hardcoded `"/tmp"`.
+fn check_rust_hygiene(f: &str, text: &str, r: &mut Report) {
+    const TMP_CALLS: [&str; 8] = [
+        "fs::write(\"/tmp",
+        "fs::create_dir(\"/tmp",
+        "fs::create_dir_all(\"/tmp",
+        "File::create(\"/tmp",
+        "File::open(\"/tmp",
+        "Path::new(\"/tmp",
+        "PathBuf::from(\"/tmp",
+        "OpenOptions::new().write(true).open(\"/tmp",
+    ];
+    let check_rc = forbids_rc_refcell(f);
+    let check_cli = f.ends_with("/src/cli.rs");
+    for (idx, raw) in text.lines().enumerate() {
+        let code = code_before_line_comment(raw);
+        if check_rc
+            && (code.contains("RefCell") || code.contains("std::rc::Rc") || code.contains("Rc<"))
+        {
+            r.errors.push(format!(
+                "{f}:{}: Rc/RefCell is forbidden in core, flow, and headless model code (Rule 3.1)",
+                idx + 1
+            ));
+        }
+        if check_cli && code.contains("value_parser = [") {
+            r.errors.push(format!(
+                "{f}:{}: use a typed `clap::ValueEnum` instead of stringly-typed `value_parser = [...]`",
+                idx + 1
+            ));
+        }
+        if TMP_CALLS.iter().any(|pat| code.contains(pat)) {
+            r.errors.push(format!(
+                "{f}:{}: hardcoded `/tmp` filesystem path is forbidden; use CARGO_TARGET_TMPDIR or std::env::temp_dir()",
+                idx + 1
+            ));
+        }
+    }
+}
+
 /// Path, source, SPDX header and size rules of the layout rules, 6.2, 6.6 and 10.7.
 fn check_paths(root: &Path, files: &[String], r: &mut Report) {
     const GROUPS: [&str; 6] = ["core", "formats", "engines", "verify", "gui", "apps"];
     for f in files {
+        if is_private_agent_file(f) {
+            r.errors.push(format!(
+                "{f}: private coding-agent instruction files must not be tracked"
+            ));
+            continue;
+        }
         if !top_ok(f) {
             r.errors
                 .push(format!("{f}: not an allowed top-level location"));
@@ -135,6 +258,7 @@ fn check_paths(root: &Path, files: &[String], r: &mut Report) {
         let text = std::fs::read_to_string(root.join(f)).ok();
         if let Some(t) = &text {
             check_copyright(f, t, r);
+            check_local_paths(f, t, r);
         }
         let parts: Vec<&str> = f.split('/').collect();
         let part = |i: usize| parts.get(i).copied().unwrap_or("");
@@ -172,6 +296,7 @@ fn check_paths(root: &Path, files: &[String], r: &mut Report) {
             if lines > 1200 {
                 r.errors.push(format!("{f}: {lines} lines (limit 1200)"));
             }
+            check_rust_hygiene(f, text, r);
         }
         let size = std::fs::metadata(root.join(f)).map_or(0, |m| m.len());
         let limit = if f.starts_with("assets/") {
@@ -250,6 +375,69 @@ mod tests {
                 "docs/specs/cli/shared.md:1: copyright of 2026 RustEDA contributors; this file belongs to 2026 RustEDA Studio contributors",
                 "docs/specs/sdc/own.md:1: copyright of 2026 RustEDA Studio contributors; this file belongs to 2026 RustEDA contributors",
             ]
+        );
+    }
+
+    // Mechanized CONTRIBUTING rules: private agent files, local-machine paths, Rc/RefCell in
+    // non-GUI code, and hardcoded `/tmp` filesystem paths are rejected.
+    #[test]
+    fn mechanized_hygiene_and_boundary_rules() {
+        let t = Tree::new("layout-hygiene");
+        let leaked = concat!("/Users", "/alice/");
+        let placeholder = concat!("/home", "/user/RustEDA");
+        t.file("AGENTS.md", "# local\n")
+            .file("docs/note.md", &format!("see {leaked}project/file.rs\n"))
+            .file("docs/placeholder.md", &format!("example {placeholder}\n"))
+            .file(
+                "crates/apps/rusteda-studio/src/model/bad.rs",
+                &rs("use std::rc::Rc;\nuse std::cell::RefCell;\nfn f() { let _ = Rc::new(RefCell::new(1)); }\n"),
+            )
+            .file(
+                "crates/apps/rusteda-studio/src/gui/ok.rs",
+                &rs("use std::rc::Rc;\nfn f() { let _ = Rc::new(1); }\n"),
+            )
+            .file(
+                "crates/apps/rusteda-flow/tests/bad_tmp.rs",
+                &rs_shared("fn t() { let _ = std::fs::write(\"/tmp/out.txt\", \"x\"); }\n"),
+            )
+            .file(
+                "crates/apps/rusteda-flow/tests/ok_literal.rs",
+                &rs_shared("fn t() { let _ = \"/tmp/chip.gds\"; }\n"),
+            )
+            .file(
+                "crates/apps/rusteda-studio/src/cli.rs",
+                &rs("#[arg(long, value_parser = [\"text\", \"json\"])]\nstruct Bad;\n"),
+            );
+        let mut r = Report::default();
+        check_paths(t.root(), &t.files(), &mut r);
+        let has = |needle: &str| r.errors.iter().any(|e| e.contains(needle));
+        assert!(
+            has("AGENTS.md: private coding-agent instruction"),
+            "{:?}",
+            r.errors
+        );
+        assert!(
+            has(&format!("docs/note.md:1: local machine path `{leaked}`")),
+            "{:?}",
+            r.errors
+        );
+        assert!(!has("docs/placeholder.md"), "{:?}", r.errors);
+        assert!(
+            has("model/bad.rs:3: Rc/RefCell is forbidden"),
+            "{:?}",
+            r.errors
+        );
+        assert!(!has("gui/ok.rs"), "{:?}", r.errors);
+        assert!(
+            has("bad_tmp.rs:3: hardcoded `/tmp` filesystem path"),
+            "{:?}",
+            r.errors
+        );
+        assert!(!has("ok_literal.rs"), "{:?}", r.errors);
+        assert!(
+            has("src/cli.rs:3: use a typed `clap::ValueEnum`"),
+            "{:?}",
+            r.errors
         );
     }
 }

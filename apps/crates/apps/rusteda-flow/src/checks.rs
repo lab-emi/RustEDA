@@ -278,16 +278,13 @@ fn instance_pins(
             ),
         )
     };
-    let positional = instance
-        .connections
-        .first()
-        .is_some_and(|c| c.pin.is_none());
+    let positional = instance.connections.iter().any(|c| c.pin.is_none());
     if positional && !primitive(display(instance.master)) {
         return Err(Error::new(
             "CHECK_PIN_DIRECTIONS",
             format!(
                 "{}: use named connections for library masters",
-                instance.name
+                display(instance.name)
             ),
         ));
     }
@@ -304,9 +301,13 @@ fn instance_pins(
             Some(Some(net)) => net,
             Some(None) => {
                 if direction != Direction::Input {
+                    let kind = match direction {
+                        Direction::Inout => "inout",
+                        _ => "output",
+                    };
                     return Err(Error::new(
                         "CHECK_VERILOG",
-                        format!("output {label} is tied to a literal"),
+                        format!("{kind} {label} is tied to a literal"),
                     ));
                 }
                 continue;

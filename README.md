@@ -147,7 +147,7 @@ Published matched Ibex layouts (**RustEDA left**, **LibreLane right**; embedded 
 2. **Optimistic concurrency & safe handles**: Every mutating command acquires `workspace.lock`, requires `--base-rev <rev>` (failing cleanly with `REVISION_CONFLICT` on stale state), emits bounded `rusteda.v1` JSON with shell-safe handles (`rev3`, `path1`, `sel1`), and shares live mmap `.rbin` views with `RustEDA Studio`.
 3. **Honest, hash-bound receipts**: Every stage records input/output SHA-256 hashes, process RSS, analysis scope (`corner`, `wire_model`, `unconstrained_endpoints`), and explicit `unverified` verdicts whenever a check is omitted, a tool is absent on the host, or a formal/routing budget cap is reached.
 
-[Flow Guide](docs/flows.md) · [RustEDA vs OpenROAD / LibreLane](docs/comparisons.md) · [FAQ](docs/faq.md) · [Executor JSON Contract](apps/docs/specs/flow/exec.md)
+[Flow Guide](docs/flows.md) · [RustEDA vs OpenROAD / LibreLane](docs/comparisons.md) · [FAQ](docs/faq.md) · [Executor Source](apps/crates/apps/rusteda-flow/src/exec/mod.rs)
 
 ---
 

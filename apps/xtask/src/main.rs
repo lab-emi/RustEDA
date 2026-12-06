@@ -46,14 +46,33 @@ pub(crate) fn write(path: &Path, text: &str) -> Result<(), String> {
 }
 
 /// Files to check: tracked files and untracked files that git does not ignore, without the
-/// local-only files that are never part of the product tree (agent notes, the scratch, tool and
-/// build directories). Other files of a local setup belong in the clone's `.git/info/exclude`,
-/// which git applies like `.gitignore`.
+/// local-only untracked files that are never part of the product tree (untracked agent notes, the
+/// scratch, tool and build directories). Tracked private agent files (`AGENTS.md`, `CLAUDE.md`,
+/// `HANDOFF.md`) remain in the list so `layout` rejects them.
 fn files() -> Vec<String> {
-    let out = Command::new("git")
+    let strip = |stdout: &[u8]| -> Vec<String> {
+        let prefix = root()
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(|n| format!("{n}/"));
+        String::from_utf8_lossy(stdout)
+            .lines()
+            .map(|path| {
+                prefix
+                    .as_deref()
+                    .and_then(|p| path.strip_prefix(p))
+                    .unwrap_or(path)
+                    .to_owned()
+            })
+            .collect()
+    };
+    let tracked = Command::new("git")
+        .args(["ls-files", "--cached", "--full-name", "."])
+        .current_dir(root())
+        .output();
+    let untracked = Command::new("git")
         .args([
             "ls-files",
-            "--cached",
             "--others",
             "--exclude-standard",
             "--full-name",
@@ -61,21 +80,21 @@ fn files() -> Vec<String> {
         ])
         .current_dir(root())
         .output();
-    let mut v: Vec<String> = match out {
-        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout)
-            .lines()
-            .filter_map(|path| {
-                let prefix = root().file_name()?.to_str()?.to_owned() + "/";
-                Some(path.strip_prefix(&prefix).unwrap_or(path).to_owned())
-            })
-            .collect(),
+    let mut v = match tracked {
+        Ok(o) if o.status.success() => strip(&o.stdout),
         _ => Vec::new(),
     };
-    let local = |p: &str| {
-        let lower = p.to_ascii_lowercase();
-        lower == "agents.md" || lower.starts_with(".work/") || lower.starts_with("target/")
-    };
-    v.retain(|p| !local(p));
+    if let Ok(o) = untracked
+        && o.status.success()
+    {
+        for p in strip(&o.stdout) {
+            let lower = p.to_ascii_lowercase();
+            if lower != "agents.md" && !lower.starts_with(".work/") && !lower.starts_with("target/")
+            {
+                v.push(p);
+            }
+        }
+    }
     // Files deleted from the working tree but still in the index are not checked.
     let r = root();
     v.retain(|p| r.join(p).exists());
@@ -87,7 +106,7 @@ fn files() -> Vec<String> {
 /// The commands, printed for a missing or unknown command.
 const USAGE: &str = "usage: cargo xtask <command>
   layout
-  coverage
+  coverage [--check]
   shared <check|update|diff OTHER>
   pdk fetch [--dir DIR] [--only NAME...] [--offline VENDOR_DIR]";
 
@@ -95,7 +114,11 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let r = match args.first().map(String::as_str) {
         Some("layout") => layout::run(&root(), &files()),
-        Some("coverage") => coverage::run(&root()),
+        Some("coverage") => match args.get(1..).unwrap_or_default() {
+            [] => coverage::run(&root()),
+            [flag] if flag == "--check" => coverage::run_with_mode(&root(), true),
+            _ => Err("usage: cargo xtask coverage [--check]".into()),
+        },
         Some("shared") => shared::run(&root(), args.get(1..).unwrap_or_default()),
         Some("pdk") => {
             pdk::fetch_args(args.get(1..).unwrap_or_default()).and_then(|o| pdk::fetch(&root(), &o))

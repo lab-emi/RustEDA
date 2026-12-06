@@ -282,7 +282,6 @@ def build(stage, site):
         ]},
         {'Workbench': [
             {'Overview': 'workbench/index.md'},
-            {'Interface': 'workbench/specs/studio/cli.md'},
             {'Architecture': 'application-integration.md'},
         ]},
     ]

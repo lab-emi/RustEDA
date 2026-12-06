@@ -3,10 +3,27 @@
 
 //! Rules on the sources of the crate (`docs/specs/studio/README.md`).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 fn read(rel: &str) -> String {
     std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(rel)).unwrap()
+}
+
+fn collect_rs(dir: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for e in std::fs::read_dir(&d).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                stack.push(p);
+            } else if p.extension().is_some_and(|x| x == "rs") {
+                out.push(p);
+            }
+        }
+    }
+    out.sort();
+    out
 }
 
 // STUDIO-REQ-0240: the headless model never names the user-interface framework, the framework
@@ -15,22 +32,60 @@ fn read(rel: &str) -> String {
 #[test]
 fn model_has_no_gui_dependency() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/model");
-    let mut n = 0;
-    for e in std::fs::read_dir(&dir).unwrap().flatten() {
-        let text = std::fs::read_to_string(e.path()).unwrap();
+    let files = collect_rs(&dir);
+    for path in &files {
+        let text = std::fs::read_to_string(path).unwrap();
         assert!(
             !text.contains("gpui"),
             "{} names the GUI framework",
-            e.path().display()
+            path.display()
         );
-        n += 1;
     }
-    assert!(n >= 10);
+    assert!(files.len() >= 10);
     let manifest = read("Cargo.toml");
     assert!(manifest.contains("gpui = { workspace = true, optional = true }"));
     assert!(manifest.contains("gui = [\"dep:gpui\""));
     let lib = read("src/lib.rs");
     assert!(lib.contains("#[cfg(feature = \"gui\")]\npub mod gui;"));
+}
+
+// Rule 3.1: the headless model never uses Rc<RefCell<_>> graphs.
+#[test]
+fn model_has_no_rc_refcell() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/model");
+    for path in collect_rs(&dir) {
+        let text = std::fs::read_to_string(&path).unwrap();
+        for (idx, line) in text.lines().enumerate() {
+            let code = line.split("//").next().unwrap_or("");
+            assert!(
+                !code.contains("RefCell") && !code.contains("std::rc::Rc") && !code.contains("Rc<"),
+                "{}:{} uses Rc/RefCell in headless model",
+                path.display(),
+                idx + 1
+            );
+        }
+    }
+}
+
+// STUDIO-REQ-0004: the GUI front end never mutates workspace tables directly.
+#[test]
+fn gui_never_mutates_workspace() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/gui");
+    for path in collect_rs(&dir) {
+        let text = std::fs::read_to_string(&path).unwrap();
+        for forbidden in [
+            "Workspace::init",
+            "Workspace::commit",
+            "Workspace::revert",
+            "write_table",
+        ] {
+            assert!(
+                !text.contains(forbidden),
+                "{} directly mutates workspace via `{forbidden}`",
+                path.display()
+            );
+        }
+    }
 }
 
 // STUDIO-REQ-0241: of the RustEDA crates, the workbench uses the core and the workspace only.

@@ -29,6 +29,12 @@ RULES = {
     "retired_executable": re.compile(
         r"\btarget[/\\](?:debug|release)[/\\]" + RETIRED + BOUNDARY, re.I),
 }
+PRIVATE_AGENT_PATH = re.compile(
+    r"(?:^|/)(?:AGENTS\.md|CLAUDE\.md|HANDOFF\.md|\.cursorrules|SKILL\.md)$|(?:^|/)\.(?:cursor|claude)/|^docs/handoffs/",
+    re.I,
+)
+LOCAL_MACHINE_PATH = re.compile(r"/(?:Users|home)/(?!(?:user|author|runner|ci)/)[A-Za-z0-9._-]+/")
+LOCAL_PATH_SKIP_SUFFIXES = frozenset({".json", ".lock", ".svg", ".html"})
 # Exact hashes prevent a future dependency from being hidden in a historical file.
 HISTORICAL_SHA256 = {
     "integration/evidence/phase3.json":
@@ -37,6 +43,8 @@ HISTORICAL_SHA256 = {
         "035f8210f8aacc9fc0cfd83c3607d1f31aab4ee0c73d81355a8f3fa42aa3b289",
     "apps/docs/flow/verification/flow-results.json":
         "b923049da31679f9cc9bacb32e075d94c8a56faf7185413042b650e6ffbce4fc",
+    "integration/ibex_sg13g2_ez130/campaigns/early-20261101/r20_recipe.py":
+        "8aea0d55bacc310679e52007c7f52015cbedf3e2d0a5a6ae31ffbdca183c68bc",
 }
 
 
@@ -60,6 +68,10 @@ def audit(root: Path) -> dict:
 
     for name in names:
         path = root / name
+        if not path.is_symlink() and not path.exists():
+            continue
+        if not name.startswith("modules/") and PRIVATE_AGENT_PATH.search(name):
+            record(findings, dict(path=name, line=0, rule="private_agent_instructions"))
         for rule, pattern in RULES.items():
             if pattern.search(name):
                 record(findings, dict(path=name, line=0, rule=rule))
@@ -86,12 +98,19 @@ def audit(root: Path) -> dict:
             continue  # Binary evidence and artwork are not dependency declarations.
         if "\0" in text:
             continue
+        check_local_path = (
+            not name.startswith("modules/")
+            and Path(name).suffix.lower() not in LOCAL_PATH_SKIP_SUFFIXES
+        )
         for number, line in enumerate(text.splitlines(), 1):
             line = unquote(line.replace(r"\/", "/"))
             for rule, pattern in RULES.items():
                 if pattern.search(line):
                     row = dict(path=name, line=number, rule=rule)
                     record(historical if frozen else findings, row)
+            if check_local_path and LOCAL_MACHINE_PATH.search(line):
+                row = dict(path=name, line=number, rule="local_machine_path")
+                record(historical if frozen else findings, row)
     return dict(ok=not findings, scope="tracked root files and initialized submodules",
                 files_scanned=len(names), bytes_scanned=total,
                 active_dependencies=findings, preserved_historical_references=historical)

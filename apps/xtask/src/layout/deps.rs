@@ -41,6 +41,20 @@ const UI_PREFIXES: [&str; 9] = [
 /// Name prefixes of GPU binding crates: only [`COMPUTE`] may use them.
 const GPU_PREFIXES: [&str; 5] = ["cudarc", "objc2", "cubecl", "wgpu", "metal"];
 
+/// Name prefixes of Python and ML framework crates: forbidden by Rule 1.3.
+const PYTHON_ML_PREFIXES: [&str; 10] = [
+    "pyo3",
+    "rustpython",
+    "tch",
+    "candle",
+    "ort",
+    "burn",
+    "tract",
+    "tensorflow",
+    "onnxruntime",
+    "numpy",
+];
+
 /// The shared crate that holds every GPU binding.
 const COMPUTE: &str = "rusteda-compute";
 
@@ -80,6 +94,132 @@ fn is_gpu_binding(name: &str) -> bool {
     GPU_PREFIXES.iter().any(|p| has_prefix(name, p))
 }
 
+fn is_python_or_ml(name: &str) -> bool {
+    PYTHON_ML_PREFIXES.iter().any(|p| has_prefix(name, p))
+}
+
+fn is_exact_version_pin(version: &str) -> bool {
+    let Some(rest) = version.trim().strip_prefix('=') else {
+        return false;
+    };
+    !rest.is_empty()
+        && rest
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+'))
+}
+
+fn is_exact_git_rev(rev: &str) -> bool {
+    rev.len() == 40 && rev.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// Extracts `allow-git = [...]` URLs under `[sources]` in `deny.toml`, if `deny.toml` exists.
+fn deny_allowed_git(root: &Path) -> Option<Vec<String>> {
+    let text = std::fs::read_to_string(root.join("deny.toml")).ok()?;
+    let mut in_sources = false;
+    let mut collecting = false;
+    let mut buf = String::new();
+    for raw in text.lines() {
+        let mut quote: Option<char> = None;
+        let mut end = raw.len();
+        for (i, c) in raw.char_indices() {
+            match quote {
+                Some(q) if c == q => quote = None,
+                Some(_) => {}
+                None if c == '"' || c == '\'' => quote = Some(c),
+                None if c == '#' => {
+                    end = i;
+                    break;
+                }
+                None => {}
+            }
+        }
+        let line = raw[..end].trim();
+        if line.is_empty() {
+            continue;
+        }
+        if line.starts_with('[') && line.ends_with(']') {
+            in_sources = line[1..line.len() - 1].trim() == "sources";
+            collecting = false;
+            continue;
+        }
+        if !in_sources {
+            continue;
+        }
+        if !collecting {
+            if let Some(rest) = line.strip_prefix("allow-git")
+                && let Some(rhs) = rest.trim_start().strip_prefix('=')
+            {
+                let rhs = rhs.trim_start();
+                if rhs.starts_with('[') {
+                    buf.push_str(rhs);
+                    if rhs.contains(']') {
+                        break;
+                    }
+                    collecting = true;
+                }
+            }
+        } else {
+            buf.push(' ');
+            buf.push_str(line);
+            if line.contains(']') {
+                break;
+            }
+        }
+    }
+    let mut urls = Vec::new();
+    let mut chars = buf.chars();
+    while let Some(c) = chars.next() {
+        if c == '"' || c == '\'' {
+            let mut s = String::new();
+            for ch in chars.by_ref() {
+                if ch == c {
+                    break;
+                }
+                s.push(ch);
+            }
+            urls.push(s);
+        }
+    }
+    Some(urls)
+}
+
+fn check_pin(
+    at: &str,
+    pkg: &str,
+    version: Option<&str>,
+    git: Option<&str>,
+    rev: Option<&str>,
+    floating_git_ref: bool,
+    allowed_git: Option<&[String]>,
+    r: &mut Report,
+) {
+    if let Some(v) = version
+        && !is_exact_version_pin(v)
+    {
+        r.errors.push(format!(
+            "{at}: {pkg} version {v:?} must be an exact pin (`=x.y.z`), Dependencies policy"
+        ));
+    }
+    if let Some(url) = git {
+        if floating_git_ref {
+            r.errors.push(format!(
+                "{at}: {pkg} git dependency must pin an exact `rev`, never `branch` or `tag`"
+            ));
+        } else if !rev.is_some_and(is_exact_git_rev) {
+            r.errors.push(format!(
+                "{at}: {pkg} git dependency must pin a 40-char lowercase hex `rev`"
+            ));
+        }
+        if let Some(allowed) = allowed_git
+            && !allowed.iter().any(|a| a == url)
+        {
+            r.errors.push(format!(
+                "{at}: {pkg} git source {url:?} is not listed in deny.toml [sources].allow-git"
+            ));
+        }
+    }
+}
+
 /// A workspace crate: its manifest path and group.
 struct Member {
     manifest: String,
@@ -107,6 +247,26 @@ fn allowed_groups(group: &str, kind: Kind) -> &'static [&'static str] {
 /// apply to members that inherit a dependency. GPU bindings are looked for in every manifest.
 pub(super) fn check(root: &Path, files: &[String], r: &mut Report) {
     let ws = manifest::workspace_deps(root);
+    let allowed_git = deny_allowed_git(root);
+    for (key, dep) in &ws {
+        let at = format!("Cargo.toml:{} [workspace.dependencies]", dep.line);
+        if is_python_or_ml(&dep.package) {
+            r.errors.push(format!(
+                "{at}: workspace must not depend on {} (Python and ML crates are forbidden, Rule 1.3)",
+                dep.package
+            ));
+        }
+        check_pin(
+            &at,
+            key,
+            dep.version.as_deref(),
+            dep.git.as_deref(),
+            dep.rev.as_deref(),
+            dep.floating_git_ref,
+            allowed_git.as_deref(),
+            r,
+        );
+    }
     let mut members: BTreeMap<String, Member> = BTreeMap::new();
     let mut parsed = Vec::new();
     for f in files {
@@ -139,10 +299,24 @@ pub(super) fn check(root: &Path, files: &[String], r: &mut Report) {
         for d in &m.deps {
             let q = d.package.as_str();
             let at = format!("{f}:{} [{}]", d.line, d.kind.section());
+            check_pin(
+                &at,
+                q,
+                d.version.as_deref(),
+                d.git.as_deref(),
+                d.rev.as_deref(),
+                d.floating_git_ref,
+                allowed_git.as_deref(),
+                r,
+            );
             let mut deny = |why: &str| {
                 r.errors
                     .push(format!("{at}: {me} must not depend on {q} ({why})"));
             };
+            if is_python_or_ml(q) {
+                deny("Python and ML crates are forbidden, Rule 1.3");
+                continue;
+            }
             if me != COMPUTE && is_gpu_binding(q) {
                 deny("GPU bindings are used only by rusteda-compute, RustEDA contract 1");
                 continue;
@@ -267,7 +441,7 @@ mod tests {
                 (
                     "rusteda-compute",
                     "dependencies",
-                    "cudarc = { workspace = true, optional = true }\nobjc2-metal = { version = \"0.3\", optional = true }\nrusteda-core.workspace = true",
+                    "cudarc = { workspace = true, optional = true }\nobjc2-metal = { version = \"=0.3.0\", optional = true }\nrusteda-core.workspace = true",
                 ),
                 (
                     "rusteda-formats",
@@ -302,7 +476,7 @@ mod tests {
                 (
                     "demo-check",
                     "dependencies",
-                    "rusteda-core.workspace = true\nrusteda-formats.workspace = true\nserde_json = \"1\"",
+                    "rusteda-core.workspace = true\nrusteda-formats.workspace = true\nserde_json = \"=1.0.149\"",
                 ),
                 (
                     "demo-check",
@@ -312,7 +486,7 @@ mod tests {
                 (
                     "demo-view",
                     "dependencies",
-                    "rusteda-core.workspace = true\ndemo-engine.workspace = true\ndemo-check.workspace = true\negui = \"1\"",
+                    "rusteda-core.workspace = true\ndemo-engine.workspace = true\ndemo-check.workspace = true\negui = \"=1.0.0\"",
                 ),
                 (
                     "demo-cli",
@@ -370,26 +544,26 @@ mod tests {
             (
                 "demo-engine",
                 "dependencies",
-                "crossterm = \"0.29\"",
+                "crossterm = \"=0.29.0\"",
                 "user-interface",
             ),
             (
                 "demo-engine",
                 "dependencies",
-                "egui = \"1\"",
+                "egui = \"=1.0.0\"",
                 "user-interface",
             ),
             // A companion crate of a toolkit counts by its name prefix.
             (
                 "rusteda-core",
                 "dependencies",
-                "crossterm_winapi = \"0.9\"",
+                "crossterm_winapi = \"=0.9.1\"",
                 "user-interface",
             ),
             (
                 "rusteda-formats",
                 "dependencies",
-                "epaint = \"1\"",
+                "epaint = \"=1.0.0\"",
                 "user-interface",
             ),
             (
@@ -495,34 +669,39 @@ mod tests {
             (
                 "demo-cli",
                 "dependencies",
-                "wgpu-core = \"25\"",
+                "wgpu-core = \"=25.0.0\"",
                 "GPU bindings",
             ),
             (
                 "rusteda-core",
                 "dev-dependencies",
-                "objc2-metal = \"0.3\"",
+                "objc2-metal = \"=0.3.0\"",
                 "GPU bindings",
             ),
             (
                 "demo-engine",
                 "dependencies",
-                "cubecl = { version = \"0.6\" }",
+                "cubecl = { version = \"=0.6.0\" }",
                 "GPU bindings",
             ),
             (
                 "demo-check",
                 "dependencies",
-                "metal = \"0.32\"",
+                "metal = \"=0.32.0\"",
                 "GPU bindings",
             ),
             (
                 "rusteda-workspace",
                 "dependencies",
-                "cudarc_sys = \"1\"",
+                "cudarc_sys = \"=1.0.0\"",
                 "GPU bindings",
             ),
-            ("xtask", "dependencies", "cudarc = \"0.19\"", "GPU bindings"),
+            (
+                "xtask",
+                "dependencies",
+                "cudarc = \"=0.19.0\"",
+                "GPU bindings",
+            ),
             // The workbench: the core and the workspace only, and optional user-interface
             // crates; the framework is a user-interface crate for every other crate.
             (
@@ -540,13 +719,13 @@ mod tests {
             (
                 "demo-engine",
                 "dependencies",
-                "gpui-component = \"0.7\"",
+                "gpui-component = \"=0.7.0\"",
                 "user-interface",
             ),
             (
                 "rusteda-core",
                 "dependencies",
-                "gpui = \"0.2\"",
+                "gpui = \"=0.2.2\"",
                 "user-interface",
             ),
         ];
@@ -613,5 +792,87 @@ mod tests {
         let e = errors(&bad);
         assert_eq!(e.len(), 1, "{e:?}");
         assert!(e[0].contains("#![forbid(unsafe_code)]"), "{}", e[0]);
+    }
+
+    // Rule 1.3: Python and ML framework crates are forbidden across workspace crates.
+    #[test]
+    fn python_and_ml_crates_are_rejected() {
+        for (who, line) in [
+            ("demo-engine", "pyo3 = \"=0.24.0\""),
+            ("rusteda-core", "candle-core = \"=0.8.0\""),
+            ("demo-cli", "tch = \"=0.18.0\""),
+            ("xtask", "ort = \"=2.0.0\""),
+        ] {
+            let t = tree("deps-pyml", &[(who, "dependencies", line)]);
+            let e = errors(&t);
+            assert_eq!(e.len(), 1, "{who} {line}: {e:?}");
+            assert!(e[0].contains("Python and ML crates"), "{}", e[0]);
+        }
+    }
+
+    // Dependencies policy & shared-foundation: versions must be exact (`=x.y.z`), and git
+    // dependencies must pin a 40-char lowercase hex `rev`, never `branch` or `tag`.
+    #[test]
+    fn unpinned_versions_and_floating_git_refs_are_rejected() {
+        let t = tree(
+            "deps-pins",
+            &[("demo-cli", "dependencies", "foo = \"1.2\"")],
+        );
+        t.file(
+            "Cargo.toml",
+            "[workspace.dependencies]\n\
+             exact = \"=1.2.3\"\n\
+             caret = \"^1.2\"\n\
+             common_ok = { git = \"https://github.com/lab-emi/RustEDA-Common.git\", rev = \"a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c\" }\n\
+             common_branch = { git = \"https://github.com/lab-emi/RustEDA-Common.git\", branch = \"main\" }\n\
+             common_norev = { git = \"https://github.com/lab-emi/RustEDA-Common.git\" }\n",
+        );
+        let e = errors(&t);
+        assert_eq!(e.len(), 4, "{e:?}");
+        assert!(
+            e.iter()
+                .any(|s| s.contains("caret") && s.contains("exact pin"))
+        );
+        assert!(
+            e.iter()
+                .any(|s| s.contains("foo") && s.contains("exact pin"))
+        );
+        assert!(
+            e.iter()
+                .any(|s| s.contains("common_branch") && s.contains("never `branch` or `tag`"))
+        );
+        assert!(
+            e.iter()
+                .any(|s| s.contains("common_norev") && s.contains("40-char lowercase hex"))
+        );
+    }
+
+    #[test]
+    fn git_dependencies_must_match_deny_allow_git() {
+        let ok = tree("deps-deny-ok", &[]);
+        ok.file(
+            "Cargo.toml",
+            "[workspace.dependencies]\n\
+             common = { git = \"https://github.com/lab-emi/RustEDA-Common.git\", rev = \"a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c\" }\n",
+        );
+        ok.file(
+            "deny.toml",
+            "[sources]\nallow-git = [\"https://github.com/lab-emi/RustEDA-Common.git\"]\n",
+        );
+        assert!(errors(&ok).is_empty(), "{:?}", errors(&ok));
+
+        let bad = tree("deps-deny-bad", &[]);
+        bad.file(
+            "Cargo.toml",
+            "[workspace.dependencies]\n\
+             common = { git = \"https://github.com/lab-emi/RustEDA-Common.git\", rev = \"a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c\" }\n",
+        );
+        bad.file(
+            "deny.toml",
+            "[sources]\nallow-git = [\"ssh://git@github.com/lab-emi/RustEDA-Common.git\"]\n",
+        );
+        let e = errors(&bad);
+        assert_eq!(e.len(), 1, "{e:?}");
+        assert!(e[0].contains("deny.toml [sources].allow-git"), "{}", e[0]);
     }
 }

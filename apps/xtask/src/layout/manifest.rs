@@ -42,6 +42,25 @@ pub(super) struct Dep {
     pub(super) workspace: bool,
     /// Optional (`optional = true`): only a feature turns it on.
     pub(super) optional: bool,
+    /// Version requirement string, if explicitly specified.
+    pub(super) version: Option<String>,
+    /// Git source URL, if explicitly specified.
+    pub(super) git: Option<String>,
+    /// Exact git revision (`rev = "…"`), if specified.
+    pub(super) rev: Option<String>,
+    /// True when a floating git ref (`branch = …` or `tag = …`) is set.
+    pub(super) floating_git_ref: bool,
+}
+
+/// One `[workspace.dependencies]` entry.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct WorkspaceDep {
+    pub(super) package: String,
+    pub(super) line: usize,
+    pub(super) version: Option<String>,
+    pub(super) git: Option<String>,
+    pub(super) rev: Option<String>,
+    pub(super) floating_git_ref: bool,
 }
 
 /// What the rules need from one manifest.
@@ -49,8 +68,8 @@ pub(super) struct Dep {
 pub(super) struct Manifest {
     pub(super) name: Option<String>,
     pub(super) deps: Vec<Dep>,
-    /// `[workspace.dependencies]`: key → package.
-    pub(super) workspace_deps: BTreeMap<String, String>,
+    /// `[workspace.dependencies]`: key → details.
+    pub(super) workspace_deps: BTreeMap<String, WorkspaceDep>,
 }
 
 #[derive(Clone, Debug)]
@@ -195,7 +214,14 @@ fn section(inner: &str, line_no: usize, m: &mut Manifest) -> Section {
         ["workspace", "dependencies", name] => {
             m.workspace_deps
                 .entry(name.to_string())
-                .or_insert_with(|| name.to_string());
+                .or_insert_with(|| WorkspaceDep {
+                    package: name.to_string(),
+                    line: line_no,
+                    version: None,
+                    git: None,
+                    rev: None,
+                    floating_git_ref: false,
+                });
             Section::WorkspaceDepTable(name.to_string())
         }
         [k] | ["target", _, k] => dep_kind(k).map_or(Section::Other, Section::Deps),
@@ -208,6 +234,10 @@ fn section(inner: &str, line_no: usize, m: &mut Manifest) -> Section {
                     line: line_no,
                     workspace: false,
                     optional: false,
+                    version: None,
+                    git: None,
+                    rev: None,
+                    floating_git_ref: false,
                 });
                 Section::DepTable(m.deps.len() - 1)
             }
@@ -236,6 +266,33 @@ fn apply(m: &mut Manifest, section: &Section, keys: &[String], value: &str, line
         (2, Some("optional")) => value.trim_start().starts_with("true"),
         _ => false,
     };
+    let version = match (keys.len(), second) {
+        (1, _) => {
+            let trimmed = value.trim_start();
+            if trimmed.starts_with(['"', '\'']) {
+                plain_string(trimmed)
+            } else {
+                inline_string(value, "version")
+            }
+        }
+        (2, Some("version")) => plain_string(value),
+        _ => None,
+    };
+    let git = match (keys.len(), second) {
+        (1, _) => inline_string(value, "git"),
+        (2, Some("git")) => plain_string(value),
+        _ => None,
+    };
+    let rev = match (keys.len(), second) {
+        (1, _) => inline_string(value, "rev"),
+        (2, Some("rev")) => plain_string(value),
+        _ => None,
+    };
+    let floating_git_ref = match (keys.len(), second) {
+        (1, _) => inline_string(value, "branch").is_some() || inline_string(value, "tag").is_some(),
+        (2, Some("branch" | "tag")) => true,
+        _ => false,
+    };
     match section {
         Section::Package => {
             if keys.len() == 1 && first == "name" {
@@ -254,6 +311,16 @@ fn apply(m: &mut Manifest, section: &Section, keys: &[String], value: &str, line
                     }
                     d.workspace |= inherits;
                     d.optional |= optional;
+                    if let Some(v) = version {
+                        d.version = Some(v);
+                    }
+                    if let Some(g) = git {
+                        d.git = Some(g);
+                    }
+                    if let Some(r) = rev {
+                        d.rev = Some(r);
+                    }
+                    d.floating_git_ref |= floating_git_ref;
                 }
                 None => m.deps.push(Dep {
                     key: first.to_string(),
@@ -262,6 +329,10 @@ fn apply(m: &mut Manifest, section: &Section, keys: &[String], value: &str, line
                     line: line_no,
                     workspace: inherits,
                     optional,
+                    version,
+                    git,
+                    rev,
+                    floating_git_ref,
                 }),
             }
         }
@@ -275,6 +346,20 @@ fn apply(m: &mut Manifest, section: &Section, keys: &[String], value: &str, line
                     d.workspace |= value.trim_start().starts_with("true");
                 } else if keys.len() == 1 && first == "optional" {
                     d.optional |= value.trim_start().starts_with("true");
+                } else if keys.len() == 1 && first == "version" {
+                    if let Some(v) = plain_string(value) {
+                        d.version = Some(v);
+                    }
+                } else if keys.len() == 1 && first == "git" {
+                    if let Some(g) = plain_string(value) {
+                        d.git = Some(g);
+                    }
+                } else if keys.len() == 1 && first == "rev" {
+                    if let Some(r) = plain_string(value) {
+                        d.rev = Some(r);
+                    }
+                } else if keys.len() == 1 && matches!(first, "branch" | "tag") {
+                    d.floating_git_ref = true;
                 }
             }
         }
@@ -282,17 +367,58 @@ fn apply(m: &mut Manifest, section: &Section, keys: &[String], value: &str, line
             let e = m
                 .workspace_deps
                 .entry(first.to_string())
-                .or_insert_with(|| first.to_string());
+                .or_insert_with(|| WorkspaceDep {
+                    package: first.to_string(),
+                    line: line_no,
+                    version: None,
+                    git: None,
+                    rev: None,
+                    floating_git_ref: false,
+                });
             if let Some(p) = rename {
-                *e = p;
+                e.package = p;
             }
+            if let Some(v) = version {
+                e.version = Some(v);
+            }
+            if let Some(g) = git {
+                e.git = Some(g);
+            }
+            if let Some(r) = rev {
+                e.rev = Some(r);
+            }
+            e.floating_git_ref |= floating_git_ref;
         }
         Section::WorkspaceDepTable(name) => {
-            if keys.len() == 1
-                && first == "package"
-                && let Some(p) = plain_string(value)
-            {
-                m.workspace_deps.insert(name.clone(), p);
+            let e = m
+                .workspace_deps
+                .entry(name.clone())
+                .or_insert_with(|| WorkspaceDep {
+                    package: name.clone(),
+                    line: line_no,
+                    version: None,
+                    git: None,
+                    rev: None,
+                    floating_git_ref: false,
+                });
+            if keys.len() == 1 && first == "package" {
+                if let Some(p) = plain_string(value) {
+                    e.package = p;
+                }
+            } else if keys.len() == 1 && first == "version" {
+                if let Some(v) = plain_string(value) {
+                    e.version = Some(v);
+                }
+            } else if keys.len() == 1 && first == "git" {
+                if let Some(g) = plain_string(value) {
+                    e.git = Some(g);
+                }
+            } else if keys.len() == 1 && first == "rev" {
+                if let Some(r) = plain_string(value) {
+                    e.rev = Some(r);
+                }
+            } else if keys.len() == 1 && matches!(first, "branch" | "tag") {
+                e.floating_git_ref = true;
             }
         }
         Section::Other => {}
@@ -359,27 +485,27 @@ pub(super) fn parse(text: &str) -> Manifest {
     m
 }
 
-/// Applies the workspace renames `ws` (key → package) to the inherited dependencies of `m`.
-pub(super) fn resolve(m: &mut Manifest, ws: &BTreeMap<String, String>) {
+/// Applies the workspace renames `ws` (key → details) to the inherited dependencies of `m`.
+pub(super) fn resolve(m: &mut Manifest, ws: &BTreeMap<String, WorkspaceDep>) {
     for d in m
         .deps
         .iter_mut()
         .filter(|d| d.workspace && d.package == d.key)
     {
         if let Some(p) = ws.get(&d.key) {
-            d.package = p.clone();
+            d.package = p.package.clone();
         }
     }
 }
 
 /// The `[workspace.dependencies]` of the root manifest below `root` (empty when it is missing).
-pub(super) fn workspace_deps(root: &Path) -> BTreeMap<String, String> {
+pub(super) fn workspace_deps(root: &Path) -> BTreeMap<String, WorkspaceDep> {
     let text = std::fs::read_to_string(root.join("Cargo.toml")).unwrap_or_default();
     parse(&text).workspace_deps
 }
 
 /// Reads the member manifest `rel` below `root` with the workspace renames applied.
-pub(super) fn load_member(root: &Path, rel: &str, ws: &BTreeMap<String, String>) -> Manifest {
+pub(super) fn load_member(root: &Path, rel: &str, ws: &BTreeMap<String, WorkspaceDep>) -> Manifest {
     let mut m = parse(&std::fs::read_to_string(root.join(rel)).unwrap_or_default());
     resolve(&mut m, ws);
     m
@@ -491,9 +617,15 @@ package = "real-tabled"
 path = "t"
 "#;
         let ws = parse(root).workspace_deps;
-        assert_eq!(ws.get("plain").map(String::as_str), Some("plain"));
-        assert_eq!(ws.get("engine").map(String::as_str), Some("real-engine"));
-        assert_eq!(ws.get("tabled").map(String::as_str), Some("real-tabled"));
+        assert_eq!(ws.get("plain").map(|w| w.package.as_str()), Some("plain"));
+        assert_eq!(
+            ws.get("engine").map(|w| w.package.as_str()),
+            Some("real-engine")
+        );
+        assert_eq!(
+            ws.get("tabled").map(|w| w.package.as_str()),
+            Some("real-tabled")
+        );
         let member = r#"
 [package]
 name = "demo"
@@ -513,7 +645,17 @@ workspace = true
         let mut m = parse(member);
         assert_eq!(m.deps.first().map(|d| d.line), Some(6));
         let mut ws = ws;
-        ws.insert("dev-engine".into(), "real-engine".into());
+        ws.insert(
+            "dev-engine".into(),
+            WorkspaceDep {
+                package: "real-engine".into(),
+                line: 1,
+                version: None,
+                git: None,
+                rev: None,
+                floating_git_ref: false,
+            },
+        );
         resolve(&mut m, &ws);
         let s = |a: &str, b: &str, k| (a.to_string(), b.to_string(), k);
         assert_eq!(

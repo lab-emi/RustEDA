@@ -23,8 +23,24 @@ use crate::model::hierarchy::SplitMode;
 use crate::model::print;
 use crate::model::selection::Selection;
 use crate::{Code, Studio, StudioDiag, StudioOptions};
-use clap::Parser;
+use clap::{Parser, ValueEnum};
 use rusteda_workspace::{Handle, RevSpec};
+
+/// CLI representation of [`SplitMode`] (typed enum instead of stringly-typed `value_parser`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum SplitArg {
+    Flattened,
+    Core,
+}
+
+impl From<SplitArg> for SplitMode {
+    fn from(arg: SplitArg) -> Self {
+        match arg {
+            SplitArg::Flattened => SplitMode::Flattened,
+            SplitArg::Core => SplitMode::Core,
+        }
+    }
+}
 
 /// The workbench of the RustEDA suite: a live view of a workspace.
 #[derive(Debug, Parser)]
@@ -62,8 +78,8 @@ struct Args {
     #[arg(short = 'v', long)]
     verbose: bool,
     /// How instance names are split into hierarchy levels.
-    #[arg(long, value_name = "MODE", default_value = "flattened", value_parser = ["flattened", "core"])]
-    split: String,
+    #[arg(long, value_name = "MODE", value_enum, default_value_t = SplitArg::Flattened)]
+    split: SplitArg,
 }
 
 /// Prints a diagnostic line on standard error.
@@ -96,11 +112,7 @@ fn options(args: &Args) -> Result<StudioOptions, StudioDiag> {
     if let Some(n) = args.fanout {
         o.budgets.cone_fanout_depth = n.min(16);
     }
-    o.split = if args.split == "core" {
-        SplitMode::Core
-    } else {
-        SplitMode::Flattened
-    };
+    o.split = args.split.into();
     for h in &args.select {
         match Handle::parse(h) {
             Ok(x) if x.prefix() == "path" || x.prefix() == "inst" => {}
