@@ -594,7 +594,7 @@ fn physical_roles(
     physical["io_min_area"] = json!(true);
     physical["placer"] = json!({"retarget_isolated":true,"local_detail":true,"electrostatic":{
         "target_density_milli": 500, "max_iterations": 100, "max_evaluations": 256,
-        "max_backtracks": 4, "workers":threads.min(16), "spacing_aware_density":true
+        "max_backtracks": 4, "workers":threads.min(4), "spacing_aware_density":true
     }});
     physical["clock"] = json!({
         "port":"clk","cell":clock_buffer,"input_pin":buffer.input,"output_pin":buffer.output,
@@ -602,6 +602,7 @@ fn physical_roles(
         "max_work": 1_000_000, "clustering":"hilbert","seed_from_placement":true
     });
     if design.macros.is_empty()
+        && !design.infer_sram
         && let Some(obj) = physical.as_object_mut()
     {
         obj.remove("macro_supply");
@@ -635,7 +636,7 @@ fn routing(
             "max_axis":1048576,"max_grid_nodes":128000000,"max_obstacles":8000000,"max_bin_entries":48000000,
             "max_segments":8000000,"max_expansions": bounds.max_route_expansions,
             "max_search_expansions": bounds.max_route_expansions.min(2_000_000),
-            "max_comparisons": 1000000000, "max_heap":2000000
+            "max_comparisons": (bounds.max_route_expansions as u64 * 250).max(1_000_000_000), "max_heap":2000000
         },
         "track_router":{
             "gcell":gcell,"via_cost":via_cost,"memory_mib":bounds.memory_mib,"min_routing_layer":minimum,
@@ -648,21 +649,23 @@ fn routing(
 
 /// Keep original PDK geometry and macro bodies, with one LEF library header.
 pub(super) fn combine_lef(paths: &[PathBuf], limits: &ResourceLimits) -> Result<String> {
+    let texts: Vec<_> = paths
+        .iter()
+        .map(|path| read_text(path, limits))
+        .collect::<Result<_>>()?;
+    combine_lef_texts(&texts, limits)
+}
+
+pub(super) fn combine_lef_texts(texts: &[String], limits: &ResourceLimits) -> Result<String> {
     let mut output = String::new();
-    for (i, path) in paths.iter().enumerate() {
-        let text = read_text(path, limits)?;
+    for (i, text) in texts.iter().enumerate() {
         let text = if i == 0 {
             text.as_str()
         } else {
             let first_macro = text
                 .lines()
                 .find(|line| line.trim_start().starts_with("MACRO "))
-                .ok_or_else(|| {
-                    Error::new(
-                        "MACRO_LEF",
-                        format!("no MACRO declaration in {}", path.display()),
-                    )
-                })?;
+                .ok_or_else(|| Error::new("MACRO_LEF", "no MACRO declaration in combined LEF"))?;
             let start = text
                 .find(first_macro)
                 .ok_or_else(|| Error::new("MACRO_LEF", "could not locate macro declaration"))?;
@@ -692,6 +695,7 @@ pub(super) fn floorplan(
     tech: &Technology,
     profile: &Profile,
     cells: &lef::Lef,
+    inferred: &[super::sram::Macro],
     limits: &ResourceLimits,
 ) -> Result<Value> {
     let (area, pins, instances) = mapped
@@ -712,6 +716,7 @@ pub(super) fn floorplan(
     let snap_down = |value: i64, step: i64| value.div_euclid(step) * step;
     let snap_up = |value: i64, step: i64| snap_down(value + step - 1, step);
     let mut placed = BTreeMap::new();
+    let mut occupied = Vec::new();
     let mut pin_buses = BTreeMap::new();
     let mut min_right = 0.0_f64;
     let mut min_top = 0.0_f64;
@@ -732,6 +737,7 @@ pub(super) fn floorplan(
                 ));
             }
             let [x, y] = placement.origin_um;
+            occupied.push([x, y, x + w, y + h].map(um_to_dbu));
             min_right = min_right.max(x + w);
             min_top = min_top.max(y + h);
             placed.insert(
@@ -750,6 +756,64 @@ pub(super) fn floorplan(
             ));
         }
     }
+    let halo = macro_halo(design.pdk);
+    let power_channel = match design.pdk {
+        Pdk::Ihp => 4.0,
+        Pdk::Sky130 => 8.0,
+        Pdk::Gf180 => 14.0,
+    };
+    let mut macro_width = 0.0_f64;
+    let mut macro_height = 0.0_f64;
+    let mut macro_area = 0.0_f64;
+    let mut automatic = Vec::new();
+    let mut overrides = 0;
+    let halo_dbu = snap_up(um_to_dbu(halo), grid);
+    for m in inferred {
+        let [w, h] = m.size_um;
+        macro_area += w * h * m.instances.len() as f64;
+        pin_buses.insert(m.name.clone(), m.bus_ranges());
+        for name in &m.instances {
+            if instances.get(name) != Some(&m.name) || placed.contains_key(name) {
+                return Err(Error::new(
+                    "MACRO_PLACEMENT",
+                    format!("mapped instance {name} is not an unplaced {}", m.name),
+                ));
+            }
+            if let Some(placement) = design.sram_placements.get(name) {
+                let [x, y] = placement.origin_um;
+                let rect = [x, y, x + w, y + h].map(um_to_dbu);
+                if rect[0] % grid != 0 || rect[1] % grid != 0 {
+                    return Err(Error::new(
+                        "MACRO_PLACEMENT",
+                        format!("origin of {name} is off the manufacturing grid"),
+                    ));
+                }
+                min_right = min_right.max(x + w + halo);
+                min_top = min_top.max(y + h + halo);
+                overrides += 1;
+                occupied.push(rect);
+                placed.insert(
+                    name.clone(),
+                    json!({
+                        "x":rect[0],"y":rect[1],"orientation":placement.orientation,"halo":halo_dbu,
+                    }),
+                );
+            } else {
+                macro_width = macro_width.max(w + 2.0 * halo);
+                macro_height += h + 2.0 * halo;
+                automatic.push((name, m.size_um.map(um_to_dbu)));
+            }
+        }
+    }
+    if mapped.is_some() && design.infer_sram && overrides != design.sram_placements.len() {
+        return Err(Error::new(
+            "MACRO_PLACEMENT",
+            "one or more sram_placements entries did not name an inferred macro",
+        ));
+    }
+    if !inferred.is_empty() {
+        macro_width += 4.0 * power_channel;
+    }
     // Reserve room for tap/tie cells and clock buffers, and room along the
     // perimeter for the number of I/O bits. Core rows are exact site multiples.
     let margin = match design.pdk {
@@ -758,7 +822,7 @@ pub(super) fn floorplan(
         Pdk::Gf180 => 14.0,
     };
     let margin_dbu = snap_up(um_to_dbu(margin), grid);
-    let edge = (area * 1.25 / design.utilization())
+    let edge = ((area - macro_area).max(0.0) * 1.25 / design.utilization())
         .sqrt()
         .max(pins as f64 * profile.io_pitch_um / 2.8)
         .max(sh * 5.0)
@@ -783,8 +847,11 @@ pub(super) fn floorplan(
         [
             margin_dbu,
             margin_dbu,
-            um_to_dbu((edge + margin).max(min_right + margin)),
-            um_to_dbu((edge + margin).max(min_top + margin)),
+            um_to_dbu((edge + macro_width + margin).max(min_right + macro_width + margin)),
+            um_to_dbu(
+                (edge.max(macro_height + if inferred.is_empty() { sh } else { sh * 4.0 }) + margin)
+                    .max(min_top + macro_height + margin),
+            ),
         ]
     };
     let [lx, ly, ux, uy] = core;
@@ -816,6 +883,27 @@ pub(super) fn floorplan(
             "die and core bounds must fit the manufacturing grid and contain legal rows",
         ));
     }
+    // Keep an unbroken row bridge below the inferred macros and a channel
+    // between their halos and the primary supply spines along the left edge.
+    let channel_dbu = snap_up(um_to_dbu(power_channel), grid);
+    let macro_core = [lx + channel_dbu, ly + dbu_sh * 2, ux, uy];
+    for (name, size) in automatic {
+        let rect = fit_macro(macro_core, size, halo_dbu, channel_dbu, grid, &occupied).ok_or_else(
+            || {
+                Error::new(
+                    "MACRO_PLACEMENT",
+                    format!("insufficient core space for {name} and its halo"),
+                )
+            },
+        )?;
+        occupied.push(rect);
+        placed.insert(
+            name.clone(),
+            json!({
+                "x":rect[0],"y":rect[1],"orientation":"N","halo":halo_dbu,
+            }),
+        );
+    }
     let rows: Vec<_> = (0..rows)
         .map(|row| json!({"x_start":lx,"x_end":ux,"y":ly + row * dbu_sh}))
         .collect();
@@ -825,4 +913,46 @@ pub(super) fn floorplan(
         "site":{"name":tech.site,"width":dbu_sw,"height":dbu_sh},
         "rows":rows,"pin_buses":pin_buses,"macro_placements":placed
     }))
+}
+
+pub(super) fn macro_halo(pdk: Pdk) -> f64 {
+    match pdk {
+        Pdk::Ihp | Pdk::Sky130 => 8.0,
+        Pdk::Gf180 => 14.0,
+    }
+}
+
+fn fit_macro(
+    [lx, ly, ux, uy]: [i64; 4],
+    [width, height]: [i64; 2],
+    halo: i64,
+    channel: i64,
+    grid: i64,
+    occupied: &[[i64; 4]],
+) -> Option<[i64; 4]> {
+    let snap = |value: i64| (value + grid - 1).div_euclid(grid) * grid;
+    let gap = 2 * halo + channel;
+    let rows: BTreeSet<_> = std::iter::once(ly + halo)
+        .chain(occupied.iter().map(|rect| rect[3] + gap))
+        .map(snap)
+        .filter(|&y| y >= ly + halo && y + height + halo <= uy)
+        .collect();
+    for y in rows {
+        let mut x = snap(lx + halo);
+        let mut obstacles: Vec<_> = occupied
+            .iter()
+            .filter(|rect| y < rect[3] + gap && y + height + gap > rect[1])
+            .collect();
+        obstacles.sort_unstable_by_key(|rect| rect[0]);
+        for rect in obstacles {
+            if x + width + gap <= rect[0] {
+                break;
+            }
+            x = x.max(snap(rect[2] + gap));
+        }
+        if x + width + halo <= ux {
+            return Some([x, y, x + width, y + height]);
+        }
+    }
+    None
 }

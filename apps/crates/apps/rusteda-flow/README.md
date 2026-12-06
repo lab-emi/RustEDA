@@ -54,6 +54,45 @@ antenna violations and attempts repairs before GDS export. Set
 time, and routing budgets. `limits` also accepts wirelength, pin
 connectivity, core utilization, and IR drop thresholds.
 
+Set `infer_sram` to `true`, or pass `--infer-sram` to
+`flow plan --config` or `flow run --config`. RustSys writes its inference
+manifest and functional models under `artifacts/synth/sram`. The
+`compile_srams` stage compiles each distinct SRAM geometry with RustSRAM,
+prepares its pins and physical views for the design, and records the
+macro count and characterization mode. The estimated Liberty corners
+support early timing and power analysis. The compile receipt records
+`conservative_estimate` for these views. Use `sram_placements` to pin an
+inferred instance by its RTL path, for example
+`{"u_mem.mem":{"origin_um":[24,28],"orientation":"N"}}`. Other inferred
+instances receive fixed placements and halos inside the core. The 1RW
+binding supports output hold on writes and full-word write-first forwarding.
+Read-first and masked write-first inference stops with a diagnostic when
+the requested collision behavior exceeds the compiled port's capabilities.
+
+Set `lint: true` to run RustSys lint before synthesis and `lec: true` to
+compare both the synthesized and the routed netlists with the RTL. For LEC,
+the flow expands a mapped copy of each compiled macro's functional Verilog
+model into the proof netlist. The physical stages use the hard macro.
+
+For routed simulation, add a `simulation` object.
+
+```json
+{
+  "testbench": "tb.sv",
+  "top": "tb",
+  "sdf": "timing.sdf",
+  "sdf_corner": "typ",
+  "sdf_scope": "tb.dut",
+  "vcd": "waves/design.vcd",
+  "vcd_scope": "tb/dut"
+}
+```
+
+The testbench and SDF are optional input paths relative to the config. With
+no testbench, `top` defaults to the design top. `vcd` is optional and its
+path is relative to `artifacts/sim`. The power stage uses the VCD when
+`vcd_scope` is supplied or simulation runs the design top directly.
+
 A plan prints recipe keys for stages whose inputs are still being built.
 A run binds each receipt to the SHA-256 identities of its actual inputs,
 outputs, and tool binaries. Repeat `--skip` or `--only` to select stages.

@@ -6,7 +6,10 @@ use crate::{
     design::{ResourceLimits, identifier},
     error::{Error, Result},
 };
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fmt::Write as _,
+};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum Direction {
@@ -46,6 +49,7 @@ pub(super) struct Instance<'a, 's> {
     pub master: &'a str,
     pub name: &'a str,
     pub connections: Vec<Connection<'a, 's>>,
+    statement: &'s [Token<'a>],
 }
 
 #[derive(Debug)]
@@ -202,6 +206,7 @@ pub(super) fn parse<'a, 's>(
                     master,
                     name,
                     connections,
+                    statement: body,
                 });
             }
             other => {
@@ -684,6 +689,14 @@ pub(crate) fn sanitize(
         }
     }
 
+    apply_edits(source, edits, bounds)
+}
+
+fn apply_edits(
+    source: &str,
+    mut edits: Vec<(usize, usize, String)>,
+    bounds: &ResourceLimits,
+) -> Result<String> {
     edits.sort_unstable_by_key(|edit| edit.0);
     let mut result = String::with_capacity(source.len());
     let mut start = 0;
@@ -709,6 +722,238 @@ pub(crate) fn sanitize(
         ));
     }
     Ok(result)
+}
+
+/// Bind RustSys' black boxes to the 1RW macro interface. The independent
+/// read/write enables become CE and WE. Inline the control aliases so CTS
+/// reaches CLK. Keep buffered address/data cuts for antenna protection at the
+/// macro boundary.
+pub(crate) fn bind_sram_ports(
+    source: &str,
+    bindings: &BTreeMap<&str, (&str, bool)>,
+    or_gate: (&str, &str, &str, &str),
+    limits: &ResourceLimits,
+) -> Result<String> {
+    let tokens = tokens::lex(source, Format::Verilog, limits)?;
+    let netlist = parse(&tokens, source, limits)?;
+    let sizes = netlist.sizes();
+    let mut names: BTreeSet<_> = tokens
+        .iter()
+        .filter(|t| verilog_identifier(t.text))
+        .map(|t| tokens::name(t.text).to_owned())
+        .collect();
+    let aliases: BTreeMap<_, _> = netlist
+        .assigns
+        .iter()
+        .filter_map(|assign| {
+            let [(lhs, rhs)] = assign.pairs.as_slice() else {
+                return None;
+            };
+            Some((scalar(lhs)?, (*rhs, assign.statement)))
+        })
+        .collect();
+    let expression = |tokens: &[Token<'_>]| {
+        tokens.first().zip(tokens.last()).map(|(first, last)| {
+            // Escaped Verilog identifiers need terminating whitespace.
+            format!("{} ", &source[first.start..last.end])
+        })
+    };
+    let mut edits = Vec::new();
+    let mut index = 0;
+    let mut found = 0;
+    let mut cut_aliases = BTreeSet::new();
+    for inst in &netlist.instances {
+        let name = tokens::name(inst.name);
+        let Some(&(master, mask)) = bindings.get(name) else {
+            continue;
+        };
+        let bad_pin = |pin| invalid(format!("unexpected SRAM pin {name}.{pin}"));
+        if inst.master != master || inst.connections.len() != 7 {
+            return Err(invalid(format!(
+                "inferred SRAM manifest does not match {name}"
+            )));
+        }
+        let mut pin = |name| -> Result<String> {
+            let conn = inst
+                .connections
+                .iter()
+                .find(|c| c.pin == Some(name))
+                .ok_or_else(|| bad_pin(name))?;
+            if (matches!(name, "clk" | "en" | "we") || name == "wmask" && !mask)
+                && let [wire] = conn.expression
+                && wire.text.starts_with("__rustsys_macro_cut_")
+            {
+                let bit_names = bit_names(wire.text, sizes.get(wire.text).copied().flatten());
+                let mut bits = Vec::with_capacity(bit_names.len());
+                for bit in bit_names {
+                    let (rhs, stmt) = aliases.get(&bit).ok_or_else(|| bad_pin(name))?;
+                    if !cut_aliases.insert(stmt[0].start) {
+                        return Err(bad_pin(name));
+                    }
+                    edits.push((stmt[0].start, after_statement(source, stmt)?, String::new()));
+                    bits.push(expression(rhs).ok_or_else(|| bad_pin(name))?);
+                }
+                return Ok(if bits.len() == 1 {
+                    bits.remove(0)
+                } else {
+                    format!("{{{}}}", bits.join(", "))
+                });
+            }
+            expression(conn.expression).ok_or_else(|| bad_pin(name))
+        };
+        found += 1;
+        let (or_cell, a, b, y) = or_gate;
+        let ce = unique(&mut names, "__rusteda_sram_ce_", &mut index);
+        let gate = unique(&mut names, "__rusteda_sram_enable_", &mut index);
+        let en = pin("en")?;
+        let we = pin("we")?;
+        let clk = pin("clk")?;
+        let addr = pin("addr")?;
+        let din = pin("din")?;
+        let dout = pin("dout")?;
+        let wmask = pin("wmask")?;
+        let mask = if mask {
+            format!(", .MASK({wmask})")
+        } else {
+            String::new()
+        };
+        edits.push((
+            inst.statement[0].start,
+            after_statement(source, inst.statement)?,
+            format!(
+                "wire {ce};\n  {or_cell} {gate} (.{a}({en}), .{b}({we}), .{y}({ce}));\n  \
+                {master} {} (.CLK({clk}), .CE({ce}), .WE({we}), .ADDR({addr}), \
+                .DIN({din}), .DOUT({dout}){mask});",
+                inst.name,
+            ),
+        ));
+    }
+    if found != bindings.len() {
+        return Err(invalid(
+            "mapped netlist lacks one or more inferred SRAM instances",
+        ));
+    }
+    apply_edits(source, edits, limits)
+}
+
+/// Inline synthesized functional models for LEC, which expects a flat gate
+/// netlist. The physical netlist and the original macro artifacts are retained.
+pub(crate) fn expand_sram_models(
+    source: &str,
+    models: &BTreeMap<String, String>,
+    limits: &ResourceLimits,
+) -> Result<String> {
+    let tokens = tokens::lex(source, Format::Verilog, limits)?;
+    let netlist = parse(&tokens, source, limits)?;
+    let mut names: BTreeSet<_> = tokens
+        .iter()
+        .filter(|t| verilog_identifier(t.text))
+        .map(|t| tokens::name(t.text).to_owned())
+        .collect();
+    let model_tokens = models
+        .iter()
+        .map(|(name, source)| Ok((name.as_str(), tokens::lex(source, Format::Verilog, limits)?)))
+        .collect::<Result<BTreeMap<_, _>>>()?;
+    let mut edits = Vec::new();
+    let mut index = 0;
+    let mut expanded_bytes = source.len();
+    for inst in &netlist.instances {
+        let Some(model) = models.get(inst.master) else {
+            continue;
+        };
+        let body_tokens = directives(&model_tokens[inst.master], model)?;
+        let parsed = parse(body_tokens, model, limits)?;
+        if parsed.module != inst.master || parsed.ports.len() != inst.connections.len() {
+            return Err(invalid(format!(
+                "LEC model interface differs for {}",
+                inst.master
+            )));
+        }
+        let (_, contents) = statement(&body_tokens[2..])?;
+        let start = contents[0].start;
+        let end = contents
+            .iter()
+            .find(|t| t.text == "endmodule")
+            .ok_or_else(|| invalid("missing LEC model endmodule"))?
+            .start;
+        let prefix = unique(&mut names, "__rusteda_lec_sram_", &mut index);
+        let mut allocate = |old: &str| {
+            let candidate = format!("{prefix}_{}", tokens::name(old));
+            let name = if names.insert(candidate.clone()) {
+                candidate
+            } else {
+                unique(&mut names, "__rusteda_lec_net_", &mut index)
+            };
+            if identifier(&name) {
+                name
+            } else {
+                format!("\\{name} ")
+            }
+        };
+        let renames: BTreeMap<_, _> = parsed
+            .sizes()
+            .keys()
+            .map(|&name| (name, allocate(name)))
+            .collect();
+        let mut body_edits = Vec::new();
+        for wire in &parsed.wires {
+            reference_edits(&wire.names, &renames, &mut body_edits);
+        }
+        for assign in &parsed.assigns {
+            for (lhs, rhs) in &assign.pairs {
+                reference_edits(lhs, &renames, &mut body_edits);
+                reference_edits(rhs, &renames, &mut body_edits);
+            }
+        }
+        for inner in &parsed.instances {
+            let name = inner.statement[1];
+            body_edits.push((name.start, name.end, allocate(inner.name)));
+            for conn in &inner.connections {
+                reference_edits(conn.expression, &renames, &mut body_edits);
+            }
+        }
+        for (from, to, _) in &mut body_edits {
+            *from -= start;
+            *to -= start;
+        }
+        let mut expanded = String::new();
+        for port in parsed.ports.values() {
+            let connection = inst
+                .connections
+                .iter()
+                .find(|c| c.pin == Some(port.name))
+                .and_then(|c| c.expression.first().zip(c.expression.last()))
+                .ok_or_else(|| {
+                    invalid(format!("missing LEC model pin {}.{}", inst.name, port.name))
+                })?;
+            let external = &source[connection.0.start..connection.1.end];
+            let internal = &renames[port.name];
+            let range = port
+                .range
+                .map_or(String::new(), |[a, b]| format!("[{a}:{b}] "));
+            writeln!(expanded, "wire {range}{internal};").unwrap();
+            let (lhs, rhs) = match port.direction {
+                Direction::Input => (internal.as_str(), external),
+                Direction::Output => (external, internal.as_str()),
+                Direction::Inout => return Err(invalid("unexpected bidirectional LEC model pin")),
+            };
+            writeln!(expanded, "assign {lhs} = {rhs} ;").unwrap();
+        }
+        expanded.push_str(&apply_edits(&model[start..end], body_edits, limits)?);
+        let from = inst.statement[0].start;
+        let to = after_statement(source, inst.statement)?;
+        expanded_bytes = expanded_bytes
+            .saturating_sub(to - from)
+            .saturating_add(expanded.len());
+        if expanded_bytes as u64 > limits.max_text_bytes {
+            return Err(Error::new(
+                "DESIGN_BUDGET",
+                "expanded LEC netlist exceeds text budget",
+            ));
+        }
+        edits.push((from, to, expanded));
+    }
+    apply_edits(source, edits, limits)
 }
 
 fn colliding_port_bit<'a>(wire: &'a str, netlist: &Netlist<'_, '_>) -> Option<&'a str> {
@@ -785,5 +1030,39 @@ fn reference_edits(
         if let Some(new) = substitutions.get(token.text) {
             edits.push((token.start, token.end, new.clone()));
         }
+    }
+}
+
+#[cfg(test)]
+mod sram_tests {
+    use super::*;
+
+    #[test]
+    fn lec_expansion_scopes_instances_and_escaped_state_nets() {
+        let source = "module top(input clk, input [1:0] a, output [1:0] y, z);
+          memory m0 (.CLK(clk), .ADDR(a), .DOUT(y));
+          memory m1 (.CLK(clk), .ADDR(a), .DOUT(z));
+        endmodule";
+        let model = r"module memory(input CLK, input [1:0] ADDR, output [1:0] DOUT);
+          wire \state[0][0] ;
+          DFF r0 (.CLK(CLK), .D(ADDR[0]), .Q(\state[0][0] ));
+          assign DOUT[0] = \state[0][0] ;
+          assign DOUT[1] = ADDR[1];
+        endmodule";
+        let limits = ResourceLimits::default();
+        let expanded = expand_sram_models(
+            source,
+            &BTreeMap::from([("memory".into(), model.into())]),
+            &limits,
+        )
+        .unwrap();
+        assert_eq!(expanded.matches("DFF ").count(), 2);
+        assert!(expanded.contains(r"\__rusteda_lec_sram_0_state[0][0] "));
+        assert!(expanded.contains(r"\__rusteda_lec_sram_1_state[0][0] "));
+        assert!(expanded.contains("assign y = __rusteda_lec_sram_0_DOUT"));
+        assert!(expanded.contains("assign z = __rusteda_lec_sram_1_DOUT"));
+        let tokens = tokens::lex(&expanded, Format::Verilog, &limits).unwrap();
+        let linked = parse(&tokens, &expanded, &limits).unwrap();
+        assert!(linked.instances.iter().all(|i| i.master == "DFF"));
     }
 }

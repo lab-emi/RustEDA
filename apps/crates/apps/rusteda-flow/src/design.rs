@@ -75,6 +75,8 @@ pub enum VerifyMode {
 #[serde(deny_unknown_fields)]
 pub struct ToolOverrides {
     pub rustsys: Option<PathBuf>,
+    pub rustsram: Option<PathBuf>,
+    pub rustsim: Option<PathBuf>,
     pub rustroad: Option<PathBuf>,
     pub ruststa: Option<PathBuf>,
     pub rustrcx: Option<PathBuf>,
@@ -85,6 +87,86 @@ pub struct ToolOverrides {
     pub rusteda: Option<PathBuf>,
     /// Independent native executable that emits a referee check report.
     pub referee: Option<PathBuf>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SdfCorner {
+    Min,
+    Typ,
+    Max,
+}
+
+impl SdfCorner {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            Self::Min => "min",
+            Self::Typ => "typ",
+            Self::Max => "max",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SimulationSpec {
+    pub testbench: Option<PathBuf>,
+    /// Defaults to the design top when no testbench is supplied.
+    #[serde(alias = "top_module")]
+    pub top: Option<String>,
+    pub sdf: Option<PathBuf>,
+    pub sdf_corner: Option<SdfCorner>,
+    pub sdf_scope: Option<String>,
+    /// Path within the simulation artifact directory.
+    pub vcd: Option<PathBuf>,
+    /// Slash-separated path to the design instance in the VCD.
+    pub vcd_scope: Option<String>,
+}
+
+impl SimulationSpec {
+    fn validate(&self) -> Result<()> {
+        let valid_scope = |scope: &str, delimiter| {
+            scope.len() <= 4096
+                && scope.split(delimiter).count() <= 64
+                && scope.split(delimiter).all(identifier)
+        };
+        let valid_path = |path: &PathBuf| {
+            path.to_str()
+                .is_some_and(|s| !s.is_empty() && s.len() <= 4096 && !s.contains('\0'))
+        };
+        if self.testbench.is_some() && self.top.is_none()
+            || self.top.as_deref().is_some_and(|top| !identifier(top))
+            || self
+                .testbench
+                .iter()
+                .chain(&self.sdf)
+                .any(|p| !valid_path(p))
+            || self.sdf.is_none() && (self.sdf_corner.is_some() || self.sdf_scope.is_some())
+            || self.vcd.is_none() && self.vcd_scope.is_some()
+            || self
+                .sdf_scope
+                .as_deref()
+                .is_some_and(|scope| !valid_scope(scope, '.') && !valid_scope(scope, '/'))
+            || self
+                .vcd_scope
+                .as_deref()
+                .is_some_and(|scope| !valid_scope(scope, '/'))
+            || self.vcd.as_ref().is_some_and(|path| {
+                !valid_path(path)
+                    || path.extension().is_none_or(|ext| ext != "vcd")
+                    || path
+                        .components()
+                        .any(|component| !matches!(component, std::path::Component::Normal(_)))
+                    || path.starts_with("command-1")
+            })
+        {
+            return Err(Error::new(
+                "DESIGN_SIMULATION",
+                "invalid simulation settings",
+            ));
+        }
+        Ok(())
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
@@ -254,6 +336,17 @@ pub struct Design {
     pub close_antenna: bool,
     #[serde(default)]
     pub layout_render: bool,
+    #[serde(default)]
+    pub infer_sram: bool,
+    /// Optional fixed placements for inferred instances, addressed by RTL hierarchy.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sram_placements: BTreeMap<String, MacroPlacement>,
+    #[serde(default)]
+    pub lint: bool,
+    #[serde(default)]
+    pub lec: bool,
+    #[serde(default)]
+    pub simulation: Option<SimulationSpec>,
 }
 
 fn close_antenna_by_default() -> bool {
@@ -360,11 +453,23 @@ impl Design {
                 ));
             }
         }
+        if self.sram_placements.len() > 256
+            || self.sram_placements.iter().any(|(name, placement)| {
+                !sram_instance_name(name)
+                    || names.contains(name)
+                    || !placement.origin_um.into_iter().all(coordinate)
+            })
+        {
+            return Err(invalid("invalid inferred SRAM placement"));
+        }
         if let Some(threads) = self.threads {
             validate_threads(threads)?;
         }
         if let Some(limits) = &self.limits {
             limits.validate()?;
+        }
+        if let Some(simulation) = &self.simulation {
+            simulation.validate()?;
         }
         Ok(())
     }
@@ -399,6 +504,12 @@ pub(crate) fn identifier(name: &str) -> bool {
             .next()
             .is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
         && bytes.all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$'))
+}
+
+pub(crate) fn sram_instance_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 4096
+        && !name.chars().any(|c| c.is_whitespace() || c.is_control())
 }
 
 fn coordinate(x: f64) -> bool {

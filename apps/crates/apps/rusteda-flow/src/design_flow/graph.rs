@@ -4,6 +4,7 @@
 use super::{
     Options, native_process,
     profiles::{Assets, Profile, Technology},
+    sram,
     storage::{self, FileStamp, Identity},
 };
 use crate::{
@@ -43,6 +44,18 @@ pub(super) struct Invocation {
     pub report_on_failure: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub optional_overlays: Vec<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sram_inputs: Option<SramInputs>,
+}
+
+#[derive(Clone, Copy, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum SramInputs {
+    StaImport,
+    LibertyTt,
+    Resize,
+    Lvs,
+    Simulation,
 }
 
 impl Invocation {
@@ -55,6 +68,11 @@ impl Invocation {
         self.report_on_failure = true;
         self
     }
+
+    fn with_srams(mut self, enabled: bool, inputs: SramInputs) -> Self {
+        self.sram_inputs = enabled.then_some(inputs);
+        self
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -63,6 +81,8 @@ pub(super) struct Step {
     pub action: &'static str,
     pub depends_on: Vec<&'static str>,
     pub commands: Vec<Invocation>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub runtime_tool: Option<&'static str>,
     pub inputs: Vec<Input>,
     pub outputs: Vec<PathBuf>,
     pub timeout_secs: u64,
@@ -102,10 +122,18 @@ pub(super) struct Graph {
     pub clock: Option<String>,
     pub lefs: Vec<PathBuf>,
     pub sdc_source: Option<PathBuf>,
+    pub rtl: Vec<PathBuf>,
+    pub simulation: Option<SimulationInputs>,
     pub steps: Vec<Step>,
     pub identities: BTreeMap<PathBuf, (Identity, FileStamp)>,
     pub config: PathBuf,
     pub implementation: Identity,
+}
+
+pub(super) struct SimulationInputs {
+    pub testbench: Option<PathBuf>,
+    pub sdf: Option<PathBuf>,
+    pub inputs: BTreeSet<PathBuf>,
 }
 
 impl Graph {
@@ -136,13 +164,40 @@ impl Graph {
         }
     }
 
+    pub fn mapped_stage(&self) -> &'static str {
+        if self.design.infer_sram {
+            "compile_srams"
+        } else {
+            "synth"
+        }
+    }
+
+    pub fn cell_lef(&self) -> PathBuf {
+        self.path(
+            if self.design.infer_sram {
+                "compile_srams"
+            } else {
+                "prepare_inputs"
+            },
+            "cells.lef",
+        )
+    }
+
+    fn rc_stage(&self) -> &'static str {
+        if self.design.infer_sram && self.design.pdk == design::Pdk::Ihp {
+            "compile_srams"
+        } else {
+            "prepare_inputs"
+        }
+    }
+
     pub fn receipt_path(&self, step: &str) -> PathBuf {
         self.output
             .join("steps")
             .join(format!("{step}.receipt.json"))
     }
 
-    fn command(&self, tool: &'static str, args: Vec<String>) -> Result<Invocation> {
+    pub fn command(&self, tool: &'static str, args: Vec<String>) -> Result<Invocation> {
         let binary = self
             .tools
             .get(tool)
@@ -164,6 +219,7 @@ impl Graph {
             stdout: None,
             report_on_failure: false,
             optional_overlays: Vec::new(),
+            sram_inputs: None,
         })
     }
 
@@ -220,8 +276,15 @@ impl Graph {
                 },
             );
         }
+        let deps: Vec<_> = (self.design.infer_sram
+            && commands.iter().any(|command| command.sram_inputs.is_some())
+            && !deps.contains(&"compile_srams"))
+        .then_some("compile_srams")
+        .into_iter()
+        .chain(deps.iter().copied())
+        .collect();
         let mut upstream = Vec::new();
-        for &dep in deps {
+        for &dep in &deps {
             let producer = self
                 .steps
                 .iter()
@@ -242,7 +305,7 @@ impl Graph {
             }
         }
         if id == "report_manufacturability" {
-            for dep in deps {
+            for &dep in &deps {
                 let path = self.receipt_path(dep);
                 inputs.insert(
                     path.clone(),
@@ -269,6 +332,11 @@ impl Graph {
             .limits
             .timeout_secs
             .unwrap_or(self.limits.resources.timeout_secs);
+        let runtime_tool = match id {
+            "compile_srams" => Some("rustsram"),
+            "lec_models" => Some("rustsys"),
+            _ => None,
+        };
         let cache_key = storage::key((
             design::DESIGN_SCHEMA,
             &self.implementation,
@@ -281,12 +349,14 @@ impl Graph {
             timeout_secs,
             self.threads,
             &self.limits,
+            runtime_tool.map(|name| &self.tools[name]),
         ))?;
         self.steps.push(Step {
             id,
             action,
-            depends_on: deps.to_vec(),
+            depends_on: deps,
             commands,
+            runtime_tool,
             inputs,
             outputs,
             timeout_secs,
@@ -302,6 +372,7 @@ impl Graph {
             "design_schema": design::DESIGN_SCHEMA, "design_name": self.design.design_name,
             "top_module": self.design.top(), "pdk": self.design.pdk.name(), "scl": self.design.scl(),
             "clock_port": self.clock, "threads": self.threads, "verify_mode": self.verify, "output": self.output,
+            "infer_sram": self.design.infer_sram,
             "pdk_assets": self.assets, "tools": self.tools, "resource_limits": self.limits.resources,
             "cache_key_kind": "recipe", "steps": self.steps, "python_subprocesses": 0
         })
@@ -318,7 +389,8 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
     let base = path
         .parent()
         .ok_or_else(|| Error::new("DESIGN_CONFIG", "design config has no parent directory"))?;
-    let design = Design::load(&path)?;
+    let mut design = Design::load(&path)?;
+    design.infer_sram |= options.infer_sram;
     let limits = design.limits.clone().unwrap_or_default();
     limits.validate()?;
     let bounds = &limits.resources;
@@ -337,6 +409,22 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         .map(|path| design::resolve(base, path))
         .collect::<Result<Vec<_>>>()?;
     let rtl_sources = rtl_inputs(&rtl, bounds)?;
+    let simulation = design
+        .simulation
+        .as_ref()
+        .map(|spec| {
+            let resolve = |path: &PathBuf| design::resolve(base, path);
+            let testbench = spec.testbench.as_ref().map(resolve).transpose()?;
+            let sdf = spec.sdf.as_ref().map(resolve).transpose()?;
+            let mut inputs = rtl_inputs(testbench.as_slice(), bounds)?;
+            inputs.extend(sdf.iter().cloned());
+            Ok::<_, Error>(SimulationInputs {
+                testbench,
+                sdf,
+                inputs,
+            })
+        })
+        .transpose()?;
     let sdc_source = design
         .sdc
         .as_deref()
@@ -364,6 +452,11 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
             .transpose()?,
     )?;
     let cell_cdl_inputs = super::profiles::cell_netlist_inputs(&assets.cell_cdl, bounds)?;
+    let sram_inputs = if design.infer_sram {
+        sram::pdk_inputs(&assets.root, design.pdk)?
+    } else {
+        Vec::new()
+    };
     let tools = tools(&design, base, verify, bounds)?;
     let implementation = Identity::file(&env::current_exe()?, bounds)?;
     let profile = Profile::new(&design, threads, bounds);
@@ -393,6 +486,12 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         .inputs()
         .chain(cell_cdl_inputs.iter().map(PathBuf::as_path))
         .chain(rtl_sources.iter().map(PathBuf::as_path))
+        .chain(
+            simulation
+                .iter()
+                .flat_map(|sim| sim.inputs.iter().map(PathBuf::as_path)),
+        )
+        .chain(sram_inputs.iter().map(PathBuf::as_path))
         .chain(
             lefs.iter()
                 .chain(&gds)
@@ -442,12 +541,14 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         clock,
         lefs,
         sdc_source,
+        rtl,
+        simulation,
         steps: Vec::new(),
         identities,
         config: path,
         implementation,
     };
-    steps::compile(&mut graph, &gds, &rtl, rtl_sources, &liberty)?;
+    steps::compile(&mut graph, &gds, rtl_sources, &liberty, sram_inputs)?;
     select(&mut graph.steps, options)?;
     Ok(graph)
 }
@@ -468,7 +569,7 @@ fn tools(
         .chain(current.ancestors())
         .chain(manifest.ancestors())
         .find(|path| path.join(".work/target").is_dir() && path.join("apps/Cargo.toml").is_file());
-    let mut choices = vec![
+    let mut choices = [
         ("rustsys", "RustSys", choices.rustsys),
         ("rustroad", "RustROAD", choices.rustroad),
         ("ruststa", "RustSTA", choices.ruststa),
@@ -479,6 +580,17 @@ fn tools(
         ("rusteda", "RustEDA", choices.rusteda),
     ]
     .into_iter()
+    .chain(
+        design
+            .infer_sram
+            .then_some(("rustsram", "RustSRAM", choices.rustsram)),
+    )
+    .chain(
+        design
+            .simulation
+            .is_some()
+            .then_some(("rustsim", "RustSim", choices.rustsim)),
+    )
     .chain((verify == VerifyMode::Referee).then_some(("referee", "", choices.referee)));
     choices.try_fold(BTreeMap::new(), |mut tools, (name, module, choice)| {
         let path = if let Some(path) = choice {
@@ -499,9 +611,21 @@ fn tools(
                     .join("release")
                     .join(name)
             });
-            match local.as_deref().filter(|p| p.is_file()) {
-                Some(local) => engine::resolve_tool(local)?,
-                None => engine::resolve_tool(Path::new(name))?,
+            let local = || {
+                engine::resolve_tool(
+                    local
+                        .as_deref()
+                        .filter(|p| p.is_file())
+                        .unwrap_or_else(|| Path::new(name)),
+                )
+            };
+            if matches!(name, "rustsram" | "rustsim") {
+                let sibling = current.with_file_name(name);
+                engine::resolve_tool(&sibling)
+                    .or_else(|_| engine::resolve_tool(Path::new(name)))
+                    .or_else(|_| local())?
+            } else {
+                local()?
             }
         };
         let (identity, stamp) = FileStamp::pin(&path, bounds)?;

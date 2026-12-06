@@ -9,7 +9,9 @@ mod graph;
 mod native_process;
 mod profiles;
 mod signoff;
+mod sram;
 mod storage;
+mod tool_checks;
 
 use crate::{
     checks::{self, CellSource, CheckReport, Diagnostic, Evidence, Verdict, lef},
@@ -17,7 +19,7 @@ use crate::{
     error::{Error, Result},
     process::{ProcessLimits, ProcessReceipt},
 };
-use graph::{Graph, Step};
+use graph::{Graph, Invocation, Step};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
@@ -41,6 +43,7 @@ pub struct Options {
     pub only: Vec<String>,
     pub verify: Option<VerifyMode>,
     pub threads: Option<usize>,
+    pub infer_sram: bool,
 }
 
 pub fn plan(config: &Path, options: &Options) -> Result<Value> {
@@ -225,6 +228,7 @@ impl Runner<'_> {
             "schema": REPORT_SCHEMA, "ok": ok, "command": "rusteda flow run",
             "design_name": self.graph.design.design_name, "top_module": self.graph.design.top(),
             "pdk": self.graph.design.pdk.name(), "scl": self.graph.design.scl(), "verify_mode": self.graph.verify,
+            "infer_sram": self.graph.design.infer_sram,
             "threads": self.graph.threads, "output": self.graph.output,
             "elapsed_seconds": started.elapsed().as_secs_f64(), "python_subprocesses": 0,
             "steps": self.reports, "manufacturability": manufacturability, "error": error,
@@ -304,6 +308,10 @@ impl Runner<'_> {
                 .verify(&command.program)
                 .ok()?;
         }
+        if let Some(tool) = step.runtime_tool {
+            let tool = self.graph.tools.get(tool)?;
+            tool.stamp.verify(&tool.path).ok()?;
+        }
         let receipt = Receipt::from_path(&self.graph.receipt_path(step.id), step.id).ok()?;
         if receipt.evidence.verdict == Verdict::Blocked
             || receipt.recipe_key != step.cache_key
@@ -325,7 +333,7 @@ impl Runner<'_> {
         }
         for path in &step.outputs {
             if !receipt.outputs.contains_key(path)
-                && signoff_output_optional(step, path, &receipt.evidence)
+                && output_optional(step, path, &receipt.evidence)
                 && !storage::ensure_kind(path, false).ok()?
             {
                 continue;
@@ -361,8 +369,25 @@ impl Runner<'_> {
         let result = (|| {
             graph.verify_inputs(step)?;
             self.before_commands(step)?;
+            let runtime_evidence = match step.runtime_tool {
+                Some("rustsram") => Some(passed(sram::compile(graph, &work, |args| {
+                    self.invoke(step, &graph.command("rustsram", args)?, &mut receipt, &work)?;
+                    let process = receipt.processes.last().ok_or_else(|| {
+                        Error::new("DESIGN_GRAPH", "missing SRAM compiler receipt")
+                    })?;
+                    json_file(&process.stdout, bounds)
+                })?)),
+                Some("rustsys") => Some(passed(sram::lec_models(graph, &work, |args| {
+                    self.invoke(step, &graph.command("rustsys", args)?, &mut receipt, &work)
+                })?)),
+                Some(_) => return Err(Error::new("DESIGN_GRAPH", "unknown runtime tool")),
+                None => None,
+            };
             self.commands(step, &mut receipt, &work)?;
-            let evidence = self.after_commands(step, &receipt)?;
+            let evidence = match runtime_evidence {
+                Some(evidence) => evidence,
+                None => self.after_commands(step, &receipt)?,
+            };
             graph.verify_inputs(step)?;
             if evidence.verdict == Verdict::Passed
                 && receipt.processes.iter().any(|process| !process.success())
@@ -380,8 +405,7 @@ impl Runner<'_> {
                 .outputs
                 .iter()
                 .try_fold(BTreeMap::new(), |mut outputs, path| {
-                    if signoff_output_optional(step, path, evidence)
-                        && !storage::ensure_kind(path, false)?
+                    if output_optional(step, path, evidence) && !storage::ensure_kind(path, false)?
                     {
                         return Ok(outputs);
                     }
@@ -460,8 +484,33 @@ impl Runner<'_> {
                     storage::write(output, magic.as_bytes(), bounds.max_text_bytes)?;
                 }
                 let floor =
-                    profiles::floorplan(&g.design, None, &g.tech, &g.profile, &cells, bounds)?;
+                    profiles::floorplan(&g.design, None, &g.tech, &g.profile, &cells, &[], bounds)?;
                 storage::json(&p("floorplan.json"), &floor, bounds.max_text_bytes)?;
+            }
+            "synth" if g.design.infer_sram => fs::create_dir(g.path(step.id, "sram"))?,
+            "lec" | "lec_routed" => {
+                if g.rtl.len() > 1 {
+                    tool_checks::gold_sources(&g.rtl, &g.path(step.id, "gold.sv"), bounds)?;
+                }
+                if g.design.infer_sram {
+                    let netlist = if step.id == "lec" {
+                        g.path(g.mapped_stage(), "mapped.v")
+                    } else {
+                        g.path(g.physical_stage(), "routed.v")
+                    };
+                    sram::lec_gate(g, &netlist, &g.path(step.id, "gate.v"))?;
+                }
+            }
+            "sim" => {
+                if let Some(vcd) = g
+                    .design
+                    .simulation
+                    .as_ref()
+                    .and_then(|spec| spec.vcd.as_ref())
+                    && let Some(parent) = g.dir(step.id).join(vcd).parent()
+                {
+                    fs::create_dir_all(parent)?;
+                }
             }
             "place" | "cts" | "resize" | "route" | "close_antenna" => {
                 let prior = step
@@ -481,79 +530,107 @@ impl Runner<'_> {
                     )?;
                 }
             }
+            "lvs" if g.design.pdk == crate::design::Pdk::Ihp => {
+                signoff::normalize_ihp_cell_cdl(
+                    &g.assets.cell_cdl,
+                    &g.path(step.id, "cell.cdl"),
+                    bounds,
+                )?;
+            }
+            "ir_drop" => {
+                signoff::ir_power_table(
+                    &g.path("power", "report.json"),
+                    &g.path(step.id, "power-tt.json"),
+                    bounds,
+                )?;
+            }
             _ => {}
         }
         Ok(())
     }
 
     fn commands(&self, step: &Step, receipt: &mut Receipt, work: &Path) -> Result<()> {
+        for invocation in &step.commands {
+            self.invoke(step, invocation, receipt, work)?;
+        }
+        Ok(())
+    }
+
+    fn invoke(
+        &self,
+        step: &Step,
+        invocation: &Invocation,
+        receipt: &mut Receipt,
+        work: &Path,
+    ) -> Result<()> {
         let bounds = &self.graph.limits.resources;
         let limits = ProcessLimits {
             timeout_secs: step.timeout_secs,
             memory_mib: bounds.memory_mib,
             max_log_bytes: bounds.max_log_bytes,
         };
-        for (i, invocation) in step.commands.iter().enumerate() {
-            let log = work.join(format!("command-{}", i + 1));
-            let pin = self
-                .graph
-                .tools
-                .get(invocation.tool)
-                .ok_or_else(|| Error::new("DESIGN_GRAPH", "missing tool identity"))?;
-            pin.stamp.verify(&invocation.program)?;
-            let mut args = invocation.args.clone();
-            for overlay in &invocation.optional_overlays {
-                if receipt.inputs.get(overlay).is_some_and(Option::is_some) {
-                    args.extend(["--overlay".into(), overlay.display().to_string()]);
-                }
+        let log = work.join(format!("command-{}", receipt.processes.len() + 1));
+        let pin = self
+            .graph
+            .tools
+            .get(invocation.tool)
+            .ok_or_else(|| Error::new("DESIGN_GRAPH", "missing tool identity"))?;
+        pin.stamp.verify(&invocation.program)?;
+        let mut args = invocation.args.clone();
+        for overlay in &invocation.optional_overlays {
+            if receipt.inputs.get(overlay).is_some_and(Option::is_some) {
+                args.extend(["--overlay".into(), overlay.display().to_string()]);
             }
-            // RustLVS uses its in-process extractor with an empty environment.
-            let result = native_process::run(
-                &invocation.program,
-                &args,
-                work,
-                &log,
-                &limits,
-                invocation.tool != "rustlvs",
-            )?;
-            let usable = result.success()
-                || (invocation.report_on_failure
-                    && result.exit_code.is_some()
-                    && !result.timed_out
-                    && !result.log_limit_exceeded
-                    && fs::metadata(&result.stdout).is_ok_and(|meta| meta.len() != 0));
-            receipt.processes.push(result);
-            pin.stamp.verify(&invocation.program)?;
-            let result = receipt
-                .processes
-                .last()
-                .ok_or_else(|| Error::new("DESIGN_GRAPH", "missing process result"))?;
-            if let Some(path) = &invocation.stdout {
-                let maximum = if path.extension().is_some_and(|s| s == "json") {
-                    bounds.max_log_bytes.min(bounds.max_text_bytes)
-                } else {
-                    bounds.max_log_bytes
-                };
-                let bytes = read_bytes(&result.stdout, maximum)?;
-                storage::write(path, &bytes, maximum)?;
-            }
-            if !usable {
-                let message = format!(
-                    "{} exited {:?}; {} (stderr: {})",
-                    invocation.tool,
-                    result.exit_code,
-                    tool_diagnostic(&result.stderr),
-                    result.stderr.display()
-                );
-                let code = if result.timed_out {
-                    "DESIGN_TOOL_TIMEOUT"
-                } else if result.log_limit_exceeded {
-                    "DESIGN_TOOL_LOG_LIMIT"
-                } else {
-                    "DESIGN_TOOL_FAILED"
-                };
-                return Err(Error::new(code, message));
-            }
+        }
+        if let Some(kind) = invocation.sram_inputs {
+            args.extend(sram::command_inputs(self.graph, kind)?);
+        }
+        // RustLVS uses its in-process extractor with an empty environment.
+        let result = native_process::run(
+            &invocation.program,
+            &args,
+            work,
+            &log,
+            &limits,
+            invocation.tool != "rustlvs",
+        )?;
+        let usable = result.success()
+            || (invocation.report_on_failure
+                && result.exit_code.is_some()
+                && !result.timed_out
+                && !result.log_limit_exceeded
+                && fs::metadata(&result.stdout).is_ok_and(|meta| meta.len() != 0));
+        receipt.processes.push(result);
+        pin.stamp.verify(&invocation.program)?;
+        let result = receipt
+            .processes
+            .last()
+            .ok_or_else(|| Error::new("DESIGN_GRAPH", "missing process result"))?;
+        if let Some(path) = &invocation.stdout {
+            let maximum = if path.extension().is_some_and(|s| s == "json") {
+                bounds.max_log_bytes.min(bounds.max_text_bytes)
+            } else {
+                bounds.max_log_bytes
+            };
+            let bytes = read_bytes(&result.stdout, maximum)?;
+            storage::write(path, &bytes, maximum)?;
+        }
+        if !usable {
+            let message = format!(
+                "{} exited {:?}; {} (stderr: {})",
+                invocation.tool,
+                result.exit_code,
+                tool_diagnostic(&result.stderr),
+                result.stderr.display()
+            );
+            let code = if result.timed_out {
+                "DESIGN_TOOL_TIMEOUT"
+            } else if result.log_limit_exceeded {
+                "DESIGN_TOOL_LOG_LIMIT"
+            } else {
+                "DESIGN_TOOL_FAILED"
+            };
+            return Err(Error::new(code, message));
         }
         Ok(())
     }
@@ -565,8 +642,8 @@ impl Runner<'_> {
             step.file(name)
                 .ok_or_else(|| Error::new("DESIGN_GRAPH", format!("missing output {name}")))
         };
-        let prepared = g.path("prepare_inputs", "cells.lef");
-        let mapped = g.path("synth", "mapped.v");
+        let prepared = g.cell_lef();
+        let mapped = g.path(g.mapped_stage(), "mapped.v");
         let physical = g.physical_stage();
         let def = g.path(physical, "routed.def");
         let exit = receipt
@@ -598,6 +675,7 @@ impl Runner<'_> {
                 None
             }
             "floorplan" => {
+                let compiled = sram::compiled(g)?;
                 let cells = lef::parse(&read_text(&prepared, bounds)?, bounds)?;
                 let mapped = read_text(&mapped, bounds)?;
                 let floor = profiles::floorplan(
@@ -606,6 +684,7 @@ impl Runner<'_> {
                     &g.tech,
                     &g.profile,
                     &cells,
+                    &compiled,
                     bounds,
                 )?;
                 storage::json(output("floorplan.json")?, &floor, bounds.max_text_bytes)?;
@@ -613,13 +692,47 @@ impl Runner<'_> {
                 let die = ["lx", "ly", "ux", "uy"].map(|coord| {
                     floor["die_area"][coord].as_i64().unwrap_or_default() as f64 / dbu
                 });
-                let macros: BTreeMap<_, _> = g.design.macros.iter().flat_map(|spec| {
+                let mut macros: BTreeMap<_, _> = g.design.macros.iter().flat_map(|spec| {
                     spec.placements.iter().map(|(name, placement)| {
-                        (name, json!({"cell":spec.master,"location_um":placement.origin_um,"orientation":placement.orientation}))
+                        (name.clone(), json!({"cell":spec.master,"location_um":placement.origin_um,"orientation":placement.orientation}))
                     })
                 }).collect();
-                let density =
-                    json!({"top":g.design.top(),"die_um":die,"macro_halo_um":0,"macros":macros});
+                let coord = |value: &Value, key| value[key].as_i64().unwrap_or_default();
+                let halo = if compiled.is_empty() {
+                    0.0
+                } else {
+                    profiles::macro_halo(g.design.pdk)
+                };
+                for m in &compiled {
+                    for name in &m.instances {
+                        let placement = &floor["macro_placements"][name];
+                        let x = coord(placement, "x");
+                        let y = coord(placement, "y");
+                        macros.insert(
+                            name.clone(),
+                            json!({
+                                "cell":m.name, "location_um":[x as f64 / dbu, y as f64 / dbu],
+                                "orientation":placement["orientation"],
+                            }),
+                        );
+                    }
+                }
+                if let Some(path) = step.file("physical.json") {
+                    let mut physical_config =
+                        json_file(&g.path("prepare_inputs", "physical.json"), bounds)?;
+                    if !compiled.is_empty() && g.design.pdk == crate::design::Pdk::Ihp {
+                        physical_config["macro_supply"]["pin_via"] = json!(sram::IHP_SUPPLY_VIA);
+                    }
+                    if macros.is_empty()
+                        && let Some(config) = physical_config.as_object_mut()
+                    {
+                        config.remove("macro_supply");
+                    }
+                    storage::json(path, &physical_config, bounds.max_text_bytes)?;
+                }
+                let density = json!({
+                    "top":g.design.top(),"die_um":die,"macro_halo_um":halo,"macros":macros
+                });
                 storage::json(
                     output("density-floorplan.json")?,
                     &density,
@@ -638,6 +751,11 @@ impl Runner<'_> {
                     .macros
                     .iter()
                     .map(|m| (m.master.clone(), m.pin_buses.clone()))
+                    .chain(
+                        sram::compiled(g)?
+                            .iter()
+                            .map(|m| (m.name.clone(), m.bus_ranges())),
+                    )
                     .collect();
                 Some(checks::disconnected_pins_with_buses(
                     &g.path(physical, "routed.v"),
@@ -704,7 +822,7 @@ impl Runner<'_> {
                     head.trim(),
                 );
             }
-            "drc_main" | "drc_antenna" => {
+            "drc_main" | "drc_antenna" | "check_latchup" => {
                 return signoff::drc(
                     step.id,
                     &json_file(output("report.json")?, bounds)?,
@@ -714,7 +832,21 @@ impl Runner<'_> {
                 );
             }
             "lvs" => return signoff::lvs(&json_file(output("report.json")?, bounds)?, exit),
-            "drc" | "check_density" | "check_latchup" | "power" | "referee" => {
+            "lint" | "lec" | "lec_routed" | "sim" => {
+                let report = json_file(output("report.json")?, bounds)?;
+                let vcd = (step.id == "sim")
+                    .then(|| {
+                        g.design
+                            .simulation
+                            .as_ref()?
+                            .vcd
+                            .as_ref()
+                            .map(|vcd| g.dir(step.id).join(vcd))
+                    })
+                    .flatten();
+                return tool_checks::evidence(step.id, &report, exit, vcd.as_deref());
+            }
+            "drc" | "check_density" | "power" | "referee" => {
                 return native_evidence(step.id, &json_file(output("report.json")?, bounds)?);
             }
             "report_manufacturability" => {
@@ -752,7 +884,13 @@ impl Runner<'_> {
     }
 }
 
-fn signoff_output_optional(step: &Step, path: &Path, evidence: &Evidence) -> bool {
+fn output_optional(step: &Step, path: &Path, evidence: &Evidence) -> bool {
+    if evidence.verdict == Verdict::Failed
+        && step.id == "sim"
+        && path.extension().is_some_and(|ext| ext == "vcd")
+    {
+        return true;
+    }
     evidence.verdict == Verdict::Failed
         && evidence.metrics["status"] == "unverified"
         && signoff::OVERLAYS.iter().any(|&(id, overlay)| {
@@ -899,20 +1037,6 @@ fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
                 format!("core utilization check status {status}"),
             )
         }
-        "check_latchup" => {
-            let count = |rule: &str| {
-                report["rules"][rule]["uncertified_count"]
-                    .as_u64()
-                    .ok_or_else(protocol)
-            };
-            let (a, b) = (count("LU.a")?, count("LU.b")?);
-            findings(
-                json!({"well_uncertified":a,"substrate_uncertified":b,"status":status}),
-                status == "passed" && a == 0 && b == 0,
-                "LATCHUP_CHECK",
-                format!("latch-up status {status}"),
-            )
-        }
         "sta" => {
             let metrics = report
                 .get("metrics")
@@ -968,11 +1092,17 @@ fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
                     .filter(|v| v.is_finite() && *v >= 0.0)
                     .ok_or_else(protocol)?;
                 if values
-                    .insert(format!("{name}_total_power_w"), watts)
+                    .insert(format!("{name}_total_power_w"), json!(watts))
                     .is_some()
                 {
                     return Err(protocol());
                 }
+            }
+            if let Some(activity) = report["activity_source"].as_str() {
+                values.insert("activity_source".into(), json!(activity));
+            }
+            if let Some(annotated) = report["annotated_nets"].as_u64() {
+                values.insert("annotated_nets".into(), json!(annotated));
             }
             findings(
                 json!(values),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 RustEDA contributors
 
-use super::{Graph, Invocation, args};
+use super::{Graph, Invocation, SramInputs, args};
 use crate::design_flow::signoff::OVERLAYS;
 use crate::{
     checks,
@@ -18,13 +18,92 @@ const CORNERS: [&str; 3] = ["tt", "ss", "ff"];
 pub(super) fn compile(
     graph: &mut Graph,
     gds: &[PathBuf],
-    rtl: &[PathBuf],
     rtl_sources: BTreeSet<PathBuf>,
     libraries: &BTreeMap<&str, Vec<PathBuf>>,
+    sram_inputs: Vec<PathBuf>,
 ) -> Result<()> {
     prepare(graph, gds)?;
-    synth(graph, rtl, rtl_sources, libraries)?;
+    synth(graph, &rtl_sources, libraries)?;
+    if graph.design.infer_sram {
+        let mut outputs = vec![
+            "inventory.json",
+            "views",
+            "cells.lef",
+            "cells.gds",
+            "mapped.v",
+        ];
+        let mut commands = Vec::new();
+        if graph.design.pdk == design::Pdk::Ihp {
+            outputs.extend(["tech.lef", "rc-nom.json"]);
+            commands.push(rc_profile(
+                graph,
+                &graph.path("compile_srams", "tech.lef"),
+                &graph.path("compile_srams", "rc-nom.json"),
+                &graph.assets.magic,
+            )?);
+        }
+        graph.add(
+            "compile_srams",
+            "compile-and-bind-inferred-sram-macros",
+            &["prepare_inputs", "synth"],
+            sram_inputs.into_iter().chain(gds.iter().cloned()),
+            &outputs,
+            commands,
+        )?;
+    }
+    if graph.design.lec {
+        if graph.design.infer_sram {
+            graph.add(
+                "lec_models",
+                "map-functional-sram-models-for-equivalence",
+                &["compile_srams"],
+                [graph.assets.liberty["tt"].clone()],
+                &["models"],
+                vec![],
+            )?;
+        }
+        lec(
+            graph,
+            "lec",
+            graph.mapped_stage(),
+            "mapped.v",
+            &rtl_sources,
+            &libraries["tt"],
+        )?;
+    }
+    let mapped = graph.mapped_stage();
+    graph.add(
+        "check_netlist_assigns",
+        "check-netlist-assigns",
+        &[mapped],
+        [],
+        &["report.json"],
+        vec![],
+    )?;
+    let mut floor_outputs = vec!["floorplan.json", "density-floorplan.json"];
+    if graph.design.infer_sram {
+        floor_outputs.push("physical.json");
+    }
+    graph.add(
+        "floorplan",
+        "resolve-die-core-and-rows",
+        &["prepare_inputs", mapped],
+        [],
+        &floor_outputs,
+        vec![],
+    )?;
     physical(graph, libraries)?;
+    if graph.design.lec {
+        lec(
+            graph,
+            "lec_routed",
+            graph.physical_stage(),
+            "routed.v",
+            &rtl_sources,
+            &libraries["tt"],
+        )?;
+    }
+    simulation(graph, &libraries["tt"])?;
     verification(graph, libraries, gds)
 }
 
@@ -48,34 +127,16 @@ fn prepare(g: &mut Graph, gds: &[PathBuf]) -> Result<()> {
     for layer in &g.tech.gds_layers {
         map_args.extend(args!["--layer", layer]);
     }
-    let mut rc_args = args![
-        "rc-profile",
-        "--pdk",
-        g.design.pdk.family(),
-        "--corner",
-        "nom",
-        "--pdk-root",
-        a.root.display(),
-        "--out",
-        p("rc-nom.json").display(),
-        "--rules",
-        a.rc_rules.display(),
-        "--technology-lef",
-        a.tech_lef.display()
-    ];
     let combined_magic = g.design.pdk != design::Pdk::Ihp && a.magic_extract.is_some();
-    if g.design.pdk == design::Pdk::Ihp
-        && let Some(extract) = &a.magic_extract
-    {
-        rc_args.extend(args!["--magic-extract", extract.display()]);
-    }
     let magic = if combined_magic {
         p("magic.tech")
     } else {
         a.magic.clone()
     };
-    rc_args.extend(args!["--magic", magic.display()]);
-    let mut commands = vec![g.road(None, map_args)?, g.road(None, rc_args)?];
+    let mut commands = vec![
+        g.road(None, map_args)?,
+        rc_profile(g, &a.tech_lef, &p("rc-nom.json"), &magic)?,
+    ];
     let mut names = vec![
         "cells.lef",
         "layer-map.json",
@@ -117,12 +178,65 @@ fn prepare(g: &mut Graph, gds: &[PathBuf]) -> Result<()> {
     )
 }
 
+fn rc_profile(g: &Graph, technology: &Path, output: &Path, magic: &Path) -> Result<Invocation> {
+    let a = &g.assets;
+    let mut args = args![
+        "rc-profile",
+        "--pdk",
+        g.design.pdk.family(),
+        "--corner",
+        "nom",
+        "--pdk-root",
+        a.root.display(),
+        "--out",
+        output.display(),
+        "--rules",
+        a.rc_rules.display(),
+        "--technology-lef",
+        technology.display(),
+        "--magic",
+        magic.display(),
+    ];
+    if g.design.pdk == design::Pdk::Ihp
+        && let Some(extract) = &a.magic_extract
+    {
+        args.extend(args!["--magic-extract", extract.display()]);
+    }
+    g.road(None, args)
+}
+
 fn synth(
     g: &mut Graph,
-    rtl: &[PathBuf],
-    inputs: BTreeSet<PathBuf>,
+    inputs: &BTreeSet<PathBuf>,
     libraries: &BTreeMap<&str, Vec<PathBuf>>,
 ) -> Result<()> {
+    let mut deps = vec!["prepare_inputs"];
+    if g.design.lint {
+        let step = "lint";
+        let mut args = args![
+            "lint",
+            "--json",
+            "--top",
+            g.design.top(),
+            "--threads",
+            g.threads,
+            "--"
+        ];
+        args.extend(g.rtl.iter().map(|p| p.display().to_string()));
+        g.add(
+            step,
+            "lint-rtl",
+            &[],
+            inputs.iter().cloned(),
+            &["report.json"],
+            vec![
+                g.command("rustsys", args)?
+                    .capture(g.path(step, "report.json"))
+                    .findings(),
+            ],
+        )?;
+        deps.push(step);
+    }
     let step = "synth";
     let mut arguments = args![
         "synth",
@@ -144,31 +258,135 @@ fn synth(
     for path in &libraries["tt"] {
         arguments.extend(args!["--lib", path.display()]);
     }
+    let mut outputs = vec!["raw.v", "synthesis.json", "mapped.v"];
+    if g.design.infer_sram {
+        arguments.extend(args![
+            "--infer-sram",
+            "--sram-manifest",
+            g.path(step, "sram/manifest.json").display(),
+        ]);
+        outputs.push("sram");
+    }
     arguments.push("--".into());
-    arguments.extend(rtl.iter().map(|p| p.display().to_string()));
+    arguments.extend(g.rtl.iter().map(|p| p.display().to_string()));
     g.add(
         step,
         "map-and-normalize-verilog",
-        &["prepare_inputs"],
-        inputs.into_iter().chain(libraries["tt"].clone()),
-        &["raw.v", "synthesis.json", "mapped.v"],
+        &deps,
+        inputs.iter().cloned().chain(libraries["tt"].clone()),
+        &outputs,
         vec![g.command("rustsys", arguments)?],
-    )?;
+    )
+}
+
+fn lec(
+    g: &mut Graph,
+    step: &'static str,
+    netlist: &'static str,
+    file: &str,
+    rtl_sources: &BTreeSet<PathBuf>,
+    libraries: &[PathBuf],
+) -> Result<()> {
+    let mut outputs = vec!["report.json"];
+    let gold = if let [file] = g.rtl.as_slice() {
+        file.clone()
+    } else {
+        outputs.push("gold.sv");
+        g.path(step, "gold.sv")
+    };
+    let mut depends_on = vec![netlist];
+    let gate = if g.design.infer_sram {
+        depends_on.push("lec_models");
+        if netlist != "compile_srams" {
+            depends_on.push("compile_srams");
+        }
+        outputs.push("gate.v");
+        g.path(step, "gate.v")
+    } else {
+        g.path(netlist, file)
+    };
+    let mut args = args![
+        "lec",
+        "--json",
+        "--top",
+        g.design.top(),
+        "--threads",
+        g.threads,
+        "--gold",
+        gold.display(),
+        "--gate",
+        gate.display(),
+    ];
+    for lib in libraries {
+        args.extend(args!["--lib", lib.display()]);
+    }
+    let command = g
+        .command("rustsys", args)?
+        .capture(g.path(step, "report.json"))
+        .findings();
     g.add(
-        "check_netlist_assigns",
-        "check-netlist-assigns",
-        &["synth"],
-        [],
-        &["report.json"],
-        vec![],
-    )?;
+        step,
+        "prove-netlist-equivalent-to-rtl",
+        &depends_on,
+        rtl_sources.iter().chain(libraries).cloned(),
+        &outputs,
+        vec![command],
+    )
+}
+
+fn simulation(g: &mut Graph, libraries: &[PathBuf]) -> Result<()> {
+    let (Some(spec), Some(inputs)) = (&g.design.simulation, &g.simulation) else {
+        return Ok(());
+    };
+    let step = "sim";
+    let mut args = args![
+        "run",
+        "--json",
+        "--top",
+        spec.top.as_deref().unwrap_or(g.design.top())
+    ];
+    for lib in libraries {
+        args.extend(args!["--lib", lib.display()]);
+    }
+    if let Some(sdf) = &inputs.sdf {
+        args.extend(args!["--sdf", sdf.display()]);
+        if let Some(corner) = spec.sdf_corner {
+            args.extend(args!["--sdf-corner", corner.as_str()]);
+        }
+        if let Some(scope) = &spec.sdf_scope {
+            args.extend(args!["--sdf-scope", scope]);
+        }
+    }
+    let vcd = spec.vcd.as_ref().map(|p| p.to_string_lossy().into_owned());
+    let mut outputs = vec!["report.json"];
+    if let Some(name) = &vcd {
+        args.extend(args![
+            "--vcd",
+            g.path(step, name).display(),
+            "--max-vcd-bytes",
+            g.limits.resources.max_file_bytes,
+        ]);
+        outputs.push(name);
+    }
+    args.push(g.path(g.physical_stage(), "routed.v").display().to_string());
+    args.extend(inputs.testbench.iter().map(|p| p.display().to_string()));
+    let command = g
+        .command("rustsim", args)?
+        .with_srams(g.design.infer_sram, SramInputs::Simulation)
+        .capture(g.path(step, "report.json"))
+        .findings();
     g.add(
-        "floorplan",
-        "resolve-die-core-and-rows",
-        &["prepare_inputs", "synth"],
-        [],
-        &["floorplan.json", "density-floorplan.json"],
-        vec![],
+        step,
+        "simulate-routed-netlist",
+        &[g.physical_stage()],
+        inputs
+            .inputs
+            .iter()
+            .chain(libraries)
+            .cloned()
+            .collect::<Vec<_>>(),
+        &outputs,
+        vec![command],
     )
 }
 
@@ -176,6 +394,16 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
     let p = |g: &Graph, file| g.path("prepare_inputs", file);
     let step = "import_pdk";
     let workspace = g.path(step, "workspace");
+    let tech = if g.design.infer_sram && g.design.pdk == design::Pdk::Ihp {
+        g.path("compile_srams", "tech.lef")
+    } else {
+        g.assets.tech_lef.clone()
+    };
+    let physical_config = if g.design.infer_sram {
+        g.path("floorplan", "physical.json")
+    } else {
+        p(g, "physical.json")
+    };
     let command = g
         .road(
             Some(&workspace),
@@ -184,15 +412,15 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
                 "--base-rev",
                 "rev0",
                 "--tech-lef",
-                g.assets.tech_lef.display(),
+                tech.display(),
                 "--cell-lef",
-                p(g, "cells.lef").display(),
+                g.cell_lef().display(),
                 "--netlist",
-                g.path("synth", "mapped.v").display(),
+                g.path(g.mapped_stage(), "mapped.v").display(),
                 "--floorplan",
                 g.path("floorplan", "floorplan.json").display(),
                 "--physical-config",
-                p(g, "physical.json").display()
+                physical_config.display()
             ],
         )?
         .capture(g.path(step, "import.json"));
@@ -201,7 +429,7 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
         "import-mapped-design",
         &[
             "prepare_inputs",
-            "synth",
+            g.mapped_stage(),
             "check_netlist_assigns",
             "floorplan",
         ],
@@ -271,7 +499,7 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
             "--sdc",
             p(g, "design.sdc").display(),
             "--rc-profile",
-            p(g, "rc-nom.json").display(),
+            g.path(g.rc_stage(), "rc-nom.json").display(),
             "--repair-drv",
             "--repair-setup",
             "--repair-hold",
@@ -284,6 +512,7 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
         }
         let command = g
             .road(Some(&g.path(step, "workspace")), args)?
+            .with_srams(g.design.infer_sram, SramInputs::Resize)
             .capture(g.path(step, "resize.json"));
         g.add(
             step,
@@ -372,28 +601,30 @@ fn verification(
     let route = g.path(physical, "workspace");
     let prepared = |g: &Graph, name| g.path("prepare_inputs", name);
     let pdk = g.design.pdk;
-    for (name, action, deps) in [
-        (
-            "check_disconnected_pins",
-            "check-disconnected-pins",
-            &["prepare_inputs", physical][..],
-        ),
-        (
-            "report_wirelength",
-            "report-wirelength",
-            &["prepare_inputs", physical],
-        ),
-        (
-            "report_cell_frequency",
-            "report-cell-frequency",
-            &["prepare_inputs", physical],
-        ),
+    let lef_stage = if g.design.infer_sram {
+        "compile_srams"
+    } else {
+        "prepare_inputs"
+    };
+    for (name, action) in [
+        ("check_disconnected_pins", "check-disconnected-pins"),
+        ("report_wirelength", "report-wirelength"),
+        ("report_cell_frequency", "report-cell-frequency"),
     ] {
-        g.add(name, action, deps, [], &["report.json"], vec![])?;
+        g.add(
+            name,
+            action,
+            &[lef_stage, physical],
+            [],
+            &["report.json"],
+            vec![],
+        )?;
     }
     let step = "export_gds";
     let gds_path = g.path(step, "design.gds");
-    let cells = if gds.len() == 1 {
+    let cells = if g.design.infer_sram {
+        g.path("compile_srams", "cells.gds")
+    } else if gds.len() == 1 {
         gds[0].clone()
     } else {
         prepared(g, "cells.gds")
@@ -427,10 +658,14 @@ fn verification(
         )?
         .capture(g.path(step, "layout.json")),
     ];
+    let mut deps = vec!["prepare_inputs", physical];
+    if g.design.infer_sram {
+        deps.push("compile_srams");
+    }
     g.add(
         step,
         "stream-gds-and-inspect-layout",
-        &["prepare_inputs", physical],
+        &deps,
         gds.iter().cloned(),
         &["design.gds", "export.json", "layout.json"],
         commands,
@@ -445,20 +680,22 @@ fn verification(
             args![
                 "extract",
                 "--rc-profile",
-                prepared(g, "rc-nom.json").display(),
+                g.path(g.rc_stage(), "rc-nom.json").display(),
                 "--corner",
                 "nom",
                 "--out",
                 spef.display(),
                 "--extract-memory-mib",
-                g.limits.resources.memory_mib.min(2048)
+                g.limits.resources.memory_mib.min(2048),
+                "--max-extract-work",
+                (g.limits.resources.max_route_expansions as u64 * 50).max(200_000_000)
             ],
         )?
         .capture(g.path(step, "extraction.json"));
     g.add(
         step,
         "extract-nominal-spef",
-        &["prepare_inputs", physical],
+        &[g.rc_stage(), physical],
         [],
         &["design.nom.spef", "extraction.json"],
         vec![extract],
@@ -466,6 +703,7 @@ fn verification(
     timing(g, &spef, libraries)?;
 
     let step = "ir_drop";
+    let power_table = g.path(step, "power-tt.json");
     let mut commands = Vec::new();
     for (rail, file) in [("VDD", "power.json"), ("VSS", "ground.json")] {
         let mut args = args![
@@ -474,10 +712,8 @@ fn verification(
             rail,
             "--tech",
             prepared(g, "ir-tech.json").display(),
-            "--power-rbin",
-            g.path("power", "power.rbin").display(),
-            "--power-corner",
-            "tt",
+            "--power-json",
+            power_table.display(),
             "--vdd",
             g.profile.voltage,
             "--json"
@@ -496,7 +732,7 @@ fn verification(
         "solve-supply-and-return-grids",
         &["prepare_inputs", physical, "power"],
         [],
-        &["power.json", "ground.json"],
+        &["power-tt.json", "power.json", "ground.json"],
         commands,
     )?;
     g.add(
@@ -532,7 +768,7 @@ fn verification(
                 "--def",
                 g.path(physical, "routed.def").display(),
                 "--lef",
-                prepared(g, "cells.lef").display(),
+                g.cell_lef().display(),
                 "--floorplan",
                 g.path("floorplan", "density-floorplan.json").display(),
                 "--max-percent",
@@ -545,23 +781,34 @@ fn verification(
     g.add(
         step,
         "check-core-utilization",
-        &["prepare_inputs", "floorplan", physical],
+        &[lef_stage, "floorplan", physical],
         [],
         &["report.json"],
         vec![command],
     )?;
     let step = "check_latchup";
+    let bounds = &g.limits.resources;
+    let max_input_bytes = bounds.max_file_bytes.min(256 << 20);
+    let max_memory_bytes = bounds.memory_mib << 20;
     let command = g
-        .road(
-            None,
+        .command(
+            "rustdrc",
             args![
-                "check-latchup",
-                "--pdk",
-                pdk.layout_preset(),
+                "check",
                 "--gds",
                 gds_path.display(),
+                "--pdk",
+                pdk.name(),
                 "--top",
                 g.design.top(),
+                "--suite",
+                "latchup",
+                "--threads",
+                g.threads.min(64),
+                "--max-input-bytes",
+                max_input_bytes,
+                "--max-memory-bytes",
+                max_memory_bytes,
                 "--json"
             ],
         )?
@@ -613,6 +860,9 @@ fn verification(
     }
 
     let mut evidence = checks::REQUIRED_REPORTS.to_vec();
+    if g.design.infer_sram {
+        evidence.push("compile_srams");
+    }
     if g.verify == VerifyMode::Referee {
         let step = "referee";
         let command = g
@@ -703,6 +953,11 @@ fn signoff(g: &mut Graph, gds: &Path, physical: &'static str) -> Result<()> {
     }
     let step = "lvs";
     let powered = g.path(step, "powered.v");
+    let cell_cdl = if g.design.pdk == design::Pdk::Ihp {
+        g.path(step, "cell.cdl")
+    } else {
+        g.assets.cell_cdl.clone()
+    };
     let overlay = OVERLAYS[2].1;
     let bounds = &g.limits.resources;
     let commands = vec![
@@ -730,7 +985,7 @@ fn signoff(g: &mut Graph, gds: &Path, physical: &'static str) -> Result<()> {
                 "--schematic",
                 powered.display(),
                 "--cell-cdl",
-                g.assets.cell_cdl.display(),
+                cell_cdl.display(),
                 "--pdk",
                 g.design.pdk.name(),
                 "--top",
@@ -742,15 +997,20 @@ fn signoff(g: &mut Graph, gds: &Path, physical: &'static str) -> Result<()> {
                 g.path(step, overlay).display()
             ],
         )?
+        .with_srams(g.design.infer_sram, SramInputs::Lvs)
         .capture(g.path(step, "report.json"))
         .findings(),
     ];
+    let mut lvs_outputs = vec!["powered.v", "report.json", overlay];
+    if g.design.pdk == design::Pdk::Ihp {
+        lvs_outputs.push("cell.cdl");
+    }
     g.add(
         step,
         "compare-gds-with-powered-verilog",
         &["export_gds", physical],
         g.cell_cdl_inputs.clone(),
-        &["powered.v", "report.json", overlay],
+        &lvs_outputs,
         commands,
     )
 }
@@ -789,6 +1049,7 @@ fn timing(g: &mut Graph, spef: &Path, libraries: &BTreeMap<&str, Vec<PathBuf>>) 
         g.command("rusteda", [driver, args!["init"]].concat())?
             .capture(g.path(step, "init.json")),
         g.command("rusteda", import)?
+            .with_srams(g.design.infer_sram, SramInputs::StaImport)
             .capture(g.path(step, "import.json")),
         g.command(
             "ruststa",
@@ -871,13 +1132,31 @@ fn timing(g: &mut Graph, spef: &Path, libraries: &BTreeMap<&str, Vec<PathBuf>>) 
     for lib in &libraries["tt"] {
         args.extend(args!["--lib", lib.display()]);
     }
+    let mut deps = vec!["sta"];
+    if let Some(sim) = &g.design.simulation
+        && let Some(vcd) = &sim.vcd
+        && let Some(scope) = sim.vcd_scope.as_deref().or_else(|| {
+            sim.testbench
+                .is_none()
+                .then(|| sim.top.as_deref().unwrap_or(g.design.top()))
+        })
+    {
+        args.extend(args![
+            "--vcd",
+            g.dir("sim").join(vcd).display(),
+            "--vcd-scope",
+            scope
+        ]);
+        deps.push("sim");
+    }
     let command = g
         .command("ruststa", args)?
+        .with_srams(g.design.infer_sram, SramInputs::LibertyTt)
         .capture(g.path(step, "report.json"));
     g.add(
         step,
-        "estimate-vectorless-power",
-        &["sta"],
+        "estimate-design-power",
+        &deps,
         libs,
         &["report.json", "power.rbin"],
         vec![command],

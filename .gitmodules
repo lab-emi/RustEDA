@@ -28,3 +28,6 @@
 [submodule "modules/RustDRC"]
 	path = modules/RustDRC
 	url = https://github.com/lab-emi/RustDRC.git
+[submodule "modules/RustSim"]
+	path = modules/RustSim
+	url = https://github.com/lab-emi/RustSim.git

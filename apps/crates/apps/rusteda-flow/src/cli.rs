@@ -97,6 +97,9 @@ struct RunArguments {
     verify: Option<VerifyMode>,
     #[arg(long, requires = "config")]
     threads: Option<usize>,
+    /// Infer synchronous SRAMs and compile their physical macro views.
+    #[arg(long, requires = "config")]
+    infer_sram: bool,
     /// Print the design graph and resolved commands without creating the output directory.
     #[arg(long, requires = "config")]
     dry_run: bool,
@@ -184,6 +187,9 @@ enum Action {
         config: Option<PathBuf>,
         #[arg(long, requires = "config")]
         output: Option<PathBuf>,
+        /// Infer synchronous SRAMs and compile their physical macro views.
+        #[arg(long, requires = "config")]
+        infer_sram: bool,
     },
     /// Compile the native RTL-to-GDS graph for a rusteda.design.v1 input.
     DesignPlan {
@@ -191,6 +197,8 @@ enum Action {
         config: PathBuf,
         #[arg(long)]
         output: Option<PathBuf>,
+        #[arg(long)]
+        infer_sram: bool,
     },
     /// Inspect configured executable paths and input identity, without executing tools.
     Doctor {
@@ -347,6 +355,7 @@ fn run_design(arguments: RunArguments, workspace: Option<PathBuf>) -> Reply {
             only: arguments.only,
             verify: arguments.verify,
             threads: arguments.threads,
+            infer_sram: arguments.infer_sram,
         };
         if arguments.dry_run {
             design_flow::plan(&config, &options)
@@ -395,13 +404,19 @@ fn execute(cli: Cli) -> Result<Reply> {
         Action::Plan {
             config: Some(config),
             output,
+            infer_sram,
             ..
         }
-        | Action::DesignPlan { config, output } => {
+        | Action::DesignPlan {
+            config,
+            output,
+            infer_sram,
+        } => {
             return Ok(design_reply(design_flow::plan(
                 &config,
                 &design_flow::Options {
                     output: output.or(cli.workspace),
+                    infer_sram,
                     ..Default::default()
                 },
             )));

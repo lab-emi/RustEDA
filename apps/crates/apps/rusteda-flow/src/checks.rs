@@ -24,7 +24,10 @@ use std::{
     path::Path,
 };
 use tokens::{Format, Token};
-pub(crate) use verilog::{BufferCell, CellPin, rtl_includes, sanitize, validate_control_ports};
+pub(crate) use verilog::{
+    BufferCell, CellPin, bind_sram_ports, expand_sram_models, rtl_includes, sanitize,
+    validate_control_ports,
+};
 use verilog::{Direction, Netlist};
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

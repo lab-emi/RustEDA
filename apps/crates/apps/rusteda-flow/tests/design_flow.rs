@@ -495,6 +495,8 @@ fn schema_is_strict_and_pdk_aliases_canonicalize() {
         assert_eq!(design.pdk, pdk);
         assert_eq!(design.scl(), scl);
         assert_eq!(design.top(), "demo");
+        assert!(!design.infer_sram && !design.lint && !design.lec);
+        assert!(design.simulation.is_none());
     }
     let mut malformed = config("demo", "ihp");
     malformed["additional_field"] = json!(false);
@@ -511,6 +513,39 @@ fn schema_is_strict_and_pdk_aliases_canonicalize() {
             .unwrap_err()
             .code,
         "DESIGN_LIMITS"
+    );
+}
+
+#[test]
+fn simulation_configuration_validates_outputs_and_sdf_settings() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut settings = config("demo", "ihp");
+    for spec in [
+        json!({"testbench":"bench.sv"}),
+        json!({"top":"invalid top"}),
+        json!({"sdf_corner":"min"}),
+        json!({"sdf":"", "sdf_corner":"max"}),
+        json!({"vcd":"../wave.vcd"}),
+        json!({"vcd":"/tmp/wave.vcd"}),
+        json!({"vcd":"wave.vcd", "vcd_scope":"tb//dut"}),
+    ] {
+        settings["simulation"] = spec;
+        let config = write(dir.path(), "design.json", settings.to_string());
+        assert_eq!(Design::load(&config).unwrap_err().code, "DESIGN_SIMULATION");
+    }
+    settings["simulation"] = json!({
+        "testbench":"bench.sv", "top":"tb", "sdf":"timing.sdf", "sdf_corner":"min",
+        "sdf_scope":"tb.dut", "vcd":"waves/run.vcd", "vcd_scope":"tb/dut",
+    });
+    settings["lint"] = json!(true);
+    settings["lec"] = json!(true);
+    settings["infer_sram"] = json!(true);
+    let config = write(dir.path(), "design.json", settings.to_string());
+    let loaded = Design::load(&config).unwrap();
+    assert!(loaded.infer_sram && loaded.lint && loaded.lec);
+    assert_eq!(
+        loaded.simulation.unwrap().vcd.as_deref(),
+        Some(Path::new("waves/run.vcd"))
     );
 }
 
@@ -632,6 +667,158 @@ fn stage<'a>(receipt: &'a Value, name: &str) -> &'a Value {
         .iter()
         .find(|step| step["step"] == name)
         .unwrap_or_else(|| panic!("missing step {name}: {receipt}"))
+}
+
+#[test]
+fn native_optional_stages_plan_and_validate_cached_outputs() {
+    let Some(bin) = rusteda() else {
+        eprintln!("optional design flow integration needs the rusteda executable");
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path();
+    write(
+        path,
+        "demo.v",
+        "module demo(input clk, a, output reg q); always @(posedge clk) q <= a; endmodule\n",
+    );
+    write(
+        path,
+        "extra.v",
+        "module unused(input a, output q); assign q = a; endmodule\n",
+    );
+    let stimulus = "\x60timescale 1ns/1ps\nmodule tb;
+        reg clk=0, a=0;
+        wire q;
+        demo dut(.clk(clk), .a(a), .q(q));
+        initial begin
+          #10 a=1; #10 clk=1; #8 if (q !== 1'b1) $fatal(1);
+          #2 clk=0; a=0; #10 clk=1; #8 if (q !== 1'b0) $fatal(1);
+          #2 $finish;
+        end
+      endmodule\n";
+    let bench = write(path, "bench.sv", stimulus);
+    let mut settings = config("demo", "ihp");
+    settings["rtl_files"] = json!(["demo.v", "extra.v"]);
+    settings["lint"] = json!(true);
+    settings["lec"] = json!(true);
+    settings["simulation"] = json!({
+        "testbench":"bench.sv", "top":"tb", "vcd":"waves/run.vcd", "vcd_scope":"tb/dut",
+    });
+    let config = write(path, "design.json", settings.to_string());
+    let output = path.join("run");
+    let plan = |args: &[&str]| {
+        let (ok, result) = flow_cli(&bin, "plan", &config, &output, args);
+        assert!(ok, "{result}");
+        result
+    };
+    let normal = plan(&[]);
+    let inferred = plan(&["--infer-sram"]);
+    let step = |plan: &Value, id: &str| {
+        plan["steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert!(!output.exists());
+    assert_eq!(normal["infer_sram"], false);
+    assert_eq!(inferred["infer_sram"], true);
+    assert_eq!(step(&inferred, "compile_srams")["runtime_tool"], "rustsram");
+    assert_eq!(step(&normal, "lint")["commands"][0]["args"][0], "lint");
+    assert!(
+        step(&normal, "synth")["depends_on"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("lint"))
+    );
+    assert_ne!(
+        step(&normal, "synth")["cache_key"],
+        step(&inferred, "synth")["cache_key"]
+    );
+    assert_eq!(
+        step(&normal, "lec_routed")["depends_on"],
+        json!(["close_antenna"])
+    );
+    assert!(
+        step(&normal, "power")["depends_on"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("sim"))
+    );
+
+    let run = |extra| flow_cli(&bin, "run", &config, &output, extra);
+    let selection = ["--infer-sram", "--to", "sim"];
+    let (ok, first) = run(&selection);
+    assert!(ok, "{first}");
+    for id in ["lint", "compile_srams", "lec", "lec_routed", "sim"] {
+        assert_eq!(stage(&first, id)["status"], "completed", "{first}");
+    }
+    let compiler = read(output.join("steps/compile_srams.receipt.json"));
+    assert_eq!(compiler["evidence"]["metrics"]["macro_instances"], 0);
+    assert!(
+        compiler["processes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|process| {
+                process["program"]
+                    .as_str()
+                    .is_some_and(|program| program.ends_with("rustroad"))
+            })
+    );
+    assert_eq!(compiler["python_subprocesses"], 0);
+    let (_, cached) = run(&selection);
+    for id in ["lint", "compile_srams", "lec", "lec_routed", "sim"] {
+        assert_eq!(stage(&cached, id)["status"], "cached");
+    }
+    write(path, "bench.sv", format!("{stimulus}\n// changed bench\n"));
+    let modified = plan(&["--infer-sram"]);
+    assert_eq!(
+        step(&inferred, "lec_routed")["cache_key"],
+        step(&modified, "lec_routed")["cache_key"]
+    );
+    assert_ne!(
+        step(&inferred, "sim")["cache_key"],
+        step(&modified, "sim")["cache_key"]
+    );
+    let (ok, third) = run(&selection);
+    assert!(ok, "{third}");
+    assert_eq!(stage(&third, "sim")["status"], "completed");
+    assert_eq!(stage(&third, "compile_srams")["status"], "cached");
+    let waveform = output.join("artifacts/sim/waves/run.vcd");
+    assert!(waveform.metadata().unwrap().len() > 0);
+    fs::write(&waveform, "tampered").unwrap();
+    let (ok, repaired) = run(&selection);
+    assert!(ok, "{repaired}");
+    assert_eq!(stage(&repaired, "sim")["status"], "completed");
+    assert!(waveform.metadata().unwrap().len() > 8);
+
+    fs::write(path.join("timing.sdf"), "(DELAYFILE)").unwrap();
+    settings["simulation"]["sdf"] = json!("timing.sdf");
+    settings["simulation"]["sdf_corner"] = json!("max");
+    settings["simulation"]["sdf_scope"] = json!("tb.dut");
+    fs::write(&config, settings.to_string()).unwrap();
+    let sdf_plan = plan(&[]);
+    let sim = step(&sdf_plan, "sim");
+    let args = sim["commands"][0]["args"].as_array().unwrap();
+    assert!(
+        args.windows(2)
+            .any(|p| p == [json!("--sdf-corner"), json!("max")])
+    );
+    assert!(
+        args.windows(2)
+            .any(|p| p == [json!("--sdf-scope"), json!("tb.dut")])
+    );
+    assert!(sim["inputs"].as_array().unwrap().iter().any(|entry| {
+        entry["path"]
+            .as_str()
+            .is_some_and(|path| path.ends_with("timing.sdf"))
+            && entry["sha256"].is_string()
+    }));
+    assert!(bench.is_file());
 }
 
 fn check_signoff(target: &Path, first: &Value, pdk: &str, name: &str) {
