@@ -1,10 +1,46 @@
-# Run a design flow
+---
+title: Run an RTL-to-GDS Design Flow — Zero-Python Declarative DAG & Closure Loops
+description: How RustEDA's zero-Python declarative rusteda.design.v1 RTL-to-GDS flow works across six stages and four iterative closure loops, with --verify native and --verify referee modes.
+---
 
-The integrated Linux flow uses RustEDA's revision-bound external worker,
-RustSys, RustSTA and RustROAD. Configure the pinned tools, PDK libraries,
-verification decks and OCI images described by
-[`integration/tools.example.toml`](../integration/tools.example.toml).
-Podman and a user systemd manager are required for the qualified worker.
+# Run an RTL-to-GDS Design Flow
+
+RustEDA compiles raw **SystemVerilog-2017** to verified **GDSII** through a single declarative **`rusteda.design.v1`** flow (`rusteda flow run`) with **zero Python subprocesses**, **zero `sv2v`**, content-addressed step caching, and explicit native or external-referee signoff.
+
+## Stages & Iterative Closure Loops
+
+![Six-stage RustEDA RTL-to-GDS flowchart showing owning modules and all four iterative closure loops](assets/rusteda-rtl2gds-flow.svg)
+
+| Stage | What Happens | Owning Module(s) | Repeats / Loop Behavior |
+| --- | --- | --- | --- |
+| **1. Front-End, Auto-SRAM &amp; LEC #1** | Raw SV-2017 lint (`rustsys lint`), synthesis (`rustsys synth`), optional behavioral memory inference (`--infer-sram` → `RustSRAM`), and post-synthesis formal LEC vs golden RTL. | `RustSys` + `RustSRAM` | Runs once; **`rustsys lec` executes 2×** (post-synthesis and post-route). |
+| **2. Floorplan, Macro Place &amp; PDN** | Resolves die/core area and rows, optionally runs simulated-annealing auto macro placement (`macro_place`) with halos &amp; `cut-rows`, places well-taps, and generates single/multi-VDD PDN rings &amp; straps (`pdn`). | `RustROAD` | Single deterministic pass generating the exact-`i64` DBU physical canvas. |
+| **3. Place, CTS &amp; Timing ECO** *(Loop 1)* | Electrostatic global + legal placement, clock-tree synthesis (CTS), incremental multi-corner TT/SS/FF STA (`Arc<TimingLib>`), and in-memory `resize` fixing setup, hold, max-cap, max-slew &amp; fanout DRVs. | `RustROAD` + `RustSTA` | **Repeats 2–4×** until pre-route timing &amp; DRVs close (`3.04×–3.15×` faster per ECO loop than cold reloads). |
+| **4. Routing &amp; Antenna Closure** *(Loop 2)* | Congestion-aware global routing, multi-pass rip-up &amp; reroute detailed routing, process-order antenna checks, and diode/layer-jumper repair (`close-antenna`). | `RustROAD` | **Multi-pass rip-up &amp; reroute** + **antenna closure loop** until `0` routing/antenna violations. |
+| **5. RCX, Signoff STA, Power &amp; IR/EM** *(Loop 3)* | 2.5D/3D parasitic extraction → IEEE 1481 SPEF, full signoff STA (CPPR, SI/crosstalk, CCS), VCD/SAIF power, and static/transient IR-drop + EM solve. | `RustRCX` + `RustSTA` + `RustROAD` | **Post-route ECO loop** if extracted SPEF or IR/EM flags a violation. |
+| **6. GDSII Export &amp; Parallel Signoff** *(Loop 4)* | DBU-exact GDSII/LEF/fill streamout, then parallel checks: **LEC #2** (`RustSys`), gate+SDF sim (`RustSim` → feeds VCD back to Stage 5 Power/IR), `RustDRC`, `RustLVS`, and `RustLayout` XOR + heatmap overlays. | `RustROAD` + `RustDRC` + `RustLVS` + `RustSim` + `RustLayout` + `RustSys` | Runs in parallel (`--verify native` or `--verify referee`) → `manufacturability.json` &amp; `manufacturability.md`. |
+
+## Quick Start: Declarative Zero-Python Flow (`rusteda.design.v1`)
+
+```sh
+# 1. Inspect the compiled DAG, input hashes, and step graph without running tools
+./rusteda flow plan --config design.json --verify native
+
+# 2. Execute end-to-end with zero Python subprocesses (supports --from, --to, --only, --skip)
+./rusteda flow run --config design.json --verify native --threads 4
+
+# 3. Run the identical layout against external foundry referees (KLayout, Magic, Netgen, OpenSTA, ABC)
+./rusteda flow run --config design.json --verify referee --threads 4
+```
+
+Optional declarative features in `design.json`:
+- `"infer_sram": true`: Automatically infers behavioral SV-2017 memories into drawn `RustSRAM` hard macros (`24.6×–81.1×` fewer stdcells, `127.7×` lower VCD power on IHP SG13G2).
+- `"macro_place": {"enabled": true, ...}`: Runs deterministic dataflow SA macro placement (`rustroad macro-place`) before PDK import and placement.
+- `"pdn": {"spec": "pdn.json", "validate_ir": true}`: Generates and validates single- or multi-VDD PDNs (`rustroad.pdn.v1`) directly against multi-corner `ruststa power` reports.
+
+## Workspace CLI & Native Step-Graph Executor (`rusteda flow exec`)
+
+For revision-bound workspace sessions and the IHP SG13G2/EZ130 Ibex manifest (`rusteda.ihp-flow.v1`), `rusteda flow` also supports explicit workspace locking (`--base-rev`), JSONL event streaming (`--events`), and recovery:
 
 ```sh
 ./rusteda tools configure
@@ -12,43 +48,16 @@ Podman and a user systemd manager are required for the qualified worker.
 ./rusteda flow --workspace .work/counter init --base-rev empty --design counter --pdk sky130
 ./rusteda flow --workspace .work/counter run --base-rev rev0
 ./rusteda flow --workspace .work/counter report --summary-only
-```
 
-Use `--pdk gf180` for the second baseline. Each design/PDK configuration gets its
-own workspace. Every mutation rejects a stale `--base-rev` with `REVISION_CONFLICT`.
-Read-only queries inspect committed snapshots while a worker runs. Completed
-work can be reused only after its inputs, dependencies, outputs and gate results
-are revalidated. A cache hit is not a new physical run.
-
-## The native step-graph executor
-
-The step graph of the IHP SG13G2/EZ130 recipe (the `rusteda.ihp-flow.v1` manifest) is
-executed by `rusteda flow exec`, a Rust program, or by the reference script
-`producer.py`; both leave the same files. A flow configuration chooses the Rust executor
-as its worker program with `"road": {"executor": "native"}`. Its dry run, progress
-events and status query are described in
-[the native executor guide](workbench/flow/native-executor.md).
-
-```sh
+# Step-graph manifest dry-run & status
 rusteda flow exec --manifest compose/be/prefix-manifest.json --output run/output --dry-run
 rusteda flow exec-status --output run/output
 ```
 
-## Recovery
+Every workspace mutation rejects stale `--base-rev` revisions with `REVISION_CONFLICT`. After an interruption, run `recover --base-rev <current>` followed by `run --retry-failed --base-rev <new>`.
 
-After interruption, inspect the workspace, then run `recover --base-rev <current>`.
-Recovery verifies and cleans only the owned worker. Use the returned revision
-with `run --retry-failed --base-rev <new>`. Unknown cleanup prevents a retry.
-Changed producer inputs require a new workspace.
+## Honest Reports & Verification Receipts
 
-## Results
+Reports retain source/tool/artifact SHA-256 identities, timing corners, wire models, unconstrained endpoint counts, `python_subprocesses`, and explicit `passed` / `failed` / `deviation_declared` / `unverified` verdicts. Missing host reference tools or exhausted budgets always emit `unverified`, never a silent pass.
 
-Reports retain all 25 producer gates, source/tool/artifact identities, timing
-corners, wire model, unconstrained endpoint counts and declared deviations.
-`deviation_declared` is distinct from `passed`. Missing reference tools and
-incomplete checks are `unverified`.
-
-The [qualification summary](verification.md) covers small blocks on SKY130 HD
-and GF180 7T. It is not a full-chip performance or tapeout-signoff result.
-The [RustEDA flow worker contract](workbench/flow/rusteda-worker.md) and
-[RustROAD physical flow](../modules/RustROAD/docs/rtl2gds.md) document interfaces.
+See [Native Executor Guide](workbench/flow/native-executor.md), [RustEDA Flow Worker Contract](workbench/flow/rusteda-worker.md), [Qualification Scope](verification.md), and [RustROAD Physical Flow](../modules/RustROAD/docs/rtl2gds.md).

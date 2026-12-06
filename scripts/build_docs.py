@@ -14,8 +14,21 @@ from urllib.parse import quote, unquote, urlsplit
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ('RustSys', 'RustSTA', 'RustROAD', 'RustRCX', 'RustLayout', 'RustSRAM', 'RustSpice', 'RustEDA-Common')
-MAX_FILES = 2500
+MODULES = (
+    'RustSys',
+    'RustSim',
+    'RustROAD',
+    'RustSRAM',
+    'RustSTA',
+    'RustRCX',
+    'RustSpice',
+    'RustDRC',
+    'RustLVS',
+    'RustLayout',
+    'RustEDA-Common',
+)
+SITE_URL = 'https://lab-emi.github.io/RustEDA/'
+MAX_FILES = 3000
 MAX_BYTES = 256 * 1024 * 1024
 SUFFIXES = {'.md', '.html', '.svg', '.gif', '.png', '.jpg', '.css', '.js', '.json', '.time', '.txt'}
 
@@ -31,9 +44,119 @@ RETIRED_BENCHMARK_ASSETS = frozenset((ROOT / name).resolve() for name in (
 ))
 
 
-
 def git_head(repo):
     return subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip()
+
+
+def generate_robots_txt() -> str:
+    return (
+        "# RustEDA Documentation Site — Open-Source Pure-Rust RTL-to-GDS Suite\n"
+        "# Traditional search engines and AI retrieval crawlers are welcome.\n"
+        "User-agent: *\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: Googlebot\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: Bingbot\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: GPTBot\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: OAI-SearchBot\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: ChatGPT-User\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: ClaudeBot\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: Claude-Web\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: Google-Extended\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: PerplexityBot\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: ExaBot\n"
+        "Allow: /\n"
+        "\n"
+        "User-agent: Applebot-Extended\n"
+        "Allow: /\n"
+        "\n"
+        f"Sitemap: {SITE_URL}sitemap.xml\n"
+        f"# LLM index: {SITE_URL}llms.txt\n"
+        f"# Full LLM digest: {SITE_URL}llms-full.txt\n"
+    )
+
+
+def generate_llms_txt() -> str:
+    return f"""# RustEDA
+
+> Clean-room, 100% pure-Rust open-source RTL-to-GDS ASIC design and verification suite (Apache-2.0) covering 11 independently versioned submodules plus a zero-Python declarative flow executor (`rusteda flow`) and interactive workbench (`RustEDA Studio`). Delivers **3.55×–8.39× faster RTL-to-GDS** and up to **4.8× less peak RAM** than LibreLane 3.0.17 across **IHP SG13G2**, **SKY130A**, and **GF180MCU D**, audited with **0 false negatives** across 9 independent external referee tools.
+
+## Key Links
+
+- [Documentation Home]({SITE_URL}): Ecosystem overview, Amdahl's Law stage breakdown, RTL-to-GDS closure flowchart, and all 11 modules.
+- [GitHub Repository](https://github.com/lab-emi/RustEDA): Superproject, CLI, flow executor, Studio, and benchmark receipts.
+- [Full LLM Technical Digest (`llms-full.txt`)]({SITE_URL}llms-full.txt): Single-file complete Markdown digest of architecture, benchmarks, flow loops, comparisons, and FAQ.
+- [RustEDA vs. OpenROAD / LibreLane / Yosys / OpenSTA / Magic / KLayout / Netgen / ngspice]({SITE_URL}comparisons/): Objective tool-by-tool comparison and drop-in migration guide.
+- [Frequently Asked Questions]({SITE_URL}faq/): PDKs, Amdahl's Law, standalone usage, verification rigor, AI-agent concurrency, and tapeout scope.
+- [Run a Zero-Python Flow]({SITE_URL}flows/): Declarative `rusteda.design.v1` flow, iterative loops, `--verify native` vs `--verify referee`.
+- [Benchmarks & Receipts]({SITE_URL}benchmarks/): Full head-to-head campaigns and SHA-256 receipts.
+- [Phase 10 Pure-Rust Campaign]({SITE_URL}benchmarks/phase10-pure-rust-campaign/): Zero-Python 3-PDK campaign, `--infer-sram`, `macro-place`, `pdn`, 106k–526k scale, and 9-referee 0-FN parity matrix.
+- [Ibex Across Three Open PDKs]({SITE_URL}benchmarks/ibex-three-pdk/): Quiet-host 3-block medians on IHP SG13G2 (`7.95×`), SKY130A (`3.55×`), and GF180MCU D (`1.50×`).
+- [Multi-Design Generalization]({SITE_URL}benchmarks/multi-design/): `picorv32_top` (`8.39×`), `aes_core` (`6.62×`), `sha256_core` (`5.40×` IHP / `1.59×` SKY130A).
+- [Qualification Scope & Known Limits]({SITE_URL}verification/): Honest boundaries, host disclosures, and archived campaigns.
+
+## All 11 Modular Pure-Rust Submodules
+
+- [RustSys]({SITE_URL}modules/rustsys/): Pure-Rust SV-2017 synthesis (`33.8–47.4×` vs Yosys+ABC, `6.6×` less RAM, zero `sv2v`), `rustsys lint` (`33/33`), `--infer-sram`, and SAT/IC3 `rustsys lec` (`24/24` vs ABC, `44/44` mutants). Replaces Yosys + ABC + `sv2v` + Verilator lint.
+- [RustSim]({SITE_URL}modules/rustsim/): Pure-Rust 4-state Verilog & IEEE 1497 SDF simulator (`1.58–2.41×` vs `iverilog`/`vvp`, `8,257/8,257` cycles × 3 PDKs, `14/14` SDF mutants, `O(1)` streaming VCD → `RustSTA power`). Replaces Icarus Verilog.
+- [RustROAD]({SITE_URL}modules/rustroad/): Pure-Rust physical design: auto `macro-place` (`-2%` to `-25.5%` HPWL, `+18–20%` Fmax), multi-VDD `pdn`, placement, CTS, in-memory `resize`, `7.8×` routing, native antenna closure, IR-drop/EM, `159×` GDSII/LEF export, `106k–526k` scale in `≤ 541 MiB`. Replaces OpenROAD + Magic streamout/LEF.
+- [RustSRAM]({SITE_URL}modules/rustsram/): 3-PDK self-sufficient SRAM & register-file compiler (`0` legacy tool calls, `94/94` 1P & `58/58` 2P wins vs IHP prebuilt macros with `0` losses, `8192×32`, `≤ 0.56%` Liberty error, `--infer-sram`). Replaces OpenRAM / fixed IP.
+- [RustSTA]({SITE_URL}modules/ruststa/): Multi-corner static timing (`2.0×` vs OpenSTA, `≤ 0.27 ps` parity, `13–30%` less RAM), Exact CPPR, generated clocks, PVT×RC matrix, Crosstalk/SI, CCS, VCD/SAIF power, zero-clone `Arc<TimingLib>`. Replaces OpenSTA.
+- [RustRCX]({SITE_URL}modules/rustrcx/): 2.5D/3D parasitic extraction (`18–229×` stdcells vs Magic/KPEX, `41.2 ms` 53k DEF @ 4T, `0.388 s` hier. 30.8k-FET SRAM, built-in 3D-FD & 3D-BEM, 2D FVM sheet R, TICER). Replaces OpenRCX / Magic / KPEX / FasterCap.
+- [RustSpice]({SITE_URL}modules/rustspice/): Differentiable SPICE (`1.47–11.5×` vs `ngspice-47`, `69/69` wins, `0` losses, `22/22` live 3-PDK OpenVAF OSDI fixtures `≤ 0.089%` at `1.7–6.1×`, `874/874` PASS, `1×` adjoints, Apple Metal Ozaki-II FP64). Replaces ngspice.
+- [RustDRC]({SITE_URL}modules/rustdrc/): Hierarchical + Hilbert halo-tiled 3-PDK GDSII/OASIS DRC & process-order antenna (`108/108` mutants, `0` FN vs KLayout & Magic, `109–229×` antenna, `1M` hier. shapes in `20.4 ms / 19 MiB`, `.lyrdb` export). Replaces KLayout / Magic DRC.
+- [RustLVS]({SITE_URL}modules/rustlvs/): Hierarchical device-level LVS & ERC (`4.38×` vs Netgen 1.5.330 on 12.7k-FET SRAM, `30/30` Netgen parity, `60/60` mutants, direct GDS via in-process `RustRCX`, DBU overlays). Replaces Netgen / KLayout LVS.
+- [RustLayout]({SITE_URL}modules/rustlayout/): Pure-Rust `wgpu` GDSII/OASIS viewer (`120–400+ FPS` Retina GPU, `3.3–12.7×` parse, `0.048 ms` `.rlay` reopen, `55 ms` 4K PNG, `20/20` exact-DBU XOR mutants, DRC/LVS/IR heatmap overlays). Replaces KLayout Viewer / XOR.
+- [RustEDA-Common]({SITE_URL}modules/rusteda-common/): Pinned 5-crate foundation (`rusteda-core`, `rusteda-formats`, `rusteda-workspace`, `rusteda-compute`, `rusteda-cli-common`).
+
+## Optional
+
+- [Development & Build Guide]({SITE_URL}development/)
+- [PDK & SRAM Setup]({SITE_URL}pdks/)
+- [Engine Status]({SITE_URL}engine-status/)
+- [RustEDA Studio]({SITE_URL}workbench/)
+- [License (Apache-2.0)]({SITE_URL}license.txt)
+"""
+
+
+def generate_llms_full_txt() -> str:
+    sections = [
+        generate_llms_txt().strip(),
+        "\n---\n\n# Full Technical Reference Digest\n",
+    ]
+    sources = [
+        ("Root README (Ecosystem, Amdahl Benchmarks & RTL-to-GDS Flow)", ROOT / "README.md"),
+        ("Tool-by-Tool Comparison vs Legacy Open-Source EDA", ROOT / "docs/comparisons.md"),
+        ("Frequently Asked Questions", ROOT / "docs/faq.md"),
+        ("Phase 10 Pure-Rust Campaign & 9-Referee Parity", ROOT / "docs/benchmarks/phase10-pure-rust-campaign.md"),
+    ]
+    for title, path in sources:
+        text = path.read_text()
+        # Strip leading YAML frontmatter if present
+        if text.startswith('---\n'):
+            end = text.find('\n---\n', 4)
+            if end != -1:
+                text = text[end + 5:]
+        sections.append(f"\n---\n\n## {title}\n\n{text.strip()}\n")
+    return "\n".join(sections)
 
 
 def build(stage, site):
@@ -45,16 +168,19 @@ def build(stage, site):
     roots = [(ROOT, ''), (ROOT/'apps', 'workbench')] + [(ROOT/'modules'/name, 'modules/'+name.lower()) for name in MODULES]
     total = 0
     for repo, prefix in roots:
-        for src in sorted((repo/'docs').rglob('*')):
+        docs_root = repo/'docs'
+        if not docs_root.exists():
+            continue
+        for src in sorted(docs_root.rglob('*')):
             if not src.is_file() or src.suffix not in SUFFIXES:
                 continue
             if src.resolve() in RETIRED_BENCHMARK_ASSETS:
                 continue
-            rel = src.relative_to(repo/'docs')
+            rel = src.relative_to(docs_root)
             if any(part.startswith(('.', '_')) for part in rel.parts) or src.name in ('requirements.txt', 'requirements.in'):
                 continue
-            # Agent handoff prompts are local coordination notes, not site pages.
-            if repo == ROOT and rel.parts[0] == 'handoffs':
+            # Agent handoff prompts and Jinja theme overrides are not standalone site pages.
+            if repo == ROOT and rel.parts[0] in ('handoffs', 'overrides'):
                 continue
             total += src.stat().st_size
             if len(files) >= MAX_FILES or total > MAX_BYTES:
@@ -67,6 +193,8 @@ def build(stage, site):
     def link(value, source, dest, html=False):
         url = urlsplit(value)
         if url.scheme or url.netloc or not url.path or url.path.startswith('/'):
+            return value
+        if url.path in ('llms.txt', 'llms-full.txt', 'robots.txt'):
             return value
         target = (source.parent/unquote(url.path)).resolve()
         suffix = ('?'+url.query if url.query else '') + ('#'+url.fragment if url.fragment else '')
@@ -122,6 +250,11 @@ def build(stage, site):
             parts[i] = re.sub(r'((?:href|src|srcset)=")([^"\s]+)(")', lambda m: m[1]+link(m[2], src, dest)+m[3], parts[i])
         dest.write_text(''.join(parts))
 
+    # Emit SEO & AI-retrieval root text artifacts directly into the staged docs root.
+    (stage/'robots.txt').write_text(generate_robots_txt())
+    (stage/'llms.txt').write_text(generate_llms_txt())
+    (stage/'llms-full.txt').write_text(generate_llms_full_txt())
+
     def prefix_nav(item, prefix):
         if isinstance(item, str):
             return item if '://' in item else prefix+'/'+item
@@ -137,7 +270,22 @@ def build(stage, site):
         result = {key: p for key, value in item.items() if (p := prune(value)) is not None}
         return result or None
 
-    nav = [{'Overview': 'index.md'}, {'Get started': [{'Build': 'development.md'}, {'Development snapshot': 'development-snapshot.md'}, {'Run a flow': 'flows.md'}]}, {'Workbench': [{'Overview': 'workbench/index.md'}, {'Interface': 'workbench/specs/studio/cli.md'}, {'Architecture': 'application-integration.md'}]}]
+    nav = [
+        {'Overview': 'index.md'},
+        {'Get started': [
+            {'Build': 'development.md'},
+            {'Run a flow': 'flows.md'},
+            {'PDKs & SRAM': 'pdks.md'},
+            {'vs OpenROAD / LibreLane': 'comparisons.md'},
+            {'FAQ': 'faq.md'},
+            {'Development snapshot': 'development-snapshot.md'},
+        ]},
+        {'Workbench': [
+            {'Overview': 'workbench/index.md'},
+            {'Interface': 'workbench/specs/studio/cli.md'},
+            {'Architecture': 'application-integration.md'},
+        ]},
+    ]
     module_nav = [{'Overview': 'modules.md'}]
     for name in MODULES:
         repo = ROOT/'modules'/name; prefix = 'modules/'+name.lower()
@@ -181,9 +329,12 @@ def build(stage, site):
         ]},
     ]
     config = yaml.safe_load((ROOT/'docs/mkdocs.yml').read_text())
+    if isinstance(config.get('theme'), dict) and config['theme'].get('custom_dir'):
+        config['theme']['custom_dir'] = str((ROOT/'docs'/config['theme']['custom_dir']).resolve())
     config.update(docs_dir=str(stage), site_dir=str(site), nav=nav)
-    generated = ROOT/'.work/mkdocs-unified.yml';generated.write_text(yaml.safe_dump(config, sort_keys=False))
-    subprocess.run(['python3', '-m', 'mkdocs', 'build', '--strict', '-f', str(generated)], check=True, timeout=180)
+    generated = ROOT/'.work/mkdocs-unified.yml'; generated.write_text(yaml.safe_dump(config, sort_keys=False))
+    import sys
+    subprocess.run([sys.executable, '-m', 'mkdocs', 'build', '--strict', '-f', str(generated)], check=True, timeout=180)
     print(f'Built {len(files)} source files ({total/1024/1024:.1f} MiB) into {site}')
 
 

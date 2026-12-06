@@ -158,49 +158,72 @@ def main():
     check_current_benchmark()
     check_development_results()
     check_host_benchmarks()
-    products=[('RustEDA',ROOT)]+[(name,ROOT/'modules'/name) for name in ('RustSys','RustSTA','RustROAD','RustRCX','RustLayout','RustSRAM','RustSpice','RustEDA-Common')]
-    logos=set()
-    for name,repo in products:
-        slug=name.lower();assets=repo/'docs/assets'
-        logo=(assets/f'{slug}-logo.svg').read_bytes();logos.add(hashlib.sha256(logo).hexdigest())
-        root=ET.fromstring(logo);assert root.attrib['viewBox']=='0 0 256 256'
-        poster=ET.parse(assets/f'{slug}-banner.svg').getroot()
-        gif=(assets/f'{slug}-banner.gif').read_bytes()
+    products = [('RustEDA', ROOT)] + [
+        (name, ROOT/'modules'/name)
+        for name in (
+            'RustSys', 'RustSTA', 'RustROAD', 'RustRCX', 'RustLayout',
+            'RustSRAM', 'RustSpice', 'RustDRC', 'RustLVS', 'RustSim', 'RustEDA-Common',
+        )
+    ]
+    logos = set()
+    for name, repo in products:
+        slug = name.lower(); assets = repo/'docs/assets'
+        logo = (assets/f'{slug}-logo.svg').read_bytes(); logos.add(hashlib.sha256(logo).hexdigest())
+        root = ET.fromstring(logo); assert root.attrib['viewBox'] == '0 0 256 256'
+        poster = ET.parse(assets/f'{slug}-banner.svg').getroot()
+        gif = (assets/f'{slug}-banner.gif').read_bytes()
         # Engine gitlinks retain their own published artwork revisions. The older
         # qualified pins use a 1200x360 canvas; the integrated product uses 1200x400.
         allowed_heights = (400,)
-        assert gif[:3]==b'GIF' and int.from_bytes(gif[6:8],'little')==1200
-        assert int.from_bytes(gif[8:10],'little') in allowed_heights
-        assert len(gif)<750000, (name,'banner exceeds byte budget')
-        dimensions=(int.from_bytes(gif[6:8],'little'),int.from_bytes(gif[8:10],'little'))
-        assert poster.attrib['viewBox']==f'0 0 {dimensions[0]} {dimensions[1]}', (name,'GIF and static poster ratios differ')
+        assert gif[:3] == b'GIF' and int.from_bytes(gif[6:8], 'little') == 1200
+        assert int.from_bytes(gif[8:10], 'little') in allowed_heights
+        assert len(gif) < 750000, (name, 'banner exceeds byte budget')
+        dimensions = (int.from_bytes(gif[6:8], 'little'), int.from_bytes(gif[8:10], 'little'))
+        assert poster.attrib['viewBox'] == f'0 0 {dimensions[0]} {dimensions[1]}', (name, 'GIF and static poster ratios differ')
         rm_text = (repo/'README.md').read_text()
         assert 'prefers-reduced-motion: reduce' in rm_text
         check_responsive_artwork(rm_text, slug)
-        assert dimensions==(1200,400), (name,'expected 3:1 Signal Forge banner')
-        assert 'AGENTS.md' in (repo/'.gitignore').read_text().splitlines()
-        tracked=subprocess.check_output(['git','-C',str(repo),'ls-files','AGENTS.md','HANDOFF.md'],text=True)
-        assert not tracked, (name,'private instructions remain tracked')
-    assert len(logos)==9
+        assert dimensions == (1200, 400), (name, 'expected 3:1 Signal Forge banner')
+        assert 'AGENTS.md' in (repo/'.gitignore').read_text().splitlines(), (name, 'missing AGENTS.md in .gitignore')
+        tracked = subprocess.check_output(['git', '-C', str(repo), 'ls-files', 'AGENTS.md', 'HANDOFF.md'], text=True)
+        assert not tracked, (name, 'private instructions remain tracked')
+    assert len(logos) == 12
 
-    html=sorted(SITE.rglob('*.html'));assert 7<=len(html)<=2500
-    assert sum(p.stat().st_size for p in html)<256*1024*1024
-    errors=[]
+    # Verify SEO & AI-retrieval root artifacts in built static site
+    robots = (SITE/'robots.txt').read_text()
+    assert 'Sitemap:' in robots and 'llms.txt' in robots, 'robots.txt missing sitemap/llms references'
+    assert (SITE/'llms.txt').stat().st_size > 1000, 'llms.txt missing or truncated'
+    assert (SITE/'llms-full.txt').stat().st_size > 10000, 'llms-full.txt missing or truncated'
+    assert (SITE/'sitemap.xml').stat().st_size > 500, 'sitemap.xml missing'
+    home_html = (SITE/'index.html').read_text()
+    assert 'application/ld+json' in home_html and 'SoftwareApplication' in home_html, 'homepage missing SoftwareApplication JSON-LD'
+    assert 'og:image' in home_html and 'rusteda-og-card.png' in home_html, 'homepage missing OpenGraph image'
+    assert 'FAQPage' in (SITE/'faq/index.html').read_text(), 'FAQ page missing FAQPage JSON-LD'
+
+    html = sorted(SITE.rglob('*.html')); assert 7 <= len(html) <= 2500
+    assert sum(p.stat().st_size for p in html) < 256*1024*1024
+    errors = []
     for p in html:
-        assert p.stat().st_size<8*1024*1024
-        parser=Links();parser.feed(p.read_text())
+        assert p.stat().st_size < 8*1024*1024
+        parser = Links(); parser.feed(p.read_text())
         for raw in parser.links:
-            url=urlsplit(raw)
-            if url.scheme or url.netloc or not url.path:continue
+            url = urlsplit(raw)
+            if url.scheme or url.netloc or not url.path: continue
             if url.path.startswith('/RustEDA/'):
-                target=SITE/unquote(url.path[len('/RustEDA/'):])
+                target = SITE/unquote(url.path[len('/RustEDA/'):])
             elif url.path.startswith('/'):
                 continue
-            else:target=p.parent/unquote(url.path)
+            else: target = p.parent/unquote(url.path)
             if not target.is_file() and not (target/'index.html').is_file():
                 errors.append(f'{p.relative_to(SITE)} -> {raw}')
     assert not errors, '\n'.join(errors[:30])
-    print(json.dumps({'status':'passed','html_pages':len(html),'brand_families':len(logos),'eda_validation':'not_run'},indent=2))
+    print(json.dumps({
+        'status': 'passed',
+        'html_pages': len(html),
+        'brand_families': len(logos),
+        'seo_artifacts': ['robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'json-ld', 'og:image'],
+        'eda_validation': 'not_run',
+    }, indent=2))
 
 
 if __name__=='__main__':main()

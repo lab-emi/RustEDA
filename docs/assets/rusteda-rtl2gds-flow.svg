@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="708" viewBox="0 0 1200 708" role="img" aria-labelledby="t d">
+  <title id="t">RustEDA RTL-to-GDS Flow and Iterative Closure Loops</title>
+  <desc id="d">Six-stage flowchart of RustEDA&#x27;s zero-Python RTL-to-GDS pipeline showing which module owns each stage and highlighting the four iterative loops: pre-route STA/resizer ECOs, detailed routing and antenna closure, post-route RCX/STA/IR ECOs, and parallel signoff with VCD feedback.</desc>
+<defs>
+  <linearGradient id="fl-bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#111C2A"/>
+    <stop offset="100%" stop-color="#091018"/>
+  </linearGradient>
+  <marker id="f-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#4ADBC0"/>
+  </marker>
+  <marker id="f-copper" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#F08A4B"/>
+  </marker>
+  <marker id="f-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#5BA4F5"/>
+  </marker>
+</defs>
+<rect x="2" y="2" width="1196" height="704" rx="20" fill="url(#fl-bg)" stroke="#33506A" stroke-width="2.5"/>
+<text x="32.0" y="42.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="21" font-weight="700" text-anchor="start">HOW RUSTEDA&#x27;S RTL-TO-GDS FLOW WORKS: STAGES &amp; ITERATIVE CLOSURE LOOPS</text>
+<text x="32.0" y="64.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12.5" font-weight="400" text-anchor="start">Zero-Python declarative DAG (rusteda flow run --verify native) · Solid teal = forward data flow · Dashed copper = iterative closure loops</text>
+<rect x="978.0" y="22.0" width="190.0" height="28.0" rx="14.0" fill="#312018" stroke="#F08A4B" stroke-width="1.2"/><text x="1073.0" y="39.9" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="700" text-anchor="middle">0 PYTHON · 4 CLOSURE LOOPS</text>
+<line x1="32" y1="78" x2="1168" y2="78" stroke="#273C4F" stroke-width="1.5"/>
+<rect x="36" y="118" width="344" height="204" rx="13" fill="#121D2A" stroke="#33506A" stroke-width="1.5"/>
+<rect x="36" y="118" width="344" height="34" rx="13" fill="#162435"/>
+<rect x="36" y="140" width="344" height="12" fill="#162435"/>
+<line x1="36" y1="152" x2="380" y2="152" stroke="#273C4F" stroke-width="1"/>
+<circle cx="56" cy="135" r="11" fill="#9C84F7"/>
+<text x="56.0" y="139.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle">1</text>
+<text x="74.0" y="140.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="13.5" font-weight="700" text-anchor="start">RTL Lint, Synthesis &amp; SRAM</text>
+<rect x="280.0" y="124.5" width="92.0" height="21.0" rx="10.5" fill="#112D2E" stroke="#4ADBC0" stroke-width="1.2"/><text x="326.0" y="138.3" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="700" text-anchor="middle">LEC #1</text>
+<text x="50.0" y="172.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="700" text-anchor="start">RustSys + RustSRAM</text>
+<circle cx="54" cy="190" r="2.8" fill="#9C84F7"/>
+<text x="64.0" y="194.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="600" text-anchor="start">Raw SV-2017 lint &amp; synthesis (zero sv2v)</text>
+<circle cx="54" cy="214" r="2.8" fill="#9C84F7"/>
+<text x="64.0" y="218.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Macro-aware timing opt (--goal delay)</text>
+<circle cx="54" cy="238" r="2.8" fill="#9C84F7"/>
+<text x="64.0" y="242.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">--infer-sram compiles hard SRAM macros</text>
+<circle cx="54" cy="262" r="2.8" fill="#9C84F7"/>
+<text x="64.0" y="266.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Post-synth formal LEC vs golden RTL</text>
+<rect x="46" y="290" width="324" height="23" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="54.0" y="305.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.2" font-weight="600" text-anchor="start">Runs once (LEC #1 of 2; #2 after routing)</text>
+<rect x="426" y="118" width="344" height="204" rx="13" fill="#121D2A" stroke="#33506A" stroke-width="1.5"/>
+<rect x="426" y="118" width="344" height="34" rx="13" fill="#162435"/>
+<rect x="426" y="140" width="344" height="12" fill="#162435"/>
+<line x1="426" y1="152" x2="770" y2="152" stroke="#273C4F" stroke-width="1"/>
+<circle cx="446" cy="135" r="11" fill="#F08A4B"/>
+<text x="446.0" y="139.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle">2</text>
+<text x="464.0" y="140.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="13.5" font-weight="700" text-anchor="start">Floorplan, Macros &amp; PDN</text>
+<rect x="670.0" y="124.5" width="92.0" height="21.0" rx="10.5" fill="#112D2E" stroke="#4ADBC0" stroke-width="1.2"/><text x="716.0" y="138.3" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="700" text-anchor="middle">SINGLE PASS</text>
+<text x="440.0" y="172.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="700" text-anchor="start">RustROAD</text>
+<circle cx="444" cy="190" r="2.8" fill="#F08A4B"/>
+<text x="454.0" y="194.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="600" text-anchor="start">Die/core bounds &amp; standard-cell rows</text>
+<circle cx="444" cy="214" r="2.8" fill="#F08A4B"/>
+<text x="454.0" y="218.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Auto macro-place (SA + halo + cut-rows)</text>
+<circle cx="444" cy="238" r="2.8" fill="#F08A4B"/>
+<text x="454.0" y="242.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Well-tap &amp; endcap insertion (latch-up)</text>
+<circle cx="444" cy="262" r="2.8" fill="#F08A4B"/>
+<text x="454.0" y="266.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Multi-VDD PDN rings, straps &amp; via stacks</text>
+<rect x="436" y="290" width="324" height="23" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="444.0" y="305.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.2" font-weight="600" text-anchor="start">Generates exact-i64 DBU physical canvas</text>
+<rect x="816" y="118" width="344" height="204" rx="13" fill="#121D2A" stroke="#33506A" stroke-width="1.5"/>
+<rect x="816" y="118" width="344" height="34" rx="13" fill="#162435"/>
+<rect x="816" y="140" width="344" height="12" fill="#162435"/>
+<line x1="816" y1="152" x2="1160" y2="152" stroke="#273C4F" stroke-width="1"/>
+<circle cx="836" cy="135" r="11" fill="#F2BC57"/>
+<text x="836.0" y="139.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle">3</text>
+<text x="854.0" y="140.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="13.5" font-weight="700" text-anchor="start">Place, CTS &amp; Timing ECO</text>
+<rect x="1047.6" y="124.5" width="104.4" height="21.0" rx="10.5" fill="#312018" stroke="#F08A4B" stroke-width="1.2"/><text x="1099.8" y="138.3" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="700" text-anchor="middle">LOOP 1 · ×2–4</text>
+<text x="830.0" y="172.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="700" text-anchor="start">RustROAD + RustSTA</text>
+<circle cx="834" cy="190" r="2.8" fill="#F2BC57"/>
+<text x="844.0" y="194.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="600" text-anchor="start">Electrostatic global &amp; legal placement</text>
+<circle cx="834" cy="214" r="2.8" fill="#F2BC57"/>
+<text x="844.0" y="218.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Clock-tree synthesis (CTS) &amp; buffering</text>
+<circle cx="834" cy="238" r="2.8" fill="#F2BC57"/>
+<text x="844.0" y="242.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Incremental multi-corner STA (Arc&lt;Lib&gt;)</text>
+<circle cx="834" cy="262" r="2.8" fill="#F2BC57"/>
+<text x="844.0" y="266.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">In-memory resizer: DRV + setup + hold</text>
+<rect x="826" y="290" width="324" height="23" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="834.0" y="305.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.2" font-weight="600" text-anchor="start">Loop 1: Place/CTS ↔ STA/Resizer (×2–4)</text>
+<rect x="36" y="398" width="344" height="204" rx="13" fill="#121D2A" stroke="#33506A" stroke-width="1.5"/>
+<rect x="36" y="398" width="344" height="34" rx="13" fill="#162435"/>
+<rect x="36" y="420" width="344" height="12" fill="#162435"/>
+<line x1="36" y1="432" x2="380" y2="432" stroke="#273C4F" stroke-width="1"/>
+<circle cx="56" cy="415" r="11" fill="#E85D5D"/>
+<text x="56.0" y="419.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle">4</text>
+<text x="74.0" y="420.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="13.5" font-weight="700" text-anchor="start">Routing &amp; Antenna</text>
+<rect x="226.8" y="404.5" width="145.2" height="21.0" rx="10.5" fill="#312018" stroke="#F08A4B" stroke-width="1.2"/><text x="299.4" y="418.3" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="700" text-anchor="middle">LOOP 2 · MULTI-PASS</text>
+<text x="50.0" y="452.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="700" text-anchor="start">RustROAD</text>
+<circle cx="54" cy="470" r="2.8" fill="#E85D5D"/>
+<text x="64.0" y="474.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="600" text-anchor="start">Global congestion-aware track assignment</text>
+<circle cx="54" cy="494" r="2.8" fill="#E85D5D"/>
+<text x="64.0" y="498.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Multi-pass rip-up &amp; reroute detailed route</text>
+<circle cx="54" cy="518" r="2.8" fill="#E85D5D"/>
+<text x="64.0" y="522.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Process-order antenna ratio verification</text>
+<circle cx="54" cy="542" r="2.8" fill="#E85D5D"/>
+<text x="64.0" y="546.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Diode &amp; metal layer-jumper local repair</text>
+<rect x="46" y="570" width="324" height="23" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="54.0" y="585.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.2" font-weight="600" text-anchor="start">Loop 2: Rip-up/reroute ↔ close-antenna</text>
+<rect x="426" y="398" width="344" height="204" rx="13" fill="#121D2A" stroke="#33506A" stroke-width="1.5"/>
+<rect x="426" y="398" width="344" height="34" rx="13" fill="#162435"/>
+<rect x="426" y="420" width="344" height="12" fill="#162435"/>
+<line x1="426" y1="432" x2="770" y2="432" stroke="#273C4F" stroke-width="1"/>
+<circle cx="446" cy="415" r="11" fill="#5BA4F5"/>
+<text x="446.0" y="419.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle">5</text>
+<text x="464.0" y="420.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="13.5" font-weight="700" text-anchor="start">RCX, Signoff STA &amp; IR/EM</text>
+<rect x="664.4" y="404.5" width="97.6" height="21.0" rx="10.5" fill="#312018" stroke="#F08A4B" stroke-width="1.2"/><text x="713.2" y="418.3" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="700" text-anchor="middle">LOOP 3 · ECO</text>
+<text x="440.0" y="452.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="700" text-anchor="start">RustRCX + RustSTA + RustROAD</text>
+<circle cx="444" cy="470" r="2.8" fill="#5BA4F5"/>
+<text x="454.0" y="474.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="600" text-anchor="start">2.5D/3D parasitic extraction → IEEE SPEF</text>
+<circle cx="444" cy="494" r="2.8" fill="#5BA4F5"/>
+<text x="454.0" y="498.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Multi-corner STA: CPPR, SI/crosstalk, CCS</text>
+<circle cx="444" cy="518" r="2.8" fill="#5BA4F5"/>
+<text x="454.0" y="522.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">VCD/SAIF activity-annotated power report</text>
+<circle cx="444" cy="542" r="2.8" fill="#5BA4F5"/>
+<text x="454.0" y="546.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">Static &amp; transient IR-drop + EM solver</text>
+<rect x="436" y="570" width="324" height="23" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="444.0" y="585.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.2" font-weight="600" text-anchor="start">Loop 3: Post-route ECO if STA/IR fails</text>
+<rect x="816" y="398" width="344" height="204" rx="13" fill="#121D2A" stroke="#33506A" stroke-width="1.5"/>
+<rect x="816" y="398" width="344" height="34" rx="13" fill="#162435"/>
+<rect x="816" y="420" width="344" height="12" fill="#162435"/>
+<line x1="816" y1="432" x2="1160" y2="432" stroke="#273C4F" stroke-width="1"/>
+<circle cx="836" cy="415" r="11" fill="#4ADBC0"/>
+<text x="836.0" y="419.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle">6</text>
+<text x="854.0" y="420.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="13.5" font-weight="700" text-anchor="start">GDSII &amp; Signoff</text>
+<rect x="1027.2" y="404.5" width="124.8" height="21.0" rx="10.5" fill="#112D2E" stroke="#4ADBC0" stroke-width="1.2"/><text x="1089.6" y="418.3" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="700" text-anchor="middle">LOOP 4 · SIGNOFF</text>
+<text x="830.0" y="452.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="700" text-anchor="start">RustDRC · RustLVS · RustSim · Layout</text>
+<circle cx="834" cy="470" r="2.8" fill="#4ADBC0"/>
+<text x="844.0" y="474.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="600" text-anchor="start">DBU-exact GDSII, LEF &amp; metal-fill export</text>
+<circle cx="834" cy="494" r="2.8" fill="#4ADBC0"/>
+<text x="844.0" y="498.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">RustDRC (main/ant/LU) + RustLVS (ERC)</text>
+<circle cx="834" cy="518" r="2.8" fill="#4ADBC0"/>
+<text x="844.0" y="522.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">RustSys LEC #2 (routed netlist vs RTL)</text>
+<circle cx="834" cy="542" r="2.8" fill="#4ADBC0"/>
+<text x="844.0" y="546.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.6" font-weight="400" text-anchor="start">RustSim SDF sim + RustLayout XOR/overlays</text>
+<rect x="826" y="570" width="324" height="23" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="834.0" y="585.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.2" font-weight="600" text-anchor="start">Runs in parallel → manufacturability.json</text>
+<line x1="380" y1="220" x2="422" y2="220" stroke="#4ADBC0" stroke-width="2.6" marker-end="url(#f-teal)"/>
+<line x1="770" y1="220" x2="812" y2="220" stroke="#4ADBC0" stroke-width="2.6" marker-end="url(#f-teal)"/>
+<path d="M988.0 322 V356 H208.0 V393" fill="none" stroke="#4ADBC0" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f-teal)"/>
+<rect x="512.0" y="344.0" width="176.0" height="22.0" rx="11.0" fill="#091018" stroke="#4ADBC0" stroke-width="1.2"/><text x="600.0" y="358.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10" font-weight="700" text-anchor="middle">placed &amp; timing-closed DEF</text>
+<line x1="380" y1="500" x2="422" y2="500" stroke="#4ADBC0" stroke-width="2.6" marker-end="url(#f-teal)"/>
+<line x1="770" y1="500" x2="812" y2="500" stroke="#4ADBC0" stroke-width="2.6" marker-end="url(#f-teal)"/>
+<path d="M1061 118 C1061 94 911 94 911 115" fill="none" stroke="#F08A4B" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#f-copper)"/>
+<text x="986.0" y="96.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10" font-weight="700" text-anchor="middle">STA ↔ In-Memory Resizer (×2–4)</text>
+<path d="M286 602 C286 628 130 628 130 606" fill="none" stroke="#F08A4B" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#f-copper)"/>
+<text x="208.0" y="636.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10" font-weight="700" text-anchor="middle">Rip-up / Reroute ↔ Antenna Repair</text>
+<path d="M518 398 C481 370 355 370 338 394" fill="none" stroke="#F08A4B" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#f-copper)"/>
+<text x="404.0" y="372.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="700" text-anchor="middle">Post-route ECO</text>
+<path d="M910 602 C866 630 750 630 718 606" fill="none" stroke="#5BA4F5" stroke-width="2.1" stroke-dasharray="5 4" marker-end="url(#f-blue)"/>
+<text x="792.0" y="636.0" fill="#5BA4F5" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10" font-weight="700" text-anchor="middle">RustSim VCD → Power &amp; IR-drop</text>
+<path d="M1061 398 C1061 374 911 374 911 395" fill="none" stroke="#F08A4B" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#f-copper)"/>
+<text x="986.0" y="376.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="700" text-anchor="middle">DRC/LVS overlays → fix &amp; re-signoff</text>
+<rect x="36" y="652" width="1128" height="38" rx="9" fill="#091018" stroke="#273C4F" stroke-width="1.2"/>
+<line x1="54" y1="671" x2="86" y2="671" stroke="#4ADBC0" stroke-width="2.6" marker-end="url(#f-teal)"/>
+<text x="94.0" y="675.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="600" text-anchor="start">Forward stage</text>
+<line x1="204" y1="671" x2="236" y2="671" stroke="#F08A4B" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#f-copper)"/>
+<text x="244.0" y="675.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="600" text-anchor="start">Iterative closure loop (repeats until clean)</text>
+<line x1="504" y1="671" x2="536" y2="671" stroke="#5BA4F5" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#f-blue)"/>
+<text x="544.0" y="675.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="600" text-anchor="start">VCD → Power/IR feedback</text>
+<text x="1148.0" y="675.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.4" font-weight="700" text-anchor="end">Repeats: LEC (×2) · STA (×4–6) · Route/Ant</text>
+</svg>

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {% set page_title = page.title ~ " — " ~ config.site_name if page and page.title and not page.is_homepage else config.site_name ~ " — Clean-Room Pure-Rust Open-Source RTL-to-GDS & EDA Suite" %}
+  {% set page_desc = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
+  {% set canonical_url = page.canonical_url if page and page.canonical_url else config.site_url %}
+  {% set og_image = config.site_url ~ "assets/rusteda-og-card.png" %}
+
+  <meta name="keywords" content="RustEDA, open-source EDA, RTL to GDS, Rust ASIC flow, OpenROAD alternative, LibreLane alternative, OpenLane alternative, Yosys alternative, OpenSTA alternative, Magic DRC alternative, KLayout DRC alternative, Netgen LVS alternative, ngspice alternative, OpenRAM alternative, Icarus Verilog alternative, SKY130A, IHP SG13G2, GF180MCU, RustSys, RustSTA, RustROAD, RustRCX, RustDRC, RustLVS, RustSim, RustSRAM, RustSpice, RustLayout">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="alternate" type="text/plain" href="{{ config.site_url }}llms.txt" title="RustEDA LLM Context Index (llms.txt)">
+  <link rel="alternate" type="text/plain" href="{{ config.site_url }}llms-full.txt" title="RustEDA Full LLM Technical Digest (llms-full.txt)">
+
+  <!-- OpenGraph -->
+  <meta property="og:type" content="{{ 'website' if page and page.is_homepage else 'article' }}">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_desc }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:image" content="{{ og_image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RustEDA complete clean-room pure-Rust open-source EDA ecosystem across 11 modular engines">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ page_title }}">
+  <meta name="twitter:description" content="{{ page_desc }}">
+  <meta name="twitter:image" content="{{ og_image }}">
+
+  <!-- JSON-LD Structured Data for Google, Bing & AI Search Engines -->
+  {% if page and page.is_homepage %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "RustEDA",
+        "alternateName": ["RustEDA Suite", "RustEDA RTL-to-GDS"],
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "Electronic Design Automation (EDA)",
+        "operatingSystem": "Linux, macOS",
+        "softwareRequirements": "Rust 1.100+, Git",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "isAccessibleForFree": true,
+        "url": "https://lab-emi.github.io/RustEDA/",
+        "codeRepository": "https://github.com/lab-emi/RustEDA",
+        "image": "https://lab-emi.github.io/RustEDA/assets/rusteda-og-card.png",
+        "description": "Clean-room, 100% pure-Rust open-source RTL-to-GDS ASIC design and verification suite (11 modular engines: RustSys, RustSTA, RustROAD, RustRCX, RustDRC, RustLVS, RustSim, RustSRAM, RustSpice, RustLayout, RustEDA-Common) delivering 3.55x-8.39x faster RTL-to-GDS than LibreLane 3.0.17 across IHP SG13G2, SKY130A, and GF180MCU D with zero Python at runtime.",
+        "keywords": "EDA, ASIC, VLSI, RTL-to-GDS, Rust, OpenROAD alternative, LibreLane alternative, SKY130A, IHP SG13G2, GF180MCU, synthesis, static timing analysis, DRC, LVS, parasitic extraction, SRAM compiler, SPICE, GDSII",
+        "featureList": [
+          "Zero-Python declarative RTL-to-GDS flow (rusteda.design.v1) with daemonless --base-rev concurrency",
+          "RustSys: 33.8x-47.4x faster SystemVerilog-2017 synthesis, lint, --infer-sram, and pure-Rust SAT/IC3 LEC",
+          "RustSTA: 2.0x faster multi-corner STA (<=0.27 ps OpenSTA parity), Exact CPPR, SI/crosstalk, CCS, and VCD/SAIF power",
+          "RustROAD: auto macro-place, multi-VDD PDN, placement, CTS, in-memory resizer, 7.8x faster routing, IR-drop/EM, 159x GDSII export, 106k-526k scale",
+          "RustRCX: 18-229x faster 2.5D/3D-FD/3D-BEM parasitic extraction, 41 ms 53k DEF, 0.388 s 30.8k-FET SRAM",
+          "RustDRC: 108/108 geometric mutants, 0 false negatives vs KLayout and Magic, 109-229x faster process-order antenna",
+          "RustLVS: 4.38x faster device-level hierarchical LVS & ERC vs Netgen 1.5.330, 30/30 parity, 60/60 mutants",
+          "RustSim: 1.58-2.41x faster 4-state Verilog and IEEE 1497 SDF simulation vs Icarus Verilog with streaming VCD",
+          "RustSRAM: 3-PDK self-sufficient SRAM & register-file compiler beating IHP prebuilt macros 94/94 1P and 58/58 2P",
+          "RustSpice: 1.47-11.5x faster differentiable SPICE with 22/22 live 3-PDK OpenVAF OSDI fixtures and Apple Metal Ozaki-II FP64",
+          "RustLayout: 120-400+ FPS pure-Rust wgpu GDSII/OASIS viewer, 0.048 ms .rlay cache, exact-DBU XOR and heatmap overlays"
+        ],
+        "author": {
+          "@type": "Organization",
+          "name": "lab-emi / RustEDA Contributors",
+          "url": "https://github.com/lab-emi"
+        }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "RustEDA",
+        "codeRepository": "https://github.com/lab-emi/RustEDA",
+        "programmingLanguage": "Rust",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "runtimePlatform": "Linux, macOS"
+      }
+    ]
+  }
+  </script>
+  {% elif page and page.file and page.file.src_path == 'faq.md' %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is RustEDA and what open-source EDA tools does it replace?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RustEDA is a clean-room, Apache-2.0 open-source RTL-to-GDS ASIC design and verification suite written in pure Rust across 11 modular repositories. It provides high-speed native alternatives to LibreLane/OpenLane (RustEDA Flow), Yosys+ABC+sv2v+Verilator lint (RustSys), OpenROAD (RustROAD), OpenSTA (RustSTA), OpenRCX/Magic/KPEX (RustRCX), KLayout/Magic DRC (RustDRC), Netgen/KLayout LVS (RustLVS), Icarus Verilog (RustSim), OpenRAM (RustSRAM), ngspice (RustSpice), and KLayout Viewer/XOR (RustLayout)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How fast is RustEDA compared to LibreLane and OpenROAD?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "On matched quiet-host benchmarks against LibreLane 3.0.17, RustEDA achieves 7.95x faster RTL-to-GDS on Ibex + 2 SRAMs (IHP SG13G2: 219.6 s vs 1,745.5 s), 3.55x faster on clean single-binary SKY130A Ibex (499.6 s vs 1,771.8 s, 631 MiB RSS), 1.50x on GF180MCU D, and 5.40x-8.39x on non-Ibex cores (PicoRV32, AES-128, SHA-256) with 3.6x-4.8x less peak RAM."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which open-source PDKs does RustEDA support?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RustEDA natively supports three open foundry PDKs across synthesis, physical design, parasitic extraction, DRC, LVS, simulation, SRAM compilation, and OSDI SPICE: IHP SG13G2 (sg13g2_stdcell and EZ130 8T), SkyWater SKY130A (sky130_fd_sc_hd), and GlobalFoundries GF180MCU D (gf180mcu_fd_sc_mcu7t5v0 and 9t5v0)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does RustEDA emphasize Amdahl's Law across the entire RTL-to-GDS flow?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "On Ibex IHP SG13G2, synthesis is only 3.9% of LibreLane's end-to-end runtime, while detailed routing is 75.3% of GDS time and external DRC/LVS signoff becomes 52.7% of RustEDA's wall time once RTL-to-GDS is accelerated 7.8x. Accelerating a single tool caps speedup near 1.04x; RustEDA rebuilds every serial stage in Rust to eliminate bottlenecks end to end."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can individual RustEDA modules be used standalone inside existing Yosys, OpenROAD, or KLayout flows?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Every submodule is an independent Cargo workspace exchanging standard EDA formats (SystemVerilog, Verilog, Liberty, SDC, LEF/DEF, SPEF, SDF, SPICE/CDL, VCD/SAIF, GDSII, OASIS, and KLayout .lyrdb/.lyp), so you can adopt RustSys, RustSTA, RustRCX, RustDRC, RustLVS, RustSim, RustSRAM, RustSpice, or RustLayout individually."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is RustEDA verified for silicon correctness?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every engine is audited against black-box external reference tools (KLayout 0.30.13, Magic 8.3.703, Netgen 1.5.330, OpenSTA 3.2.0, Yosys 0.71, ABC 1.01, Verilator 5.054, iverilog 13.0, and ngspice-47) plus planted mutant suites (108 DRC, 60 LVS, 44 LEC, 33 lint, 20 XOR, 14 SDF, 10 PDN/IR mutants). In Phase 10 across 3 PDKs, native checks recorded 0 false negatives against all 9 external referees."
+        }
+      }
+    ]
+  }
+  </script>
+  {% else %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": {{ page_title | tojson }},
+    "description": {{ page_desc | tojson }},
+    "url": {{ canonical_url | tojson }},
+    "image": {{ og_image | tojson }},
+    "author": {
+      "@type": "Organization",
+      "name": "lab-emi / RustEDA Contributors",
+      "url": "https://github.com/lab-emi/RustEDA"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "RustEDA",
+      "url": "https://lab-emi.github.io/RustEDA/"
+    }
+  }
+  </script>
+  {% endif %}
+{% endblock %}

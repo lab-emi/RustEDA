@@ -49,15 +49,9 @@ physical checks are recorded for the three open-PDK Ibex campaign.
 - The independent equivalence checker cannot name-match registers that a flow
   renames without a unique RTL counterpart (433 in LibreLane's Ibex netlist); such
   results are `unverified`, not evidence of non-equivalence.
-- RustSpice does not support IHP's PSP103 transistor models, so it cannot simulate
-  Ibex at transistor level; its Ibex comparison uses extracted RC networks only.
-- OpenC910 placement, routing, GDS and end-to-end performance are unverified.
-- The original failing OpenC910 independent timing-checker case is unavailable
-  for reproduction; it has not been reclassified as passing.
-- Full GF180 latch timing and high-resistance effective capacitance retain
-  explicit coverage limits in the timing documentation.
-- IR/EM, signal integrity, general OCV/CPPR, full-chip assembly and foundry acceptance
-  are not established by the small-block matrix.
+- **Foundry OSDI SPICE scope (updated Phase 9A)**: `RustSpice` now qualifies live OpenVAF OSDI v0.3/v0.4 models across IHP SG13G2 (**PSP103**), SKY130A (**BSIM4**), and GF180MCU D (**BSIM4/BSIM3**) on 22/22 fixtures (`≤ 0.089%` error vs `ngspice-47`, `1.71×–6.05×` faster) powering `RustSRAM` Liberty characterization; historical 2026-11 Ibex SPICE checks used extracted RC networks only, and full transistor-level Ibex PDK simulation remains outside current qualification.
+- **Signoff & scale boundaries (updated Phases 2–10)**: `RustSTA` now implements Exact CPPR, generated clocks, decoupled PVT×RC matrices, Crosstalk/SI, CCS high-R drivers, and VCD/SAIF power; `RustROAD` adds `rustroad ir-drop` / `pdn` (verified on analytical and `RustSpice` oracles; OpenROAD PSM `unverified` where absent on host) and `106k–526k` placement/macro-place/PDN/LEF scale (`≤ 540.5 MiB` RSS); `RustDRC` and `RustLVS` achieve `0` false negatives across all 9 external referees in Phase 10. Official foundry tapeout signoff (via `--verify referee`) and full 100k+ detailed routing (PULPissimo / OpenC910) remain active tracks.
+- The original failing OpenC910 independent timing-checker case is unavailable for reproduction; it has not been reclassified as passing.
 - A source build or unit-test pass is not a new equivalence or signoff result.
 
 Public benchmark and oracle records retain their original identities and scope.

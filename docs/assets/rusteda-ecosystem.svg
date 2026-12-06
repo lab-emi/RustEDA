@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="t d">
+  <title id="t">RustEDA Complete Ecosystem Architecture</title>
+  <desc id="d">All 11 clean-room Rust submodules plus RustEDA CLI/Flow and RustEDA Studio across front-end synthesis/simulation, physical design/SRAM, timing/extraction/SPICE, physical signoff/layout, and the shared RustEDA-Common foundation.</desc>
+<defs>
+  <linearGradient id="eco-bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#111C2A"/>
+    <stop offset="100%" stop-color="#091018"/>
+  </linearGradient>
+  <linearGradient id="eco-line" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#F08A4B"/>
+    <stop offset="100%" stop-color="#4ADBC0"/>
+  </linearGradient>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#4ADBC0"/>
+  </marker>
+  <marker id="arr-copper" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#F08A4B"/>
+  </marker>
+</defs>
+<rect x="2" y="2" width="1196" height="736" rx="20" fill="url(#eco-bg)" stroke="#33506A" stroke-width="2.5"/>
+<text x="32" y="46" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="25" font-weight="700" letter-spacing="-0.6"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">EDA</tspan><tspan dx="10" fill="#9EB1C0" font-weight="500" font-size="18">·  Complete Clean-Room Open-Source EDA Ecosystem</tspan></text>
+<text x="32.0" y="70.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="13.5" font-weight="400" text-anchor="start">11 independently versioned Rust submodules + Unified CLI/Flow &amp; Studio  ·  Zero Python  ·  Zero daemons  ·  Deterministic receipts</text>
+<rect x="846.0" y="24.0" width="102.0" height="26.0" rx="13.0" fill="#112D2E" stroke="#4ADBC0" stroke-width="1.2"/><text x="897.0" y="40.9" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="700" text-anchor="middle">IHP SG13G2</text>
+<rect x="956.0" y="24.0" width="96.0" height="26.0" rx="13.0" fill="#312018" stroke="#F08A4B" stroke-width="1.2"/><text x="1004.0" y="40.9" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="700" text-anchor="middle">SKY130A</text>
+<rect x="1060.0" y="24.0" width="108.0" height="26.0" rx="13.0" fill="#14263D" stroke="#5BA4F5" stroke-width="1.2"/><text x="1114.0" y="40.9" fill="#5BA4F5" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="700" text-anchor="middle">GF180MCU D</text>
+<rect x="32" y="84" width="1136" height="2.5" rx="1.25" fill="url(#eco-line)" opacity="0.85"/>
+<rect x="32" y="102" width="554" height="78" rx="12" fill="#121D2A" stroke="#F08A4B" stroke-width="1.6"/>
+<rect x="46.0" y="113.0" width="134.0" height="22.0" rx="11.0" fill="#312018" stroke="#F08A4B" stroke-width="1.2"/><text x="113.0" y="127.5" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10" font-weight="700" text-anchor="middle">ORCHESTRATION</text>
+<text x="192.0" y="129.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16.5" font-weight="700" text-anchor="start">RustEDA CLI &amp; Flow</text>
+<text x="570.0" y="128.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="600" text-anchor="end">replaces LibreLane / OpenLane</text>
+<text x="46.0" y="152.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="400" text-anchor="start">Declarative rusteda.design.v1 DAG, --base-rev concurrency lock, caching &amp; JSON receipts</text>
+<text x="46.0" y="170.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="600" text-anchor="start">0 Python subprocesses · 0 sv2v · native &amp; black-box referee signoff modes</text>
+<rect x="614" y="102" width="554" height="78" rx="12" fill="#121D2A" stroke="#4ADBC0" stroke-width="1.6"/>
+<rect x="628.0" y="113.0" width="116.0" height="22.0" rx="11.0" fill="#112D2E" stroke="#4ADBC0" stroke-width="1.2"/><text x="686.0" y="127.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10" font-weight="700" text-anchor="middle">WORKBENCH</text>
+<text x="756.0" y="129.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16.5" font-weight="700" text-anchor="start">RustEDA Studio</text>
+<text x="1152.0" y="128.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11" font-weight="600" text-anchor="end">CLI / AI-Agent Sync</text>
+<text x="628.0" y="152.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="400" text-anchor="start">Interactive hierarchy, critical timing cones &amp; RTL cross-probing over shared mmap .rbin</text>
+<text x="628.0" y="170.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="600" text-anchor="start">Shared selection handles (rev3, path1, sel1) · zero-daemon live inspection</text>
+<line x1="170" y1="180" x2="170" y2="202" stroke="#33506A" stroke-width="2" marker-end="url(#arr-teal)"/>
+<line x1="456" y1="180" x2="456" y2="202" stroke="#33506A" stroke-width="2" marker-end="url(#arr-teal)"/>
+<line x1="744" y1="180" x2="744" y2="202" stroke="#33506A" stroke-width="2" marker-end="url(#arr-teal)"/>
+<line x1="1030" y1="180" x2="1030" y2="202" stroke="#33506A" stroke-width="2" marker-end="url(#arr-teal)"/>
+<rect x="32" y="204" width="272" height="414" rx="14" fill="#091018" stroke="#273C4F" stroke-width="1.5"/>
+<rect x="33" y="205" width="270" height="32" rx="13" fill="#211B3A"/>
+<text x="168.0" y="226.0" fill="#9C84F7" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle" letter-spacing="0.6">01 · FRONT-END &amp; FORMAL</text>
+<line x1="305" y1="410" x2="318" y2="410" stroke="#4ADBC0" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+<rect x="42" y="244.0" width="252" height="178.0" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
+<rect x="42" y="254.0" width="3.5" height="158.0" rx="1.75" fill="#9C84F7"/>
+<text x="54" y="269.0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">Sys</tspan></text>
+<text x="286.0" y="268.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs Yosys + ABC + Verilator</text>
+<text x="54.0" y="289.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">SV-2017 Synthesis, Lint &amp; LEC</text>
+<text x="54.0" y="308.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">Zero-sv2v SV-2017, macro timing,</text>
+<text x="54.0" y="324.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">--infer-sram, lint &amp; SAT/IC3 LEC</text>
+<text x="54.0" y="348.0" fill="#F5F2EA" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.6" font-weight="500" text-anchor="start">33/33 lint · 24/24 LEC · 44/44 mut</text>
+<rect x="52" y="394.0" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="60.0" y="408.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">33.8–47.4× synth · 6.6× less RAM</text>
+<rect x="42" y="434.0" width="252" height="178.0" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
+<rect x="42" y="444.0" width="3.5" height="158.0" rx="1.75" fill="#9C84F7"/>
+<text x="54" y="459.0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">Sim</tspan></text>
+<text x="286.0" y="458.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs Icarus Verilog / vvp</text>
+<text x="54.0" y="479.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">4-State Verilog &amp; SDF Simulator</text>
+<text x="54.0" y="498.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">IEEE 1497 SDF min/typ/max timing</text>
+<text x="54.0" y="514.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">checks &amp; O(1) VCD for RustSTA</text>
+<text x="54.0" y="538.0" fill="#F5F2EA" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.6" font-weight="500" text-anchor="start">14/14 SDF mutants · 1 fs precision</text>
+<rect x="52" y="584.0" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="60.0" y="598.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">1.58–2.41× faster · 8,257/8,257</text>
+<rect x="320" y="204" width="272" height="414" rx="14" fill="#091018" stroke="#273C4F" stroke-width="1.5"/>
+<rect x="321" y="205" width="270" height="32" rx="13" fill="#312018"/>
+<text x="456.0" y="226.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle" letter-spacing="0.6">02 · PHYSICAL &amp; MEMORY</text>
+<line x1="593" y1="410" x2="606" y2="410" stroke="#4ADBC0" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+<rect x="330" y="244.0" width="252" height="178.0" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
+<rect x="330" y="254.0" width="3.5" height="158.0" rx="1.75" fill="#F08A4B"/>
+<text x="342" y="269.0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">ROAD</tspan></text>
+<text x="574.0" y="268.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs OpenROAD</text>
+<text x="342.0" y="289.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">Full Back-End PnR, PDN &amp; IR/EM</text>
+<text x="342.0" y="308.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">Macro-place, multi-VDD PDN, place,</text>
+<text x="342.0" y="324.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">CTS, in-mem resizer, route &amp; GDSII</text>
+<text x="342.0" y="348.0" fill="#F5F2EA" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.6" font-weight="500" text-anchor="start">106k flat / 526k hier · 0.53 GiB RSS</text>
+<rect x="340" y="394.0" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="348.0" y="408.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">7.8× route · 159× GDS · 526k scale</text>
+<rect x="330" y="434.0" width="252" height="178.0" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
+<rect x="330" y="444.0" width="3.5" height="158.0" rx="1.75" fill="#F08A4B"/>
+<text x="342" y="459.0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">SRAM</tspan></text>
+<text x="574.0" y="458.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs OpenRAM / Fixed IP</text>
+<text x="342.0" y="479.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">3-PDK SRAM &amp; RegFile Compiler</text>
+<text x="342.0" y="498.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">Drawn periphery 1P/2P/1R1W/RF,</text>
+<text x="342.0" y="514.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">GDS/LEF/SPICE/Lib, 0 legacy calls</text>
+<text x="342.0" y="538.0" fill="#F5F2EA" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.6" font-weight="500" text-anchor="start">IHP + SKY130A + GF180 · 8192×32</text>
+<rect x="340" y="584.0" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="348.0" y="598.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">94/94 1P &amp; 58/58 2P · 0 losses</text>
+<rect x="608" y="204" width="272" height="414" rx="14" fill="#091018" stroke="#273C4F" stroke-width="1.5"/>
+<rect x="609" y="205" width="270" height="32" rx="13" fill="#14263D"/>
+<text x="744.0" y="226.0" fill="#5BA4F5" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle" letter-spacing="0.6">03 · TIMING, RCX &amp; CIRCUIT</text>
+<line x1="881" y1="410" x2="894" y2="410" stroke="#4ADBC0" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+<rect x="618" y="244.0" width="252" height="114.7" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
+<rect x="618" y="254.0" width="3.5" height="94.7" rx="1.75" fill="#5BA4F5"/>
+<text x="630" y="269.0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">STA</tspan></text>
+<text x="862.0" y="268.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs OpenSTA</text>
+<text x="630.0" y="289.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">Multi-Corner STA, SI &amp; Power</text>
+<text x="630.0" y="308.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">Exact CPPR, PVT×RC, crosstalk SI,</text>
+<text x="630.0" y="324.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">CCS, VCD/SAIF power &amp; Arc&lt;Lib&gt;</text>
+<rect x="628" y="330.7" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="636.0" y="345.2" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">2.0× faster · ≤ 0.27 ps parity</text>
+<rect x="618" y="370.7" width="252" height="114.7" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
+<rect x="618" y="380.7" width="3.5" height="94.7" rx="1.75" fill="#5BA4F5"/>
+<text x="630" y="395.7" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">RCX</tspan></text>
+<text x="862.0" y="394.7" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs OpenRCX / Magic / KPEX</text>
+<text x="630.0" y="415.7" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">2.5D / 3D RCX &amp; Field Solvers</text>
+<text x="630.0" y="434.7" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">Sweepline DEF, hier. GDS, 3D-FD,</text>
+<text x="630.0" y="450.7" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">3D-BEM, 2D FVM sheet R &amp; TICER</text>
+<rect x="628" y="457.3" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="636.0" y="471.8" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">18–229× stdcell · 41 ms 53k DEF</text>
+<rect x="618" y="497.3" width="252" height="114.7" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
+<rect x="618" y="507.3" width="3.5" height="94.7" rx="1.75" fill="#5BA4F5"/>
+<text x="630" y="522.3" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">Spice</tspan></text>
+<text x="862.0" y="521.3" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs ngspice (SPARSE/KLU)</text>
+<text x="630.0" y="542.3" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">Differentiable SPICE &amp; OSDI</text>
+<text x="630.0" y="561.3" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">KLU-class LU, Verilog-A OSDI,</text>
+<text x="630.0" y="577.3" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">1× adjoints &amp; Metal Ozaki FP64</text>
+<rect x="628" y="584.0" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="636.0" y="598.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">1.5–11.5× · 874/874 PASS · 0 FAIL</text>
+<rect x="896" y="204" width="272" height="414" rx="14" fill="#091018" stroke="#273C4F" stroke-width="1.5"/>
+<rect x="897" y="205" width="270" height="32" rx="13" fill="#112D2E"/>
+<text x="1032.0" y="226.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle" letter-spacing="0.6">04 · SIGNOFF &amp; LAYOUT</text>
+<rect x="906" y="244.0" width="252" height="114.7" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
+<rect x="906" y="254.0" width="3.5" height="94.7" rx="1.75" fill="#4ADBC0"/>
+<text x="918" y="269.0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">DRC</tspan></text>
+<text x="1150.0" y="268.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs KLayout / Magic DRC</text>
+<text x="918.0" y="289.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">Hierarchical DRC &amp; Antenna</text>
+<text x="918.0" y="308.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">Hilbert halo-tiled booleans, process</text>
+<text x="918.0" y="324.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">antenna, density &amp; latch-up rules</text>
+<rect x="916" y="330.7" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="924.0" y="345.2" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">108/108 mutants · 0 FN vs ref</text>
+<rect x="906" y="370.7" width="252" height="114.7" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
+<rect x="906" y="380.7" width="3.5" height="94.7" rx="1.75" fill="#4ADBC0"/>
+<text x="918" y="395.7" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">LVS</tspan></text>
+<text x="1150.0" y="394.7" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs Netgen / KLayout LVS</text>
+<text x="918.0" y="415.7" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">Device-Level LVS &amp; ERC</text>
+<text x="918.0" y="434.7" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">Parallel MOS finger reduce, hier.</text>
+<text x="918.0" y="450.7" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">graph match, ERC &amp; DBU overlays</text>
+<rect x="916" y="457.3" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="924.0" y="471.8" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">4.38× Netgen · 30/30 · 60/60 mut</text>
+<rect x="906" y="497.3" width="252" height="114.7" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
+<rect x="906" y="507.3" width="3.5" height="94.7" rx="1.75" fill="#4ADBC0"/>
+<text x="918" y="522.3" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">Layout</tspan></text>
+<text x="1150.0" y="521.3" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs KLayout Viewer</text>
+<text x="918.0" y="542.3" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">GPU GDSII / OASIS Viewer &amp; XOR</text>
+<text x="918.0" y="561.3" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">120–400+ FPS wgpu, 0.048 ms .rlay,</text>
+<text x="918.0" y="577.3" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">exact-DBU XOR &amp; IR/DRC overlays</text>
+<rect x="916" y="584.0" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="924.0" y="598.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">3.3–12.7× parse · 20/20 XOR mut</text>
+<rect x="32" y="636" width="1136" height="82" rx="12" fill="#121D2A" stroke="#33506A" stroke-width="1.6"/>
+<rect x="32" y="636" width="6" height="82" rx="3" fill="#4ADBC0"/>
+<rect x="50.0" y="648.0" width="134.0" height="22.0" rx="11.0" fill="#112D2E" stroke="#4ADBC0" stroke-width="1.2"/><text x="117.0" y="662.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10" font-weight="700" text-anchor="middle">SHARED FOUNDATION</text>
+<text x="196" y="664" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="17" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">EDA-Common</tspan><tspan dx="10" fill="#9EB1C0" font-size="12.5" font-weight="400">— Single pinned 5-crate Rust foundation (zero Rc&lt;RefCell&gt;, zero daemons, deterministic f64)</tspan></text>
+<rect x="50" y="678" width="212" height="30" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="60.0" y="692.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="700" text-anchor="start">rusteda-core</text>
+<text x="60.0" y="704.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="9.8" font-weight="400" text-anchor="start">Generational arena IRs</text>
+<rect x="272" y="678" width="212" height="30" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="282.0" y="692.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="700" text-anchor="start">rusteda-formats</text>
+<text x="282.0" y="704.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="9.8" font-weight="400" text-anchor="start">Verilog · Lib · SDC · SPEF</text>
+<rect x="494" y="678" width="212" height="30" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="504.0" y="692.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="700" text-anchor="start">rusteda-workspace</text>
+<text x="504.0" y="704.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="9.8" font-weight="400" text-anchor="start">Mmap .rbin &amp; --base-rev</text>
+<rect x="716" y="678" width="212" height="30" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="726.0" y="692.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="700" text-anchor="start">rusteda-compute</text>
+<text x="726.0" y="704.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="9.8" font-weight="400" text-anchor="start">SoA / CSR Rayon kernels</text>
+<rect x="938" y="678" width="212" height="30" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="948.0" y="692.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="700" text-anchor="start">rusteda-cli-common</text>
+<text x="948.0" y="704.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="9.8" font-weight="400" text-anchor="start">rusteda.v1 JSON &amp; handles</text>
+</svg>

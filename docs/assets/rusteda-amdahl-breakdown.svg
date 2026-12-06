@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-labelledby="t d">
+  <title id="t">Amdahl&#x27;s Law End-to-End RTL-to-GDS Stage Breakdown</title>
+  <desc id="d">Proportional wall-clock breakdown comparing LibreLane 3.0.17 (3,283 s) and RustEDA (752 s) on Ibex IHP SG13G2, showing the 75.3% routing bottleneck and 48.3% external-signoff Amdahl wall, plus multi-PDK speedups across SKY130A, IHP SG13G2, and GF180MCU D.</desc>
+<defs>
+  <linearGradient id="am-bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#111C2A"/>
+    <stop offset="100%" stop-color="#091018"/>
+  </linearGradient>
+  <pattern id="hatch-slate" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="8" height="8" fill="#3B4D5E"/>
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#536A80" stroke-width="3"/>
+  </pattern>
+</defs>
+<rect x="2" y="2" width="1196" height="816" rx="20" fill="url(#am-bg)" stroke="#33506A" stroke-width="2.5"/>
+<text x="32.0" y="42.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="22" font-weight="700" text-anchor="start">AMDAHL&#x27;S LAW IN RTL-TO-GDS  ·  END-TO-END STAGE BREAKDOWN</text>
+<text x="32.0" y="64.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12.5" font-weight="400" text-anchor="start">Matched Ibex RV32IMC + 2 Hard SRAMs on IHP SG13G2 (same 4-vCPU host, inputs &amp; checks · receipt: ibex-sg13g2-ez130-host-20261113.json)</text>
+<rect x="968.0" y="22.0" width="200.0" height="28.0" rx="14.0" fill="#112D2E" stroke="#4ADBC0" stroke-width="1.2"/><text x="1068.0" y="40.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle">7.8–7.95× TO GDS · 4.4× E2E</text>
+<line x1="32" y1="78" x2="1168" y2="78" stroke="#273C4F" stroke-width="1.5"/>
+<rect x="32" y="92" width="1136" height="352" rx="14" fill="#121D2A" stroke="#273C4F" stroke-width="1.4"/>
+<text x="50.0" y="118.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" text-anchor="start">1. WHERE EVERY SECOND GOES: LIBRELANE 3.0.17 vs. RUSTEDA (EXACT WALL-CLOCK BREAKDOWN)</text>
+<line x1="204.0" y1="132" x2="204.0" y2="332" stroke="#273C4F" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="204.0" y="348.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="middle">0s</text>
+<line x1="330.5" y1="132" x2="330.5" y2="332" stroke="#273C4F" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="330.5" y="348.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="middle">500s</text>
+<line x1="456.9" y1="132" x2="456.9" y2="332" stroke="#273C4F" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="456.9" y="348.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="middle">1,000s</text>
+<line x1="583.4" y1="132" x2="583.4" y2="332" stroke="#273C4F" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="583.4" y="348.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="middle">1,500s</text>
+<line x1="709.9" y1="132" x2="709.9" y2="332" stroke="#273C4F" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="709.9" y="348.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="middle">2,000s</text>
+<line x1="836.4" y1="132" x2="836.4" y2="332" stroke="#273C4F" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="836.4" y="348.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="middle">2,500s</text>
+<line x1="962.8" y1="132" x2="962.8" y2="332" stroke="#273C4F" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="962.8" y="348.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="middle">3,000s</text>
+<text x="192.0" y="178.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="14" font-weight="700" text-anchor="end">LibreLane 3.0.17</text>
+<text x="192.0" y="196.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="end">65 steps + ext. signoff</text>
+<rect x="204.0" y="156" width="32.7" height="46" fill="#9C84F7" stroke="#0B121B" stroke-width="1.2"/>
+<text x="220.4" y="183.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10" font-weight="700" text-anchor="middle">129s</text>
+<rect x="236.7" y="156" width="26.7" height="46" fill="#F2BC57" stroke="#0B121B" stroke-width="1.2"/>
+<rect x="263.5" y="156" width="527.0" height="46" fill="#E85D5D" stroke="#0B121B" stroke-width="1.2"/>
+<text x="527.0" y="177.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12" font-weight="700" text-anchor="middle">2,083s</text>
+<text x="527.0" y="193.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="600" text-anchor="middle">63.5%</text>
+<rect x="790.4" y="156" width="45.0" height="46" fill="#5BA4F5" stroke="#0B121B" stroke-width="1.2"/>
+<text x="812.9" y="183.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10" font-weight="700" text-anchor="middle">178s</text>
+<rect x="835.4" y="156" width="67.4" height="46" fill="#F08A4B" stroke="#0B121B" stroke-width="1.2"/>
+<text x="869.1" y="177.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12" font-weight="700" text-anchor="middle">266s</text>
+<text x="869.1" y="193.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="600" text-anchor="middle">8.1%</text>
+<rect x="902.8" y="156" width="131.6" height="46" fill="url(#hatch-slate)" stroke="#0B121B" stroke-width="1.2"/>
+<text x="968.6" y="177.0" fill="#F5F2EA" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12" font-weight="700" text-anchor="middle">520s</text>
+<text x="968.6" y="193.0" fill="#F5F2EA" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="600" text-anchor="middle">15.9%</text>
+<text x="1044.4" y="177.0" fill="#E85D5D" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="13.5" font-weight="700" text-anchor="start">3,283 s</text>
+<text x="1044.4" y="194.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="start">(54.7 min)</text>
+<line x1="527.0" y1="154" x2="527.0" y2="147" stroke="#E85D5D" stroke-width="1.6"/>
+<rect x="337.0" y="125.0" width="380.0" height="22.0" rx="11.0" fill="#381B1F" stroke="#E85D5D" stroke-width="1.2"/><text x="527.0" y="139.6" fill="#F5F2EA" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.2" font-weight="700" text-anchor="middle">BOTTLENECK #1: Routing = 2,083 s (75.3% of GDS!)</text>
+<text x="192.0" y="266.0" fill="#4ADBC0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="14.5" font-weight="700" text-anchor="end">RustEDA</text>
+<text x="192.0" y="284.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="end">114 steps + ext. signoff</text>
+<rect x="204.0" y="244" width="1.5" height="46" fill="#9C84F7" stroke="#0B121B" stroke-width="1.2"/>
+<rect x="204.8" y="244" width="8.4" height="46" fill="#F2BC57" stroke="#0B121B" stroke-width="1.2"/>
+<rect x="213.2" y="244" width="70.9" height="46" fill="#E85D5D" stroke="#0B121B" stroke-width="1.2"/>
+<text x="248.7" y="265.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle">280s</text>
+<text x="248.7" y="281.0" fill="#0B121B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.6" font-weight="600" text-anchor="middle">37.3%</text>
+<rect x="284.2" y="244" width="9.2" height="46" fill="#5BA4F5" stroke="#0B121B" stroke-width="1.2"/>
+<rect x="293.4" y="244" width="1.5" height="46" fill="#F08A4B" stroke="#0B121B" stroke-width="1.2"/>
+<rect x="293.8" y="244" width="100.3" height="46" fill="url(#hatch-slate)" stroke="#0B121B" stroke-width="1.2"/>
+<text x="344.0" y="265.0" fill="#F5F2EA" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle">396s</text>
+<text x="344.0" y="281.0" fill="#F5F2EA" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.6" font-weight="600" text-anchor="middle">52.7%</text>
+<text x="406.1" y="263.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="13.5" font-weight="700" text-anchor="start">752 s (12.5 min) — 4.4× faster E2E</text>
+<text x="406.1" y="281.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">355 s to GDS+STA (7.8× faster) · 0 DRV vs 112 LL DRV</text>
+<path d="M293.8 294 V302 H394.1 V294" fill="none" stroke="#F08A4B" stroke-width="1.6"/>
+<line x1="344.0" y1="302" x2="418.1" y2="314" stroke="#F08A4B" stroke-width="1.5"/>
+<rect x="418.1" y="303.0" width="560.0" height="24.0" rx="12.0" fill="#312018" stroke="#F08A4B" stroke-width="1.2"/><text x="698.1" y="318.6" fill="#F5F2EA" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.2" font-weight="700" text-anchor="middle">AMDAHL WALL: External signoff = 52.7% of RustEDA → native RustDRC/LVS/Sim</text>
+<rect x="48" y="362" width="176" height="68" rx="8" fill="#091018" stroke="#273C4F" stroke-width="1.1"/>
+<rect x="58" y="373" width="12" height="12" rx="3" fill="#9C84F7" stroke="#33506A" stroke-width="0.8"/>
+<text x="76.0" y="383.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.8" font-weight="700" text-anchor="start">Synthesis</text>
+<text x="58.0" y="403.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="start">129.4 → 3.1 s</text>
+<text x="58.0" y="421.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12" font-weight="700" text-anchor="start">40.3× faster</text>
+<rect x="233" y="362" width="176" height="68" rx="8" fill="#091018" stroke="#273C4F" stroke-width="1.1"/>
+<rect x="243" y="373" width="12" height="12" rx="3" fill="#F2BC57" stroke="#33506A" stroke-width="0.8"/>
+<text x="261.0" y="383.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.8" font-weight="700" text-anchor="start">Place / CTS / ECO</text>
+<text x="243.0" y="403.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="start">105.7 → 33.4 s</text>
+<text x="243.0" y="421.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12" font-weight="700" text-anchor="start">3.2× faster</text>
+<rect x="418" y="362" width="176" height="68" rx="8" fill="#091018" stroke="#273C4F" stroke-width="1.1"/>
+<rect x="428" y="373" width="12" height="12" rx="3" fill="#E85D5D" stroke="#33506A" stroke-width="0.8"/>
+<text x="446.0" y="383.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.8" font-weight="700" text-anchor="start">Routing + Antenna</text>
+<text x="428.0" y="403.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="start">2,083 → 280.4 s</text>
+<text x="428.0" y="421.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12" font-weight="700" text-anchor="start">7.4× faster</text>
+<rect x="603" y="362" width="176" height="68" rx="8" fill="#091018" stroke="#273C4F" stroke-width="1.1"/>
+<rect x="613" y="373" width="12" height="12" rx="3" fill="#5BA4F5" stroke="#33506A" stroke-width="0.8"/>
+<text x="631.0" y="383.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.8" font-weight="700" text-anchor="start">In-Flow STA + RCX</text>
+<text x="613.0" y="403.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="start">177.9 → 36.5 s</text>
+<text x="613.0" y="421.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12" font-weight="700" text-anchor="start">4.9× faster</text>
+<rect x="788" y="362" width="176" height="68" rx="8" fill="#091018" stroke="#273C4F" stroke-width="1.1"/>
+<rect x="798" y="373" width="12" height="12" rx="3" fill="#F08A4B" stroke="#33506A" stroke-width="0.8"/>
+<text x="816.0" y="383.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.8" font-weight="700" text-anchor="start">GDS / LEF / XOR</text>
+<text x="798.0" y="403.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="start">266.3 → 1.7 s</text>
+<text x="798.0" y="421.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12" font-weight="700" text-anchor="start">159× faster</text>
+<rect x="973" y="362" width="176" height="68" rx="8" fill="#091018" stroke="#273C4F" stroke-width="1.1"/>
+<rect x="983" y="373" width="12" height="12" rx="3" fill="url(#hatch-slate)" stroke="#33506A" stroke-width="0.8"/>
+<text x="1001.0" y="383.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.8" font-weight="700" text-anchor="start">Ext. Signoff (KL/Netgen)</text>
+<text x="983.0" y="403.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.5" font-weight="400" text-anchor="start">516.7 → 362.8 s</text>
+<text x="983.0" y="421.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12" font-weight="700" text-anchor="start">1.4×* faster</text>
+<rect x="32" y="462" width="536" height="326" rx="14" fill="#121D2A" stroke="#273C4F" stroke-width="1.4"/>
+<text x="50.0" y="488.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" text-anchor="start">2. WHY FULL-STACK RUST BEATS AMDAHL&#x27;S LAW</text>
+<text x="50.0" y="509.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.8" font-weight="400" text-anchor="start">S_total = 1 / ((1 - f) + f / s)  applied to the 3,283 s LibreLane baseline:</text>
+<text x="50.0" y="546.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12.2" font-weight="700" text-anchor="start">Accelerate Synthesis only (40×)</text>
+<text x="50.0" y="563.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.5" font-weight="400" text-anchor="start">f = 3.9% of E2E</text>
+<rect x="276.0" y="538" width="212.0" height="22" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="276.0" y="538" width="25.9" height="22" rx="5" fill="#6E8496"/>
+<text x="552.0" y="554.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12.2" font-weight="700" text-anchor="end">1.04×</text>
+<text x="50.0" y="602.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12.2" font-weight="700" text-anchor="start">Accelerate Synth + Place + STA</text>
+<text x="50.0" y="619.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.5" font-weight="400" text-anchor="start">f = 13.8% of E2E</text>
+<rect x="276.0" y="594" width="212.0" height="22" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="276.0" y="594" width="28.4" height="22" rx="5" fill="#F2BC57"/>
+<text x="552.0" y="610.0" fill="#F2BC57" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12.2" font-weight="700" text-anchor="end">1.14×</text>
+<text x="50.0" y="658.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12.2" font-weight="700" text-anchor="start">Accelerate Full RTL→GDS (7.8×)</text>
+<text x="50.0" y="675.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.5" font-weight="400" text-anchor="start">f = 84.3% · ext. signoff caps E2E</text>
+<rect x="276.0" y="650" width="212.0" height="22" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="276.0" y="650" width="109.7" height="22" rx="5" fill="#F08A4B"/>
+<text x="552.0" y="666.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12.2" font-weight="700" text-anchor="end">4.40×</text>
+<text x="50.0" y="714.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12.2" font-weight="700" text-anchor="start">+ Native RustDRC / LVS / Sim</text>
+<text x="50.0" y="731.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.5" font-weight="400" text-anchor="start">f → 100% · breaks signoff ceiling</text>
+<rect x="276.0" y="706" width="212.0" height="22" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="276.0" y="706" width="198.3" height="22" rx="5" fill="#4ADBC0"/>
+<text x="552.0" y="722.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12.2" font-weight="700" text-anchor="end">7.95×+</text>
+<rect x="50" y="754" width="500" height="24" rx="6" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<text x="60.0" y="770.0" fill="#4ADBC0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="10.0" font-weight="600" text-anchor="start">*Phase 10 native zero-Python flows (with RustDRC/LVS/Sim): 0 FN across 9 external referees.</text>
+<rect x="584" y="462" width="584" height="326" rx="14" fill="#121D2A" stroke="#273C4F" stroke-width="1.4"/>
+<text x="602.0" y="488.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" text-anchor="start">3. VERIFIED RTL-TO-GDS SPEEDUPS ACROSS 3 PDKs &amp; 4 DESIGNS</text>
+<text x="602.0" y="509.0" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.8" font-weight="400" text-anchor="start">Paired quiet-host medians vs. LibreLane 3.0.17 (identical RTL, constraints &amp; die area)</text>
+<text x="776.0" y="543.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.3" font-weight="600" text-anchor="end">picorv32_top (IHP SG13G2)</text>
+<rect x="786.0" y="530" width="136.0" height="18" rx="4" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="786.0" y="530" width="126.8" height="18" rx="4" fill="#4ADBC0"/>
+<text x="972.0" y="543.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="end">8.39×</text>
+<text x="1152.0" y="543.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="400" text-anchor="end">173 vs 1,448 s · 4.1× RAM</text>
+<text x="776.0" y="577.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.3" font-weight="600" text-anchor="end">Ibex + 2 SRAMs (IHP, 3-blk)</text>
+<rect x="786.0" y="564" width="136.0" height="18" rx="4" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="786.0" y="564" width="120.1" height="18" rx="4" fill="#4ADBC0"/>
+<text x="972.0" y="577.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="end">7.95×</text>
+<text x="1152.0" y="577.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="400" text-anchor="end">220 vs 1,746 s · 9/9 PASS</text>
+<text x="776.0" y="611.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.3" font-weight="600" text-anchor="end">aes_core (IHP SG13G2)</text>
+<rect x="786.0" y="598" width="136.0" height="18" rx="4" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="786.0" y="598" width="100.0" height="18" rx="4" fill="#4ADBC0"/>
+<text x="972.0" y="611.0" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="end">6.62×</text>
+<text x="1152.0" y="611.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="400" text-anchor="end">292 vs 1,931 s · 3.6× RAM</text>
+<text x="776.0" y="645.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.3" font-weight="600" text-anchor="end">sha256_core (IHP SG13G2)</text>
+<rect x="786.0" y="632" width="136.0" height="18" rx="4" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="786.0" y="632" width="81.6" height="18" rx="4" fill="#5BA4F5"/>
+<text x="972.0" y="645.0" fill="#5BA4F5" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="end">5.40×</text>
+<text x="1152.0" y="645.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="400" text-anchor="end">114 vs 616 s · 4.8× RAM</text>
+<text x="776.0" y="679.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.3" font-weight="600" text-anchor="end">Ibex + 2 OpenRAM (SKY130A)</text>
+<rect x="786.0" y="666" width="136.0" height="18" rx="4" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="786.0" y="666" width="53.6" height="18" rx="4" fill="#F08A4B"/>
+<text x="972.0" y="679.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="end">3.55×</text>
+<text x="1152.0" y="679.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="400" text-anchor="end">500 vs 1,772 s · 631 MiB</text>
+<text x="776.0" y="713.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.3" font-weight="600" text-anchor="end">sha256_core (SKY130A)</text>
+<rect x="786.0" y="700" width="136.0" height="18" rx="4" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="786.0" y="700" width="24.0" height="18" rx="4" fill="#F08A4B"/>
+<text x="972.0" y="713.0" fill="#F08A4B" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="end">1.59×</text>
+<text x="1152.0" y="713.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="400" text-anchor="end">250 vs 397 s · 0/0 DRC</text>
+<text x="776.0" y="747.0" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11.3" font-weight="600" text-anchor="end">Ibex + 1 SRAM (GF180MCU D)</text>
+<rect x="786.0" y="734" width="136.0" height="18" rx="4" fill="#091018" stroke="#273C4F" stroke-width="1"/>
+<rect x="786.0" y="734" width="22.7" height="18" rx="4" fill="#F2BC57"/>
+<text x="972.0" y="747.0" fill="#F2BC57" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="end">1.50×</text>
+<text x="1152.0" y="747.0" fill="#9EB1C0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="400" text-anchor="end">591 vs 886 s · 0/0 ant.</text>
+<text x="602.0" y="774.0" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.8" font-weight="400" text-anchor="start">Receipts: ibex-three-pdk · multi-design · tight-clock-fmax · phase10-pure-rust-campaign</text>
+</svg>

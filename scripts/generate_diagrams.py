@@ -1,0 +1,787 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 RustEDA contributors
+"""Generate high-craft Signal Forge v2 architecture, Amdahl breakdown, and flow SVG diagrams."""
+from __future__ import annotations
+
+import html
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "docs" / "assets"
+
+# Signal Forge v2 palette (high contrast on both GitHub Light & Dark themes)
+INK = "#0B121B"
+INK_HI = "#111C29"
+PANEL = "#121D2A"
+PANEL_WELL = "#091018"
+PANEL_HI = "#162435"
+BORDER = "#273C4F"
+BORDER_HI = "#33506A"
+COPPER = "#F08A4B"
+COPPER_SOFT = "#312018"
+TEAL = "#4ADBC0"
+TEAL_SOFT = "#112D2E"
+BLUE = "#5BA4F5"
+BLUE_SOFT = "#14263D"
+PURPLE = "#9C84F7"
+PURPLE_SOFT = "#211B3A"
+AMBER = "#F2BC57"
+AMBER_SOFT = "#332816"
+CORAL = "#E85D5D"
+CORAL_SOFT = "#381B1F"
+PAPER = "#F5F2EA"
+MUTED = "#9EB1C0"
+DIM = "#6E8496"
+
+SANS = "'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif"
+MONO = "'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace"
+
+
+def esc(s: str) -> str:
+    return html.escape(s, quote=True)
+
+
+def txt(
+    x: float,
+    y: float,
+    value: str,
+    size: float = 14,
+    fill: str = PAPER,
+    weight: int = 400,
+    mono: bool = False,
+    anchor: str = "start",
+    letter_spacing: str | None = None,
+) -> str:
+    family = MONO if mono else SANS
+    ls = f' letter-spacing="{letter_spacing}"' if letter_spacing else ""
+    return (
+        f'<text x="{x:.1f}" y="{y:.1f}" fill="{fill}" font-family="{family}" '
+        f'font-size="{size}" font-weight="{weight}" text-anchor="{anchor}"{ls}>'
+        f"{esc(value)}</text>"
+    )
+
+
+def pill(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    label: str,
+    bg: str,
+    stroke: str,
+    fg: str,
+    size: float = 11,
+    mono: bool = True,
+) -> str:
+    return (
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h / 2:.1f}" '
+        f'fill="{bg}" stroke="{stroke}" stroke-width="1.2"/>'
+        + txt(x + w / 2, y + h / 2 + size * 0.35, label, size, fg, weight=700, mono=mono, anchor="middle")
+    )
+
+
+def wrap_svg(width: int, height: int, body: str, title: str, desc: str) -> str:
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="t d">\n'
+        f"  <title id=\"t\">{esc(title)}</title>\n"
+        f"  <desc id=\"d\">{esc(desc)}</desc>\n"
+        f"{body}\n</svg>\n"
+    )
+
+
+def build_ecosystem_svg() -> str:
+    W, H = 1200, 740
+    parts: list[str] = [
+        "<defs>",
+        '  <linearGradient id="eco-bg" x1="0" y1="0" x2="1" y2="1">',
+        '    <stop offset="0%" stop-color="#111C2A"/>',
+        '    <stop offset="100%" stop-color="#091018"/>',
+        "  </linearGradient>",
+        '  <linearGradient id="eco-line" x1="0" y1="0" x2="1" y2="0">',
+        f'    <stop offset="0%" stop-color="{COPPER}"/>',
+        f'    <stop offset="100%" stop-color="{TEAL}"/>',
+        "  </linearGradient>",
+        '  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">',
+        f'    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="{TEAL}"/>',
+        "  </marker>",
+        '  <marker id="arr-copper" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">',
+        f'    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="{COPPER}"/>',
+        "  </marker>",
+        "</defs>",
+        f'<rect x="2" y="2" width="{W - 4}" height="{H - 4}" rx="20" fill="url(#eco-bg)" stroke="{BORDER_HI}" stroke-width="2.5"/>',
+        # Header
+        f'<text x="32" y="46" font-family="{SANS}" font-size="25" font-weight="700" letter-spacing="-0.6">'
+        f'<tspan fill="{COPPER}">Rust</tspan><tspan fill="{PAPER}">EDA</tspan>'
+        f'<tspan dx="10" fill="{MUTED}" font-weight="500" font-size="18">·  Complete Clean-Room Open-Source EDA Ecosystem</tspan></text>',
+        txt(32, 70, "11 independently versioned Rust submodules + Unified CLI/Flow & Studio  ·  Zero Python  ·  Zero daemons  ·  Deterministic receipts", 13.5, MUTED),
+        pill(846, 24, 102, 26, "IHP SG13G2", TEAL_SOFT, TEAL, TEAL, 11),
+        pill(956, 24, 96, 26, "SKY130A", COPPER_SOFT, COPPER, COPPER, 11),
+        pill(1060, 24, 108, 26, "GF180MCU D", BLUE_SOFT, BLUE, BLUE, 11),
+        f'<rect x="32" y="84" width="{W - 64}" height="2.5" rx="1.25" fill="url(#eco-line)" opacity="0.85"/>',
+    ]
+
+    # Top Layer: Orchestration & Workbench (y=102..182)
+    parts.append(f'<rect x="32" y="102" width="554" height="78" rx="12" fill="{PANEL}" stroke="{COPPER}" stroke-width="1.6"/>')
+    parts.append(pill(46, 113, 134, 22, "ORCHESTRATION", COPPER_SOFT, COPPER, COPPER, 10))
+    parts.append(txt(192, 129, "RustEDA CLI & Flow", 16.5, PAPER, weight=700))
+    parts.append(txt(570, 128, "replaces LibreLane / OpenLane", 11, COPPER, weight=600, mono=True, anchor="end"))
+    parts.append(txt(46, 152, "Declarative rusteda.design.v1 DAG, --base-rev concurrency lock, caching & JSON receipts", 12, MUTED))
+    parts.append(txt(46, 170, "0 Python subprocesses · 0 sv2v · native & black-box referee signoff modes", 11.5, TEAL, weight=600, mono=True))
+
+    parts.append(f'<rect x="614" y="102" width="554" height="78" rx="12" fill="{PANEL}" stroke="{TEAL}" stroke-width="1.6"/>')
+    parts.append(pill(628, 113, 116, 22, "WORKBENCH", TEAL_SOFT, TEAL, TEAL, 10))
+    parts.append(txt(756, 129, "RustEDA Studio", 16.5, PAPER, weight=700))
+    parts.append(txt(1152, 128, "CLI / AI-Agent Sync", 11, TEAL, weight=600, mono=True, anchor="end"))
+    parts.append(txt(628, 152, "Interactive hierarchy, critical timing cones & RTL cross-probing over shared mmap .rbin", 12, MUTED))
+    parts.append(txt(628, 170, "Shared selection handles (rev3, path1, sel1) · zero-daemon live inspection", 11.5, TEAL, weight=600, mono=True))
+
+    # Down arrows from Top Layer to Pipeline
+    for ax in (170, 456, 744, 1030):
+        parts.append(f'<line x1="{ax}" y1="180" x2="{ax}" y2="202" stroke="{BORDER_HI}" stroke-width="2" marker-end="url(#arr-teal)"/>')
+
+    # 4-Column Engine Grid (y=204..616)
+    col_w = 272
+    col_gap = 16
+    col_xs = [32 + i * (col_w + col_gap) for i in range(4)]
+
+    # Column headers
+    columns = [
+        ("01 · FRONT-END & FORMAL", PURPLE, PURPLE_SOFT, [
+            (
+                "RustSys",
+                "vs Yosys + ABC + Verilator",
+                "SV-2017 Synthesis, Lint & LEC",
+                "Zero-sv2v SV-2017, macro timing,",
+                "--infer-sram, lint & SAT/IC3 LEC",
+                "33/33 lint · 24/24 LEC · 44/44 mut",
+                "33.8–47.4× synth · 6.6× less RAM",
+                PURPLE,
+            ),
+            (
+                "RustSim",
+                "vs Icarus Verilog / vvp",
+                "4-State Verilog & SDF Simulator",
+                "IEEE 1497 SDF min/typ/max timing",
+                "checks & O(1) VCD for RustSTA",
+                "14/14 SDF mutants · 1 fs precision",
+                "1.58–2.41× faster · 8,257/8,257",
+                PURPLE,
+            ),
+        ]),
+        ("02 · PHYSICAL & MEMORY", COPPER, COPPER_SOFT, [
+            (
+                "RustROAD",
+                "vs OpenROAD",
+                "Full Back-End PnR, PDN & IR/EM",
+                "Macro-place, multi-VDD PDN, place,",
+                "CTS, in-mem resizer, route & GDSII",
+                "106k flat / 526k hier · 0.53 GiB RSS",
+                "7.8× route · 159× GDS · 526k scale",
+                COPPER,
+            ),
+            (
+                "RustSRAM",
+                "vs OpenRAM / Fixed IP",
+                "3-PDK SRAM & RegFile Compiler",
+                "Drawn periphery 1P/2P/1R1W/RF,",
+                "GDS/LEF/SPICE/Lib, 0 legacy calls",
+                "IHP + SKY130A + GF180 · 8192×32",
+                "94/94 1P & 58/58 2P · 0 losses",
+                COPPER,
+            ),
+        ]),
+        ("03 · TIMING, RCX & CIRCUIT", BLUE, BLUE_SOFT, [
+            (
+                "RustSTA",
+                "vs OpenSTA",
+                "Multi-Corner STA, SI & Power",
+                "Exact CPPR, PVT×RC, crosstalk SI,",
+                "CCS, VCD/SAIF power & Arc<Lib>",
+                "",
+                "2.0× faster · ≤ 0.27 ps parity",
+                BLUE,
+            ),
+            (
+                "RustRCX",
+                "vs OpenRCX / Magic / KPEX",
+                "2.5D / 3D RCX & Field Solvers",
+                "Sweepline DEF, hier. GDS, 3D-FD,",
+                "3D-BEM, 2D FVM sheet R & TICER",
+                "",
+                "18–229× stdcell · 41 ms 53k DEF",
+                BLUE,
+            ),
+            (
+                "RustSpice",
+                "vs ngspice (SPARSE/KLU)",
+                "Differentiable SPICE & OSDI",
+                "KLU-class LU, Verilog-A OSDI,",
+                "1× adjoints & Metal Ozaki FP64",
+                "",
+                "1.5–11.5× · 874/874 PASS · 0 FAIL",
+                BLUE,
+            ),
+        ]),
+        ("04 · SIGNOFF & LAYOUT", TEAL, TEAL_SOFT, [
+            (
+                "RustDRC",
+                "vs KLayout / Magic DRC",
+                "Hierarchical DRC & Antenna",
+                "Hilbert halo-tiled booleans, process",
+                "antenna, density & latch-up rules",
+                "",
+                "108/108 mutants · 0 FN vs ref",
+                TEAL,
+            ),
+            (
+                "RustLVS",
+                "vs Netgen / KLayout LVS",
+                "Device-Level LVS & ERC",
+                "Parallel MOS finger reduce, hier.",
+                "graph match, ERC & DBU overlays",
+                "",
+                "4.38× Netgen · 30/30 · 60/60 mut",
+                TEAL,
+            ),
+            (
+                "RustLayout",
+                "vs KLayout Viewer",
+                "GPU GDSII / OASIS Viewer & XOR",
+                "120–400+ FPS wgpu, 0.048 ms .rlay,",
+                "exact-DBU XOR & IR/DRC overlays",
+                "",
+                "3.3–12.7× parse · 20/20 XOR mut",
+                TEAL,
+            ),
+        ]),
+    ]
+
+    for c_idx, (col_title, accent, soft_bg, cards) in enumerate(columns):
+        cx = col_xs[c_idx]
+        # Column container
+        parts.append(f'<rect x="{cx}" y="204" width="{col_w}" height="414" rx="14" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1.5"/>')
+        parts.append(f'<rect x="{cx + 1}" y="205" width="{col_w - 2}" height="32" rx="13" fill="{soft_bg}"/>')
+        parts.append(txt(cx + col_w / 2, 226, col_title, 11.5, accent, weight=700, mono=True, anchor="middle", letter_spacing="0.6"))
+
+        # Flow chevron between columns
+        if c_idx < 3:
+            ax1 = cx + col_w + 1
+            ax2 = cx + col_w + col_gap - 2
+            parts.append(f'<line x1="{ax1}" y1="410" x2="{ax2}" y2="410" stroke="{TEAL}" stroke-width="2.4" marker-end="url(#arr-teal)"/>')
+
+        # Module cards inside column
+        n = len(cards)
+        avail_h = 368
+        gap = 12
+        card_h = (avail_h - gap * (n - 1)) / n
+        top_y = 244
+        for m_idx, (name, vs_txt, role, line1, line2, line3, metric, color) in enumerate(cards):
+            cy = top_y + m_idx * (card_h + gap)
+            parts.append(
+                f'<rect x="{cx + 10}" y="{cy:.1f}" width="{col_w - 20}" height="{card_h:.1f}" rx="10" '
+                f'fill="{PANEL}" stroke="{BORDER_HI}" stroke-width="1.3"/>'
+            )
+            # Left vertical accent bar
+            parts.append(f'<rect x="{cx + 10}" y="{cy + 10:.1f}" width="3.5" height="{card_h - 20:.1f}" rx="1.75" fill="{color}"/>')
+
+            # Two-tone module name
+            suffix = name[4:]
+            parts.append(
+                f'<text x="{cx + 22}" y="{cy + 25:.1f}" font-family="{SANS}" font-size="16" font-weight="700">'
+                f'<tspan fill="{COPPER}">Rust</tspan><tspan fill="{PAPER}">{esc(suffix)}</tspan></text>'
+            )
+            parts.append(txt(cx + col_w - 18, cy + 24, vs_txt, 9.5, DIM, weight=600, mono=True, anchor="end"))
+            parts.append(txt(cx + 22, cy + 45, role, 12, PAPER, weight=600))
+            parts.append(txt(cx + 22, cy + 64, line1, 11, MUTED))
+            parts.append(txt(cx + 22, cy + 80, line2, 11, MUTED))
+            if line3:
+                parts.append(txt(cx + 22, cy + 104, line3, 10.6, PAPER, weight=500, mono=True))
+
+            # Metric strip at bottom of card
+            pill_y = cy + card_h - 28
+            parts.append(
+                f'<rect x="{cx + 20}" y="{pill_y:.1f}" width="{col_w - 40}" height="21" rx="5" '
+                f'fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>'
+            )
+            parts.append(txt(cx + 28, pill_y + 14.5, metric, 10.0, TEAL, weight=700, mono=True))
+
+    # Shared Foundation Bar (y=634..716)
+    parts.append(f'<rect x="32" y="636" width="{W - 64}" height="82" rx="12" fill="{PANEL}" stroke="{BORDER_HI}" stroke-width="1.6"/>')
+    parts.append(f'<rect x="32" y="636" width="6" height="82" rx="3" fill="{TEAL}"/>')
+    parts.append(pill(50, 648, 134, 22, "SHARED FOUNDATION", TEAL_SOFT, TEAL, TEAL, 10))
+    parts.append(
+        f'<text x="196" y="664" font-family="{SANS}" font-size="17" font-weight="700">'
+        f'<tspan fill="{COPPER}">Rust</tspan><tspan fill="{PAPER}">EDA-Common</tspan>'
+        f'<tspan dx="10" fill="{MUTED}" font-size="12.5" font-weight="400">— Single pinned 5-crate Rust foundation (zero Rc&lt;RefCell&gt;, zero daemons, deterministic f64)</tspan></text>'
+    )
+    crates = [
+        ("rusteda-core", "Generational arena IRs"),
+        ("rusteda-formats", "Verilog · Lib · SDC · SPEF"),
+        ("rusteda-workspace", "Mmap .rbin & --base-rev"),
+        ("rusteda-compute", "SoA / CSR Rayon kernels"),
+        ("rusteda-cli-common", "rusteda.v1 JSON & handles"),
+    ]
+    cw = 212
+    for i, (cname, cdesc) in enumerate(crates):
+        bx = 50 + i * (cw + 10)
+        parts.append(f'<rect x="{bx}" y="678" width="{cw}" height="30" rx="6" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
+        parts.append(txt(bx + 10, 692, cname, 10.5, COPPER, weight=700, mono=True))
+        parts.append(txt(bx + 10, 704, cdesc, 9.8, MUTED))
+
+    return wrap_svg(
+        W,
+        H,
+        "\n".join(parts),
+        "RustEDA Complete Ecosystem Architecture",
+        "All 11 clean-room Rust submodules plus RustEDA CLI/Flow and RustEDA Studio across front-end synthesis/simulation, physical design/SRAM, timing/extraction/SPICE, physical signoff/layout, and the shared RustEDA-Common foundation.",
+    )
+
+
+def build_amdahl_svg() -> str:
+    W, H = 1200, 820
+    parts: list[str] = [
+        "<defs>",
+        '  <linearGradient id="am-bg" x1="0" y1="0" x2="1" y2="1">',
+        '    <stop offset="0%" stop-color="#111C2A"/>',
+        '    <stop offset="100%" stop-color="#091018"/>',
+        "  </linearGradient>",
+        '  <pattern id="hatch-slate" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">',
+        '    <rect width="8" height="8" fill="#3B4D5E"/>',
+        '    <line x1="0" y1="0" x2="0" y2="8" stroke="#536A80" stroke-width="3"/>',
+        "  </pattern>",
+        "</defs>",
+        f'<rect x="2" y="2" width="{W - 4}" height="{H - 4}" rx="20" fill="url(#am-bg)" stroke="{BORDER_HI}" stroke-width="2.5"/>',
+        # Header
+        txt(32, 42, "AMDAHL'S LAW IN RTL-TO-GDS  ·  END-TO-END STAGE BREAKDOWN", 22, PAPER, weight=700),
+        txt(
+            32,
+            64,
+            "Matched Ibex RV32IMC + 2 Hard SRAMs on IHP SG13G2 (same 4-vCPU host, inputs & checks · receipt: ibex-sg13g2-ez130-host-20261113.json)",
+            12.5,
+            MUTED,
+        ),
+        pill(968, 22, 200, 28, "7.8–7.95× TO GDS · 4.4× E2E", TEAL_SOFT, TEAL, TEAL, 11.5),
+        f'<line x1="32" y1="78" x2="{W - 32}" y2="78" stroke="{BORDER}" stroke-width="1.5"/>',
+    ]
+
+    # --- SECTION 1: Proportional Stacked Wall-Clock Bars (y=92..446) ---
+    parts.append(f'<rect x="32" y="92" width="{W - 64}" height="352" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
+    parts.append(txt(50, 118, "1. WHERE EVERY SECOND GOES: LIBRELANE 3.0.17 vs. RUSTEDA (EXACT WALL-CLOCK BREAKDOWN)", 12.5, TEAL, weight=700, mono=True))
+
+    # Axis scale: x=204 to x=1064 (860 px = 3400 s -> leaves generous room on right for 3,283 s label)
+    ax_x0 = 204.0
+    ax_w = 860.0
+    max_s = 3400.0
+    scale = ax_w / max_s
+
+    # Vertical gridlines
+    for sec in range(0, 3500, 500):
+        gx = ax_x0 + sec * scale
+        parts.append(f'<line x1="{gx:.1f}" y1="132" x2="{gx:.1f}" y2="332" stroke="{BORDER}" stroke-width="1" stroke-dasharray="3 4"/>')
+        parts.append(txt(gx, 348, f"{sec:,}s", 10.5, DIM, mono=True, anchor="middle"))
+
+    # Stage colors
+    C_SYNTH = PURPLE
+    C_PLACE = AMBER
+    C_ROUTE = CORAL
+    C_STA_RCX = BLUE
+    C_EXPORT = COPPER
+    C_EXT = "url(#hatch-slate)"
+
+    # LibreLane 3.0.17 (sum = 2762.7 flow + 516.7 concurrent ext signoff + 3.7 prep/other = 3283.05 s)
+    ll_segs = [
+        ("Synth", 129.4, C_SYNTH),
+        ("Place/CTS/ECO", 105.7, C_PLACE),
+        ("Route + Antenna", 2083.4, C_ROUTE),
+        ("STA (6×) + RCX/IR", 177.9, C_STA_RCX),
+        ("GDS/LEF/XOR", 266.3, C_EXPORT),
+        ("Ext. DRC/Ant/LVS", 520.4, C_EXT),
+    ]
+    # RustEDA (sum = 354.5 native RTL->GDS+STA + 362.8 concurrent ext signoff + 34.2 completion gates = 751.54 s)
+    re_segs = [
+        ("Synth", 3.1, C_SYNTH),
+        ("Place/CTS/ECO", 33.4, C_PLACE),
+        ("Route + Antenna", 280.4, C_ROUTE),
+        ("RCX + STA", 36.5, C_STA_RCX),
+        ("GDS", 1.7, C_EXPORT),
+        ("Ext. DRC/Ant/LVS + gates", 396.4, C_EXT),
+    ]
+
+    # Draw Bar 1: LibreLane (y=158, h=46)
+    parts.append(txt(192, 178, "LibreLane 3.0.17", 14, PAPER, weight=700, anchor="end"))
+    parts.append(txt(192, 196, "65 steps + ext. signoff", 11, MUTED, anchor="end"))
+    cur = ax_x0
+    for label, sec, color in ll_segs:
+        sw = sec * scale
+        parts.append(f'<rect x="{cur:.1f}" y="156" width="{max(sw, 1.5):.1f}" height="46" fill="{color}" stroke="{INK}" stroke-width="1.2"/>')
+        if sw >= 66:
+            parts.append(txt(cur + sw / 2, 177, f"{sec:,.0f}s", 12, INK if color != C_EXT else PAPER, weight=700, mono=True, anchor="middle"))
+            pct = sec / 3283.05 * 100.0
+            parts.append(txt(cur + sw / 2, 193, f"{pct:.1f}%", 9.8, INK if color != C_EXT else PAPER, weight=600, mono=True, anchor="middle"))
+        elif sw >= 30:
+            parts.append(txt(cur + sw / 2, 183, f"{sec:.0f}s", 10, INK, weight=700, mono=True, anchor="middle"))
+        cur += sw
+    parts.append(txt(cur + 10, 177, "3,283 s", 13.5, CORAL, weight=700, mono=True))
+    parts.append(txt(cur + 10, 194, "(54.7 min)", 10.5, MUTED, mono=True))
+
+    # Callout annotation above LibreLane routing bottleneck
+    r_mid = ax_x0 + (129.4 + 105.7 + 2083.4 / 2) * scale
+    parts.append(f'<line x1="{r_mid:.1f}" y1="154" x2="{r_mid:.1f}" y2="147" stroke="{CORAL}" stroke-width="1.6"/>')
+    parts.append(pill(r_mid - 190, 125, 380, 22, "BOTTLENECK #1: Routing = 2,083 s (75.3% of GDS!)", CORAL_SOFT, CORAL, PAPER, 10.2))
+
+    # Draw Bar 2: RustEDA (y=246, h=46)
+    parts.append(txt(192, 266, "RustEDA", 14.5, TEAL, weight=700, anchor="end"))
+    parts.append(txt(192, 284, "114 steps + ext. signoff", 11, MUTED, anchor="end"))
+    cur = ax_x0
+    for label, sec, color in re_segs:
+        sw = sec * scale
+        parts.append(f'<rect x="{cur:.1f}" y="244" width="{max(sw, 1.5):.1f}" height="46" fill="{color}" stroke="{INK}" stroke-width="1.2"/>')
+        if sw >= 62:
+            parts.append(txt(cur + sw / 2, 265, f"{sec:,.0f}s", 11.5, INK if color != C_EXT else PAPER, weight=700, mono=True, anchor="middle"))
+            pct = sec / 751.54 * 100.0
+            parts.append(txt(cur + sw / 2, 281, f"{pct:.1f}%", 9.6, INK if color != C_EXT else PAPER, weight=600, mono=True, anchor="middle"))
+        cur += sw
+    parts.append(txt(cur + 12, 263, "752 s (12.5 min) — 4.4× faster E2E", 13.5, TEAL, weight=700, mono=True))
+    parts.append(txt(cur + 12, 281, "355 s to GDS+STA (7.8× faster) · 0 DRV vs 112 LL DRV", 11, MUTED))
+
+    # Bracket & callout below RustEDA external signoff Amdahl wall
+    ext_x1 = ax_x0 + 355.1 * scale
+    ext_x2 = ax_x0 + 751.5 * scale
+    ext_mid = (ext_x1 + ext_x2) / 2
+    parts.append(f'<path d="M{ext_x1:.1f} 294 V302 H{ext_x2:.1f} V294" fill="none" stroke="{COPPER}" stroke-width="1.6"/>')
+    parts.append(f'<line x1="{ext_mid:.1f}" y1="302" x2="{ext_x2 + 24:.1f}" y2="314" stroke="{COPPER}" stroke-width="1.5"/>')
+    parts.append(
+        pill(
+            ext_x2 + 24,
+            303,
+            560,
+            24,
+            "AMDAHL WALL: External signoff = 52.7% of RustEDA → native RustDRC/LVS/Sim",
+            COPPER_SOFT,
+            COPPER,
+            PAPER,
+            10.2,
+        )
+    )
+
+    # Compact Stage Speedup Legend Strip (y=362..430)
+    legend = [
+        ("Synthesis", "129.4 → 3.1 s", "40.3×", C_SYNTH),
+        ("Place / CTS / ECO", "105.7 → 33.4 s", "3.2×", C_PLACE),
+        ("Routing + Antenna", "2,083 → 280.4 s", "7.4×", C_ROUTE),
+        ("In-Flow STA + RCX", "177.9 → 36.5 s", "4.9×", C_STA_RCX),
+        ("GDS / LEF / XOR", "266.3 → 1.7 s", "159×", C_EXPORT),
+        ("Ext. Signoff (KL/Netgen)", "516.7 → 362.8 s", "1.4×*", C_EXT),
+    ]
+    lw = 176
+    lgap = 9
+    for idx, (sname, times, spd, col) in enumerate(legend):
+        lx = 48 + idx * (lw + lgap)
+        parts.append(f'<rect x="{lx}" y="362" width="{lw}" height="68" rx="8" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1.1"/>')
+        parts.append(f'<rect x="{lx + 10}" y="373" width="12" height="12" rx="3" fill="{col}" stroke="{BORDER_HI}" stroke-width="0.8"/>')
+        parts.append(txt(lx + 28, 383, sname, 10.8, PAPER, weight=700))
+        parts.append(txt(lx + 10, 403, times, 10.5, MUTED, mono=True))
+        parts.append(txt(lx + 10, 421, spd + " faster", 12, TEAL if idx < 5 else COPPER, weight=700, mono=True))
+
+    # --- SECTION 2: Bottom Left (Amdahl Proof) & Bottom Right (Multi-PDK / Multi-Design Speedups) ---
+    # Left Panel: x=32..566, y=462..788
+    parts.append(f'<rect x="32" y="462" width="536" height="326" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
+    parts.append(txt(50, 488, "2. WHY FULL-STACK RUST BEATS AMDAHL'S LAW", 12.5, COPPER, weight=700, mono=True))
+    parts.append(txt(50, 509, "S_total = 1 / ((1 - f) + f / s)  applied to the 3,283 s LibreLane baseline:", 11.8, MUTED))
+
+    amdahl_rows = [
+        ("Accelerate Synthesis only (40×)", "f = 3.9% of E2E", 1.04, "1.04×", DIM),
+        ("Accelerate Synth + Place + STA", "f = 13.8% of E2E", 1.14, "1.14×", AMBER),
+        ("Accelerate Full RTL→GDS (7.8×)", "f = 84.3% · ext. signoff caps E2E", 4.40, "4.40×", COPPER),
+        ("+ Native RustDRC / LVS / Sim", "f → 100% · breaks signoff ceiling", 7.95, "7.95×+", TEAL),
+    ]
+    bar_max_w = 212.0
+    for i, (title, sub, val, vlabel, col) in enumerate(amdahl_rows):
+        ry = 532 + i * 56
+        parts.append(txt(50, ry + 14, title, 12.2, PAPER, weight=700))
+        parts.append(txt(50, ry + 31, sub, 10.5, MUTED))
+        bx = 276.0
+        parts.append(f'<rect x="{bx}" y="{ry + 6}" width="{bar_max_w}" height="22" rx="5" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
+        bw = max(14.0, min(bar_max_w, (val / 8.5) * bar_max_w))
+        parts.append(f'<rect x="{bx}" y="{ry + 6}" width="{bw:.1f}" height="22" rx="5" fill="{col}"/>')
+        parts.append(txt(552, ry + 22, vlabel, 12.2, col if col != DIM else MUTED, weight=700, mono=True, anchor="end"))
+
+    # Takeaway box at bottom of left panel
+    parts.append(f'<rect x="50" y="754" width="500" height="24" rx="6" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
+    parts.append(txt(60, 770, "*Phase 10 native zero-Python flows (with RustDRC/LVS/Sim): 0 FN across 9 external referees.", 10.0, TEAL, weight=600))
+
+    # Right Panel: x=584..1168, y=462..788
+    parts.append(f'<rect x="584" y="462" width="584" height="326" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
+    parts.append(txt(602, 488, "3. VERIFIED RTL-TO-GDS SPEEDUPS ACROSS 3 PDKs & 4 DESIGNS", 12.5, TEAL, weight=700, mono=True))
+    parts.append(txt(602, 509, "Paired quiet-host medians vs. LibreLane 3.0.17 (identical RTL, constraints & die area)", 11.8, MUTED))
+
+    multi_rows = [
+        ("picorv32_top (IHP SG13G2)", 8.39, "173 vs 1,448 s · 4.1× RAM", TEAL),
+        ("Ibex + 2 SRAMs (IHP, 3-blk)", 7.95, "220 vs 1,746 s · 9/9 PASS", TEAL),
+        ("aes_core (IHP SG13G2)", 6.62, "292 vs 1,931 s · 3.6× RAM", TEAL),
+        ("sha256_core (IHP SG13G2)", 5.40, "114 vs 616 s · 4.8× RAM", BLUE),
+        ("Ibex + 2 OpenRAM (SKY130A)", 3.55, "500 vs 1,772 s · 631 MiB", COPPER),
+        ("sha256_core (SKY130A)", 1.59, "250 vs 397 s · 0/0 DRC", COPPER),
+        ("Ibex + 1 SRAM (GF180MCU D)", 1.50, "591 vs 886 s · 0/0 ant.", AMBER),
+    ]
+    r_bar_x = 786.0
+    r_bar_max = 136.0
+    for i, (name, mult, detail, col) in enumerate(multi_rows):
+        ry = 528 + i * 34
+        parts.append(txt(776, ry + 15, name, 11.3, PAPER, weight=600, anchor="end"))
+        parts.append(f'<rect x="{r_bar_x}" y="{ry + 2}" width="{r_bar_max}" height="18" rx="4" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
+        bw = max(12.0, (mult / 9.0) * r_bar_max)
+        parts.append(f'<rect x="{r_bar_x}" y="{ry + 2}" width="{bw:.1f}" height="18" rx="4" fill="{col}"/>')
+        parts.append(txt(972, ry + 15, f"{mult:.2f}×", 11.5, col, weight=700, mono=True, anchor="end"))
+        parts.append(txt(1152, ry + 15, detail, 9.8, MUTED, mono=True, anchor="end"))
+
+    parts.append(txt(602, 774, "Receipts: ibex-three-pdk · multi-design · tight-clock-fmax · phase10-pure-rust-campaign", 9.8, DIM, mono=True))
+
+    return wrap_svg(
+        W,
+        H,
+        "\n".join(parts),
+        "Amdahl's Law End-to-End RTL-to-GDS Stage Breakdown",
+        "Proportional wall-clock breakdown comparing LibreLane 3.0.17 (3,283 s) and RustEDA (752 s) on Ibex IHP SG13G2, showing the 75.3% routing bottleneck and 48.3% external-signoff Amdahl wall, plus multi-PDK speedups across SKY130A, IHP SG13G2, and GF180MCU D.",
+    )
+
+
+def build_flow_svg() -> str:
+    W, H = 1200, 708
+    parts: list[str] = [
+        "<defs>",
+        '  <linearGradient id="fl-bg" x1="0" y1="0" x2="1" y2="1">',
+        '    <stop offset="0%" stop-color="#111C2A"/>',
+        '    <stop offset="100%" stop-color="#091018"/>',
+        "  </linearGradient>",
+        '  <marker id="f-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">',
+        f'    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="{TEAL}"/>',
+        "  </marker>",
+        '  <marker id="f-copper" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">',
+        f'    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="{COPPER}"/>',
+        "  </marker>",
+        '  <marker id="f-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">',
+        f'    <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="{BLUE}"/>',
+        "  </marker>",
+        "</defs>",
+        f'<rect x="2" y="2" width="{W - 4}" height="{H - 4}" rx="20" fill="url(#fl-bg)" stroke="{BORDER_HI}" stroke-width="2.5"/>',
+        # Header
+        txt(32, 42, "HOW RUSTEDA'S RTL-TO-GDS FLOW WORKS: STAGES & ITERATIVE CLOSURE LOOPS", 21, PAPER, weight=700),
+        txt(
+            32,
+            64,
+            "Zero-Python declarative DAG (rusteda flow run --verify native) · Solid teal = forward data flow · Dashed copper = iterative closure loops",
+            12.5,
+            MUTED,
+        ),
+        pill(978, 22, 190, 28, "0 PYTHON · 4 CLOSURE LOOPS", COPPER_SOFT, COPPER, COPPER, 11),
+        f'<line x1="32" y1="78" x2="{W - 32}" y2="78" stroke="{BORDER}" stroke-width="1.5"/>',
+    ]
+
+    # Card grid: 2 rows × 3 columns
+    card_w = 344
+    card_h = 204
+    gx = 46
+    xs = [36, 36 + card_w + gx, 36 + 2 * (card_w + gx)]
+    y_row1 = 118
+    y_row2 = 398
+
+    def stage_card(
+        x: float,
+        y: float,
+        num: str,
+        title: str,
+        modules: str,
+        badge: str | None,
+        badge_col: str,
+        bullets: list[str],
+        foot: str,
+        accent: str,
+    ) -> str:
+        s = [
+            f'<rect x="{x}" y="{y}" width="{card_w}" height="{card_h}" rx="13" fill="{PANEL}" stroke="{BORDER_HI}" stroke-width="1.5"/>',
+            f'<rect x="{x}" y="{y}" width="{card_w}" height="34" rx="13" fill="{PANEL_HI}"/>',
+            f'<rect x="{x}" y="{y + 22}" width="{card_w}" height="12" fill="{PANEL_HI}"/>',
+            f'<line x1="{x}" y1="{y + 34}" x2="{x + card_w}" y2="{y + 34}" stroke="{BORDER}" stroke-width="1"/>',
+            f'<circle cx="{x + 20}" cy="{y + 17}" r="11" fill="{accent}"/>',
+            txt(x + 20, y + 21, num, 11.5, INK, weight=700, mono=True, anchor="middle"),
+            txt(x + 38, y + 22, title, 13.5, PAPER, weight=700),
+        ]
+        if badge:
+            bw = max(92, len(badge) * 6.8 + 16)
+            s.append(pill(x + card_w - bw - 8, y + 6.5, bw, 21, badge, COPPER_SOFT if badge_col == COPPER else TEAL_SOFT, badge_col, badge_col, 9.5))
+        # Module strip
+        s.append(txt(x + 14, y + 54, modules, 11, TEAL, weight=700, mono=True))
+        # Bullets
+        for idx, b in enumerate(bullets):
+            by = y + 76 + idx * 24
+            s.append(f'<circle cx="{x + 18}" cy="{by - 4}" r="2.8" fill="{accent}"/>')
+            s.append(txt(x + 28, by, b, 11.6, PAPER if idx == 0 else MUTED, weight=600 if idx == 0 else 400))
+        # Footer note
+        s.append(f'<rect x="{x + 10}" y="{y + card_h - 32}" width="{card_w - 20}" height="23" rx="6" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
+        s.append(txt(x + 18, y + card_h - 17, foot, 10.2, COPPER if "Loop" in foot or "Runs" in foot else MUTED, weight=600, mono=True))
+        return "\n".join(s)
+
+    # Row 1: Stages 1, 2, 3
+    parts.append(stage_card(
+        xs[0], y_row1, "1", "RTL Lint, Synthesis & SRAM",
+        "RustSys + RustSRAM", "LEC #1", TEAL,
+        [
+            "Raw SV-2017 lint & synthesis (zero sv2v)",
+            "Macro-aware timing opt (--goal delay)",
+            "--infer-sram compiles hard SRAM macros",
+            "Post-synth formal LEC vs golden RTL",
+        ],
+        "Runs once (LEC #1 of 2; #2 after routing)",
+        PURPLE,
+    ))
+    parts.append(stage_card(
+        xs[1], y_row1, "2", "Floorplan, Macros & PDN",
+        "RustROAD", "SINGLE PASS", TEAL,
+        [
+            "Die/core bounds & standard-cell rows",
+            "Auto macro-place (SA + halo + cut-rows)",
+            "Well-tap & endcap insertion (latch-up)",
+            "Multi-VDD PDN rings, straps & via stacks",
+        ],
+        "Generates exact-i64 DBU physical canvas",
+        COPPER,
+    ))
+    parts.append(stage_card(
+        xs[2], y_row1, "3", "Place, CTS & Timing ECO",
+        "RustROAD + RustSTA", "LOOP 1 · ×2–4", COPPER,
+        [
+            "Electrostatic global & legal placement",
+            "Clock-tree synthesis (CTS) & buffering",
+            "Incremental multi-corner STA (Arc<Lib>)",
+            "In-memory resizer: DRV + setup + hold",
+        ],
+        "Loop 1: Place/CTS ↔ STA/Resizer (×2–4)",
+        AMBER,
+    ))
+
+    # Row 2: Stages 4, 5, 6
+    parts.append(stage_card(
+        xs[0], y_row2, "4", "Routing & Antenna",
+        "RustROAD", "LOOP 2 · MULTI-PASS", COPPER,
+        [
+            "Global congestion-aware track assignment",
+            "Multi-pass rip-up & reroute detailed route",
+            "Process-order antenna ratio verification",
+            "Diode & metal layer-jumper local repair",
+        ],
+        "Loop 2: Rip-up/reroute ↔ close-antenna",
+        CORAL,
+    ))
+    parts.append(stage_card(
+        xs[1], y_row2, "5", "RCX, Signoff STA & IR/EM",
+        "RustRCX + RustSTA + RustROAD", "LOOP 3 · ECO", COPPER,
+        [
+            "2.5D/3D parasitic extraction → IEEE SPEF",
+            "Multi-corner STA: CPPR, SI/crosstalk, CCS",
+            "VCD/SAIF activity-annotated power report",
+            "Static & transient IR-drop + EM solver",
+        ],
+        "Loop 3: Post-route ECO if STA/IR fails",
+        BLUE,
+    ))
+    parts.append(stage_card(
+        xs[2], y_row2, "6", "GDSII & Signoff",
+        "RustDRC · RustLVS · RustSim · Layout", "LOOP 4 · SIGNOFF", TEAL,
+        [
+            "DBU-exact GDSII, LEF & metal-fill export",
+            "RustDRC (main/ant/LU) + RustLVS (ERC)",
+            "RustSys LEC #2 (routed netlist vs RTL)",
+            "RustSim SDF sim + RustLayout XOR/overlays",
+        ],
+        "Runs in parallel → manufacturability.json",
+        TEAL,
+    ))
+
+    # Forward arrows Row 1: 1 -> 2 -> 3
+    parts.append(f'<line x1="{xs[0] + card_w}" y1="{y_row1 + 102}" x2="{xs[1] - 4}" y2="{y_row1 + 102}" stroke="{TEAL}" stroke-width="2.6" marker-end="url(#f-teal)"/>')
+    parts.append(f'<line x1="{xs[1] + card_w}" y1="{y_row1 + 102}" x2="{xs[2] - 4}" y2="{y_row1 + 102}" stroke="{TEAL}" stroke-width="2.6" marker-end="url(#f-teal)"/>')
+
+    # Clean snake transition from Stage 3 (bottom) -> Stage 4 (top)
+    s3_mid = xs[2] + card_w / 2
+    s4_mid = xs[0] + card_w / 2
+    parts.append(
+        f'<path d="M{s3_mid:.1f} {y_row1 + card_h} V356 H{s4_mid:.1f} V{y_row2 - 5}" '
+        f'fill="none" stroke="{TEAL}" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f-teal)"/>'
+    )
+    parts.append(pill(512, 344, 176, 22, "placed & timing-closed DEF", PANEL_WELL, TEAL, TEAL, 10))
+
+    # Forward arrows Row 2: 4 -> 5 -> 6
+    parts.append(f'<line x1="{xs[0] + card_w}" y1="{y_row2 + 102}" x2="{xs[1] - 4}" y2="{y_row2 + 102}" stroke="{TEAL}" stroke-width="2.6" marker-end="url(#f-teal)"/>')
+    parts.append(f'<line x1="{xs[1] + card_w}" y1="{y_row2 + 102}" x2="{xs[2] - 4}" y2="{y_row2 + 102}" stroke="{TEAL}" stroke-width="2.6" marker-end="url(#f-teal)"/>')
+
+    # Loop 1 self-feedback arc above Stage 3
+    parts.append(
+        f'<path d="M{xs[2] + 245} {y_row1} C{xs[2] + 245} {y_row1 - 24} {xs[2] + 95} {y_row1 - 24} {xs[2] + 95} {y_row1 - 3}" '
+        f'fill="none" stroke="{COPPER}" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#f-copper)"/>'
+    )
+    parts.append(txt(xs[2] + 170, y_row1 - 22, "STA ↔ In-Memory Resizer (×2–4)", 10, COPPER, weight=700, mono=True, anchor="middle"))
+
+    # Loop 2 self-feedback arc below Stage 4
+    parts.append(
+        f'<path d="M{xs[0] + 250} {y_row2 + card_h} C{xs[0] + 250} {y_row2 + card_h + 26} {xs[0] + 94} {y_row2 + card_h + 26} {xs[0] + 94} {y_row2 + card_h + 4}" '
+        f'fill="none" stroke="{COPPER}" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#f-copper)"/>'
+    )
+    parts.append(txt(xs[0] + 172, y_row2 + card_h + 34, "Rip-up / Reroute ↔ Antenna Repair", 10, COPPER, weight=700, mono=True, anchor="middle"))
+
+    # Loop 3 feedback arc: Stage 5 -> Stage 4 (post-route ECO reroute)
+    parts.append(
+        f'<path d="M{xs[1] + 92} {y_row2} C{xs[1] + 55} {y_row2 - 28} {xs[0] + card_w - 25} {y_row2 - 28} {xs[0] + card_w - 42} {y_row2 - 4}" '
+        f'fill="none" stroke="{COPPER}" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#f-copper)"/>'
+    )
+    parts.append(txt(xs[1] - 22, y_row2 - 26, "Post-route ECO", 9.8, COPPER, weight=700, mono=True, anchor="middle"))
+
+    # Cross-stage VCD feedback arc: Stage 6 (RustSim VCD) -> Stage 5 (RustSTA Power & IR-drop)
+    parts.append(
+        f'<path d="M{xs[2] + 94} {y_row2 + card_h} C{xs[2] + 50} {y_row2 + card_h + 28} {xs[1] + card_w - 20} {y_row2 + card_h + 28} {xs[1] + card_w - 52} {y_row2 + card_h + 4}" '
+        f'fill="none" stroke="{BLUE}" stroke-width="2.1" stroke-dasharray="5 4" marker-end="url(#f-blue)"/>'
+    )
+    parts.append(txt(xs[2] - 24, y_row2 + card_h + 34, "RustSim VCD → Power & IR-drop", 10, BLUE, weight=700, mono=True, anchor="middle"))
+
+    # Loop 4 signoff feedback indicator on Stage 6 top
+    parts.append(
+        f'<path d="M{xs[2] + 245} {y_row2} C{xs[2] + 245} {y_row2 - 24} {xs[2] + 95} {y_row2 - 24} {xs[2] + 95} {y_row2 - 3}" '
+        f'fill="none" stroke="{COPPER}" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#f-copper)"/>'
+    )
+    parts.append(txt(xs[2] + 170, y_row2 - 22, "DRC/LVS overlays → fix & re-signoff", 9.8, COPPER, weight=700, mono=True, anchor="middle"))
+
+    # Bottom Legend Bar (y=652..690)
+    parts.append(f'<rect x="36" y="652" width="{W - 72}" height="38" rx="9" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1.2"/>')
+    parts.append(f'<line x1="54" y1="671" x2="86" y2="671" stroke="{TEAL}" stroke-width="2.6" marker-end="url(#f-teal)"/>')
+    parts.append(txt(94, 675, "Forward stage", 11, PAPER, weight=600))
+    parts.append(f'<line x1="204" y1="671" x2="236" y2="671" stroke="{COPPER}" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#f-copper)"/>')
+    parts.append(txt(244, 675, "Iterative closure loop (repeats until clean)", 11, PAPER, weight=600))
+    parts.append(f'<line x1="504" y1="671" x2="536" y2="671" stroke="{BLUE}" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#f-blue)"/>')
+    parts.append(txt(544, 675, "VCD → Power/IR feedback", 11, PAPER, weight=600))
+    parts.append(txt(1148, 675, "Repeats: LEC (×2) · STA (×4–6) · Route/Ant", 10.4, TEAL, weight=700, mono=True, anchor="end"))
+
+    return wrap_svg(
+        W,
+        H,
+        "\n".join(parts),
+        "RustEDA RTL-to-GDS Flow and Iterative Closure Loops",
+        "Six-stage flowchart of RustEDA's zero-Python RTL-to-GDS pipeline showing which module owns each stage and highlighting the four iterative loops: pre-route STA/resizer ECOs, detailed routing and antenna closure, post-route RCX/STA/IR ECOs, and parallel signoff with VCD feedback.",
+    )
+
+
+def main() -> None:
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    outputs = {
+        ASSETS / "rusteda-ecosystem.svg": build_ecosystem_svg(),
+        ASSETS / "rusteda-amdahl-breakdown.svg": build_amdahl_svg(),
+        ASSETS / "rusteda-rtl2gds-flow.svg": build_flow_svg(),
+    }
+    for path, content in outputs.items():
+        path.write_text(content)
+        print(f"Wrote {path.relative_to(ROOT)} ({len(content):,} bytes)")
+
+
+if __name__ == "__main__":
+    main()

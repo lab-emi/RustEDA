@@ -63,6 +63,9 @@ PRODUCTS = [
     ("RustLayout", "rustlayout", "RustLayout", "GPU-accelerated GDSII/OASIS viewer", "LAYOUT VIEWER", ROOT / "modules/RustLayout/docs/assets"),
     ("RustSRAM", "rustsram", "RustSRAM", "Memory compiler for open PDKs", "SRAM COMPILER", ROOT / "modules/RustSRAM/docs/assets"),
     ("RustSpice", "rustspice", "RustSpice", "Differentiable SPICE & adjoints", "SPICE + AD", ROOT / "modules/RustSpice/docs/assets"),
+    ("RustDRC", "rustdrc", "RustDRC", "Hierarchical DRC & antenna", "DRC / ANTENNA", ROOT / "modules/RustDRC/docs/assets"),
+    ("RustLVS", "rustlvs", "RustLVS", "Device-level LVS & ERC", "LVS / ERC", ROOT / "modules/RustLVS/docs/assets"),
+    ("RustSim", "rustsim", "RustSim", "4-state Verilog & SDF sim", "SIMULATION", ROOT / "modules/RustSim/docs/assets"),
     ("RustEDA-Common", "rusteda-common", "RustEDA Common", "Typed arenas, formats & compute", "FOUNDATION", ROOT / "modules/RustEDA-Common/docs/assets"),
     ("RustEDA-Studio", "rusteda-studio", "RustEDA Studio", "Revisioned layout & timing view", "WORKBENCH", ROOT / "apps/docs/assets"),
 ]
@@ -261,6 +264,55 @@ def mark(slug: str, uid: str = "m") -> str:
             f'</g>'
             f'<circle cx="119" cy="115" r="8.5" fill="{TEAL}" stroke="{INK}" stroke-width="3"/>'
             f'<circle cx="192" cy="108" r="6" fill="{PAPER}"/>'
+        )
+    elif slug == "rustdrc":
+        # Parallel mask bars with exact-DBU spacing caliper & mint DRC-clean checkmark
+        body += (
+            f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+            f'<rect x="66" y="76" width="44" height="104" rx="7" fill="{COPPER_SOFT}" stroke="{COPPER}" stroke-width="7"/>'
+            f'<rect x="146" y="76" width="44" height="104" rx="7" fill="{TEAL_SOFT}" stroke="{TEAL}" stroke-width="7"/>'
+            # Precision caliper gap arrows between bars
+            f'<line x1="114" y1="104" x2="142" y2="104" stroke="{PAPER}" stroke-width="6"/>'
+            f'<path d="M120 97 L113 104 L120 111 M136 97 L143 104 L136 111" stroke="{PAPER}" stroke-width="5"/>'
+            # Verified check shield badge at lower center
+            f'<circle cx="128" cy="154" r="24" fill="#132435" stroke="{TEAL}" stroke-width="6"/>'
+            f'<path d="M117 154 L125 162 L140 145" stroke="{TEAL}" stroke-width="7"/>'
+            f'</g>'
+        )
+    elif slug == "rustlvs":
+        # Balanced bipartite layout-vs-schematic comparison bridge with central equivalence lock
+        body += (
+            f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+            # Left layout net graph node stack (copper)
+            f'<rect x="66" y="80" width="38" height="32" rx="6" fill="{COPPER_SOFT}" stroke="{COPPER}" stroke-width="6"/>'
+            f'<rect x="66" y="144" width="38" height="32" rx="6" fill="{COPPER_SOFT}" stroke="{COPPER}" stroke-width="6"/>'
+            # Right schematic net graph node stack (mint)
+            f'<rect x="152" y="80" width="38" height="32" rx="6" fill="{TEAL_SOFT}" stroke="{TEAL}" stroke-width="6"/>'
+            f'<rect x="152" y="144" width="38" height="32" rx="6" fill="{TEAL_SOFT}" stroke="{TEAL}" stroke-width="6"/>'
+            # Bijection equivalence edges
+            f'<line x1="106" y1="96" x2="150" y2="96" stroke="{PAPER}" stroke-width="6"/>'
+            f'<line x1="106" y1="160" x2="150" y2="160" stroke="{PAPER}" stroke-width="6"/>'
+            f'<line x1="106" y1="106" x2="150" y2="150" stroke="{MUTED}" stroke-width="4" stroke-dasharray="6 6"/>'
+            # Center match badge
+            f'<circle cx="128" cy="128" r="21" fill="#132435" stroke="{TEAL}" stroke-width="5.5"/>'
+            f'<path d="M118 128 L125 135 L139 120" stroke="{TEAL}" stroke-width="6.5"/>'
+            f'</g>'
+        )
+    elif slug == "rustsim":
+        # Multi-channel digital waveforms (CLK copper + 4-state data bus paper/mint + SDF delay edge)
+        body += (
+            f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+            # Clock trace (top, copper)
+            f'<path d="M64 104 H82 V78 H106 V104 H130 V78 H154 V104 H192" stroke="{COPPER}" stroke-width="7.5"/>'
+            # Data bus envelope (middle, paper)
+            f'<path d="M64 134 H98 L108 122 H152 L162 134 H192" stroke="{PAPER}" stroke-width="6.5"/>'
+            f'<path d="M64 134 H98 L108 146 H152 L162 134 H192" stroke="{PAPER}" stroke-width="6.5"/>'
+            # SDF delayed output trace (bottom, mint)
+            f'<path d="M64 174 H122 L134 156 H192" stroke="{TEAL}" stroke-width="8"/>'
+            f'<line x1="106" y1="108" x2="122" y2="156" stroke="{TEAL}" stroke-width="4" stroke-dasharray="5 5"/>'
+            f'</g>'
+            f'<circle cx="106" cy="104" r="5.5" fill="{COPPER}"/>'
+            f'<circle cx="134" cy="156" r="6.5" fill="{TEAL}"/>'
         )
     elif slug == "rusteda-common":
         # Three precision isometric silicon stack planes + central bus spine
@@ -1311,6 +1363,240 @@ def banner_rustsram(frame: int) -> str:
     )
 
 
+def banner_rustdrc(frame: int) -> str:
+    """RustDRC: GDSII/OASIS + PDK Deck -> Hierarchical & Tiled Boolean/Antenna Engine -> RDB & Overlays."""
+    t = frame / FRAMES
+    stage = min(3, int(t * 4))
+    active_card = 0 if stage == 0 else (1 if stage in (1, 2) else 2)
+    cards = [
+        (28, 294, "01", "GDSII / OASIS & DECK"),
+        (388, 424, "02", "HIERARCHICAL + TILED DRC"),
+        (878, 294, "03", "VERIFIED SIGNOFF"),
+    ]
+    body = base_canvas(
+        "rustdrc",
+        "RustDRC",
+        "GDS / OASIS · PDK DECK  →  TILED BOOLEANS · ANTENNA  →  JSON · LYRDB",
+        cards,
+        active_card,
+    )
+    for i, (name, label) in enumerate([
+        ("chip.gds / .oas", "Exact i64 DBU geometry"),
+        ("rustdrc.deck.v1", "IHP · SKY130A · GF180MCU"),
+        ("5 Check Suites", "main · antenna · density · LU"),
+    ]):
+        y = 166 + 46 * i
+        color = COPPER if (i == stage or stage >= 1) else MUTED
+        body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
+        body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
+        body += text(82, y + 18, label, 11.5, MUTED)
+    body += text(46, 308, "Zero C++ · bit-exact 1T–8T", 11.5, TEAL, weight=700, mono=True)
+    body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
+
+    # Center card: Hilbert halo-tile grid + spacing/enclosure & process-order antenna layers
+    body += f'<rect x="410" y="148" width="380" height="136" rx="9" fill="{PANEL_WELL}" stroke="{TEAL if stage >= 1 else BORDER}" stroke-width="1.6"/>'
+    active_tile = int((t * 8) % 8)
+    for idx in range(8):
+        col = idx % 4
+        row = idx // 4
+        tx = 424 + col * 88
+        ty = 158 + row * 58
+        lit = stage >= 1 and idx <= active_tile
+        fill = "#153036" if (idx == active_tile and stage >= 1) else ("#112232" if lit else "#0D1824")
+        stroke = TEAL if (idx == active_tile and stage >= 1) else (COPPER if lit else "#24394B")
+        body += f'<rect x="{tx}" y="{ty}" width="78" height="48" rx="5" fill="{fill}" stroke="{stroke}" stroke-width="1.4"/>'
+        body += f'<rect x="{tx + 10}" y="{ty + 10}" width="22" height="10" rx="2" fill="{COPPER}" opacity="0.75"/>'
+        body += f'<rect x="{tx + 44}" y="{ty + 10}" width="24" height="10" rx="2" fill="{TEAL}" opacity="0.75"/>'
+        body += f'<rect x="{tx + 14}" y="{ty + 28}" width="50" height="10" rx="2" fill="{PAPER}" opacity="0.55"/>'
+    if stage >= 1:
+        p = (t * 3.0) % 1.0
+        body += pulse((424, 182), (776, 182), p, COPPER)
+        body += pulse((424, 240), (776, 240), (p + 0.45) % 1.0, TEAL)
+    body += status_pill(600, 309, [
+        "HIERARCHICAL MASTER CACHE",
+        "HILBERT HALO-TILE SCANLINE",
+        "PROCESS-ORDER ANTENNA",
+        "0 FALSE NEGATIVES",
+    ][stage], COPPER if stage == 0 else TEAL)
+
+    body += text(896, 168, "0 MISSED DRC", 18.5, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "rusteda.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    for i, (k, v, col) in enumerate([
+        ("mutants", "108 / 108 caught (3 PDK)", TEAL),
+        ("referees", "0 FN vs KLayout & Magic", PAPER),
+        ("outputs", "JSON · .lyrdb · overlay", PAPER),
+        ("scale", "503k shapes · 198 MiB", COPPER),
+    ]):
+        y = 202 + i * 26
+        body += text(896, y, k, 12.5, MUTED, mono=True)
+        body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
+    body += text(896, 308, "Exact DBU · rational antenna", 11.5, TEAL, weight=700, mono=True)
+    body += cli_bar("rustdrc check --gds chip.gds --pdk ihp-sg13g2 --suite all --out-rdb drc.lyrdb --json", "gds → drc · lyrdb")
+    return svg(
+        WIDTH,
+        HEIGHT,
+        body,
+        "RustDRC: hierarchical pure-Rust DRC and process-order antenna engine",
+        "GDSII and OASIS layouts with strict PDK rule decks feed hierarchical master caching, Hilbert halo-tiled scanline booleans, and process-order antenna checking to emit deterministic JSON, KLayout RDB, and RustLayout overlays.",
+    )
+
+
+def banner_rustlvs(frame: int) -> str:
+    """RustLVS: GDS/CDL + Powered Verilog -> Reduction & Hierarchical Isomorphism -> LVS + ERC."""
+    t = frame / FRAMES
+    stage = min(3, int(t * 4))
+    active_card = 0 if stage == 0 else (1 if stage in (1, 2) else 2)
+    cards = [
+        (28, 294, "01", "LAYOUT & SCHEMATIC"),
+        (388, 424, "02", "REDUCE & GRAPH MATCH"),
+        (878, 294, "03", "LVS & ERC VERDICT"),
+    ]
+    body = base_canvas(
+        "rustlvs",
+        "RustLVS",
+        "GDS / CDL · VERILOG  →  FINGER REDUCE · WL MATCH  →  LVS · ERC · OVERLAY",
+        cards,
+        active_card,
+    )
+    for i, (name, label) in enumerate([
+        ("chip.gds / ext.cdl", "In-process RustRCX extract"),
+        ("powered.v + cells.cdl", "Transistor-level schematic"),
+        ("rustlvs.setup.v1", "IHP · SKY130A · GF180MCU"),
+    ]):
+        y = 166 + 46 * i
+        color = COPPER if (i == stage or stage >= 1) else MUTED
+        body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
+        body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
+        body += text(82, y + 18, label, 11.5, MUTED)
+    body += text(46, 308, "Pure Rust · bit-exact 1T–4T", 11.5, TEAL, weight=700, mono=True)
+    body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
+
+    # Center card: Bipartite layout vs schematic net/device graph matching
+    body += f'<rect x="410" y="148" width="380" height="136" rx="9" fill="{PANEL_WELL}" stroke="{TEAL if stage >= 1 else BORDER}" stroke-width="1.6"/>'
+    body += text(480, 168, "LAYOUT GRAPH", 10.5, COPPER, weight=700, mono=True, text_anchor="middle")
+    body += text(720, 168, "SCHEMATIC GRAPH", 10.5, TEAL, weight=700, mono=True, text_anchor="middle")
+    rows = [("M1..M4", "M_eff (W=4u)"), ("N_CLK", "clk_net"), ("N_Q", "q_out"), ("VDD/VSS", "Supply ERC")]
+    for idx, (ltxt, rtxt) in enumerate(rows):
+        ry = 186 + idx * 24
+        matched = stage >= 1 and (idx < int((t * 6) % 5) or stage >= 2)
+        body += f'<rect x="424" y="{ry - 10}" width="112" height="18" rx="4" fill="{COPPER_SOFT}" stroke="{COPPER}" stroke-width="1.2"/>'
+        body += text(480, ry + 3, ltxt, 10.0, PAPER, weight=600, mono=True, text_anchor="middle")
+        body += f'<rect x="664" y="{ry - 10}" width="112" height="18" rx="4" fill="{TEAL_SOFT}" stroke="{TEAL}" stroke-width="1.2"/>'
+        body += text(720, ry + 3, rtxt, 10.0, PAPER, weight=600, mono=True, text_anchor="middle")
+        body += wire(f"M538 {ry - 1} H662", TEAL if matched else "#294156", 1.8 if matched else 1.2)
+        if matched:
+            body += f'<circle cx="600" cy="{ry - 1}" r="4.5" fill="{TEAL}"/>'
+    if stage >= 1:
+        p = (t * 3.5) % 1.0
+        body += pulse((538, 185), (662, 185), p, TEAL)
+        body += pulse((538, 233), (662, 233), (p + 0.5) % 1.0, COPPER)
+    body += status_pill(600, 309, [
+        "MOS FINGER & R/C REDUCE",
+        "HIERARCHICAL BIJECTION",
+        "PROPERTY & ERC CHECKS",
+        "EXACT WITNESS + DBU XY",
+    ][stage], COPPER if stage == 0 else TEAL)
+
+    body += text(896, 168, "4.38× NETGEN", 18.5, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "rusteda.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    for i, (k, v, col) in enumerate([
+        ("parity", "30 / 30 vs Netgen 1.5", TEAL),
+        ("mutants", "60 / 60 caught (0 FP)", PAPER),
+        ("sram 12.7k", "18.6 ms vs 81.2 ms", COPPER),
+        ("checks", "LVS · ERC · overlay XY", PAPER),
+    ]):
+        y = 202 + i * 26
+        body += text(896, y, k, 12.5, MUTED, mono=True)
+        body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
+    body += text(896, 308, "Zero Netgen/Magic required", 11.5, TEAL, weight=700, mono=True)
+    body += cli_bar("rustlvs compare --layout chip.gds --schematic powered.v --pdk ihp-sg13g2 --erc --json", "gds + v → lvs · erc")
+    return svg(
+        WIDTH,
+        HEIGHT,
+        body,
+        "RustLVS: clean-room hierarchical device-level LVS and ERC verifier",
+        "Extracted layouts and powered Verilog schematics undergo parallel finger reduction, hierarchical graph isomorphism, property comparison, and electrical rule checks to emit deterministic JSON reports and RustLayout overlays.",
+    )
+
+
+def banner_rustsim(frame: int) -> str:
+    """RustSim: Routed Netlist + Liberty + SDF -> 4-State Event Engine -> Timing Checks & VCD."""
+    t = frame / FRAMES
+    stage = min(3, int(t * 4))
+    active_card = 0 if stage == 0 else (1 if stage in (1, 2) else 2)
+    cards = [
+        (28, 294, "01", "NETLIST · LIB · SDF"),
+        (388, 424, "02", "4-STATE SDF ENGINE"),
+        (878, 294, "03", "CHECKS & VCD TRACE"),
+    ]
+    body = base_canvas(
+        "rustsim",
+        "RustSim",
+        "VERILOG · LIBERTY · IEEE 1497 SDF  →  4-STATE EVENT SIM  →  VCD · POWER",
+        cards,
+        active_card,
+    )
+    for i, (name, label) in enumerate([
+        ("routed.v + tb.v", "4-state (0 / 1 / X / Z) logic"),
+        ("cells.lib / UDPs", "IHP · SKY130A · GF180MCU"),
+        ("routed.sdf (1497)", "min · typ · max back-annot."),
+    ]):
+        y = 166 + 46 * i
+        color = COPPER if (i == stage or stage >= 1) else MUTED
+        body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
+        body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
+        body += text(82, y + 18, label, 11.5, MUTED)
+    body += text(46, 308, "1 fs integer time · O(1) VCD", 11.5, TEAL, weight=700, mono=True)
+    body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
+
+    # Center card: Multi-signal waveform viewer with moving simulation cursor
+    body += f'<rect x="410" y="148" width="380" height="136" rx="9" fill="{PANEL_WELL}" stroke="{TEAL if stage >= 1 else BORDER}" stroke-width="1.6"/>'
+    # CLK waveform
+    body += text(420, 174, "clk", 10.5, COPPER, weight=700, mono=True)
+    body += wire("M456 176 H478 V160 H508 V176 H538 V160 H568 V176 H598 V160 H628 V176 H658 V160 H688 V176 H718 V160 H748 V176 H778", COPPER, 2.0)
+    # Data bus
+    body += text(420, 210, "bus", 10.5, PAPER, weight=700, mono=True)
+    body += wire("M456 206 H488 L496 196 H574 L582 206 L590 196 H684 L692 206 H778", PAPER, 1.8)
+    body += wire("M456 206 H488 L496 216 H574 L582 206 L590 216 H684 L692 206 H778", PAPER, 1.8)
+    body += text(536, 210, "0x9C", 10.0, TEAL, weight=700, mono=True, text_anchor="middle")
+    body += text(637, 210, "0xA4", 10.0, PAPER, weight=700, mono=True, text_anchor="middle")
+    # SDF delayed output
+    body += text(420, 248, "q_o", 10.5, TEAL, weight=700, mono=True)
+    body += wire("M456 252 H516 L524 234 H612 L620 252 H708 L716 234 H778", TEAL, 2.2)
+    # Animated time cursor
+    cx = 458 + (t * 316)
+    body += wire(f"M{cx:.1f} 154 V276", COPPER if stage == 0 else TEAL, 1.6)
+    body += f'<circle cx="{cx:.1f}" cy="234" r="4" fill="{TEAL}"/>'
+    body += text(600, 274, "SETUP · HOLD · RECOVERY · WIDTH · PERIOD", 9.5, MUTED, weight=600, mono=True, text_anchor="middle")
+    body += status_pill(600, 309, [
+        "ELABORATE & BIND SDF",
+        "INERTIAL + TRANSPORT SIM",
+        "TIMING CHECK MONITORS",
+        "STREAM VCD → RUSTSTA",
+    ][stage], COPPER if stage == 0 else TEAL)
+
+    body += text(896, 168, "1.6–2.4× FASTER", 17.5, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "rusteda.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    for i, (k, v, col) in enumerate([
+        ("vs iverilog", "8,257 / 8,257 cycles", TEAL),
+        ("sdf checks", "14 / 14 mutants caught", PAPER),
+        ("speedup", "2.28× IHP · 2.41× SKY", COPPER),
+        ("power flow", "VCD → RustSTA power", PAPER),
+    ]):
+        y = 202 + i * 26
+        body += text(896, y, k, 12.5, MUTED, mono=True)
+        body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
+    body += text(896, 308, "Zero iverilog/vvp required", 11.5, TEAL, weight=700, mono=True)
+    body += cli_bar("rustsim run --top tb --lib cells.lib --sdf routed.sdf --vcd act.vcd --json tb.v routed.v", "v + sdf → vcd")
+    return svg(
+        WIDTH,
+        HEIGHT,
+        body,
+        "RustSim: pure-Rust 4-state Verilog and IEEE 1497 SDF gate-level simulator",
+        "Gate-level Verilog netlists, Liberty libraries, and IEEE 1497 SDF timing files drive a 4-state event simulator with setup/hold timing monitors and streaming VCD output for RustSTA power analysis.",
+    )
+
+
 BANNERS = {
     "rusteda": banner_rusteda,
     "rustsys": banner_rustsys,
@@ -1320,6 +1606,9 @@ BANNERS = {
     "rustlayout": banner_rustlayout,
     "rustsram": banner_rustsram,
     "rustspice": banner_rustspice,
+    "rustdrc": banner_rustdrc,
+    "rustlvs": banner_rustlvs,
+    "rustsim": banner_rustsim,
     "rusteda-common": banner_common,
     "rusteda-studio": banner_studio,
 }
