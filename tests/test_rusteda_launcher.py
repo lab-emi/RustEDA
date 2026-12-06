@@ -73,6 +73,39 @@ class RustedaLauncher(unittest.TestCase):
                 self.module.main()
         execute.assert_called_once_with(self.built, [str(self.built), "show"])
 
+    def test_native_declarative_flow_commands_dispatch_to_rust_binary(self):
+        for argv in (
+            ["rusteda", "flow", "plan", "--config", "design.json", "--verify", "native"],
+            ["rusteda", "flow", "run", "--config=design.json", "--output", "out", "--verify", "native"],
+            ["rusteda", "flow", "exec", "--manifest", "m.json", "--dry-run"],
+            ["rusteda", "flow", "exec-status", "--output", "out"],
+            ["rusteda", "flow", "check", "report-wirelength", "--def", "a.def"],
+            ["rusteda", "flow", "--help"],
+            ["rusteda", "flow", "plan", "--help"],
+            ["rusteda", "flow", "run", "--help"],
+        ):
+            with mock.patch.object(self.module.sys, "argv", argv), \
+                    mock.patch.object(self.module.os, "execv", side_effect=Executed) as execute:
+                with self.assertRaises(Executed):
+                    self.module.main()
+            execute.assert_called_once_with(self.built, [str(self.built), *argv[1:]])
+
+    def test_legacy_workspace_flow_commands_still_dispatch_to_dev(self):
+        for argv in (
+            ["rusteda", "flow", "--workspace", "ws", "init", "--base-rev", "empty", "--design", "counter", "--pdk", "sky130"],
+            ["rusteda", "flow", "-w", "ws", "init", "--base-rev", "empty", "--config", "ihp.json"],
+            ["rusteda", "flow", "--workspace", "ws", "run", "--base-rev", "rev0"],
+            ["rusteda", "flow", "--workspace", "ws", "report", "--summary-only"],
+        ):
+            with mock.patch.object(self.module.sys, "argv", argv), \
+                    mock.patch.object(self.module.os, "execv", side_effect=Executed) as execute:
+                with self.assertRaises(Executed):
+                    self.module.main()
+            execute.assert_called_once_with(
+                self.module.sys.executable,
+                [self.module.sys.executable, str(self.root / "dev"), *argv[1:]],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -7,12 +7,51 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 
+def _uses_native_flow(args):
+    """Dispatch declarative/native rusteda-flow commands directly to the Rust binary."""
+    if len(args) < 2 or args[1] in ("--help", "-h"):
+        return True
+    subcommand = None
+    skip_next = False
+    for token in args[1:]:
+        if skip_next:
+            skip_next = False
+            continue
+        if token in ("--workspace", "-w", "--tools"):
+            skip_next = True
+            continue
+        if token.startswith("-"):
+            continue
+        subcommand = token
+        break
+    if subcommand in ("design-plan", "check", "exec", "exec-status"):
+        return True
+    has_config = any(token == "--config" or token.startswith("--config=") for token in args[1:])
+    has_legacy_ws = any(
+        token in ("--workspace", "-w", "--base-rev", "--tools")
+        or token.startswith(("--workspace=", "--base-rev=", "--tools="))
+        for token in args[1:]
+    )
+    if subcommand in ("plan", "run") and (has_config or (not has_legacy_ws and ("--help" in args[1:] or "-h" in args[1:]))):
+        return True
+    return False
+
+
 def main():
     args = sys.argv[1:]
     if not args or args[0] in ("--help", "-h"):
-        print("Usage: ./rusteda <command> [options]\n\n  flow       Run, inspect and recover a design flow\n  studio     Open the workspace workbench (--print for text)\n  tools      Configure and verify qualified tools\n  library    Select a standard-cell library\n  sram       Locate SRAM collateral\n\nOther commands inspect and edit design workspaces. Build with ./dev build RustEDA.")
+        print(
+            "Usage: ./rusteda <command> [options]\n\n"
+            "  flow       Plan, run, inspect and recover a design flow\n"
+            "  studio     Open the workspace workbench (--print for text)\n"
+            "  tools      Configure and verify local or pinned tools\n"
+            "  library    Select a standard-cell library\n"
+            "  sram       Locate SRAM collateral\n\n"
+            "Other commands inspect and edit design workspaces. "
+            "Build with ./dev build RustEDA --release --no-default-features."
+        )
         return 0
-    if args[0] in ("flow", "tools", "library", "sram"):
+    if args[0] in ("tools", "library", "sram") or (args[0] == "flow" and not _uses_native_flow(args)):
         os.execv(sys.executable, [sys.executable, str(ROOT / "dev"), *args])
     # Workspace commands and the flow controller use one qualified application.
     # Engine-specific backend identities remain separate in the tool inventory.
@@ -32,7 +71,7 @@ def main():
         binary = ROOT / ".work/target/RustEDA" / profile / "rusteda"
         if binary.is_file():
             os.execv(binary, [str(binary), *args])
-    print("Build RustEDA first: ./dev build RustEDA --no-default-features", file=sys.stderr)
+    print("Build RustEDA first: ./dev build RustEDA --release --no-default-features", file=sys.stderr)
     return 1
 
 if __name__ == "__main__":

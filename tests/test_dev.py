@@ -68,11 +68,11 @@ class DevSafety(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def dev(self, *args, root=None):
+    def dev(self, *args, root=None, env=None):
         root = root or self.root
         result = subprocess.run(
             [sys.executable, str(root / "dev"), *args, "--json"], cwd=root,
-            capture_output=True, text=True, timeout=15,
+            capture_output=True, text=True, timeout=15, env=env,
         )
         self.assertTrue(result.stdout, result.stderr)
         return result.returncode, json.loads(result.stdout)
@@ -202,6 +202,103 @@ class DevSafety(unittest.TestCase):
         code, value = self.dev("shared", root=root)
         self.assertEqual(code, 1)
         self.assertEqual(value["code"], "FOUNDATION_LOCK_MISMATCH")
+
+    def _make_script(self, path: Path, body: str):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("#!/bin/sh\n" + body)
+        path.chmod(0o755)
+        return path
+
+    def _clean_foundation_fixture(self):
+        root = self.foundation_fixture()
+        for name in ("RustSys", "RustSTA"):
+            mod = root / "modules" / name
+            git(mod, "add", ".")
+            git(mod, "commit", "-m", "pin foundation")
+        git(root, "add", ".")
+        git(root, "commit", "-m", "update gitlinks")
+        return root
+
+    def test_doctor_works_without_rustup_using_path_cargo(self):
+        root = self._clean_foundation_fixture()
+        (root / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.100.0"\n')
+        fake_home = self.base / "home-no-rustup"
+        fake_home.mkdir()
+        fake_bin = self.base / "bin-no-rustup"
+        cargo = self._make_script(fake_bin / "cargo", 'echo "cargo 1.100.0 (standalone)"\n')
+        git_dir = str(Path(shutil.which("git")).parent)
+        env = {
+            **os.environ,
+            "HOME": str(fake_home),
+            "PATH": os.pathsep.join([str(fake_bin), git_dir, "/usr/bin", "/bin"]),
+        }
+        env.pop("CARGO", None)
+        code, value = self.dev("doctor", root=root, env=env)
+        self.assertEqual(code, 0, value)
+        self.assertEqual(value["cargo"], "cargo 1.100.0 (standalone)")
+        self.assertEqual(Path(value["cargo_path"]).resolve(), cargo.resolve())
+        self.assertEqual(value["warnings"], [])
+
+    def test_doctor_prefers_working_path_cargo_over_broken_rustup_proxy(self):
+        root = self._clean_foundation_fixture()
+        fake_home = self.base / "home-broken-proxy"
+        self._make_script(
+            fake_home / ".cargo/bin/cargo",
+            'echo "error: rustup toolchain 1.100.0 is not installed" >&2\nexit 1\n',
+        )
+        fake_bin = self.base / "bin-working-cargo"
+        working = self._make_script(fake_bin / "cargo", 'echo "cargo 1.100.0 (distro)"\n')
+        git_dir = str(Path(shutil.which("git")).parent)
+        env = {
+            **os.environ,
+            "HOME": str(fake_home),
+            "PATH": os.pathsep.join([str(fake_bin), git_dir, "/usr/bin", "/bin"]),
+        }
+        env.pop("CARGO", None)
+        code, value = self.dev("doctor", root=root, env=env)
+        self.assertEqual(code, 0, value)
+        self.assertEqual(Path(value["cargo_path"]).resolve(), working.resolve())
+
+    def test_doctor_reports_stderr_and_no_rustup_hint_when_all_cargo_fail(self):
+        root = self._clean_foundation_fixture()
+        fake_home = self.base / "home-only-broken"
+        self._make_script(
+            fake_home / ".cargo/bin/cargo",
+            'echo "error: no default toolchain configured" >&2\nexit 1\n',
+        )
+        git_dir = str(Path(shutil.which("git")).parent)
+        env = {
+            **os.environ,
+            "HOME": str(fake_home),
+            "PATH": os.pathsep.join([git_dir, "/usr/bin", "/bin"]),
+        }
+        env.pop("CARGO", None)
+        # Ensure system /usr/bin doesn't accidentally have a working cargo for this negative test
+        if shutil.which("cargo", path=env["PATH"]):
+            self.skipTest("system PATH contains a working cargo binary")
+        code, value = self.dev("doctor", root=root, env=env)
+        self.assertEqual(code, 1)
+        self.assertEqual(value["code"], "TOOLCHAIN_UNAVAILABLE")
+        self.assertIn("no default toolchain configured", value["message"])
+        self.assertIn("Rustup is not required", value["message"])
+
+    def test_doctor_warns_when_cargo_older_than_pinned_toolchain(self):
+        root = self._clean_foundation_fixture()
+        (root / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.100.0"\n')
+        fake_home = self.base / "home-old-cargo"
+        fake_home.mkdir()
+        fake_bin = self.base / "bin-old-cargo"
+        self._make_script(fake_bin / "cargo", 'echo "cargo 1.88.0 (distro)"\n')
+        git_dir = str(Path(shutil.which("git")).parent)
+        env = {
+            **os.environ,
+            "HOME": str(fake_home),
+            "PATH": os.pathsep.join([str(fake_bin), git_dir, "/usr/bin", "/bin"]),
+        }
+        env.pop("CARGO", None)
+        code, value = self.dev("doctor", root=root, env=env)
+        self.assertEqual(code, 0, value)
+        self.assertTrue(any("1.88.0" in w and "1.100.0" in w for w in value["warnings"]), value)
 
 
 if __name__ == "__main__":

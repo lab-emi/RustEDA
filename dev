@@ -294,29 +294,111 @@ def shared(all_modules: list[Module], include_studio: bool = False) -> dict:
     return result
 
 
+def pinned_rust_channel() -> str | None:
+    manifest = ROOT / "rust-toolchain.toml"
+    if not manifest.is_file():
+        return None
+    try:
+        data = tomllib.loads(manifest.read_text())
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+    channel = data.get("toolchain", {}).get("channel")
+    return channel if isinstance(channel, str) and channel.strip() else None
+
+
+def cargo_candidates() -> list[Path]:
+    raw: list[Path] = []
+    env_cargo = os.environ.get("CARGO", "").strip()
+    if env_cargo:
+        raw.append(Path(env_cargo))
+    for entry in os.environ.get("PATH", "").split(os.pathsep):
+        if entry:
+            raw.append(Path(entry) / "cargo")
+    raw.append(Path.home() / ".cargo/bin/cargo")
+    candidates: list[Path] = []
+    seen: set[tuple[str, str]] = set()
+    for candidate in raw:
+        if not (candidate.is_file() and os.access(candidate, os.X_OK)):
+            continue
+        try:
+            key = (str(candidate), str(candidate.resolve()))
+        except OSError:
+            key = (str(candidate), str(candidate))
+        if key not in seen:
+            seen.add(key)
+            candidates.append(candidate)
+    return candidates
+
+
+def resolve_cargo() -> tuple[Path, str, list[str]]:
+    candidates = cargo_candidates()
+    if not candidates:
+        raise DevError(
+            "MISSING_CARGO",
+            "No executable `cargo` found in CARGO, PATH, or ~/.cargo/bin/cargo. "
+            "Install Rust >= 1.100.0 (via your package manager, standalone installer, or rustup) "
+            "and re-run ./dev doctor.",
+        )
+    failures: list[str] = []
+    for candidate in candidates:
+        try:
+            probe = subprocess.run(
+                [str(candidate), "--version"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+        except (subprocess.SubprocessError, OSError) as error:
+            failures.append(f"{candidate}: {error}")
+            continue
+        stdout = probe.stdout.strip()
+        if probe.returncode == 0 and stdout:
+            warnings: list[str] = []
+            pinned = pinned_rust_channel()
+            got_match = re.search(r"\bcargo\s+(\d+)\.(\d+)(?:\.(\d+))?", stdout)
+            pin_match = re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?", pinned or "")
+            if got_match and pin_match:
+                got_ver = (int(got_match[1]), int(got_match[2]))
+                pin_ver = (int(pin_match[1]), int(pin_match[2]))
+                if got_ver < pin_ver:
+                    warnings.append(
+                        f"Detected {stdout} at {candidate}, which is older than the pinned "
+                        f"channel {pinned} (workspace MSRV {pin_ver[0]}.{pin_ver[1]}); "
+                        f"building may fail unless Rust >= {pinned} is active."
+                    )
+            return candidate, stdout, warnings
+        detail = (probe.stderr or probe.stdout).strip().splitlines()
+        summary = " | ".join(detail[:3])[-400:] if detail else f"exit {probe.returncode}"
+        failures.append(f"{candidate}: {summary}")
+    pinned = pinned_rust_channel() or "1.100.0"
+    raise DevError(
+        "TOOLCHAIN_UNAVAILABLE",
+        "No working `cargo` executable succeeded in this repository ("
+        + "; ".join(failures[:3])
+        + f"). Rustup is not required: install Rust >= {pinned} via any method and put "
+        f"`cargo` on PATH (or set CARGO=/path/to/cargo), or run "
+        f"`rustup toolchain install {pinned}` if using rustup.",
+    )
+
+
 def cargo_binary() -> Path:
-    proxy = Path.home() / ".cargo/bin/cargo"
-    found = str(proxy) if proxy.is_file() else shutil.which("cargo")
-    if not found:
-        raise DevError("MISSING_CARGO", "Install the pinned Rust toolchain before building")
-    return Path(found)
+    return resolve_cargo()[0]
 
 
 def doctor(all_modules: list[Module]) -> dict:
     states = [state(m) for m in [*all_modules, *applications()]]
-    binary = cargo_binary()
-    try:
-        version = subprocess.run([str(binary), "--version"], cwd=ROOT,
-                                 capture_output=True, text=True, timeout=30, check=True).stdout.strip()
-    except (subprocess.SubprocessError, OSError) as error:
-        raise DevError("TOOLCHAIN_UNAVAILABLE", str(error)) from error
+    binary, version, cargo_warnings = resolve_cargo()
     agreement = shared(all_modules)
     ready = all(s["state"] == "pinned" for s in states)
+    warnings = list(cargo_warnings)
+    if agreement["studio"]["state"] == "pending_convergence":
+        warnings.append("Studio shared code still needs convergence")
     return {"ok": ready and agreement["ok"], "scope": "development_bootstrap",
-            "cargo": version, "modules": states, "shared": agreement,
+            "cargo": version, "cargo_path": str(binary), "modules": states, "shared": agreement,
             "eda_validation": "unchecked",
-            "warnings": ["Studio shared code still needs convergence"] if
-            agreement["studio"]["state"] == "pending_convergence" else []}
+            "warnings": warnings}
 
 
 @contextmanager
@@ -390,7 +472,12 @@ def guarded(chosen: list[Module], args: argparse.Namespace) -> dict:
                     break
             measure = [gnu_time, "-v", "-o", stats] if gnu_time else [
                 sys.executable, str(ROOT / "scripts/measure.py"), "--output", stats, "--"]
-            prefix = ["timeout", "--signal=TERM", "--kill-after=10s", f"{args.timeout}s", *measure]
+            timeout_bin = shutil.which("timeout") or shutil.which("gtimeout")
+            prefix = (
+                [timeout_bin, "--signal=TERM", "--kill-after=10s", f"{args.timeout}s", *measure]
+                if timeout_bin
+                else list(measure)
+            )
             if scoped:
                 prefix = ["systemd-run", "--user", "--scope", "--quiet",
                           "-p", f"MemoryMax={args.memory_mib}M", "-p", "MemorySwapMax=2048M", *prefix]
@@ -404,11 +491,19 @@ def guarded(chosen: list[Module], args: argparse.Namespace) -> dict:
             use_rlimit = (not scoped) and sys.platform != "darwin"
             started = time.monotonic()
             with open(log_name, "w") as stream:
-                process = subprocess.run(prefix + command, cwd=module.path, env=environment,
-                                         stdin=subprocess.DEVNULL,
-                                         stdout=stream, stderr=subprocess.STDOUT,
-                                         preexec_fn=cpu_limit if use_rlimit else None, check=False)
-            results.append({"module": module.name, "exit_code": process.returncode,
+                try:
+                    process = subprocess.run(
+                        prefix + command, cwd=module.path, env=environment,
+                        stdin=subprocess.DEVNULL,
+                        stdout=stream, stderr=subprocess.STDOUT,
+                        preexec_fn=cpu_limit if use_rlimit else None,
+                        timeout=None if timeout_bin else args.timeout,
+                        check=False,
+                    )
+                    exit_code = process.returncode
+                except subprocess.TimeoutExpired:
+                    exit_code = 124
+            results.append({"module": module.name, "exit_code": exit_code,
                             "source_head": before["head"], "source_dirty": before["dirty"],
                             "wall_seconds": round(time.monotonic() - started, 3),
                             "log": str(Path(log_name).relative_to(ROOT)),
@@ -416,7 +511,7 @@ def guarded(chosen: list[Module], args: argparse.Namespace) -> dict:
                             "measurement": "gnu_time" if gnu_time else "python_rusage",
                             "guard": "cgroup" if scoped else ("cpu_address_space" if use_rlimit else "timeout_rusage"),
                             "eda_validation": "unchecked"})
-            if process.returncode:
+            if exit_code:
                 break
     return {"ok": all(r["exit_code"] == 0 for r in results), "runs": results}
 

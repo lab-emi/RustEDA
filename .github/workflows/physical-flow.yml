@@ -35,8 +35,8 @@ jobs:
         shell: bash
         run: |
           : "${RUSTEDA_GNU_TIME:?Configure the pinned GNU time executable on this runner}"
-          ./dev tools configure --tool "gnu_time=$RUSTEDA_GNU_TIME"
-          ./dev tools verify
+          ./dev tools configure --strict-pins --tool "gnu_time=$RUSTEDA_GNU_TIME"
+          ./dev tools verify --strict-pins
       - name: Full gates and persistent cache
         run: >-
           systemd-run --user --scope --quiet -p MemoryMax=2G -p MemorySwapMax=1G

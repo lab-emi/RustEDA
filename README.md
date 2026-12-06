@@ -153,24 +153,29 @@ Published matched Ibex layouts (**RustEDA left**, **LibreLane right**; embedded 
 
 ## Quick Start
 
-Baseline requirements: Linux or macOS (`arm64` / `x86_64`), Git, and Rust `1.100.0` (Python 3.11+ only for optional `./dev` wrapper & docs site build; **zero Python is required at RTL-to-GDS runtime**).
+Baseline requirements: Linux or macOS (`arm64` / `x86_64`), Git, and Rust `>= 1.100.0` (works with any Cargo installation on `PATH` or `CARGO` — `rustup` is optional; Python 3.11+ is only needed for the optional `./dev` wrapper & docs build, while **zero Python is required at RTL-to-GDS runtime**).
 
 ```sh
 # 1. Clone the superproject and all 11 engine submodules
 git clone --recurse-submodules https://github.com/lab-emi/RustEDA.git
 cd RustEDA
 
-# 2. Check submodule pins & shared foundation alignment
+# 2. Check submodule pins, Cargo toolchain & shared foundation alignment
 ./dev doctor
 ./dev shared
 
-# 3. Build the unified headless CLI & zero-Python flow runner
-./dev build RustEDA --release --no-default-features --memory-mib 4096
+# 3. Build the unified headless CLI & core pure-Rust RTL-to-GDS engines
+./dev build RustEDA RustSys RustSTA RustROAD RustRCX RustDRC RustLVS RustLayout \
+  --release --no-default-features --memory-mib 4096 --timeout 600
 ./rusteda --help
 
-# 4. Plan and execute a pure-Rust zero-Python RTL-to-GDS flow
-./rusteda flow plan --config path/to/design.json --verify native
-./rusteda flow run  --config path/to/design.json --verify native --threads 4
+# 4. (Optional) Record and verify local tool SHA-256 identities (auto-discovers local builds & PATH tools)
+./rusteda tools configure
+./rusteda tools verify
+
+# 5. Plan and execute a pure-Rust zero-Python RTL-to-GDS flow
+./rusteda flow plan --config path/to/design.json --output .work/my-run --verify native
+./rusteda flow run  --config path/to/design.json --output .work/my-run --verify native --threads 4
 ```
 
 Build any standalone module directly inside bounded memory/timeout caps:

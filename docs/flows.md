@@ -23,14 +23,18 @@ RustEDA compiles raw **SystemVerilog-2017** to verified **GDSII** through a sing
 ## Quick Start: Declarative Zero-Python Flow (`rusteda.design.v1`)
 
 ```sh
-# 1. Inspect the compiled DAG, input hashes, and step graph without running tools
-./rusteda flow plan --config design.json --verify native
+# 1. Build the CLI and core pure-Rust RTL-to-GDS engines
+./dev build RustEDA RustSys RustSTA RustROAD RustRCX RustDRC RustLVS RustLayout \
+  --release --no-default-features --memory-mib 4096 --timeout 600
 
-# 2. Execute end-to-end with zero Python subprocesses (supports --from, --to, --only, --skip)
-./rusteda flow run --config design.json --verify native --threads 4
+# 2. Inspect the compiled DAG, input hashes, and step graph without running tools
+./rusteda flow plan --config design.json --output .work/my-run --verify native
 
-# 3. Run the identical layout against external foundry referees (KLayout, Magic, Netgen, OpenSTA, ABC)
-./rusteda flow run --config design.json --verify referee --threads 4
+# 3. Execute end-to-end with zero Python subprocesses (supports --from, --to, --only, --skip)
+./rusteda flow run --config design.json --output .work/my-run --verify native --threads 4
+
+# 4. Run the identical layout against external foundry referees (KLayout, Magic, Netgen, OpenSTA, ABC)
+./rusteda flow run --config design.json --output .work/my-run --verify referee --threads 4
 ```
 
 Optional declarative features in `design.json`:
@@ -43,15 +47,21 @@ Optional declarative features in `design.json`:
 For revision-bound workspace sessions and the IHP SG13G2/EZ130 Ibex manifest (`rusteda.ihp-flow.v1`), `rusteda flow` also supports explicit workspace locking (`--base-rev`), JSONL event streaming (`--events`), and recovery:
 
 ```sh
+# Auto-discover locally built RustEDA binaries and optional host tools (portable mode)
 ./rusteda tools configure
 ./rusteda tools verify
+
+# (Optional) Enforce archived Linux OCI/overlay qualification pins:
+# ./rusteda tools configure --strict-pins && ./rusteda tools verify --strict-pins
+
+# Revisioned workspace session
 ./rusteda flow --workspace .work/counter init --base-rev empty --design counter --pdk sky130
 ./rusteda flow --workspace .work/counter run --base-rev rev0
 ./rusteda flow --workspace .work/counter report --summary-only
 
 # Step-graph manifest dry-run & status
-rusteda flow exec --manifest compose/be/prefix-manifest.json --output run/output --dry-run
-rusteda flow exec-status --output run/output
+./rusteda flow exec --manifest compose/be/prefix-manifest.json --output run/output --dry-run
+./rusteda flow exec-status --output run/output
 ```
 
 Every workspace mutation rejects stale `--base-rev` revisions with `REVISION_CONFLICT`. After an interruption, run `recover --base-rev <current>` followed by `run --retry-failed --base-rev <new>`.

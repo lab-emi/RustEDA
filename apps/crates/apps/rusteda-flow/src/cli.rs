@@ -187,6 +187,10 @@ enum Action {
         config: Option<PathBuf>,
         #[arg(long, requires = "config")]
         output: Option<PathBuf>,
+        #[arg(long, value_enum, requires = "config")]
+        verify: Option<VerifyMode>,
+        #[arg(long, requires = "config")]
+        threads: Option<usize>,
         /// Infer synchronous SRAMs and compile their physical macro views.
         #[arg(long, requires = "config")]
         infer_sram: bool,
@@ -404,10 +408,23 @@ fn execute(cli: Cli) -> Result<Reply> {
         Action::Plan {
             config: Some(config),
             output,
+            verify,
+            threads,
             infer_sram,
             ..
+        } => {
+            return Ok(design_reply(design_flow::plan(
+                &config,
+                &design_flow::Options {
+                    output: output.or(cli.workspace),
+                    verify,
+                    threads,
+                    infer_sram,
+                    ..Default::default()
+                },
+            )));
         }
-        | Action::DesignPlan {
+        Action::DesignPlan {
             config,
             output,
             infer_sram,
@@ -606,5 +623,36 @@ mod tests {
         assert!(
             Cli::try_parse_from(["rusteda flow", "exec", "--manifest", "m", "--dry-run"]).is_ok()
         );
+    }
+
+    #[test]
+    fn declarative_plan_accepts_verify_and_threads() {
+        let cli = Cli::try_parse_from([
+            "rusteda flow",
+            "plan",
+            "--config",
+            "design.json",
+            "--output",
+            "out",
+            "--verify",
+            "native",
+            "--threads",
+            "4",
+        ])
+        .unwrap();
+        let Action::Plan {
+            config,
+            output,
+            verify,
+            threads,
+            ..
+        } = cli.command
+        else {
+            panic!("not a plan command");
+        };
+        assert_eq!(config.as_deref(), Some(Path::new("design.json")));
+        assert_eq!(output.as_deref(), Some(Path::new("out")));
+        assert_eq!(verify, Some(VerifyMode::Native));
+        assert_eq!(threads, Some(4));
     }
 }

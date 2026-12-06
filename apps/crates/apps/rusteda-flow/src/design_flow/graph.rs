@@ -634,10 +634,19 @@ fn tools(
             })?
         } else {
             let local = root.map(|root| {
-                root.join(".work/target")
+                let release = root
+                    .join(".work/target")
                     .join(module)
                     .join("release")
-                    .join(name)
+                    .join(name);
+                if release.is_file() {
+                    release
+                } else {
+                    root.join(".work/target")
+                        .join(module)
+                        .join("debug")
+                        .join(name)
+                }
             });
             let local = || {
                 engine::resolve_tool(
@@ -646,6 +655,16 @@ fn tools(
                         .filter(|p| p.is_file())
                         .unwrap_or_else(|| Path::new(name)),
                 )
+                .map_err(|err| {
+                    let hint = if module.is_empty() {
+                        String::new()
+                    } else {
+                        format!(
+                            " (build with `./dev build {module} --release` or set tools.{name} in design.json)"
+                        )
+                    };
+                    Error::new(err.code, format!("{}{}", err.message, hint))
+                })
             };
             if matches!(name, "rustsram" | "rustsim") {
                 let sibling = current.with_file_name(name);

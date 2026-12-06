@@ -8,8 +8,10 @@ cd RustEDA
 ./dev shared
 ```
 
-The development baseline is Git, Python 3.11+, Rust 1.100.0 and Linux native
-build dependencies. Component-specific requirements live under each guide.
+The development baseline is Git, Python 3.11+, Rust `>= 1.100.0` (via system
+packages, standalone installer, or `rustup`; `./dev` checks `CARGO`, `PATH`, and
+`~/.cargo/bin/cargo` and does **not** require `rustup`), and native build
+dependencies. Component-specific requirements live under each guide.
 There is no root Cargo workspace. Shared implementation lives in RustEDA Common;
 applications in `apps/` depend on an exact source revision.
 

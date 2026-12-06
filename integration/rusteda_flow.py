@@ -92,9 +92,18 @@ def main(argv=None, root=None):
         if design.get("name")!=a.design or a.pdk not in design.get("pdks",{}):
             raise ValueError("unknown design/PDK pair")
         canonical_pdk={"sky130":"sky130_fd_sc_hd","gf180":"gf180mcu_fd_sc_mcu7t5v0"}[a.pdk]
+        required_legacy = ("python", "rustroad", "gnu_time", "podman")
+        missing_legacy = [k for k in required_legacy if k not in lock["programs"]]
+        if missing_legacy:
+            raise ValueError(
+                "legacy containerized sky130/gf180 workspace flow requires "
+                + ", ".join(missing_legacy)
+                + "; configure them with ./rusteda tools configure --strict-pins "
+                "or run the zero-Python native flow via ./rusteda flow run --config design.json --output <dir> --verify native"
+            )
         config=dict(schema_version=1,design_name=a.design,pdk=canonical_pdk,flow="rusteda",
                     road=dict(project=str(project),manifest=str(manifest),driver=str(root/"integration/road_worker.py")),
-                    tools={k:lock["programs"][k]["path"] for k in ("python","rustroad","gnu_time","podman")},
+                    tools={k:lock["programs"][k]["path"] for k in required_legacy},
                     limits=dict(timeout_secs=int(design["budgets"]["max_wall_s"]),memory_mib=8192,
                                 max_log_bytes=16*1024**2,max_file_bytes=1024**3,max_input_bytes=4*1024**3,
                                 max_paths=8,max_state_gib=1,threads=2,max_conflicts=10000))
