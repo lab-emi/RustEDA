@@ -225,10 +225,32 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
                 .get("hold_violating_endpoints")
                 .and_then(Value::as_u64)
                 .ok_or_else(protocol)?;
-            let drv_violations = drv
-                .into_iter()
-                .map(|name| metrics.get(name).and_then(Value::as_u64).unwrap_or(0))
-                .fold(0, u64::saturating_add);
+            let max_tran = metrics
+                .get("max_transition_violating")
+                .and_then(Value::as_u64)
+                .unwrap_or(0);
+            let max_cap = metrics
+                .get("max_capacitance_violating")
+                .and_then(Value::as_u64)
+                .unwrap_or(0);
+            let max_fanout = metrics
+                .get("max_fanout_violating")
+                .and_then(Value::as_u64)
+                .unwrap_or(0);
+            let drv_violations = max_tran.saturating_add(max_cap).saturating_add(max_fanout);
+            let summary = if setup == 0 && hold == 0 && drv_violations > 0 {
+                format!(
+                    "setup/hold timing clean; {drv_violations} DRV violations \
+                     (max_transition={max_tran}, max_capacitance={max_cap}, max_fanout={max_fanout})"
+                )
+            } else if drv_violations == 0 {
+                format!("{setup} setup and {hold} hold timing violations (DRV clean)")
+            } else {
+                format!(
+                    "{setup} setup, {hold} hold timing violations, and {drv_violations} DRV violations \
+                     (max_transition={max_tran}, max_capacitance={max_cap}, max_fanout={max_fanout})"
+                )
+            };
             findings(
                 json!(observed),
                 report["schema"] == REPORT_SCHEMA
@@ -237,7 +259,7 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
                     && hold == 0
                     && drv_violations == 0,
                 "STA_CHECK",
-                format!("{setup} setup, {hold} hold, and {drv_violations} design-rule violations"),
+                summary,
             )
         }
         "power" => {

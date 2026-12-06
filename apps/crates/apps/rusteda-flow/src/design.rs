@@ -124,6 +124,10 @@ pub struct SimulationSpec {
 }
 
 impl SimulationSpec {
+    pub fn validate_config(&self) -> Result<()> {
+        self.validate()
+    }
+
     fn validate(&self) -> Result<()> {
         let valid_scope = |scope: &str, delimiter| {
             scope.len() <= 4096
@@ -181,6 +185,10 @@ pub struct MacroPlaceSpec {
 }
 
 impl MacroPlaceSpec {
+    pub fn validate_config(&self) -> Result<()> {
+        self.validate()
+    }
+
     fn validate(&self) -> Result<()> {
         if self
             .halo_um
@@ -226,6 +234,10 @@ impl Default for PdnSpec {
 }
 
 impl PdnSpec {
+    pub fn validate_config(&self) -> Result<()> {
+        self.validate()
+    }
+
     fn validate(&self) -> Result<()> {
         if self.spec.as_ref().is_some_and(|p| {
             p.to_str()
@@ -376,6 +388,7 @@ impl DesignLimits {
 pub struct Design {
     pub schema: String,
     pub design_name: String,
+    #[serde(alias = "top")]
     pub top_module: Option<String>,
     pub rtl_files: Vec<PathBuf>,
     pub pdk: Pdk,
@@ -396,6 +409,9 @@ pub struct Design {
     #[serde(default)]
     pub verify_mode: VerifyMode,
     pub threads: Option<usize>,
+    /// Optional default compute accelerator (`cpu`, `gpu`, `auto`, `metal`, `cuda`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub device: Option<String>,
     pub tools: Option<ToolOverrides>,
     pub limits: Option<DesignLimits>,
     #[serde(default)]
@@ -439,6 +455,10 @@ impl Design {
 
     pub fn scl(&self) -> &str {
         self.scl.as_deref().unwrap_or(self.pdk.default_scl())
+    }
+
+    pub fn validate_config(&self) -> Result<()> {
+        self.validate()
     }
 
     fn validate(&self) -> Result<()> {
@@ -536,6 +556,11 @@ impl Design {
         }
         if let Some(threads) = self.threads {
             validate_threads(threads)?;
+        }
+        if let Some(ref dev) = self.device
+            && rusteda_compute::device::DeviceChoice::parse(dev).is_none()
+        {
+            return Err(invalid("device must be one of cpu, gpu, auto, metal, cuda"));
         }
         if let Some(limits) = &self.limits {
             limits.validate()?;

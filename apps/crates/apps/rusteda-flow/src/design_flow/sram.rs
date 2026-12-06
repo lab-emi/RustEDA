@@ -412,7 +412,12 @@ pub(super) fn compile(
         let ws_arg = ws.display().to_string();
         let init = invoke(vec!["init".into(), "--workspace".into(), ws_arg.clone()])?;
         checked_command(&init, "rustsram init", "rev0")?;
-        let compiled = invoke(vec![
+        let mut compile_args = Vec::new();
+        if g.device != rusteda_compute::device::DeviceChoice::Cpu {
+            compile_args.push("--device".into());
+            compile_args.push(g.device.name().into());
+        }
+        compile_args.extend([
             "compile".into(),
             "--workspace".into(),
             ws_arg,
@@ -422,7 +427,8 @@ pub(super) fn compile(
             spec.display().to_string(),
             "--pdk-root".into(),
             g.assets.root.display().to_string(),
-        ])?;
+        ]);
+        let compiled = invoke(compile_args)?;
         checked_command(&compiled, "rustsram compile", "rev1")?;
         if compiled["base_rev"] != "rev0" || compiled["macro"] != m.name {
             return Err(error(format!("compile receipt did not name {}", m.name)));

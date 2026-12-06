@@ -1,5 +1,5 @@
 b1ffe25bd76e022fe7d49016b72224833410053c42b4da7e7951643be18702b8  crates/apps/rusteda-cli/Cargo.toml
-7919cff167f618d3e981bd9d42184773b2d616f14a5c5ed6cd82b49dd7dcf8c8  crates/apps/rusteda-cli/src/lib.rs
+303532a3b12e0bfbc0c0dee0b0a5d7e30ea5507027bdba8a9738f6eebaf8ef1c  crates/apps/rusteda-cli/src/lib.rs
 6eeebde00bb9649fa5328ba95a1947360c3aab13739b09724548a953c51b0bc0  crates/apps/rusteda-cli/src/main.rs
 ee8f008db17b19b09e7ed89c6abcea2501dd8b151229853b043e80d437a53dd7  crates/apps/rusteda-cli/tests/cli_contract.rs
 4fa54437edac9adc0aed14caf75437c284fe4e858550bb679cc82a85e3607b69  crates/apps/rusteda-cli/tests/export_netlist.rs

@@ -114,6 +114,7 @@ pub(super) struct Graph {
     pub limits: DesignLimits,
     pub verify: VerifyMode,
     pub threads: usize,
+    pub device: rusteda_compute::device::DeviceChoice,
     pub output: PathBuf,
     pub tools: BTreeMap<&'static str, Tool>,
     pub assets: Assets,
@@ -215,11 +216,23 @@ impl Graph {
             .join(format!("{step}.receipt.json"))
     }
 
-    pub fn command(&self, tool: &'static str, args: Vec<String>) -> Result<Invocation> {
+    pub fn command(&self, tool: &'static str, mut args: Vec<String>) -> Result<Invocation> {
         let binary = self
             .tools
             .get(tool)
             .ok_or_else(|| Error::new("DESIGN_TOOL", format!("tool {tool} was not resolved")))?;
+        if self.device != rusteda_compute::device::DeviceChoice::Cpu
+            && tool != "referee"
+            && !args
+                .iter()
+                .any(|a| a == "--device" || a.starts_with("--device="))
+        {
+            let mut prefixed = Vec::with_capacity(args.len() + 2);
+            prefixed.push("--device".to_owned());
+            prefixed.push(self.device.name().to_owned());
+            prefixed.extend(args);
+            args = prefixed;
+        }
         if args.len() > 256
             || args.iter().any(|a| a.contains('\0'))
             || args.iter().map(String::len).sum::<usize>() > 1024 * 1024
@@ -389,7 +402,7 @@ impl Graph {
             "schema": design::REPORT_SCHEMA, "ok": true, "command": "rusteda flow plan",
             "design_schema": design::DESIGN_SCHEMA, "design_name": self.design.design_name,
             "top_module": self.design.top(), "pdk": self.design.pdk.name(), "scl": self.design.scl(),
-            "clock_port": self.clock, "threads": self.threads, "verify_mode": self.verify, "output": self.output,
+            "clock_port": self.clock, "threads": self.threads, "device": self.device.name(), "verify_mode": self.verify, "output": self.output,
             "infer_sram": self.design.infer_sram,
             "macro_place": self.design.macro_place_enabled(),
             "pdn": self.design.pdn_enabled(),
@@ -411,6 +424,17 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         .ok_or_else(|| Error::new("DESIGN_CONFIG", "design config has no parent directory"))?;
     let mut design = Design::load(&path)?;
     design.infer_sram |= options.infer_sram;
+    design.lint |= options.lint;
+    design.lec |= options.lec;
+    let device = options
+        .device
+        .or_else(|| {
+            design
+                .device
+                .as_deref()
+                .and_then(rusteda_compute::device::DeviceChoice::parse)
+        })
+        .unwrap_or_else(rusteda_compute::device::DeviceChoice::from_env_or_default);
     let limits = design.limits.clone().unwrap_or_default();
     limits.validate()?;
     let bounds = &limits.resources;
@@ -559,6 +583,7 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         limits,
         verify,
         threads,
+        device,
         output,
         tools,
         assets,

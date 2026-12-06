@@ -3,12 +3,13 @@
 
 use crate::{
     checks::{self, CellSource},
-    design::{REPORT_SCHEMA, ResourceLimits, VerifyMode},
+    design::{Pdk, REPORT_SCHEMA, ResourceLimits, VerifyMode},
     design_flow,
     error::{Error, Result},
-    exec, flow,
+    exec, flow, schema_cli,
 };
-use clap::{Parser, Subcommand};
+use clap::{ArgAction, Parser, Subcommand, ValueEnum};
+use rusteda_compute::device::{DEVICE_ENV_VAR, DeviceChoice};
 use serde_json::{Value, json};
 use std::{
     io::Write,
@@ -16,15 +17,112 @@ use std::{
     process::ExitCode,
 };
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum DeviceArg {
+    /// Pure-Rust CPU execution (default across the RustEDA suite).
+    Cpu,
+    /// Require GPU acceleration (Apple Metal or NVIDIA CUDA).
+    Gpu,
+    /// Task- and hardware-aware CPU/GPU selection across each engine stage.
+    Auto,
+    /// Require Apple Silicon Metal GPU execution.
+    Metal,
+    /// Require NVIDIA CUDA GPU execution.
+    Cuda,
+}
+
+impl From<DeviceArg> for DeviceChoice {
+    fn from(value: DeviceArg) -> Self {
+        match value {
+            DeviceArg::Cpu => Self::Cpu,
+            DeviceArg::Gpu => Self::Gpu,
+            DeviceArg::Auto => Self::Auto,
+            DeviceArg::Metal => Self::Metal,
+            DeviceArg::Cuda => Self::Cuda,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum OutputFormat {
+    Json,
+    Text,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum ProgressArg {
+    Auto,
+    Always,
+    Never,
+    Live,
+    Log,
+    Off,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum ColorArg {
+    Auto,
+    Always,
+    Never,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum PdkArg {
+    #[value(name = "ihp-sg13g2", alias = "ihp", alias = "sg13g2")]
+    IhpSg13g2,
+    #[value(name = "sky130A", alias = "sky130a", alias = "sky130")]
+    Sky130A,
+    #[value(
+        name = "gf180mcuD",
+        alias = "gf180mcud",
+        alias = "gf180mcu-d",
+        alias = "gf180"
+    )]
+    Gf180mcuD,
+}
+
+impl From<PdkArg> for Pdk {
+    fn from(value: PdkArg) -> Self {
+        match value {
+            PdkArg::IhpSg13g2 => Self::Ihp,
+            PdkArg::Sky130A => Self::Sky130,
+            PdkArg::Gf180mcuD => Self::Gf180,
+        }
+    }
+}
+
 #[derive(Debug, Parser)]
 #[command(
     name = "rusteda flow",
     version,
-    about = "Daemonless ASIC flows with RustSys synthesis and RustSTA timing"
+    about = "Daemonless RTL-to-GDS ASIC flows across the full RustEDA suite",
+    after_help = schema_cli::DESIGN_EXAMPLE_HELP
 )]
 struct Cli {
+    /// Workspace or flow output directory.
     #[arg(long, short = 'w', global = true)]
     workspace: Option<PathBuf>,
+    /// Compute accelerator propagated to child engines (`cpu` default, `gpu`, `auto`, `metal`, `cuda`).
+    #[arg(long, global = true, value_enum, env = DEVICE_ENV_VAR)]
+    device: Option<DeviceArg>,
+    /// CPU worker thread count for flow stages.
+    #[arg(long, global = true)]
+    threads: Option<usize>,
+    /// Output format (`json` default for machine receipts, `text` for human summary tables).
+    #[arg(long, global = true, value_enum, default_value_t = OutputFormat::Json)]
+    format: OutputFormat,
+    /// Progress output mode (`auto`, `always`, `never`, `live`, `log`, `off`).
+    #[arg(long, global = true, value_enum, default_value_t = ProgressArg::Auto)]
+    progress: ProgressArg,
+    /// Color policy (`auto`, `always`, `never`).
+    #[arg(long, global = true, value_enum, default_value_t = ColorArg::Auto)]
+    color: ColorArg,
+    /// Suppress non-essential stderr notes.
+    #[arg(short = 'q', long, global = true)]
+    quiet: bool,
+    /// Emit verbose diagnostics to stderr.
+    #[arg(short = 'v', long, global = true)]
+    verbose: bool,
     #[command(subcommand)]
     command: Action,
 }
@@ -78,28 +176,39 @@ struct RunArguments {
     /// Expected HEAD revision for the revisioned workspace flow.
     #[arg(long, required_unless_present = "config")]
     base_rev: Option<String>,
+    /// Stop the revisioned workspace flow after this step ID.
     #[arg(long, requires = "base_rev")]
     until: Option<String>,
+    /// Re-run previously failed steps in a revisioned workspace flow.
     #[arg(long, requires = "base_rev")]
     retry_failed: bool,
     /// Directory for design artifacts and reusable step receipts.
     #[arg(long, requires = "config")]
     output: Option<PathBuf>,
+    /// Start execution from this design flow step ID (reusing cached upstream receipts).
     #[arg(long, requires = "config")]
     from: Option<String>,
+    /// Stop execution after this design flow step ID.
     #[arg(long, requires = "config")]
     to: Option<String>,
+    /// Skip one or more design flow step IDs (repeatable).
     #[arg(long, requires = "config")]
     skip: Vec<String>,
+    /// Run only these design flow step IDs (repeatable).
     #[arg(long, requires = "config")]
     only: Vec<String>,
+    /// Verification mode (`native` uses RustEDA engines; `referee` compares against external tools).
     #[arg(long, value_enum, requires = "config")]
     verify: Option<VerifyMode>,
-    #[arg(long, requires = "config")]
-    threads: Option<usize>,
     /// Infer synchronous SRAMs and compile their physical macro views.
     #[arg(long, requires = "config")]
     infer_sram: bool,
+    /// Enable RTL lint stage (`rustsys lint`) even if omitted from design.json.
+    #[arg(long, requires = "config")]
+    lint: bool,
+    /// Enable formal RTL-vs-gate equivalence check (`rustsys lec`) even if omitted from design.json.
+    #[arg(long, requires = "config")]
+    lec: bool,
     /// Print the design graph and resolved commands without creating the output directory.
     #[arg(long, requires = "config")]
     dry_run: bool,
@@ -172,6 +281,55 @@ fn pdk_argument(text: &str) -> std::result::Result<String, String> {
 
 #[derive(Debug, Subcommand)]
 enum Action {
+    /// Print the `rusteda.design.v1` JSON schema, supported PDKs, and a working example.
+    Schema,
+    /// Generate a validated starter `rusteda.design.v1` JSON config file.
+    InitConfig {
+        /// Design name identifier (e.g. `rv32_core`).
+        #[arg(long, visible_alias = "design")]
+        name: String,
+        /// Top RTL module name (defaults to `--name`).
+        #[arg(long)]
+        top: Option<String>,
+        /// Target PDK (`ihp-sg13g2`, `sky130A`, `gf180mcuD`).
+        #[arg(long, value_enum, ignore_case = true, default_value_t = PdkArg::IhpSg13g2)]
+        pdk: PdkArg,
+        /// Optional path to PDK installation root (defaults to `$PDK_ROOT` or `~/pdks`).
+        #[arg(long)]
+        pdk_root: Option<PathBuf>,
+        /// RTL Verilog/SystemVerilog source file(s) (repeatable).
+        #[arg(long, required = true, num_args = 1.., action = ArgAction::Append)]
+        rtl: Vec<PathBuf>,
+        /// Primary clock port name.
+        #[arg(long, visible_alias = "clock", default_value = "clk")]
+        clock_port: String,
+        /// Target clock period in nanoseconds.
+        #[arg(long, visible_alias = "period-ns", default_value_t = 10.0)]
+        clock_period_ns: f64,
+        /// Optional primary reset port name (must be a scalar top-level input; omit if none).
+        #[arg(long)]
+        reset_port: Option<String>,
+        /// Optional core utilization fraction (0..1) or percent (1..100).
+        #[arg(long)]
+        utilization: Option<f64>,
+        /// Enable RTL lint stage in the generated config.
+        #[arg(long)]
+        lint: bool,
+        /// Enable formal LEC stage in the generated config.
+        #[arg(long)]
+        lec: bool,
+        /// Enable SRAM inference and RustSRAM compilation in the generated config.
+        #[arg(long)]
+        infer_sram: bool,
+        /// Enable headless GDSII PNG rendering via RustLayout in the generated config.
+        #[arg(long)]
+        layout_render: bool,
+        /// Output config file path (omit to print to stdout; relative RTL paths are rebased automatically).
+        #[arg(long, visible_alias = "output")]
+        out: Option<PathBuf>,
+    },
+    /// List all RTL-to-GDS pipeline stages, backing engines, and activation flags.
+    Steps,
     /// Capture configuration/inputs and create rev0; existing HEAD is never reset.
     Init {
         #[arg(long)]
@@ -180,6 +338,7 @@ enum Action {
         base_rev: String,
     },
     /// Show the bounded sequence and unsupported capabilities.
+    #[command(after_help = schema_cli::DESIGN_EXAMPLE_HELP)]
     Plan {
         #[arg(long, conflicts_with = "config")]
         rev: Option<String>,
@@ -189,11 +348,15 @@ enum Action {
         output: Option<PathBuf>,
         #[arg(long, value_enum, requires = "config")]
         verify: Option<VerifyMode>,
-        #[arg(long, requires = "config")]
-        threads: Option<usize>,
         /// Infer synchronous SRAMs and compile their physical macro views.
         #[arg(long, requires = "config")]
         infer_sram: bool,
+        /// Enable RTL lint stage.
+        #[arg(long, requires = "config")]
+        lint: bool,
+        /// Enable formal LEC stage.
+        #[arg(long, requires = "config")]
+        lec: bool,
     },
     /// Compile the native RTL-to-GDS graph for a rusteda.design.v1 input.
     DesignPlan {
@@ -210,6 +373,7 @@ enum Action {
         rev: String,
     },
     /// Run pending steps with immutable checkpoints; completed steps are validated and reused.
+    #[command(after_help = schema_cli::DESIGN_EXAMPLE_HELP)]
     Run(Box<RunArguments>),
     /// Run one native design check.
     Check {
@@ -235,15 +399,21 @@ enum Action {
         #[arg(long)]
         receipt: PathBuf,
     },
-    /// Query results, scope, diagnostics and evidence locations.
+    /// Query results, scope, diagnostics and evidence locations (workspace or `--output` flow directory).
     Report {
         #[arg(long, default_value = "HEAD")]
         rev: String,
+        /// Design flow output directory (alternative to `-w`/`--workspace`).
+        #[arg(long)]
+        output: Option<PathBuf>,
     },
     /// Alias for report.
     Status {
         #[arg(long, default_value = "HEAD")]
         rev: String,
+        /// Design flow output directory (alternative to `-w`/`--workspace`).
+        #[arg(long)]
+        output: Option<PathBuf>,
     },
     /// Execute a hash-pinned step-graph manifest as a foreground worker (or plan it).
     /// A repeated option takes its last value, so a wrapper can append overrides.
@@ -339,7 +509,13 @@ fn check(kind: NativeCheck) -> Result<Value> {
     Ok(serde_json::to_value(report)?)
 }
 
-fn run_design(arguments: RunArguments, workspace: Option<PathBuf>) -> Reply {
+fn run_design(
+    arguments: RunArguments,
+    workspace: Option<PathBuf>,
+    threads: Option<usize>,
+    device: Option<DeviceChoice>,
+    quiet: bool,
+) -> Reply {
     let result = (|| {
         let config = arguments
             .config
@@ -358,14 +534,21 @@ fn run_design(arguments: RunArguments, workspace: Option<PathBuf>) -> Reply {
             skip: arguments.skip,
             only: arguments.only,
             verify: arguments.verify,
-            threads: arguments.threads,
+            threads,
+            device,
             infer_sram: arguments.infer_sram,
+            lint: arguments.lint,
+            lec: arguments.lec,
         };
-        if arguments.dry_run {
+        let reply = if arguments.dry_run {
             design_flow::plan(&config, &options)
         } else {
             design_flow::run(&config, &options)
+        };
+        if !quiet && !arguments.dry_run && reply.is_ok() {
+            schema_cli::emit_disabled_stages_note(&config, arguments.lint, arguments.lec);
         }
+        reply
     })();
     design_reply(result)
 }
@@ -399,18 +582,61 @@ fn exec(options: &exec::Options, dry_run: bool) -> Reply {
 }
 
 fn execute(cli: Cli) -> Result<Reply> {
+    let device = cli.device.map(DeviceChoice::from);
+    let threads = cli.threads;
+    let quiet = cli.quiet;
+    let _ = (cli.progress, cli.color, cli.verbose);
     let directory = |output: Option<PathBuf>, workspace: Option<PathBuf>| {
         output
             .or(workspace)
             .ok_or_else(|| Error::new("OUTPUT_REQUIRED", "pass --output <dir>"))
     };
     let (root, command) = match cli.command {
+        Action::Schema => return Ok(Reply::from(schema_cli::schema_document())),
+        Action::Steps => return Ok(Reply::from(schema_cli::steps_document())),
+        Action::InitConfig {
+            name,
+            top,
+            pdk,
+            pdk_root,
+            rtl,
+            clock_port,
+            clock_period_ns,
+            reset_port,
+            utilization,
+            lint,
+            lec,
+            infer_sram,
+            layout_render,
+            out,
+        } => {
+            return Ok(design_reply(schema_cli::init_config(
+                schema_cli::InitConfigArgs {
+                    name,
+                    top,
+                    pdk: pdk.into(),
+                    pdk_root,
+                    rtl,
+                    clock_port,
+                    clock_period_ns,
+                    reset_port,
+                    utilization,
+                    lint,
+                    lec,
+                    infer_sram,
+                    layout_render,
+                    device: device.map(|d| d.name().to_owned()),
+                    out,
+                },
+            )));
+        }
         Action::Plan {
             config: Some(config),
             output,
             verify,
-            threads,
             infer_sram,
+            lint,
+            lec,
             ..
         } => {
             return Ok(design_reply(design_flow::plan(
@@ -419,7 +645,10 @@ fn execute(cli: Cli) -> Result<Reply> {
                     output: output.or(cli.workspace),
                     verify,
                     threads,
+                    device,
                     infer_sram,
+                    lint,
+                    lec,
                     ..Default::default()
                 },
             )));
@@ -433,13 +662,21 @@ fn execute(cli: Cli) -> Result<Reply> {
                 &config,
                 &design_flow::Options {
                     output: output.or(cli.workspace),
+                    threads,
+                    device,
                     infer_sram,
                     ..Default::default()
                 },
             )));
         }
         Action::Run(arguments) if arguments.config.is_some() => {
-            return Ok(run_design(*arguments, cli.workspace));
+            return Ok(run_design(
+                *arguments,
+                cli.workspace,
+                threads,
+                device,
+                quiet,
+            ));
         }
         Action::Check { kind } => return Ok(design_reply(check(kind))),
         Action::Exec(arguments) => {
@@ -482,6 +719,29 @@ fn execute(cli: Cli) -> Result<Reply> {
             return exec::status(&directory(output, cli.workspace)?, manifest.as_deref())
                 .map(Reply::from);
         }
+        Action::Report { rev, output } | Action::Status { rev, output } => {
+            let target = output.or(cli.workspace).ok_or_else(|| {
+                Error::new(
+                    "WORKSPACE_REQUIRED",
+                    "pass --output <flow-dir> or -w/--workspace <dir>",
+                )
+            })?;
+            let flow_receipt = target.join("flow-receipt.json");
+            if flow_receipt.is_file() {
+                let bytes = std::fs::read(&flow_receipt)?;
+                let value: Value = serde_json::from_slice(&bytes)?;
+                return Ok(Reply {
+                    value,
+                    code: Some(0),
+                    stream: false,
+                });
+            }
+            return flow::report(&target, &rev).map(|value| Reply {
+                value,
+                code: Some(0),
+                stream: false,
+            });
+        }
         command => (
             cli.workspace
                 .ok_or_else(|| Error::new("WORKSPACE_REQUIRED", "pass --workspace <dir>"))?,
@@ -507,8 +767,12 @@ fn execute(cli: Cli) -> Result<Reply> {
         } => crate::worker::prepare(&root, &base_rev, retry_failed),
         Action::Worker { rev } => crate::worker::request(&root, &rev),
         Action::Finish { base_rev, receipt } => crate::worker::finish(&root, &base_rev, &receipt),
-        Action::Report { rev } | Action::Status { rev } => flow::report(&root, &rev),
-        Action::DesignPlan { .. }
+        Action::Report { .. }
+        | Action::Status { .. }
+        | Action::Schema
+        | Action::InitConfig { .. }
+        | Action::Steps
+        | Action::DesignPlan { .. }
         | Action::Check { .. }
         | Action::Exec(_)
         | Action::ExecStatus { .. } => Err(Error::new(
@@ -522,11 +786,13 @@ fn execute(cli: Cli) -> Result<Reply> {
 /// Execute the internal flow command under the unified RustEDA entrypoint.
 pub fn run(args: Vec<std::ffi::OsString>) -> ExitCode {
     let cli = Cli::parse_from(args);
+    let format = cli.format;
+    let is_init_stdout = matches!(cli.command, Action::InitConfig { out: None, .. });
     let result = execute(cli);
     let (mut value, code) = match result {
         Ok(reply) => {
             let code = reply.code.unwrap_or(
-                if reply.value.get("ok").and_then(Value::as_bool) == Some(true) {
+                if is_init_stdout || reply.value.get("ok").and_then(Value::as_bool) == Some(true) {
                     0
                 } else {
                     1
@@ -548,13 +814,22 @@ pub fn run(args: Vec<std::ffi::OsString>) -> ExitCode {
             },
         ),
     };
-    if let Some(object) = value.as_object_mut() {
+    if !is_init_stdout && let Some(object) = value.as_object_mut() {
         object
             .entry("schema")
             .or_insert_with(|| json!("rustlane.v1"));
     }
     let mut stdout = std::io::stdout().lock();
-    if serde_json::to_writer(&mut stdout, &value).is_err() || writeln!(stdout).is_err() {
+    if matches!(format, OutputFormat::Text) && !is_init_stdout {
+        let text = schema_cli::format_text(&value);
+        if stdout.write_all(text.as_bytes()).is_err() {
+            return ExitCode::FAILURE;
+        }
+    } else if is_init_stdout {
+        if serde_json::to_writer_pretty(&mut stdout, &value).is_err() || writeln!(stdout).is_err() {
+            return ExitCode::FAILURE;
+        }
+    } else if serde_json::to_writer(&mut stdout, &value).is_err() || writeln!(stdout).is_err() {
         return ExitCode::FAILURE;
     }
     ExitCode::from(code)
@@ -644,7 +919,6 @@ mod tests {
             config,
             output,
             verify,
-            threads,
             ..
         } = cli.command
         else {
@@ -653,6 +927,63 @@ mod tests {
         assert_eq!(config.as_deref(), Some(Path::new("design.json")));
         assert_eq!(output.as_deref(), Some(Path::new("out")));
         assert_eq!(verify, Some(VerifyMode::Native));
-        assert_eq!(threads, Some(4));
+        assert_eq!(cli.threads, Some(4));
+    }
+
+    #[test]
+    fn schema_steps_init_config_and_global_device_flags_parse() {
+        let cli = Cli::try_parse_from([
+            "rusteda flow",
+            "--device",
+            "auto",
+            "--format",
+            "text",
+            "-w",
+            "out",
+            "run",
+            "--config",
+            "design.json",
+            "--lint",
+            "--lec",
+        ])
+        .unwrap();
+        assert_eq!(cli.device, Some(DeviceArg::Auto));
+        assert_eq!(cli.format, OutputFormat::Text);
+        assert_eq!(cli.workspace.as_deref(), Some(Path::new("out")));
+
+        let schema = schema_cli::schema_document();
+        assert_eq!(schema["ok"], true);
+        assert_eq!(schema["config_schema"], "rusteda.design.v1");
+
+        let steps = schema_cli::steps_document();
+        assert_eq!(steps["ok"], true);
+        assert!(steps["steps"].as_array().unwrap().len() >= 15);
+
+        let cfg = schema_cli::init_config(schema_cli::InitConfigArgs {
+            name: "demo_core".into(),
+            top: None,
+            pdk: Pdk::Ihp,
+            pdk_root: Some(PathBuf::from("pdks/ihp-sg13g2")),
+            rtl: vec![PathBuf::from("rtl/demo.sv")],
+            clock_port: "clk".into(),
+            clock_period_ns: 10.0,
+            reset_port: Some("rst_n".into()),
+            utilization: Some(0.4),
+            lint: true,
+            lec: true,
+            infer_sram: false,
+            layout_render: true,
+            device: Some("auto".into()),
+            out: None,
+        })
+        .unwrap();
+        let parsed: crate::design::Design = serde_json::from_value(cfg).unwrap();
+        parsed.validate_config().unwrap();
+        assert_eq!(parsed.device.as_deref(), Some("auto"));
+        assert_eq!(
+            parsed.pdk_root.as_deref(),
+            Some(Path::new("pdks/ihp-sg13g2"))
+        );
+        assert!(parsed.layout_render);
     }
 }

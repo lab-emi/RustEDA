@@ -13,22 +13,76 @@ pub fn command() -> clap::Command {
 
 /// Run the shared CLI using this product's version in output and history.
 pub fn run(args: Vec<std::ffi::OsString>) -> std::process::ExitCode {
-    if let Some(command) = args.get(1).and_then(|s| s.to_str()) {
-        if command == "flow" || command == "studio" {
-            let command = command.to_owned();
-            let forwarded = std::iter::once(std::ffi::OsString::from(format!("rusteda {command}")))
-                .chain(args.into_iter().skip(2))
-                .collect();
-            return if command == "flow" {
-                rusteda_flow::cli::run(forwarded)
-            } else {
-                rusteda_studio::cli::run(forwarded)
-            };
+    // Scan past global root flags (e.g., `-w ws`, `--device auto`, `--format text`, `-q`, `-v`)
+    // so `rusteda -w ws flow ...` and `rusteda --device auto flow run ...` dispatch identically
+    // to `rusteda flow -w ws ...`.
+    let mut prefix: Vec<std::ffi::OsString> = Vec::new();
+    let mut idx = 1usize;
+    let mut dispatched: Option<(&'static str, usize)> = None;
+    let mut saw_root_help = false;
+
+    while idx < args.len() {
+        let Some(token) = args[idx].to_str() else {
+            break;
+        };
+        if token == "--" {
+            break;
         }
-        if command == "--help" || command == "-h" {
-            let _ = self::command().print_help();
-            return std::process::ExitCode::SUCCESS;
+        if matches!(
+            token,
+            "-w" | "--workspace" | "--format" | "--threads" | "--device" | "--color" | "--progress"
+        ) {
+            prefix.push(args[idx].clone());
+            if let Some(val) = args.get(idx + 1) {
+                prefix.push(val.clone());
+                idx += 2;
+                continue;
+            }
+            break;
         }
+        if token.starts_with("--workspace=")
+            || token.starts_with("--format=")
+            || token.starts_with("--threads=")
+            || token.starts_with("--device=")
+            || token.starts_with("--color=")
+            || token.starts_with("--progress=")
+            || matches!(token, "-q" | "--quiet" | "-v" | "--verbose")
+        {
+            prefix.push(args[idx].clone());
+            idx += 1;
+            continue;
+        }
+        if token == "--help" || token == "-h" {
+            saw_root_help = true;
+            break;
+        }
+        if token.starts_with('-') {
+            break;
+        }
+        if token == "flow" {
+            dispatched = Some(("flow", idx));
+        } else if token == "studio" {
+            dispatched = Some(("studio", idx));
+        }
+        break;
     }
+
+    if let Some((command, cmd_idx)) = dispatched {
+        let mut forwarded = Vec::with_capacity(args.len());
+        forwarded.push(std::ffi::OsString::from(format!("rusteda {command}")));
+        forwarded.extend(prefix);
+        forwarded.extend(args.into_iter().skip(cmd_idx + 1));
+        return if command == "flow" {
+            rusteda_flow::cli::run(forwarded)
+        } else {
+            rusteda_studio::cli::run(forwarded)
+        };
+    }
+
+    if saw_root_help && prefix.is_empty() {
+        let _ = command().print_help();
+        return std::process::ExitCode::SUCCESS;
+    }
+
     run_with_version(args, env!("CARGO_PKG_VERSION"))
 }

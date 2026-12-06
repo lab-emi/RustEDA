@@ -49,7 +49,10 @@ pub struct Options {
     pub only: Vec<String>,
     pub verify: Option<VerifyMode>,
     pub threads: Option<usize>,
+    pub device: Option<rusteda_compute::device::DeviceChoice>,
     pub infer_sram: bool,
+    pub lint: bool,
+    pub lec: bool,
 }
 
 pub fn plan(config: &Path, options: &Options) -> Result<Value> {
@@ -237,7 +240,7 @@ impl Runner<'_> {
             "infer_sram": self.graph.design.infer_sram,
             "macro_place": self.graph.design.macro_place_enabled(),
             "pdn": self.graph.design.pdn_enabled(),
-            "threads": self.graph.threads, "output": self.graph.output,
+            "threads": self.graph.threads, "device": self.graph.device.name(), "output": self.graph.output,
             "elapsed_seconds": started.elapsed().as_secs_f64(), "python_subprocesses": 0,
             "steps": self.reports, "manufacturability": manufacturability, "error": error,
         }))
@@ -854,12 +857,68 @@ impl Runner<'_> {
                 let pass = corners
                     .values()
                     .all(|corner| corner.verdict == Verdict::Passed);
-                return Ok(findings(
-                    json!(corners),
-                    pass,
-                    "STA_CHECK",
-                    "one or more timing corners have violations",
-                ));
+                let mut failing_corners = Vec::new();
+                let mut total_setup = 0u64;
+                let mut total_hold = 0u64;
+                let mut total_tran = 0u64;
+                let mut total_cap = 0u64;
+                let mut total_fanout = 0u64;
+                for (name, ev) in &corners {
+                    if ev.verdict != Verdict::Passed {
+                        failing_corners.push(*name);
+                        if let Some(m) = ev.metrics.as_object() {
+                            total_setup = total_setup.saturating_add(
+                                m.get("violating_endpoints")
+                                    .and_then(Value::as_u64)
+                                    .unwrap_or(0),
+                            );
+                            total_hold = total_hold.saturating_add(
+                                m.get("hold_violating_endpoints")
+                                    .and_then(Value::as_u64)
+                                    .unwrap_or(0),
+                            );
+                            total_tran = total_tran.saturating_add(
+                                m.get("max_transition_violating")
+                                    .and_then(Value::as_u64)
+                                    .unwrap_or(0),
+                            );
+                            total_cap = total_cap.saturating_add(
+                                m.get("max_capacitance_violating")
+                                    .and_then(Value::as_u64)
+                                    .unwrap_or(0),
+                            );
+                            total_fanout = total_fanout.saturating_add(
+                                m.get("max_fanout_violating")
+                                    .and_then(Value::as_u64)
+                                    .unwrap_or(0),
+                            );
+                        }
+                    }
+                }
+                let total_drv = total_tran
+                    .saturating_add(total_cap)
+                    .saturating_add(total_fanout);
+                let corner_list = failing_corners.join(", ");
+                let message = if total_setup == 0 && total_hold == 0 && total_drv > 0 {
+                    format!(
+                        "setup/hold timing met across all corners; DRV-only violations in {corner_list} \
+                         (max_transition={total_tran}, max_capacitance={total_cap}, max_fanout={total_fanout})"
+                    )
+                } else if total_drv == 0 && (total_setup > 0 || total_hold > 0) {
+                    format!(
+                        "setup/hold timing violations in {corner_list} \
+                         ({total_setup} setup, {total_hold} hold; DRV clean)"
+                    )
+                } else if total_setup > 0 || total_hold > 0 {
+                    format!(
+                        "setup/hold timing and DRV violations in {corner_list} \
+                         ({total_setup} setup, {total_hold} hold; \
+                         DRV: max_transition={total_tran}, max_capacitance={total_cap}, max_fanout={total_fanout})"
+                    )
+                } else {
+                    format!("STA check failed in corners: {corner_list}")
+                };
+                return Ok(findings(json!(corners), pass, "STA_CHECK", message));
             }
             "close_antenna" => {
                 let base = read_text(&g.path("route", "workspace/HEAD"), bounds)?;

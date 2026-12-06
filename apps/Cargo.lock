@@ -4658,7 +4658,7 @@ dependencies = [
 [[package]]
 name = "rusteda-cli-common"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c#a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=0871415cc674a65052f7ef5f52589fff023c9034#0871415cc674a65052f7ef5f52589fff023c9034"
 dependencies = [
  "clap",
  "clap_complete",
@@ -4674,9 +4674,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "rusteda-compute"
+version = "0.1.0"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=0871415cc674a65052f7ef5f52589fff023c9034#0871415cc674a65052f7ef5f52589fff023c9034"
+dependencies = [
+ "bytemuck",
+ "rayon",
+ "rusteda-core",
+]
+
+[[package]]
 name = "rusteda-core"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c#a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=0871415cc674a65052f7ef5f52589fff023c9034#0871415cc674a65052f7ef5f52589fff023c9034"
 dependencies = [
  "bytemuck",
  "rustc-hash 2.1.2",
@@ -4690,6 +4700,7 @@ dependencies = [
  "fs2",
  "libc",
  "memmap2",
+ "rusteda-compute",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -4699,7 +4710,7 @@ dependencies = [
 [[package]]
 name = "rusteda-formats"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c#a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=0871415cc674a65052f7ef5f52589fff023c9034#0871415cc674a65052f7ef5f52589fff023c9034"
 dependencies = [
  "flate2",
  "rayon",
@@ -4726,7 +4737,7 @@ dependencies = [
 [[package]]
 name = "rusteda-workspace"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c#a7de83cec7cf0f44ce84f3d9ee31a7fbad947c5c"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=0871415cc674a65052f7ef5f52589fff023c9034#0871415cc674a65052f7ef5f52589fff023c9034"
 dependencies = [
  "bytemuck",
  "memmap2",

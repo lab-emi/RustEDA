@@ -7,32 +7,65 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 
-def _uses_native_flow(args):
-    """Dispatch declarative/native rusteda-flow commands directly to the Rust binary."""
-    if len(args) < 2 or args[1] in ("--help", "-h"):
-        return True
-    subcommand = None
+def _select_python_for_dev():
+    """Choose a Python 3.11+ interpreter (with stdlib `tomllib`) for `./dev` forwarding."""
+    try:
+        import tomllib  # noqa: F401
+        return sys.executable
+    except ModuleNotFoundError:
+        for candidate in ("/opt/homebrew/bin/python3", "/usr/local/bin/python3"):
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                return candidate
+        return sys.executable
+
+
+def _first_subcommand(args):
+    """Return the first positional subcommand token after any leading global flags."""
     skip_next = False
-    for token in args[1:]:
+    for token in args:
         if skip_next:
             skip_next = False
             continue
-        if token in ("--workspace", "-w", "--tools"):
+        if token in (
+            "--workspace",
+            "-w",
+            "--tools",
+            "--device",
+            "--format",
+            "--threads",
+            "--progress",
+            "--color",
+        ):
             skip_next = True
             continue
         if token.startswith("-"):
             continue
-        subcommand = token
-        break
-    if subcommand in ("design-plan", "check", "exec", "exec-status"):
+        return token
+    return None
+
+
+def _uses_native_flow(args):
+    """Dispatch declarative/native rusteda-flow commands directly to the Rust binary."""
+    # Find tokens after `flow`
+    try:
+        flow_idx = args.index("flow")
+    except ValueError:
         return True
-    has_config = any(token == "--config" or token.startswith("--config=") for token in args[1:])
+    rest = args[flow_idx + 1 :]
+    if not rest or rest[0] in ("--help", "-h"):
+        return True
+    subcommand = _first_subcommand(rest)
+    if subcommand in ("design-plan", "check", "exec", "exec-status", "schema", "init-config", "steps"):
+        return True
+    has_config = any(token == "--config" or token.startswith("--config=") for token in rest)
     has_legacy_ws = any(
         token in ("--workspace", "-w", "--base-rev", "--tools")
         or token.startswith(("--workspace=", "--base-rev=", "--tools="))
-        for token in args[1:]
+        for token in rest
     )
-    if subcommand in ("plan", "run") and (has_config or (not has_legacy_ws and ("--help" in args[1:] or "-h" in args[1:]))):
+    if subcommand in ("plan", "run") and (
+        has_config or (not has_legacy_ws and ("--help" in rest or "-h" in rest))
+    ):
         return True
     return False
 
@@ -41,8 +74,14 @@ def main():
     args = sys.argv[1:]
     if not args or args[0] in ("--help", "-h"):
         print(
-            "Usage: ./rusteda <command> [options]\n\n"
-            "  flow       Plan, run, inspect and recover a design flow\n"
+            "Usage: ./rusteda [global options] <command> [options]\n\n"
+            "Global options:\n"
+            "  --device <cpu|gpu|auto|metal|cuda>  Compute accelerator [default: cpu, env: RUSTEDA_DEVICE]\n"
+            "  -w, --workspace <DIR>               Workspace or flow output directory\n"
+            "  --format <text|json>                Output format\n"
+            "  --threads <N>                       CPU worker threads\n\n"
+            "Commands:\n"
+            "  flow       Plan, run, inspect, and scaffold (schema/init-config/steps) RTL-to-GDS flows\n"
             "  studio     Open the workspace workbench (--print for text)\n"
             "  tools      Configure and verify local or pinned tools\n"
             "  library    Select a standard-cell library\n"
@@ -51,8 +90,10 @@ def main():
             "Build with ./dev build RustEDA --release --no-default-features."
         )
         return 0
-    if args[0] in ("tools", "library", "sram") or (args[0] == "flow" and not _uses_native_flow(args)):
-        os.execv(sys.executable, [sys.executable, str(ROOT / "dev"), *args])
+    sub = _first_subcommand(args)
+    if sub in ("tools", "library", "sram") or (sub == "flow" and not _uses_native_flow(args)):
+        py = _select_python_for_dev()
+        os.execv(py, [py, str(ROOT / "dev"), *args])
     # Workspace commands and the flow controller use one qualified application.
     # Engine-specific backend identities remain separate in the tool inventory.
     toolchain = ROOT / ".work/integration/toolchain.json"
@@ -75,4 +116,8 @@ def main():
     return 1
 
 if __name__ == "__main__":
+    if sys.version_info < (3, 11):
+        py = _select_python_for_dev()
+        if py != sys.executable:
+            os.execv(py, [py, *sys.argv])
     raise SystemExit(main())

@@ -26,6 +26,16 @@ use crate::{Code, Studio, StudioDiag, StudioOptions};
 use clap::{Parser, ValueEnum};
 use rusteda_workspace::{Handle, RevSpec};
 
+/// Compute accelerator selector accepted uniformly across every RustEDA CLI.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum DeviceArg {
+    Cpu,
+    Gpu,
+    Auto,
+    Metal,
+    Cuda,
+}
+
 /// CLI representation of [`SplitMode`] (typed enum instead of stringly-typed `value_parser`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 enum SplitArg {
@@ -80,6 +90,12 @@ struct Args {
     /// How instance names are split into hierarchy levels.
     #[arg(long, value_name = "MODE", value_enum, default_value_t = SplitArg::Flattened)]
     split: SplitArg,
+    /// Compute accelerator (`cpu` default, `gpu`, `auto`, `metal`, `cuda`).
+    #[arg(long, value_enum, default_value_t = DeviceArg::Cpu, env = "RUSTEDA_DEVICE")]
+    device: DeviceArg,
+    /// Suppress non-essential output.
+    #[arg(short = 'q', long)]
+    quiet: bool,
 }
 
 /// Prints a diagnostic line on standard error.

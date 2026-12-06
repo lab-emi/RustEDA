@@ -38,6 +38,8 @@ struct IrReport {
     _solver: Option<Value>,
     #[serde(rename = "linear_backend")]
     _linear_backend: Option<String>,
+    #[serde(rename = "device")]
+    _device: Option<Value>,
     #[serde(rename = "node_count")]
     _node_count: Option<usize>,
     #[serde(rename = "branch_count")]

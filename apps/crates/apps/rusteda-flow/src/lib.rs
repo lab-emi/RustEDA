@@ -14,5 +14,6 @@ pub mod ihp;
 pub mod integration;
 pub mod layout;
 pub mod process;
+pub mod schema_cli;
 pub mod worker;
 pub mod workspace;
