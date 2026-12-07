@@ -13,13 +13,13 @@ authors = ["RustEDA contributors"]
 repository = "https://github.com/lab-emi/RustEDA"
 
 [workspace.dependencies]
-rusteda-core = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "7e6668c5328c332a1c5b2957c50d23065d934d53" }
-rusteda-workspace = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "7e6668c5328c332a1c5b2957c50d23065d934d53" }
-rusteda-compute = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "7e6668c5328c332a1c5b2957c50d23065d934d53", features = ["metal"] }
-rusteda-formats = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "7e6668c5328c332a1c5b2957c50d23065d934d53" }
+rusteda-core = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "ed184675a2e07c61957e2b392c5c937ff0581de7" }
+rusteda-workspace = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "ed184675a2e07c61957e2b392c5c937ff0581de7" }
+rusteda-compute = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "ed184675a2e07c61957e2b392c5c937ff0581de7", features = ["metal"] }
+rusteda-formats = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "ed184675a2e07c61957e2b392c5c937ff0581de7" }
 rusteda-flow = { path = "crates/apps/rusteda-flow" }
 rusteda-studio = { path = "crates/apps/rusteda-studio", default-features = false }
-rusteda-cli-shared = { package = "rusteda-cli-common", git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "7e6668c5328c332a1c5b2957c50d23065d934d53" }
+rusteda-cli-shared = { package = "rusteda-cli-common", git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "ed184675a2e07c61957e2b392c5c937ff0581de7" }
 clap = { version = "=4.6.7", default-features = false, features = ["std", "derive", "env", "help", "usage", "error-context", "color", "suggestions"] }
 clap_complete = { version = "=4.6.11", default-features = false }
 serde = { version = "=1.0.228", features = ["derive"] }

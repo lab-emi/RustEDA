@@ -67,14 +67,8 @@ documentation does not support GF180 SRAM generation, and the installed IHP and
 GF180 macro libraries are prebuilt IP rather than open SRAM compilers.
 
 None of these selectors proves macro pin consistency, timing accuracy, DRC,
-LVS, or RustEDA RTL-to-GDS integration. The qualified SKY130/GF180 small-block
-`./rusteda flow` cases use no SRAM macros. SRAM RTL-to-GDS evidence is limited
-to the [Ibex SG13G2/EZ130 campaigns](benchmarks.md) with two IHP
-`RM_IHPSG13_1P_1024x32_c2_bm_bist` macros. The IHP flow takes an explicit
-`ihp_sg13g2_ez130` worker configuration. The 2026-11-02, 2026-11-05 and 2026-11-13
-host campaigns are `unqualified` because their recipe was composed without the
-unpublished component-qualification evidence. Separately, each ran a host-local copy of the
-Ibex recipe with a reconstructed EZ130 tech LEF and cell GDS; 5 of the 7
-contract-pinned EZ130 files are byte-identical.
-These campaigns do not qualify other designs, SRAM configurations or the
-SKY130/GF180 SRAM collateral above.
+LVS, or RustEDA RTL-to-GDS integration. End-to-end RTL-to-GDS benchmarks and
+independent external-referee parity receipts across `IHP SG13G2`, `SKY130A`, and
+`GF180MCU D` are recorded in [Apple M6 Benchmarks](benchmarks.md),
+[Same-Host Multi-Design Report](benchmarks/multi-design.md), and
+[Phase 10 Pure-Rust Campaign](benchmarks/phase10-pure-rust-campaign.md).

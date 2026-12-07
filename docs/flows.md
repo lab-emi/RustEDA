@@ -18,7 +18,7 @@ RustEDA compiles raw **SystemVerilog-2017** to verified **GDSII** through a sing
 | **3. Place, CTS &amp; Timing ECO** *(Loop 1)* | Electrostatic global + legal placement, clock-tree synthesis (CTS), incremental multi-corner TT/SS/FF STA (`Arc<TimingLib>`), and in-memory `resize` fixing setup, hold, max-cap, max-slew &amp; fanout DRVs. | `RustROAD` + `RustSTA` | **Repeats 2–4×** until pre-route timing &amp; DRVs close (`3.04×–3.15×` faster per ECO loop than cold reloads). |
 | **4. Routing &amp; Antenna Closure** *(Loop 2)* | Congestion-aware global routing, multi-pass rip-up &amp; reroute detailed routing, process-order antenna checks, and diode/layer-jumper repair (`close-antenna`). | `RustROAD` | **Multi-pass rip-up &amp; reroute** + **antenna closure loop** until `0` routing/antenna violations. |
 | **5. RCX, Signoff STA, Power &amp; IR/EM** *(Loop 3)* | 2.5D/3D parasitic extraction → IEEE 1481 SPEF, full signoff STA (CPPR, SI/crosstalk, CCS), VCD/SAIF power, and static/transient IR-drop + EM solve. | `RustRCX` + `RustSTA` + `RustROAD` | **Post-route ECO loop** if extracted SPEF or IR/EM flags a violation. |
-| **6. GDSII Export &amp; Parallel Signoff** *(Loop 4)* | DBU-exact GDSII/LEF/fill streamout, then parallel checks: **LEC #2** (`RustSys`), gate+SDF sim (`RustSim` → feeds VCD back to Stage 5 Power/IR), fused single-parse `RustDRC` (`main` + `antenna` + `latchup` via `--suite-out`), `RustLVS`, and `RustLayout` XOR + heatmap overlays. | `RustROAD` + `RustDRC` + `RustLVS` + `RustSim` + `RustLayout` + `RustSys` | Runs in parallel (`--verify native` or `--verify referee`) → `manufacturability.json` &amp; `manufacturability.md` (full multi-design E2E closes in `8.9–18.8 s` on Apple M6 12T). |
+| **6. GDSII Export &amp; Parallel Signoff** *(Loop 4)* | DBU-exact GDSII/LEF/fill streamout, then parallel checks: **LEC #2** (`RustSys`), gate+SDF sim (`RustSim` → feeds VCD back to Stage 5 Power/IR), fused single-parse `RustDRC` (`main` + `antenna` + `latchup` via `--suite-out`), `RustLVS`, and `RustLayout` XOR + heatmap overlays. | `RustROAD` + `RustDRC` + `RustLVS` + `RustSim` + `RustLayout` + `RustSys` | Runs in parallel (`--verify native` or `--verify referee`) → `manufacturability.json` &amp; `manufacturability.md` (full multi-design E2E closes in **`8.83–19.72 s`**, **`21.8×–29.1×`** same-host Apple M6 speedup, **`0% GPU`**). |
 
 ## Quick Start: Declarative Zero-Python Flow (`rusteda.design.v1`)
 
@@ -50,7 +50,7 @@ RustEDA compiles raw **SystemVerilog-2017** to verified **GDSII** through a sing
 
 All 11 RustEDA binaries share the same global accelerator policy (`--device <auto|cpu|gpu|metal|cuda>`, default **`auto`**, honoring `$RUSTEDA_DEVICE`) and worker-thread budget (`--threads <N>`, default `0` = all logical CPUs):
 
-- Under **`--device auto`** (default), each engine stage applies `rusteda-compute`'s 6-dimensional `HardwareProfile × WorkloadProfile` cost model — keeping small/latency-bound stages on multi-core CPU while automatically engaging Apple Silicon Metal or NVIDIA CUDA on large GPU-favorable stages (`ir-drop` PCG, `3d-fd`/`3d-bem`, batched SPICE, multi-frame rendering, large flat LVS), and **always falling back safely to pure-Rust CPU** whenever neither Metal nor CUDA is compiled or available.
+- Under **`--device auto`** (default), each engine stage applies `rusteda-compute`'s 6-dimensional `HardwareProfile × WorkloadProfile` cost model — keeping all E2E RTL-to-GDS stages on `≤ 20k`-cell designs on multi-core CPU (**`0% GPU`**, verified bit-identical SHA-256 against `--device cpu`), automatically engaging Apple Silicon Metal or NVIDIA CUDA on large GPU-favorable standalone kernels (`≥ 250k`-node `ir-drop` PCG, `3d-fd`/`3d-bem`, batched SPICE / Ozaki-II FP64, multi-frame rendering, large flat LVS), and **always falling back safely to pure-Rust CPU** whenever neither Metal nor CUDA is compiled or available.
 - Passing an explicit **`--device cpu`** (or `gpu`/`metal`/`cuda`) on `rusteda flow run` propagates that override cleanly to every downstream engine step without duplicate flag injection.
 
 ### Optional Declarative Features in `design.json`
@@ -63,7 +63,7 @@ All 11 RustEDA binaries share the same global accelerator policy (`--device <aut
 
 ## Workspace CLI & Native Step-Graph Executor (`rusteda flow exec`)
 
-For revision-bound workspace sessions and the IHP SG13G2/EZ130 Ibex manifest (`rusteda.ihp-flow.v1`), `rusteda flow` also supports explicit workspace locking (`--base-rev`), JSONL event streaming (`--events`), and recovery:
+For revision-bound workspace sessions, `rusteda flow` also supports explicit workspace locking (`--base-rev`), JSONL event streaming (`--events`), and recovery:
 
 ```sh
 # Auto-discover locally built RustEDA binaries and optional host tools (portable mode)

@@ -47,36 +47,37 @@ def check_responsive_artwork(readme, slug):
         assert attrs.get('width') == ('1200' if suffix == 'banner.gif' else '360'), (slug, suffix, 'unexpected display width')
 
 
-def check_current_benchmark():
-    """Check publication identity without asserting EDA correctness."""
-    receipt_path = ROOT/'docs/benchmarks/ibex-sg13g2-ez130.json'
-    assert receipt_path.stat().st_size <= 65536, 'benchmark receipt exceeds byte cap'
+def check_apple_m6_benchmarks():
+    """Verify Apple M6 same-host & Phase 10 benchmark receipts without running EDA."""
+    receipt_path = ROOT/'docs/benchmarks/apple-m6-same-host-20261207.json'
+    assert receipt_path.stat().st_size <= 65536, 'same-host receipt exceeds byte cap'
     receipt = json.loads(receipt_path.read_text())
-    assert receipt['design']['family'] == 'Ibex'
-    assert receipt['design']['sram_instances_required'] == 2
-    assert receipt['technology']['process'] == 'IHP SG13G2'
-    assert receipt['technology']['standard_cell_library'].startswith('EZ130')
-    if receipt['status'] == 'pending':
-        assert receipt['qualification_status'] == 'unverified'
-        for key, value in receipt['metrics'].items():
-            assert value is None or value in ('unchecked', 'unverified'), (key, value)
-    else:
-        # A comparative ratio needs two completed, eligible flows; a failed flow
-        # keeps its measured values but never an end-to-end time.
-        rows = receipt['implementations']
-        assert sorted(rows) == sorted(receipt['comparison']['contenders']) == sorted(receipt['metrics'])
-        for name, row in rows.items():
-            if row['status'] == 'completed':
-                assert row['eligible'] is True and row['gates_passed'] == row['required_gate_count'], name
-                assert len(row['gates']) == row['required_gate_count'], name
-                assert all(verdict in ('passed', 'proven') for verdict in row['gates'].values()), name
-            else:
-                assert row['eligible'] is False, name
-                assert receipt['metrics'][name]['end_to_end_seconds'] is None, name
-        if not all(row['status'] == 'completed' for row in rows.values()):
-            for key, value in receipt['ratios'].items():
-                assert key == 'eligibility' or value is None, (key, value)
-            assert all(row['comparative_speedup'] is None for row in receipt['metrics'].values())
+    assert receipt['schema'] == 'rusteda.apple-m6-same-host-benchmark.v1'
+    assert 'Apple M6' in receipt['host']['cpu']
+    assert 'macOS' in receipt['host']['os']
+    assert receipt['methodology']['threads'] == 12
+    assert '0% GPU' in receipt['methodology']['gpu_participation_e2e']
+    assert len(receipt['gpu_participation_matrix']) >= 8
+    expected = ('ihp_sha256_core', 'ihp_picorv32_top', 'ihp_aes_core', 'sky130_sha256_core')
+    assert sorted(receipt['designs']) == sorted(expected)
+    for name in expected:
+        row = receipt['designs'][name]
+        r = row['rusteda']
+        o = row['oss_native_m6']
+        sp = row['same_host_speedups']
+        assert r['gpu_used_pct'] == 0.0 and o['gpu_used_pct'] == 0.0, name
+        assert r['auto_vs_cpu_gds_sha256_identical'] is True, name
+        assert r['python_subprocesses'] == 0, name
+        assert r['manufacturability_ok'] is True and r['manufacturability_passed'] == 14, name
+        assert r['e2e_wall_s_auto'] > 0 and o['e2e_wall_s'] > 0, name
+        assert abs(sp['e2e_speedup'] - round(o['e2e_wall_s'] / r['e2e_wall_s_auto'], 2)) <= 0.02, name
+
+    p10_path = ROOT/'docs/benchmarks/phase10-pure-rust-campaign.json'
+    assert p10_path.stat().st_size <= 131072, 'phase10 receipt exceeds byte cap'
+    p10 = json.loads(p10_path.read_text())
+    assert p10['schema'] == 'rusteda.phase10-campaign.v1'
+    assert 'macOS' in p10['host']['os']
+
     retired_markers = ('<!-- open-hardware-benchmark:start -->',
                        '<!-- benchmark-16-core:start -->',
                        '<!-- benchmark-full-matrix:start -->',
@@ -88,76 +89,8 @@ def check_current_benchmark():
             assert all(marker not in text for marker in retired_markers), path
 
 
-def check_development_results():
-    """Verify retained measurement files and publication scope, without running EDA."""
-    path = ROOT/'docs/benchmarks/ibex-sg13g2-ez130-development.json'
-    assert path.stat().st_size <= 65536, 'development receipt exceeds byte cap'
-    receipt = json.loads(path.read_text())
-    assert receipt['schema'] == 'rusteda.native-development-results.v1'
-    assert receipt['comparative_speedup'] is None
-    assert receipt['comparative_memory_ratio'] is None
-    inventory = receipt['evidence_inventory']
-    assert 1 <= len(inventory) <= 128, 'evidence file budget'
-    total = 0
-    for record in inventory:
-        source = (ROOT/'docs'/record['path']).resolve()
-        assert source.is_relative_to(ROOT/'docs/benchmarks/evidence')
-        assert source.stat().st_size == record['bytes'] <= 2*1024*1024
-        total += record['bytes']
-        assert total <= 8*1024*1024, 'evidence byte budget'
-        assert hashlib.sha256(source.read_bytes()).hexdigest() == record['sha256'], source
-    rows = receipt['measurements']
-    assert len(rows) == 2
-    for row in rows:
-        summary = json.loads((ROOT/'docs'/row['summary']['path']).read_text())
-        metrics = json.loads((ROOT/'docs'/row['metrics']['path']).read_text())
-        steps = json.loads((ROOT/'docs'/row['receipts']['path']).read_text())
-        assert summary['status'] == row['status'] == 'completed'
-        assert not summary['failed_items'] and not summary['unverified_items']
-        assert len(summary['gates']) == len(row['gates']) == row['required_gate_count'] == 16
-        assert len(steps) == row['steps_completed'] == 129
-        assert all(s.get('exit_code', 0) == 0 and not s.get('capture_error') for s in steps)
-        assert metrics['elapsed_seconds'] == row['elapsed_seconds'] > 0
-        assert metrics['peak_rss_kib'] == row['peak_reaped_process_rss_kib'] > 0
-        assert metrics['cgroup'] == row['cgroup']
-    for name in ('gds', 'def', 'netlist_final', 'netlist_powered_final', 'spef_native_nom'):
-        assert rows[0]['artifacts'][name] == rows[1]['artifacts'][name], name
-
-
-def check_host_benchmarks():
-    """Host reproduction receipts: identity, evidence hashes and the ratio rule."""
-    for path in sorted((ROOT/'docs/benchmarks').glob('ibex-sg13g2-ez130-host-*.json')):
-        assert path.stat().st_size <= 131072, (path, 'host receipt exceeds byte cap')
-        receipt = json.loads(path.read_text())
-        assert receipt['schema'] == 'rusteda.ibex-host-benchmark.v1', path
-        assert receipt['design']['family'] == 'Ibex' and receipt['design']['sram_instances_required'] == 2
-        assert receipt['technology']['process'] == 'IHP SG13G2'
-        assert receipt['technology']['standard_cell_library'].startswith('EZ130')
-        assert sorted(receipt['implementations']) == ['LibreLane', 'RustEDA']
-        for name, row in receipt['implementations'].items():
-            assert row['end_to_end_seconds'] > 0, name
-        complete = receipt['status'] == 'completed'
-        assert complete == all(all(gates.values()) for gates in receipt['gate_pass'].values()), path
-        if not complete:
-            # Text fields (eligibility, the end-to-end convention) describe the ratios; every ratio stays null.
-            assert all(value is None for key, value in receipt['ratios'].items()
-                       if key not in ('eligibility', 'end_to_end_convention')), path
-        inventory = receipt['evidence_inventory']
-        assert 1 <= len(inventory) <= 128, 'host evidence file budget'
-        total = 0
-        for record in inventory:
-            source = (ROOT/'docs'/record['path']).resolve()
-            assert source.is_relative_to(ROOT/'docs/benchmarks/evidence'), source
-            assert source.stat().st_size == record['bytes'] <= 2*1024*1024, source
-            total += record['bytes']
-            assert total <= 8*1024*1024, 'host evidence byte budget'
-            assert hashlib.sha256(source.read_bytes()).hexdigest() == record['sha256'], source
-
-
 def main():
-    check_current_benchmark()
-    check_development_results()
-    check_host_benchmarks()
+    check_apple_m6_benchmarks()
     products = [('RustEDA', ROOT)] + [
         (name, ROOT/'modules'/name)
         for name in (

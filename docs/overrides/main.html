@@ -47,20 +47,20 @@
         "url": "https://lab-emi.github.io/RustEDA/",
         "codeRepository": "https://github.com/lab-emi/RustEDA",
         "image": "https://lab-emi.github.io/RustEDA/assets/rusteda-og-card.png",
-        "description": "Clean-room, 100% pure-Rust open-source RTL-to-GDS ASIC design and verification suite (11 modular engines: RustSys, RustSTA, RustROAD, RustRCX, RustDRC, RustLVS, RustSim, RustSRAM, RustSpice, RustLayout, RustEDA-Common) delivering 3.55x-8.39x faster RTL-to-GDS than LibreLane 3.0.17 across IHP SG13G2, SKY130A, and GF180MCU D with zero Python at runtime.",
+        "description": "Clean-room, 100% pure-Rust open-source RTL-to-GDS ASIC design and verification suite (11 modular engines) delivering 21.8x-29.1x same-host Apple M6 E2E speedup (8.8-19.7 s, 0% GPU / 100% CPU) vs native OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Magic + Netgen across IHP SG13G2, SKY130A, and GF180MCU D with zero Python.",
         "keywords": "EDA, ASIC, VLSI, RTL-to-GDS, Rust, OpenROAD alternative, LibreLane alternative, SKY130A, IHP SG13G2, GF180MCU, synthesis, static timing analysis, DRC, LVS, parasitic extraction, SRAM compiler, SPICE, GDSII",
         "featureList": [
-          "Zero-Python declarative RTL-to-GDS flow (rusteda.design.v1) with daemonless --base-rev concurrency",
-          "RustSys: 33.8x-47.4x faster SystemVerilog-2017 synthesis, lint, --infer-sram, and pure-Rust SAT/IC3 LEC",
-          "RustSTA: 2.0x faster multi-corner STA (<=0.27 ps OpenSTA parity), Exact CPPR, SI/crosstalk, CCS, and VCD/SAIF power",
-          "RustROAD: auto macro-place, multi-VDD PDN, placement, CTS, in-memory resizer, 7.8x faster routing, IR-drop/EM, 159x GDSII export, 106k-526k scale",
-          "RustRCX: 18-229x faster 2.5D/3D-FD/3D-BEM parasitic extraction, 41 ms 53k DEF, 0.388 s 30.8k-FET SRAM",
-          "RustDRC: 108/108 geometric mutants, 0 false negatives vs KLayout and Magic, 109-229x faster process-order antenna",
-          "RustLVS: 4.38x faster device-level hierarchical LVS & ERC vs Netgen 1.5.330, 30/30 parity, 60/60 mutants",
-          "RustSim: 1.58-2.41x faster 4-state Verilog and IEEE 1497 SDF simulation vs Icarus Verilog with streaming VCD",
-          "RustSRAM: 3-PDK self-sufficient SRAM & register-file compiler beating IHP prebuilt macros 94/94 1P and 58/58 2P",
-          "RustSpice: 1.47-11.5x faster differentiable SPICE with 22/22 live 3-PDK OpenVAF OSDI fixtures and Apple Metal Ozaki-II FP64",
-          "RustLayout: 120-400+ FPS pure-Rust wgpu GDSII/OASIS viewer, 0.048 ms .rlay cache, exact-DBU XOR and heatmap overlays"
+          "Zero-Python declarative RTL-to-GDS flow (rusteda.design.v1) achieving 21.8x-29.1x same-host Apple M6 E2E speedup on 100% CPU (0% GPU)",
+          "RustSys: 1.03x-4.00x same-host M6 SV-2017 synthesis vs Yosys 0.71+ABC, native lint (33/33), --infer-sram, and pure-Rust SAT/IC3 LEC",
+          "RustSTA: 1.70x-2.30x faster 3-corner signoff STA vs OpenSTA 3.2.0 (<=0.30 ps / <=0.02% Fmax parity), Exact CPPR, SI/crosstalk, CCS, and VCD/SAIF power",
+          "RustROAD: 14.3x-42.3x faster route+antenna vs OpenROAD 26Q4, 217x vs Magic GDS, auto macro-place, multi-VDD PDN, Metal 250k-node IR-drop (3.30x vs 12T CPU), 106k-526k scale",
+          "RustRCX: 18-229x faster stdcells vs Magic/KPEX, 41.2 ms 53k DEF, 0.388 s 30.8k-FET SRAM, native Metal 3D-FD (2.0x) and 3D-BEM (1.42x)",
+          "RustDRC: 28.5x-35.7x faster vs KLayout deep and 57.9x vs Magic, 108/108 mutants, 0 false negatives, 109-229x faster process-order antenna",
+          "RustLVS: 6.6x-9.9x faster full-chip 88k-190k-FET GDS LVS vs KLayout deep ext + Netgen, 4.38x SRAM, 30/30 parity, 60/60 mutants",
+          "RustSim: 1.58x-2.41x faster 4-state Verilog and IEEE 1497 SDF simulation vs Icarus Verilog with O(1) streaming VCD",
+          "RustSRAM: 3-PDK self-sufficient drawn-periphery SRAM and register-file compiler (94/94 1P and 58/58 2P wins vs prebuilt IHP macros)",
+          "RustSpice: 1.47x-11.5x faster CPU SPICE vs ngspice-47 (69/69 wins), 22/22 live 3-PDK OpenVAF OSDI, 672 GFLOP/s Metal Ozaki-II FP64 and 1.56M corners/s Metal DF64 batch DC",
+          "RustLayout: 120-400+ FPS wgpu Metal GDSII/OASIS viewer, 69.2 ms cold Rayon CPU render, 0.048 ms .rlay reopen, 20/20 exact-DBU XOR"
         ],
         "author": {
           "@type": "Organization",
@@ -95,10 +95,18 @@
       },
       {
         "@type": "Question",
-        "name": "How fast is RustEDA compared to LibreLane and OpenROAD?",
+        "name": "How fast is RustEDA compared to OpenROAD, Yosys, KLayout, Magic, and Netgen on the same hardware?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "On matched quiet-host benchmarks against LibreLane 3.0.17, RustEDA achieves 7.95x faster RTL-to-GDS on Ibex + 2 SRAMs (IHP SG13G2: 219.6 s vs 1,745.5 s), 3.55x faster on clean single-binary SKY130A Ibex (499.6 s vs 1,771.8 s, 631 MiB RSS), 1.50x on GF180MCU D, and 5.40x-8.39x on non-Ibex cores (PicoRV32, AES-128, SHA-256) with 3.6x-4.8x less peak RAM."
+          "text": "Measured same-host on a 12-core Apple M6 Mac (macOS 27.2.1 arm64, identical RTL/PDK/SCL/die area/clock, zero Python overhead, 0% GPU / 100% CPU), RustEDA achieves 21.8x-29.1x end-to-end speedup (8.83-19.72 s vs 238.51-521.67 s) and 17.2x-27.0x RTL-to-GDS speedup with 1.14x-1.56x lower peak RSS, +8.8% to +39.0% higher Fmax, and 0/0/0 DRVs across ihp_picorv32_top (29.1x), ihp_sha256_core (27.0x), ihp_aes_core (26.5x), and sky130_sha256_core (21.8x)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does RustEDA use a GPU for its 21.8x-29.1x end-to-end speedup?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The 21.8x-29.1x end-to-end RTL-to-GDS speedup is 0% GPU (100% pure-Rust CPU), verified with bit-identical GDSII and SPEF SHA-256 hashes between --device auto and --device cpu. Apple M6 Metal GPU acceleration is engaged only in specific standalone or large-scale kernels: RustSpice Ozaki-II FP64 (672 GFLOP/s, 1.81x vs 12T CPU) and DF64 batched DC (1.56M corners/s, 2.64x), RustROAD >=250k-node IR-drop PCG (3.30x), RustRCX 3D-FD (2.0x) and 3D-BEM (1.42x), and RustLayout interactive wgpu rendering (120-400+ FPS)."
         }
       },
       {
@@ -106,23 +114,7 @@
         "name": "Which open-source PDKs does RustEDA support?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "RustEDA natively supports three open foundry PDKs across synthesis, physical design, parasitic extraction, DRC, LVS, simulation, SRAM compilation, and OSDI SPICE: IHP SG13G2 (sg13g2_stdcell and EZ130 8T), SkyWater SKY130A (sky130_fd_sc_hd), and GlobalFoundries GF180MCU D (gf180mcu_fd_sc_mcu7t5v0 and 9t5v0)."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Why does RustEDA emphasize Amdahl's Law across the entire RTL-to-GDS flow?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "On Ibex IHP SG13G2, synthesis is only 3.9% of LibreLane's end-to-end runtime, while detailed routing is 75.3% of GDS time and external DRC/LVS signoff becomes 52.7% of RustEDA's wall time once RTL-to-GDS is accelerated 7.8x. Accelerating a single tool caps speedup near 1.04x; RustEDA rebuilds every serial stage in Rust to eliminate bottlenecks end to end."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can individual RustEDA modules be used standalone inside existing Yosys, OpenROAD, or KLayout flows?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. Every submodule is an independent Cargo workspace exchanging standard EDA formats (SystemVerilog, Verilog, Liberty, SDC, LEF/DEF, SPEF, SDF, SPICE/CDL, VCD/SAIF, GDSII, OASIS, and KLayout .lyrdb/.lyp), so you can adopt RustSys, RustSTA, RustRCX, RustDRC, RustLVS, RustSim, RustSRAM, RustSpice, or RustLayout individually."
+          "text": "RustEDA natively supports three open foundry PDKs across synthesis, physical design, parasitic extraction, DRC, LVS, simulation, SRAM compilation, and OSDI SPICE: IHP SG13G2 (sg13g2_stdcell), SkyWater SKY130A (sky130_fd_sc_hd), and GlobalFoundries GF180MCU D (gf180mcu_fd_sc_mcu7t5v0 and 9t5v0)."
         }
       },
       {

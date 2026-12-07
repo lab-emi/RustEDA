@@ -1,0 +1,754 @@
+{
+  "schema": "rusteda.apple-m6-same-host-benchmark.v1",
+  "date": "2026-12-07",
+  "host": {
+    "cpu": "Apple M6",
+    "logical_cores": 12,
+    "memory_gib": 32.0,
+    "os": "macOS 27.2.1 (arm64)",
+    "gpu": "Apple M6 Integrated Metal GPU (32 GiB UMA)",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "openroad": "bazel-nostamp",
+    "yosys": "Yosys 0.71+post (git sha1 5628c13240f670b97aaaca3d47940c4afb8ff572, Release, AppleClang clang++ 21.0.0.21000401)",
+    "opensta": "3.2.0",
+    "klayout": "KLayout 0.30.13",
+    "magic": "8.3.703",
+    "verilator": "Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101"
+  },
+  "methodology": {
+    "same_host_rule": "100% same-host head-to-head on Apple M6 (12 logical cores, 32 GiB UMA, macOS 27.2.1 arm64). Zero cross-host numbers, zero Docker, zero Python wrapper overhead.",
+    "threads": 12,
+    "clock_period_ns": 50.0,
+    "rusteda_build": "Pinned LLVM rustc 1.100.0 (cargo build --release), 0 Python subprocesses, 0 sv2v.",
+    "oss_stack": "Native Apple Silicon arm64 Mach-O binaries: Verilator 5.054 + Yosys 0.71/ABC + official unmodified OpenROAD 26Q4 (Bazel -c opt, commit c4d317e) + OpenRCX + OpenSTA 3.2.0 + KLayout 0.30.13 (run_mode=deep, no_recommended=true, 12T) + Magic 8.3.703 (drc(full)) + Netgen 1.5.330.",
+    "oss_config_fairness": "Exact official LibreLane 3.0.17 PDK tracks.info, dynamic PL_TARGET_DENSITY = util + 0.10, official PDN stripe widths/spacings/pitches/offsets, official GRT layer adjustments (li1 0.99 on SKY130A), official SKY130A OpenRCX nom.calibre & IHP_rcx_patterns.rules, 12 threads everywhere.",
+    "gpu_participation_e2e": "0% GPU (100% pure-Rust CPU) for all four end-to-end RTL-to-GDS runs under both --device auto and --device cpu. Identical GDSII & SPEF SHA-256 verified across auto vs cpu.",
+    "oss_gpu_participation": "0% GPU (100% CPU; OpenROAD compiled -GPU -GUI -Python, standard CPU flow)."
+  },
+  "gpu_participation_matrix": [
+    {
+      "module": "RustEDA E2E Flow (4 multi-design cores)",
+      "mode": "CPU-only (0% GPU)",
+      "gpu_used": false,
+      "detail": "Both --device auto and --device cpu run 100% on 12-core Apple M6 CPU (byte-identical GDS/SPEF SHA-256); rusteda-compute keeps <=20k-cell stages on CPU to avoid GPU launch overhead."
+    },
+    {
+      "module": "RustSpice (Ozaki-II FP64 DGEMM, n=4096)",
+      "mode": "Apple M6 Metal GPU",
+      "gpu_used": true,
+      "detail": "672.0 GFLOP/s (204.5 ms) vs 370.0 ms 12T CPU (1.81x vs 12T / 10.67x vs 1T, rel_err 1.51e-15). Standalone/transient SPICE suite (69/69 wins, 22/22 OSDI) is 100% CPU (0% GPU)."
+    },
+    {
+      "module": "RustSpice (DF64 Batched DC, 131k corners)",
+      "mode": "Apple M6 Metal GPU",
+      "gpu_used": true,
+      "detail": "1.56M corners/s (84.1 ms) vs 222 ms 12T CPU (2.64x vs 12T / 4.99x vs API, 0 fallbacks)."
+    },
+    {
+      "module": "RustROAD (ir-drop CSR-PCG, 250k-node PDN)",
+      "mode": "Apple M6 Metal GPU (threshold >=250k nodes)",
+      "gpu_used": true,
+      "detail": "92.7 ms Metal vs 305.9 ms 12T CPU (3.30x vs 12T / 4.02x vs 2T, 1.11e-16 V diff). In-flow small/medium chip IR-drop (<250k nodes) runs 100% CPU (0% GPU)."
+    },
+    {
+      "module": "RustRCX (3D-FD 112k grid / 3D-BEM 2,016 panels)",
+      "mode": "Apple M6 Metal GPU (3D field solvers)",
+      "gpu_used": true,
+      "detail": "3D-FD 266.2 ms vs 522.0 ms 12T CPU (2.0x vs 12T / 8.5x vs 1T); 3D-BEM 133.3 ms vs 189.9 ms 12T CPU (1.42x). In-flow 2.5D DEF/GDS extraction is 100% CPU (0% GPU)."
+    },
+    {
+      "module": "RustLayout (Interactive GUI & Multi-Frame Bench)",
+      "mode": "Apple M6 Metal GPU (wgpu)",
+      "gpu_used": true,
+      "detail": "120-400+ FPS Retina 3K (4.68x frame render / 11.1x layer toggle vs 12T CPU). Cold single-frame CLI render uses 12T Rayon CPU (69.2 ms, 0% GPU); GDS/OASIS parsing & exact-DBU XOR are 100% CPU."
+    },
+    {
+      "module": "RustSTA (722k-node / 1M-arc propagation kernel)",
+      "mode": "Apple M6 Metal GPU (large resident kernel)",
+      "gpu_used": true,
+      "detail": "10.2 ms DF64 / 10.1 ms F32 kernel vs 12.1 ms 12T CPU (1.19x vs 12T / 5.65x vs 1T). Single-pass signoff STA & E2E flow run 100% CPU (0% GPU) under --device auto."
+    },
+    {
+      "module": "RustLVS (36k-FET flat 1-WL color refinement)",
+      "mode": "Apple M6 Metal GPU (large flat V>=4096)",
+      "gpu_used": true,
+      "detail": "622.4 ms e2e vs 676.3 ms 12T CPU (1.09x vs 12T / 1.41x vs 1T, >2x WL1 stage). Hierarchical full-chip LVS in E2E flow runs 100% CPU (0% GPU)."
+    },
+    {
+      "module": "RustSys (Priority-cut mapping, K=32)",
+      "mode": "Apple M6 Metal GPU (opt-in wide levels)",
+      "gpu_used": true,
+      "detail": "1.64x vs 1T CPU (bit-identical netlist). Standard E2E synthesis, lint & SAT/IC3 LEC run 100% CPU (0% GPU) under --device auto."
+    },
+    {
+      "module": "RustDRC (Sliding-window metal density)",
+      "mode": "CPU / Apple M6 Metal GPU (exact-u64)",
+      "gpu_used": true,
+      "detail": "Exact-u64 sliding-window density supports Metal; geometric main DRC, antenna & latch-up in E2E flow run 100% CPU (0% GPU)."
+    },
+    {
+      "module": "RustSim & RustSRAM",
+      "mode": "CPU-only (0% GPU)",
+      "gpu_used": false,
+      "detail": "100% pure-Rust multi-core CPU (Rayon)."
+    }
+  ],
+  "designs": {
+    "ihp_sha256_core": {
+      "pdk": "ihp-sg13g2",
+      "scl": "sg13g2_stdcell",
+      "rusteda": {
+        "e2e_wall_s_auto": 8.832,
+        "e2e_wall_s_cpu": 9.126,
+        "rtl_to_gds_wall_s": 5.813,
+        "peak_rss_mib": 1440.59,
+        "gpu_used_pct": 0.0,
+        "auto_vs_cpu_gds_sha256_identical": true,
+        "gds_sha256": "362b521c8333fd1217e7a2797d7b3e377eead8c5bff76235c1c3c07b32e1a800",
+        "spef_sha256": "34ecbf32571554d0b683cda0b9997d1a2846f09041b8221084cf238b46182507",
+        "python_subprocesses": 0,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14,
+        "manufacturability_ok": true,
+        "non_filler_area_um2": 142418.0,
+        "routed_wirelength_um": 583907.4,
+        "routed_vias": 80000,
+        "opensta_3_2_0": {
+          "ss": {
+            "wall_s": 1.164,
+            "wns_ns": 30.0681,
+            "whs_ns": 0.2192,
+            "fmax_mhz": 50.17,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 2.73
+          },
+          "tt": {
+            "wall_s": 1.152,
+            "wns_ns": 37.5834,
+            "whs_ns": 0.1218,
+            "fmax_mhz": 80.54,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 3.41
+          },
+          "ff": {
+            "wall_s": 1.147,
+            "wns_ns": 41.7064,
+            "whs_ns": 0.0782,
+            "fmax_mhz": 120.57,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 4.25
+          },
+          "ss_1p35v": {
+            "wall_s": 1.151,
+            "wns_ns": 37.5614,
+            "whs_ns": 0.1361,
+            "fmax_mhz": 80.39,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 4.36
+          }
+        },
+        "external_signoff_confirmed": {
+          "drc_main_violations": 0,
+          "drc_ant_violations": 0,
+          "lvs_pass": true,
+          "cec_pass": true,
+          "devices_matched": 87760
+        },
+        "stages_s": {
+          "synth": 0.473,
+          "fp_place_cts_resize": 1.886,
+          "route": 2.094,
+          "close_antenna": 0.982,
+          "route_and_antenna": 3.076,
+          "export_gds": 0.243,
+          "extract_power_ir": 1.553,
+          "sta_3c": 1.543,
+          "drc_fused_main_ant_lu": 2.483,
+          "lvs": 2.438,
+          "lec_2x": 0.294
+        }
+      },
+      "oss_native_m6": {
+        "e2e_wall_s": 238.514,
+        "rtl_to_gds_wall_s": 118.747,
+        "peak_rss_mib": 2088.03,
+        "gpu_used_pct": 0.0,
+        "design_area_um2": 128782.0,
+        "utilization_pct": 41.0,
+        "routed_wirelength_um": 606815.2,
+        "routed_vias": 70469,
+        "drt_drc_bytes": 0,
+        "signoff_verdicts": {
+          "drc_main_violations": 0,
+          "drc_ant_violations": 42,
+          "lvs_netgen_pass": true
+        },
+        "opensta_3_2_0": {
+          "ss": {
+            "wall_s": 0.887,
+            "peak_rss_mib": 111.77,
+            "wns_ns": 32.2561,
+            "whs_ns": 0.4882,
+            "fmax_mhz": 56.36,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 1,
+            "power_mw": 2.28
+          },
+          "tt": {
+            "wall_s": 0.862,
+            "peak_rss_mib": 112.31,
+            "wns_ns": 36.5096,
+            "whs_ns": 0.2997,
+            "fmax_mhz": 74.13,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 1,
+            "power_mw": 2.87
+          },
+          "ff": {
+            "wall_s": 0.88,
+            "peak_rss_mib": 113.41,
+            "wns_ns": 37.8018,
+            "whs_ns": 0.1938,
+            "fmax_mhz": 81.98,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 1,
+            "power_mw": 3.57
+          },
+          "ss_1p35v": {
+            "wall_s": 0.887,
+            "peak_rss_mib": 112.48,
+            "wns_ns": 36.4672,
+            "whs_ns": 0.3078,
+            "fmax_mhz": 73.89,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 1,
+            "power_mw": 3.65
+          }
+        },
+        "stages_s": {
+          "lint": 0.062,
+          "synth": 0.61,
+          "fp_place_cts_resize": 2.361,
+          "route_and_antenna": 114.886,
+          "export_gds": 0.828,
+          "extract_and_ir": 2.35,
+          "sta_3c": 2.629,
+          "drc_and_antenna": 88.548,
+          "lvs": 24.089,
+          "cec": 0.67
+        }
+      },
+      "same_host_speedups": {
+        "e2e_speedup": 27.01,
+        "rtl_to_gds_speedup": 20.43,
+        "peak_rss_ratio": 1.45,
+        "synth_speedup": 1.29,
+        "fp_place_cts_resize_speedup": 1.25,
+        "route_and_antenna_speedup": 37.35,
+        "export_gds_speedup": 3.41,
+        "sta_3c_speedup": 1.7,
+        "drc_and_antenna_speedup": 35.66,
+        "lvs_speedup": 9.88
+      }
+    },
+    "ihp_picorv32_top": {
+      "pdk": "ihp-sg13g2",
+      "scl": "sg13g2_stdcell",
+      "rusteda": {
+        "e2e_wall_s_auto": 15.468,
+        "e2e_wall_s_cpu": 16.194,
+        "rtl_to_gds_wall_s": 9.79,
+        "peak_rss_mib": 2298.72,
+        "gpu_used_pct": 0.0,
+        "auto_vs_cpu_gds_sha256_identical": true,
+        "gds_sha256": "98aeeee07be7aa6af28cf54aad7e91368c6b8dcfec36b08728c44195c3f18715",
+        "spef_sha256": "362b8c00a25a3043bcc2fe83657750c357893cee1fb63d2914edc6ef781411a0",
+        "python_subprocesses": 0,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14,
+        "manufacturability_ok": true,
+        "non_filler_area_um2": 248050.0,
+        "routed_wirelength_um": 1102286.4,
+        "routed_vias": 144194,
+        "opensta_3_2_0": {
+          "ss": {
+            "wall_s": 2.394,
+            "wns_ns": 22.462,
+            "whs_ns": 0.3608,
+            "fmax_mhz": 36.31,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 4.12
+          },
+          "tt": {
+            "wall_s": 2.318,
+            "wns_ns": 29.0748,
+            "whs_ns": 0.2309,
+            "fmax_mhz": 47.79,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 5.14
+          },
+          "ff": {
+            "wall_s": 2.261,
+            "wns_ns": 32.9665,
+            "whs_ns": 0.1535,
+            "fmax_mhz": 58.71,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 6.36
+          },
+          "ss_1p35v": {
+            "wall_s": 2.304,
+            "wns_ns": 28.9923,
+            "whs_ns": 0.2345,
+            "fmax_mhz": 47.6,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 6.57
+          }
+        },
+        "external_signoff_confirmed": {
+          "drc_main_violations": 0,
+          "drc_ant_violations": 0,
+          "lvs_pass": true,
+          "cec_pass": true,
+          "devices_matched": 152770
+        },
+        "stages_s": {
+          "synth": 0.471,
+          "fp_place_cts_resize": 2.805,
+          "route": 4.407,
+          "close_antenna": 1.68,
+          "route_and_antenna": 6.087,
+          "export_gds": 0.296,
+          "extract_power_ir": 3.107,
+          "sta_3c": 2.766,
+          "drc_fused_main_ant_lu": 4.875,
+          "lvs": 5.329,
+          "lec_2x": 2.779
+        }
+      },
+      "oss_native_m6": {
+        "e2e_wall_s": 450.638,
+        "rtl_to_gds_wall_s": 264.091,
+        "peak_rss_mib": 3108.19,
+        "gpu_used_pct": 0.0,
+        "design_area_um2": 233765.0,
+        "utilization_pct": 49.0,
+        "routed_wirelength_um": 745987.4,
+        "routed_vias": 113965,
+        "drt_drc_bytes": 0,
+        "signoff_verdicts": {
+          "drc_main_violations": 0,
+          "drc_ant_violations": 0,
+          "lvs_netgen_pass": true
+        },
+        "opensta_3_2_0": {
+          "ss": {
+            "wall_s": 1.717,
+            "peak_rss_mib": 155.06,
+            "wns_ns": 16.1997,
+            "whs_ns": 0.4098,
+            "fmax_mhz": 29.59,
+            "slew_viol": 1807,
+            "cap_viol": 0,
+            "fanout_viol": 1,
+            "power_mw": 3.13
+          },
+          "tt": {
+            "wall_s": 1.673,
+            "peak_rss_mib": 155.53,
+            "wns_ns": 21.3275,
+            "whs_ns": 0.2373,
+            "fmax_mhz": 34.88,
+            "slew_viol": 1831,
+            "cap_viol": 0,
+            "fanout_viol": 1,
+            "power_mw": 3.92
+          },
+          "ff": {
+            "wall_s": 1.691,
+            "peak_rss_mib": 156.11,
+            "wns_ns": 24.3084,
+            "whs_ns": 0.1399,
+            "fmax_mhz": 38.92,
+            "slew_viol": 1845,
+            "cap_viol": 0,
+            "fanout_viol": 1,
+            "power_mw": 4.82
+          },
+          "ss_1p35v": {
+            "wall_s": 1.683,
+            "peak_rss_mib": 155.38,
+            "wns_ns": 21.1572,
+            "whs_ns": 0.2461,
+            "fmax_mhz": 34.67,
+            "slew_viol": 1807,
+            "cap_viol": 0,
+            "fanout_viol": 1,
+            "power_mw": 4.97
+          }
+        },
+        "stages_s": {
+          "lint": 0.075,
+          "synth": 1.828,
+          "fp_place_cts_resize": 3.559,
+          "route_and_antenna": 257.634,
+          "export_gds": 0.995,
+          "extract_and_ir": 4.402,
+          "sta_3c": 5.081,
+          "drc_and_antenna": 138.831,
+          "lvs": 35.011,
+          "cec": 0.963
+        }
+      },
+      "same_host_speedups": {
+        "e2e_speedup": 29.13,
+        "rtl_to_gds_speedup": 26.98,
+        "peak_rss_ratio": 1.35,
+        "synth_speedup": 3.88,
+        "fp_place_cts_resize_speedup": 1.27,
+        "route_and_antenna_speedup": 42.33,
+        "export_gds_speedup": 3.36,
+        "sta_3c_speedup": 1.84,
+        "drc_and_antenna_speedup": 28.48,
+        "lvs_speedup": 6.57
+      }
+    },
+    "ihp_aes_core": {
+      "pdk": "ihp-sg13g2",
+      "scl": "sg13g2_stdcell",
+      "rusteda": {
+        "e2e_wall_s_auto": 19.722,
+        "e2e_wall_s_cpu": 19.91,
+        "rtl_to_gds_wall_s": 12.439,
+        "peak_rss_mib": 2630.95,
+        "gpu_used_pct": 0.0,
+        "auto_vs_cpu_gds_sha256_identical": true,
+        "gds_sha256": "8c6d9fe92e4e420473dc64036bf3ea86f070d6a382ff7a4d97e07021d1eba73a",
+        "spef_sha256": "a7431fa7422aacfcf92350f08313e9ceefaa5361f4485dbca6754b570c138499",
+        "python_subprocesses": 0,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14,
+        "manufacturability_ok": true,
+        "non_filler_area_um2": 305984.0,
+        "routed_wirelength_um": 1381894.2,
+        "routed_vias": 171869,
+        "opensta_3_2_0": {
+          "ss": {
+            "wall_s": 2.667,
+            "wns_ns": 28.033,
+            "whs_ns": 0.4076,
+            "fmax_mhz": 45.52,
+            "slew_viol": 4,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 7.14
+          },
+          "tt": {
+            "wall_s": 2.609,
+            "wns_ns": 34.4914,
+            "whs_ns": 0.2565,
+            "fmax_mhz": 64.48,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 8.96
+          },
+          "ff": {
+            "wall_s": 2.609,
+            "wns_ns": 37.7786,
+            "whs_ns": 0.1702,
+            "fmax_mhz": 81.82,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 11.1
+          },
+          "ss_1p35v": {
+            "wall_s": 2.63,
+            "wns_ns": 34.3369,
+            "whs_ns": 0.2614,
+            "fmax_mhz": 63.84,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 11.4
+          }
+        },
+        "external_signoff_confirmed": {
+          "drc_main_violations": 0,
+          "drc_ant_violations": 0,
+          "lvs_pass": true,
+          "cec_pass": true,
+          "devices_matched": 190032
+        },
+        "stages_s": {
+          "synth": 0.977,
+          "fp_place_cts_resize": 3.473,
+          "route": 5.431,
+          "close_antenna": 2.075,
+          "route_and_antenna": 7.506,
+          "export_gds": 0.351,
+          "extract_power_ir": 4.223,
+          "sta_3c": 3.3,
+          "drc_fused_main_ant_lu": 6.208,
+          "lvs": 6.721,
+          "lec_2x": 2.495
+        }
+      },
+      "oss_native_m6": {
+        "e2e_wall_s": 521.666,
+        "rtl_to_gds_wall_s": 262.296,
+        "peak_rss_mib": 3006.0,
+        "gpu_used_pct": 0.0,
+        "design_area_um2": 293887.0,
+        "utilization_pct": 49.0,
+        "routed_wirelength_um": 1282370.3,
+        "routed_vias": 161811,
+        "drt_drc_bytes": 0,
+        "signoff_verdicts": {
+          "drc_main_violations": 0,
+          "drc_ant_violations": 172,
+          "lvs_netgen_pass": true
+        },
+        "opensta_3_2_0": {
+          "ss": {
+            "wall_s": 2.059,
+            "peak_rss_mib": 205.78,
+            "wns_ns": 27.5442,
+            "whs_ns": 0.4184,
+            "fmax_mhz": 44.53,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 4,
+            "power_mw": 4.93
+          },
+          "tt": {
+            "wall_s": 2.017,
+            "peak_rss_mib": 204.77,
+            "wns_ns": 28.4407,
+            "whs_ns": 0.2648,
+            "fmax_mhz": 46.38,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 4,
+            "power_mw": 6.15
+          },
+          "ff": {
+            "wall_s": 2.028,
+            "peak_rss_mib": 206.39,
+            "wns_ns": 28.9798,
+            "whs_ns": 0.172,
+            "fmax_mhz": 47.57,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 4,
+            "power_mw": 7.66
+          },
+          "ss_1p35v": {
+            "wall_s": 2.03,
+            "peak_rss_mib": 207.75,
+            "wns_ns": 28.4053,
+            "whs_ns": 0.2681,
+            "fmax_mhz": 46.31,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 4,
+            "power_mw": 7.86
+          }
+        },
+        "stages_s": {
+          "lint": 0.095,
+          "synth": 3.904,
+          "fp_place_cts_resize": 3.996,
+          "route_and_antenna": 253.116,
+          "export_gds": 1.185,
+          "extract_and_ir": 5.768,
+          "sta_3c": 6.104,
+          "drc_and_antenna": 189.019,
+          "lvs": 54.553,
+          "cec": 1.303
+        }
+      },
+      "same_host_speedups": {
+        "e2e_speedup": 26.45,
+        "rtl_to_gds_speedup": 21.09,
+        "peak_rss_ratio": 1.14,
+        "synth_speedup": 4.0,
+        "fp_place_cts_resize_speedup": 1.15,
+        "route_and_antenna_speedup": 33.72,
+        "export_gds_speedup": 3.38,
+        "sta_3c_speedup": 1.85,
+        "drc_and_antenna_speedup": 30.45,
+        "lvs_speedup": 8.12
+      }
+    },
+    "sky130_sha256_core": {
+      "pdk": "sky130A",
+      "scl": "sky130_fd_sc_hd",
+      "rusteda": {
+        "e2e_wall_s_auto": 12.136,
+        "e2e_wall_s_cpu": 12.261,
+        "rtl_to_gds_wall_s": 8.642,
+        "peak_rss_mib": 1132.8,
+        "gpu_used_pct": 0.0,
+        "auto_vs_cpu_gds_sha256_identical": true,
+        "gds_sha256": "62580269f1c64cae85e96d197c3bfa7fbd52352136d04c5144fd7d509b177840",
+        "spef_sha256": "c9bba503287348894331cca392ac09a6ad1e0b13e6f7e9a5461a0e57c5b3903e",
+        "python_subprocesses": 0,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14,
+        "manufacturability_ok": true,
+        "non_filler_area_um2": 84739.0,
+        "routed_wirelength_um": 641667.9,
+        "routed_vias": 83323,
+        "opensta_3_2_0": {
+          "ss": {
+            "wall_s": 1.149,
+            "wns_ns": 25.2049,
+            "whs_ns": 0.9298,
+            "fmax_mhz": 40.33,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 2.71
+          },
+          "tt": {
+            "wall_s": 1.152,
+            "wns_ns": 37.1821,
+            "whs_ns": 0.3981,
+            "fmax_mhz": 78.02,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 3.4
+          },
+          "ff": {
+            "wall_s": 1.166,
+            "wns_ns": 42.0957,
+            "whs_ns": 0.2308,
+            "fmax_mhz": 126.51,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 3.95
+          }
+        },
+        "external_signoff_confirmed": {
+          "drc_main_violations": 0,
+          "drc_ant_violations": 0,
+          "lvs_pass": true,
+          "cec_pass": true,
+          "devices_matched": 89051
+        },
+        "stages_s": {
+          "synth": 0.6,
+          "fp_place_cts_resize": 2.246,
+          "route": 2.254,
+          "close_antenna": 3.07,
+          "route_and_antenna": 5.324,
+          "export_gds": 0.315,
+          "extract_power_ir": 2.441,
+          "sta_3c": 1.222,
+          "drc_fused_main_ant_lu": 1.839,
+          "lvs": 2.887,
+          "lec_2x": 0.441
+        }
+      },
+      "oss_native_m6": {
+        "e2e_wall_s": 264.188,
+        "rtl_to_gds_wall_s": 148.522,
+        "peak_rss_mib": 1768.2,
+        "gpu_used_pct": 0.0,
+        "design_area_um2": 74428.0,
+        "utilization_pct": 21.0,
+        "routed_wirelength_um": 542240.1,
+        "routed_vias": 62150,
+        "drt_drc_bytes": 0,
+        "signoff_verdicts": {
+          "magic_drc_violations": 28623,
+          "magic_ant_violations": 110,
+          "lvs_netgen_pass": true,
+          "cec_pass": true
+        },
+        "opensta_3_2_0": {
+          "ss": {
+            "wall_s": 0.949,
+            "peak_rss_mib": 118.4,
+            "wns_ns": 16.5781,
+            "whs_ns": 1.0157,
+            "fmax_mhz": 29.92,
+            "slew_viol": 3040,
+            "cap_viol": 194,
+            "fanout_viol": 0,
+            "power_mw": 2.76
+          },
+          "tt": {
+            "wall_s": 0.933,
+            "peak_rss_mib": 118.0,
+            "wns_ns": 32.9024,
+            "whs_ns": 0.5062,
+            "fmax_mhz": 58.49,
+            "slew_viol": 12,
+            "cap_viol": 2,
+            "fanout_viol": 0,
+            "power_mw": 3.46
+          },
+          "ff": {
+            "wall_s": 0.933,
+            "peak_rss_mib": 118.5,
+            "wns_ns": 36.9428,
+            "whs_ns": 0.32,
+            "fmax_mhz": 76.59,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 4.04
+          }
+        },
+        "stages_s": {
+          "lint": 0.039,
+          "synth": 0.617,
+          "fp_place_cts_resize": 3.226,
+          "route_and_antenna": 76.169,
+          "export_gds": 68.471,
+          "extract_and_ir": 2.12,
+          "sta_3c": 2.815,
+          "drc_and_antenna": 106.451,
+          "lvs": 3.626,
+          "cec": 0.654
+        }
+      },
+      "same_host_speedups": {
+        "e2e_speedup": 21.77,
+        "rtl_to_gds_speedup": 17.19,
+        "peak_rss_ratio": 1.56,
+        "synth_speedup": 1.03,
+        "fp_place_cts_resize_speedup": 1.44,
+        "route_and_antenna_speedup": 14.31,
+        "export_gds_speedup": 217.37,
+        "sta_3c_speedup": 2.3,
+        "drc_and_antenna_speedup": 57.89,
+        "lvs_speedup": 1.26
+      }
+    }
+  }
+}

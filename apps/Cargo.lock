@@ -4658,7 +4658,7 @@ dependencies = [
 [[package]]
 name = "rusteda-cli-common"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=7e6668c5328c332a1c5b2957c50d23065d934d53#7e6668c5328c332a1c5b2957c50d23065d934d53"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=ed184675a2e07c61957e2b392c5c937ff0581de7#ed184675a2e07c61957e2b392c5c937ff0581de7"
 dependencies = [
  "clap",
  "clap_complete",
@@ -4676,7 +4676,7 @@ dependencies = [
 [[package]]
 name = "rusteda-compute"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=7e6668c5328c332a1c5b2957c50d23065d934d53#7e6668c5328c332a1c5b2957c50d23065d934d53"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=ed184675a2e07c61957e2b392c5c937ff0581de7#ed184675a2e07c61957e2b392c5c937ff0581de7"
 dependencies = [
  "bytemuck",
  "rayon",
@@ -4686,7 +4686,7 @@ dependencies = [
 [[package]]
 name = "rusteda-core"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=7e6668c5328c332a1c5b2957c50d23065d934d53#7e6668c5328c332a1c5b2957c50d23065d934d53"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=ed184675a2e07c61957e2b392c5c937ff0581de7#ed184675a2e07c61957e2b392c5c937ff0581de7"
 dependencies = [
  "bytemuck",
  "rustc-hash 2.1.2",
@@ -4710,7 +4710,7 @@ dependencies = [
 [[package]]
 name = "rusteda-formats"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=7e6668c5328c332a1c5b2957c50d23065d934d53#7e6668c5328c332a1c5b2957c50d23065d934d53"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=ed184675a2e07c61957e2b392c5c937ff0581de7#ed184675a2e07c61957e2b392c5c937ff0581de7"
 dependencies = [
  "flate2",
  "rayon",
@@ -4737,7 +4737,7 @@ dependencies = [
 [[package]]
 name = "rusteda-workspace"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=7e6668c5328c332a1c5b2957c50d23065d934d53#7e6668c5328c332a1c5b2957c50d23065d934d53"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=ed184675a2e07c61957e2b392c5c937ff0581de7#ed184675a2e07c61957e2b392c5c937ff0581de7"
 dependencies = [
  "bytemuck",
  "memmap2",
