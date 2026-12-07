@@ -21,6 +21,7 @@ MODULES = (
     'RustSRAM',
     'RustSTA',
     'RustRCX',
+    'RustEMX',
     'RustSpice',
     'RustDRC',
     'RustLVS',
@@ -97,11 +98,11 @@ def generate_robots_txt() -> str:
 def generate_llms_txt() -> str:
     return f"""# RustEDA
 
-> Clean-room, 100% pure-Rust open-source RTL-to-GDS ASIC design and verification suite (Apache-2.0) covering 11 independently versioned submodules plus a zero-Python declarative flow executor (`rusteda flow`) and interactive workbench (`RustEDA Studio`). Measured **same-host on a single Apple M6 Mac (12 cores, 32 GiB UMA, macOS 27.2.1 arm64, 0% GPU / 100% pure-Rust CPU)**, RustEDA closes full multi-design RTL-to-GDS + signoff in **8.83–19.72 s** (**21.8×–29.1× same-host E2E** / **17.2×–27.0× RTL→GDS** vs. native arm64 `OpenROAD 26Q4` + `Yosys 0.71/ABC` + `OpenRCX` + `OpenSTA 3.2.0` + `KLayout 0.30.13` deep + `Magic 8.3.703` + `Netgen 1.5.330`, **1.14×–1.56×** less peak RAM, `+8.8%` to `+39.0%` higher Fmax, `0/0/0` DRVs on 3 of 4 chips, `14/14` PASS, `0` Python) across **IHP SG13G2**, **SKY130A**, and **GF180MCU D**, with **0 false negatives** across 9 external referees.
+> Clean-room, 100% pure-Rust open-source RTL-to-GDS ASIC & RF/EM design and verification suite (Apache-2.0) covering 12 independently versioned submodules plus a zero-Python declarative flow executor (`rusteda flow`) and interactive workbench (`RustEDA Studio`). Measured **same-host on a single Apple M6 Mac (12 cores, 32 GiB UMA, macOS 27.2.1 arm64, 0% GPU / 100% pure-Rust CPU)**, RustEDA closes full multi-design RTL-to-GDS + signoff in **8.83–19.72 s** (**21.8×–29.1× same-host E2E** / **17.2×–27.0× RTL→GDS** vs. native arm64 `OpenROAD 26Q4` + `Yosys 0.71/ABC` + `OpenRCX` + `OpenSTA 3.2.0` + `KLayout 0.30.13` deep + `Magic 8.3.703` + `Netgen 1.5.330`, **1.14×–1.56×** less peak RAM, `+8.8%` to `+39.0%` higher Fmax, `0/0/0` DRVs on 3 of 4 chips, `14/14` PASS, `0` Python) across **IHP SG13G2**, **SKY130A**, and **GF180MCU D**, with **0 false negatives** across 9 external referees.
 
 ## Key Links
 
-- [Documentation Home]({SITE_URL}): Ecosystem overview, same-host Apple M6 Amdahl's Law stage breakdown, RTL-to-GDS closure flowchart, CPU vs. Metal GPU audit, and all 11 modules.
+- [Documentation Home]({SITE_URL}): Ecosystem overview, same-host Apple M6 Amdahl's Law stage breakdown, RTL-to-GDS closure flowchart, CPU vs. Metal GPU audit, and all 12 modules.
 - [GitHub Repository](https://github.com/lab-emi/RustEDA): Superproject, CLI, flow executor, Studio, and Apple M6 benchmark receipts.
 - [Full LLM Technical Digest (`llms-full.txt`)]({SITE_URL}llms-full.txt): Single-file complete Markdown digest of architecture, same-host Apple M6 benchmarks, GPU participation audit, flow loops, comparisons, and FAQ.
 - [RustEDA vs. OpenROAD / LibreLane / Yosys / OpenSTA / Magic / KLayout / Netgen / ngspice]({SITE_URL}comparisons/): Objective same-host Apple M6 tool-by-tool comparison and drop-in migration guide.
@@ -112,7 +113,7 @@ def generate_llms_txt() -> str:
 - [Phase 10 Pure-Rust Campaign]({SITE_URL}benchmarks/phase10-pure-rust-campaign/): Zero-Python 3-PDK Apple M6 campaign (`0% GPU`), `--infer-sram`, `macro-place`, `pdn`, `106k–526k` scale, and 9-referee 0-FN parity matrix.
 - [Qualification Scope & Known Limits]({SITE_URL}verification/): Honest boundaries, same-library QoR trade-offs, and GPU participation disclosures.
 
-## All 11 Modular Pure-Rust Submodules (Apple M6 Native · CPU vs. Metal GPU Labeled)
+## All 12 Modular Pure-Rust Submodules (Apple M6 Native · CPU vs. Metal GPU Labeled)
 
 - [RustSys]({SITE_URL}modules/rustsys/): Pure-Rust SV-2017 synthesis (**1.03×–4.00×** vs native Yosys 0.71+ABC in `0.47–0.98 s`; zero `sv2v`), `rustsys lint` (`33/33`), `--infer-sram`, and SAT/IC3 `rustsys lec` (`24/24` vs ABC, `44/44` mutants). *CPU-only (0% GPU) in E2E; opt-in Metal priority-cut map `1.64×` vs 1T.*
 - [RustSim]({SITE_URL}modules/rustsim/): Pure-Rust 4-state Verilog & IEEE 1497 SDF simulator (**1.58×–2.41×** vs `iverilog`/`vvp`, `8,257/8,257` cycles × 3 PDKs, `14/14` SDF mutants, `O(1)` streaming VCD → `RustSTA power`). *CPU-only (0% GPU).*
@@ -120,11 +121,12 @@ def generate_llms_txt() -> str:
 - [RustSRAM]({SITE_URL}modules/rustsram/): 3-PDK self-sufficient SRAM & register-file compiler (`0` legacy tool calls, `94/94` 1P & `58/58` 2P wins vs IHP prebuilt macros with `0` losses, `8192×32`, `≤ 0.56%` Liberty error, `--infer-sram`). *CPU-only (0% GPU).*
 - [RustSTA]({SITE_URL}modules/ruststa/): Multi-corner static timing (**1.70×–2.30×** faster 3-corner signoff `1.22–3.30 s` vs `3× OpenSTA 3.2.0`, `≤ 0.30 ps` / `≤ 0.02%` Fmax parity), Exact CPPR, generated clocks, PVT×RC, Crosstalk/SI, CCS, VCD/SAIF power, zero-clone `Arc<TimingLib>`. *CPU-only (0% GPU) in E2E; large resident 722k-node Metal DF64/F32 kernel `10.2 ms` (`1.19×` vs 12T).*
 - [RustRCX]({SITE_URL}modules/rustrcx/): 2.5D/3D parasitic extraction (**18×–229×** stdcells vs Magic/KPEX, `41.2 ms` 53k DEF @ 4T, `0.388 s` hier. 30.8k-FET SRAM, 2D FVM sheet R, TICER). *CPU-only (0% GPU) for 2.5D DEF/GDS; Apple M6 Metal GPU accelerates `3d-fd` (**2.0×** vs 12T) & `3d-bem` (**1.42×** vs 12T).*
+- [RustEMX]({SITE_URL}modules/rustemx/): Differentiable 2.5D/3D layered-medium EM extraction for RFIC GDSII, 3D bondwires & native KiCad RF PCBs (**43–59 ms**, **81×–3,757×** vs same-host AWS Palace Order-2, `0.08%` 1T / `0.95%` 3T L parity, `0` KiCad/KLayout DRC, passive Vector Fitting, `< 1e-6` reciprocal adjoints, **106-iter 28 GHz IHP SG13G2 LNA closed-loop RSI in `100.0 s`** with `|ΔS21| = 0.396 dB` & `|ΔNF| = 0.026 dB` vs Palace Order-2 + `ngspice-47`). *CPU-only (0% GPU) for IC/PCB sweeps; Apple M6 Metal GPU accelerates single-frequency dense complex LU (`Nb = 2,133`, `411.3 ms`, **1.89×** vs 12T CPU, `1.0e-15` parity).*
 - [RustSpice]({SITE_URL}modules/rustspice/): Differentiable SPICE (**1.47×–11.5×** CPU vs `ngspice-47`, `69/69` wins, `0` losses, `22/22` live 3-PDK OpenVAF OSDI fixtures `≤ 0.089%` at `1.71×–6.05×`, `874/874` PASS, `1×` adjoints). *CPU-only (0% GPU) for SPICE/OSDI suite; Apple M6 Metal GPU powers Ozaki-II FP64 DGEMM (**672.0 GFLOP/s**, `1.81×` vs 12T) & DF64 batched DC (**1.56M corners/s**, `2.64×` vs 12T).*
 - [RustDRC]({SITE_URL}modules/rustdrc/): Hierarchical + Hilbert halo-tiled 3-PDK GDSII/OASIS DRC & antenna with fused `--suite-out` (**28.5×–35.7×** vs KLayout 0.30 deep & **57.9×** vs Magic 8.3 in `1.84–6.21 s`, `108/108` mutants, `0` FN, `109×–229×` antenna). *CPU-only (0% GPU) in E2E; exact-`u64` sliding-window density also supports Metal GPU.*
 - [RustLVS]({SITE_URL}modules/rustlvs/): Hierarchical device-level LVS & ERC (**6.6×–9.9×** full-chip 88k–190k-FET IHP GDS LVS in `2.44–6.72 s` vs KLayout deep ext + Netgen, `4.38×` vs Netgen on 12.7k-FET SRAM, `30/30` parity, `60/60` mutants, SKY130 parallel-finger PASS). *CPU-only (0% GPU) in E2E; Metal 1-WL accelerates large flat `V ≥ 4096` graphs (`622.4 ms`, `1.09×` vs 12T).*
 - [RustLayout]({SITE_URL}modules/rustlayout/): Pure-Rust `wgpu` + Rayon CPU GDSII/OASIS viewer (**120–400+ FPS** Metal GPU, `4.68×` vs 12T CPU; `69.2 ms` cold CPU single-frame render, `3.3×–12.7×` CPU parse, `0.048 ms` `.rlay` reopen, `20/20` exact-DBU CPU XOR). *Metal GPU for interactive/multi-frame rendering; CPU (0% GPU) for single-frame CLI `render`, parsing & XOR.*
-- [RustEDA-Common]({SITE_URL}modules/rusteda-common/): Pinned 5-crate foundation (`rusteda-core`, `rusteda-formats`, `rusteda-workspace`, `rusteda-compute` with Metal/CUDA kernels & 6D `--device auto` scheduler with guaranteed CPU fallback, `rusteda-cli-common` unified 11-tool CLI contract).
+- [RustEDA-Common]({SITE_URL}modules/rusteda-common/): Pinned 5-crate foundation (`rusteda-core`, `rusteda-formats`, `rusteda-workspace`, `rusteda-compute` with Metal/CUDA kernels & 6D `--device auto` scheduler with guaranteed CPU fallback, `rusteda-cli-common` unified 12-tool CLI contract).
 
 ## Optional
 

@@ -78,6 +78,15 @@ def check_apple_m6_benchmarks():
     assert p10['schema'] == 'rusteda.phase10-campaign.v1'
     assert 'macOS' in p10['host']['os']
 
+    emx_path = ROOT/'docs/benchmarks/rustemx-apple-m6-20261207.json'
+    assert emx_path.stat().st_size <= 65536, 'rustemx receipt exceeds byte cap'
+    emx = json.loads(emx_path.read_text())
+    assert emx['schema'] == 'rustemx.apple-m6-benchmark.v1'
+    assert 'Apple M6' in emx['host']['cpu']
+    assert emx['determinism_30pt_ihp_ind_1turn']['bit_exact_1t_4t_12t_cpu'] is True
+    assert emx['metal_gpu_dense_lu']['gpu_used'] is True
+    assert emx['ihp_28ghz_lna_rsi_signoff']['all_phase5_passed'] is True
+
     retired_markers = ('<!-- open-hardware-benchmark:start -->',
                        '<!-- benchmark-16-core:start -->',
                        '<!-- benchmark-full-matrix:start -->',
@@ -94,7 +103,7 @@ def main():
     products = [('RustEDA', ROOT)] + [
         (name, ROOT/'modules'/name)
         for name in (
-            'RustSys', 'RustSTA', 'RustROAD', 'RustRCX', 'RustLayout',
+            'RustSys', 'RustSTA', 'RustROAD', 'RustRCX', 'RustEMX', 'RustLayout',
             'RustSRAM', 'RustSpice', 'RustDRC', 'RustLVS', 'RustSim', 'RustEDA-Common',
         )
     ]
@@ -120,7 +129,7 @@ def main():
         assert 'AGENTS.md' in (repo/'.gitignore').read_text().splitlines(), (name, 'missing AGENTS.md in .gitignore')
         tracked = subprocess.check_output(['git', '-C', str(repo), 'ls-files', 'AGENTS.md', 'HANDOFF.md'], text=True)
         assert not tracked, (name, 'private instructions remain tracked')
-    assert len(logos) == 12
+    assert len(logos) == 13
 
     # Verify SEO & AI-retrieval root artifacts in built static site
     robots = (SITE/'robots.txt').read_text()

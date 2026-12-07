@@ -60,6 +60,7 @@ PRODUCTS = [
     ("RustSTA", "ruststa", "RustSTA", "Multi-corner static timing", "TIMING", ROOT / "modules/RustSTA/docs/assets"),
     ("RustROAD", "rustroad", "RustROAD", "Place, CTS, route & GDSII", "PHYSICAL", ROOT / "modules/RustROAD/docs/assets"),
     ("RustRCX", "rustrcx", "RustRCX", "2.5D/3D RC extraction & field solvers", "EXTRACTION", ROOT / "modules/RustRCX/docs/assets"),
+    ("RustEMX", "rustemx", "RustEMX", "2.5D/3D RF EM & adjoint solver", "RF / EM SOLVER", ROOT / "modules/RustEMX/docs/assets"),
     ("RustLayout", "rustlayout", "RustLayout", "GPU-accelerated GDSII/OASIS viewer", "LAYOUT VIEWER", ROOT / "modules/RustLayout/docs/assets"),
     ("RustSRAM", "rustsram", "RustSRAM", "Memory compiler for open PDKs", "SRAM COMPILER", ROOT / "modules/RustSRAM/docs/assets"),
     ("RustSpice", "rustspice", "RustSpice", "Differentiable SPICE & adjoints", "SPICE + AD", ROOT / "modules/RustSpice/docs/assets"),
@@ -184,6 +185,25 @@ def mark(slug: str, uid: str = "m") -> str:
             f'<rect x="99" y="155" width="10" height="10" rx="2" fill="{INK}"/>'
             f'<rect x="142" y="150" width="20" height="20" rx="4" fill="{PAPER}"/>'
             f'<rect x="147" y="155" width="10" height="10" rx="2" fill="{INK}"/>'
+        )
+    elif slug == "rustemx":
+        # Octagonal RF spiral inductor (copper) + TopMetal1 underpass (paper) + propagating EM wavefront arcs (mint)
+        body += (
+            f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+            # Outer octagonal spiral turn (copper)
+            f'<path d="M116 178 V158 H88 L72 142 V102 L88 86 H168 L184 102 V142 L168 158 H140 V178" '
+            f'stroke="{COPPER}" stroke-width="10"/>'
+            # Inner octagonal turn (warm paper)
+            f'<path d="M104 142 L94 132 V112 L104 102 H152 L162 112 V132 L152 142 H128" '
+            f'stroke="{PAPER}" stroke-width="8"/>'
+            # Concentric propagating electromagnetic wavefront arcs (mint)
+            f'<path d="M112 122 A16 16 0 0 1 144 122" stroke="{TEAL}" stroke-width="6"/>'
+            f'<path d="M98 74 A42 42 0 0 1 158 74" stroke="{TEAL}" stroke-width="5.5" stroke-dasharray="9 8" opacity="0.9"/>'
+            f'</g>'
+            # Underpass via & RF port launch pads
+            f'<rect x="121" y="135" width="14" height="14" rx="3" fill="{TEAL}"/>'
+            f'<circle cx="116" cy="178" r="7" fill="{COPPER}"/>'
+            f'<circle cx="140" cy="178" r="7" fill="{TEAL}"/>'
         )
     elif slug == "rustrcx":
         # Multi-layer metal bars with capacitive coupling plates & distributed sheet-resistance trace
@@ -1597,12 +1617,103 @@ def banner_rustsim(frame: int) -> str:
     )
 
 
+def banner_rustemx(frame: int) -> str:
+    t = frame / FRAMES
+    stage = 0 if t < 0.24 else (1 if t < 0.50 else (2 if t < 0.76 else 3))
+    active_card = 0 if stage == 0 else (1 if stage in (1, 2) else 2)
+    cards = [
+        (32, 314, "LAYOUTS & STACKUPS", "GDSII · KiCad · Bondwire"),
+        (366, 468, "LAYERED-MEDIUM EM ENGINE", "MPIE/DCIM · pFFT · Metal"),
+        (854, 314, "RF NETWORKS & ADJOINTS", ".sNp · VF SPICE · dS/dp"),
+    ]
+    body = base_canvas(
+        "rustemx",
+        "RustEMX",
+        "GDSII · KICAD PCB  →  FULL-WAVE MPIE / DCIM  →  .SNP · ADJOINT",
+        cards,
+        active_card,
+    )
+    for i, (name, label) in enumerate([
+        ("inductor.gds (IHP SG13G2)", "5 nm DBU spirals & baluns"),
+        ("launch.kicad_pcb (RO4350B)", "4-layer GCPW + via fence"),
+        ("bondwire.scene.json", "3D JEDEC arch + Palace .s2p"),
+    ]):
+        y = 166 + 46 * i
+        color = COPPER if (i == stage or stage >= 1) else MUTED
+        body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
+        body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
+        body += text(82, y + 18, label, 11.5, MUTED)
+    body += text(46, 308, "Pure Rust · Zero Palace/EMX", 11.5, TEAL, weight=700, mono=True)
+    body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
+
+    # Center card: octagonal TopMetal2 spiral + propagating EM wavefronts + S-parameter trace
+    body += f'<rect x="410" y="148" width="380" height="136" rx="9" fill="{PANEL_WELL}" stroke="{TEAL if stage >= 1 else BORDER}" stroke-width="1.6"/>'
+    # Left half: octagonal spiral + glowing current pulses
+    body += (
+        f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+        f'<path d="M484 268 V248 H452 L438 234 V188 L452 174 H532 L546 188 V234 L532 248 H504 V268" stroke="{COPPER}" stroke-width="4.2"/>'
+        f'<path d="M466 234 L456 224 V198 L466 188 H518 L528 198 V224 L518 234 H492 V268" stroke="{PAPER}" stroke-width="3.2" opacity="0.9"/>'
+        f'</g>'
+    )
+    wave_r = 16 + 34 * ((t * 2.0) % 1.0)
+    wave_op = max(0.08, 0.85 * (1.0 - ((t * 2.0) % 1.0)))
+    body += f'<circle cx="492" cy="211" r="{wave_r:.1f}" fill="none" stroke="{TEAL}" stroke-width="1.8" opacity="{wave_op:.2f}"/>'
+    body += f'<circle cx="484" cy="268" r="4" fill="{COPPER}"/>'
+    body += f'<circle cx="504" cy="268" r="4" fill="{TEAL}"/>'
+    body += text(492, 165, "TOPMETAL2 + SOMMERFELD", 8.8, MUTED, weight=700, mono=True, text_anchor="middle")
+
+    # Right half: broadband S21 / S11 Smith-to-dB response curve (1-60 GHz) + adjoint marker
+    body += f'<rect x="572" y="160" width="206" height="110" rx="5" fill="#0B1520" stroke="#1C3042" stroke-width="1.2"/>'
+    for gy in (185, 212, 240):
+        body += wire(f"M578 {gy} H772", "#162636", 1.0)
+    # S21 curve (mint) and S11 notch at 28 GHz (copper)
+    body += f'<path d="M582 224 C612 206 644 176 674 176 C704 176 734 196 768 214" fill="none" stroke="{TEAL}" stroke-width="2.4"/>'
+    body += f'<path d="M582 184 C616 190 648 208 674 256 C700 208 730 194 768 188" fill="none" stroke="{COPPER}" stroke-width="2.0" stroke-dasharray="5 3"/>'
+    # Sweeping frequency cursor
+    fx = 582 + 186 * (0.5 - 0.5 * math.cos(t * math.tau))
+    body += f'<line x1="{fx:.1f}" y1="164" x2="{fx:.1f}" y2="266" stroke="{PAPER}" stroke-width="1.2" opacity="0.5"/>'
+    body += text(584, 173, "S21 (28G)", 9.0, TEAL, weight=700, mono=True)
+    body += text(768, 173, "S11 -22dB", 9.0, COPPER, weight=700, mono=True, text_anchor="end")
+    body += text(675, 265, "1 GHz ── 28 GHz ── 60 GHz", 8.5, DIM, mono=True, text_anchor="middle")
+
+    body += status_pill(600, 309, [
+        "PEEC & RWG MESH",
+        "DCIM FULL-WAVE MPIE",
+        "RECIPROCAL ADJOINT dS/dp",
+        "PASSIVE VF + RUSTSPICE",
+    ][stage], COPPER if stage == 0 else TEAL)
+
+    # Right card: verified RF EM outputs & closed-loop RSI
+    body += text(896, 168, ".sNp · dS/dp", 20, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "passive", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    for i, (k, v, col) in enumerate([
+        ("vs Palace", "50×–2,400× faster", TEAL),
+        ("adjoint", "< 1e-6 FD · 0 extra LU", PAPER),
+        ("invariants", "Recip · Pass · Causal", PAPER),
+        ("co-sim", "RustSpice 28GHz LNA", COPPER),
+    ]):
+        y = 202 + i * 26
+        body += text(896, y, k, 12.5, MUTED, mono=True)
+        body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
+    body += text(896, 308, "Pure Rust · #![deny(unsafe)]", 11.5, TEAL, weight=700, mono=True)
+
+    body += cli_bar("rustemx solve ind.gds --stackup ihp-sg13g2 --tier full-wave --afs --out ind.s2p", "em · adjoint → .sNp")
+    return svg(
+        WIDTH,
+        HEIGHT,
+        body,
+        "RustEMX: pure-Rust 2.5D/3D layered-medium RF EM extraction and adjoint solver",
+        "GDSII RFIC layouts, native KiCad RF PCBs, and 3D bondwires feed full-wave MPIE/DCIM, pFFT, Apple Metal GPU dense LU, and zero-factorization reciprocal adjoint sensitivities to emit strictly passive Touchstone .sNp networks and Vector-Fitted SPICE macromodels.",
+    )
+
+
 BANNERS = {
     "rusteda": banner_rusteda,
     "rustsys": banner_rustsys,
     "ruststa": banner_ruststa,
     "rustroad": banner_rustroad,
     "rustrcx": banner_rustrcx,
+    "rustemx": banner_rustemx,
     "rustlayout": banner_rustlayout,
     "rustsram": banner_rustsram,
     "rustspice": banner_rustspice,

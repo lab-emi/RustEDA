@@ -1,11 +1,11 @@
 ---
 title: Signal Forge v2 Visual Identity
-description: Unified Signal Forge v2 icon marks, color tokens, wordmarks, and 1200x400 animated banners across RustEDA, all 11 engine submodules, and RustEDA Studio.
+description: Unified Signal Forge v2 icon marks, color tokens, wordmarks, and 1200x400 animated banners across RustEDA, all 12 engine submodules, and RustEDA Studio.
 ---
 
 # Signal Forge v2 visual identity
 
-Every RustEDA repository — the suite, **all eleven** core engine/foundation submodules, and RustEDA Studio (`13` brand families total) — shares one precision IC die architecture, palette, typography, and animation contract.
+Every RustEDA repository — the suite, **all twelve** core engine/foundation submodules, and RustEDA Studio (`14` brand families total) — shares one precision IC die architecture, palette, typography, and animation contract.
 
 ## Mark geometry
 
@@ -18,6 +18,7 @@ Each `256 × 256` emblem places a distinct hardware glyph inside a chamfered Pin
 | **RustSTA** | ![RustSTA mark](../modules/RustSTA/docs/assets/ruststa-logo.svg){ width="40" } | Clock launch edge, slew ramp &amp; capture deadline | `TIMING` |
 | **RustROAD** | ![RustROAD mark](../modules/RustROAD/docs/assets/rustroad-logo.svg){ width="40" } | Orthogonal multi-layer metal tracks &amp; vias | `PHYSICAL` |
 | **RustRCX** | ![RustRCX mark](../modules/RustRCX/docs/assets/rustrcx-logo.svg){ width="40" } | Multi-layer metal bars, coupling capacitor &amp; sheet-resistance trace | `EXTRACTION` |
+| **RustEMX** | ![RustEMX mark](../modules/RustEMX/docs/assets/rustemx-logo.svg){ width="40" } | Planar octagonal RF spiral coil, concentric field waves &amp; S-parameter gradient arc | `EM SOLVER` |
 | **RustLayout** | ![RustLayout mark](../modules/RustLayout/docs/assets/rustlayout-logo.svg){ width="40" } | Overlapping stippled GDS masks &amp; optical zoom reticle | `LAYOUT VIEWER` |
 | **RustSRAM** | ![RustSRAM mark](../modules/RustSRAM/docs/assets/rustsram-logo.svg){ width="40" } | 6T bitcell array, wordline decoder rail &amp; differential sense amp | `SRAM COMPILER` |
 | **RustSpice** | ![RustSpice mark](../modules/RustSpice/docs/assets/rustspice-logo.svg){ width="40" } | Step excitation, transient wave &amp; adjoint tangent | `SPICE + AD` |

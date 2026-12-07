@@ -1,6 +1,6 @@
 ---
 title: RustEDA — Clean-Room Pure-Rust Open-Source RTL-to-GDS & EDA Suite
-description: Complete 11-module pure-Rust open-source ASIC and EDA suite delivering 21.8x–29.1x same-host Apple M6 E2E speedup (8.8–19.7 s, 0% GPU / 100% CPU) vs native OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Magic + Netgen across IHP SG13G2, SKY130A, and GF180MCU D with zero Python.
+description: Complete 12-module pure-Rust open-source ASIC and RF/EM EDA suite delivering 21.8x–29.1x same-host Apple M6 E2E speedup (8.8–19.7 s, 0% GPU / 100% CPU) vs native OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Magic + Netgen across IHP SG13G2, SKY130A, and GF180MCU D with zero Python.
 hide:
   - toc
   - navigation
@@ -8,7 +8,7 @@ hide:
 
 <div class="eda-home" markdown>
 
-<p class="eda-eyebrow">CLEAN-ROOM · ZERO PYTHON · 11 MODULAR RUST ENGINES · APPLE M6 SAME-HOST VERIFIED</p>
+<p class="eda-eyebrow">CLEAN-ROOM · ZERO PYTHON · 12 MODULAR RUST ENGINES · APPLE M6 SAME-HOST VERIFIED</p>
 
 # From SystemVerilog to verified silicon, at native Rust speed.
 
@@ -17,7 +17,7 @@ hide:
 [Start building](development.md){ .md-button .md-button--primary }
 [vs OpenROAD / LibreLane](comparisons.md){ .md-button }
 [Apple M6 Benchmarks](benchmarks/multi-design.md){ .md-button }
-[Explore all 11 modules](modules.md){ .md-button }
+[Explore all 12 modules](modules.md){ .md-button }
 
 <div class="eda-metrics">
   <div>
@@ -73,7 +73,7 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
 
 [Run a zero-Python flow →](flows.md) · [Tool-by-Tool Comparison Matrix →](comparisons.md) · [FAQ →](faq.md)
 
-## All 11 Modular Rust Submodules + Flow &amp; Studio
+## All 12 Modular Rust Submodules + Flow &amp; Studio
 
 <div class="grid cards" markdown>
 
@@ -112,6 +112,12 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
     **18×–229×** faster stdcell RCX vs Magic/KPEX, `41.2 ms` 53k-wire DEF, `0.388 s` hier. 30.8k-FET SRAM, native Metal `3d-fd` (`2.0×`) &amp; `3d-bem` (`1.42×`), 2D FVM &amp; TICER.
 
     [Explore RustRCX →](modules/rustrcx/index.md)
+
+- ![RustEMX](modules/rustemx/assets/rustemx-logo.svg){ width="44" } **RustEMX** *(CPU sweeps · Metal dense LU `1.89×`)*
+
+    **43–59 ms** RFIC, 3D bondwire &amp; native KiCad RF PCB EM extraction (**81×–3,757×** vs AWS Palace Order-2), `0.08%` 1T L err, `< 1e-6` adjoints &amp; **106-iter 28 GHz SiGe LNA RSI** (`|ΔS21| = 0.396 dB` vs Palace + `ngspice-47`).
+
+    [Explore RustEMX →](modules/rustemx/index.md)
 
 - ![RustSpice](modules/rustspice/assets/rustspice-logo.svg){ width="44" } **RustSpice** *(CPU SPICE · Metal Ozaki/Batch)*
 

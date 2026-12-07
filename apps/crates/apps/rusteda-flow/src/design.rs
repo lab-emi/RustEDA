@@ -80,6 +80,7 @@ pub struct ToolOverrides {
     pub rustroad: Option<PathBuf>,
     pub ruststa: Option<PathBuf>,
     pub rustrcx: Option<PathBuf>,
+    pub rustemx: Option<PathBuf>,
     pub rustlayout: Option<PathBuf>,
     pub rustdrc: Option<PathBuf>,
     pub rustlvs: Option<PathBuf>,

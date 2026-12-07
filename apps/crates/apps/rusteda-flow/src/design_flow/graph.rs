@@ -669,6 +669,11 @@ fn tools(
         .chain(current.ancestors())
         .chain(manifest.ancestors())
         .find(|path| path.join(".work/target").is_dir() && path.join("apps/Cargo.toml").is_file());
+    let has_rustemx = choices.rustemx.is_some()
+        || root.is_some_and(|r| {
+            r.join(".work/target/RustEMX/release/rustemx").is_file()
+                || r.join(".work/target/RustEMX/debug/rustemx").is_file()
+        });
     let choices = [
         ("rustsys", "RustSys", choices.rustsys),
         ("rustroad", "RustROAD", choices.rustroad),
@@ -680,6 +685,7 @@ fn tools(
         ("rusteda", "RustEDA", choices.rusteda),
     ]
     .into_iter()
+    .chain(has_rustemx.then_some(("rustemx", "RustEMX", choices.rustemx)))
     .chain(
         design
             .infer_sram

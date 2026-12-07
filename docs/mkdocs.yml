@@ -1,5 +1,5 @@
 site_name: RustEDA
-site_description: Clean-room pure-Rust open-source RTL-to-GDS ASIC & EDA suite (11 modular engines) delivering 21.8x–29.1x same-host Apple M6 E2E speedup (8.8–19.7 s, 0% GPU / 100% CPU) vs native OpenROAD 26Q4 + Yosys + KLayout + Magic + Netgen across IHP SG13G2, SKY130A, and GF180MCU D with zero Python.
+site_description: Clean-room pure-Rust open-source RTL-to-GDS ASIC & RF/EM EDA suite (12 modular engines) delivering 21.8x–29.1x same-host Apple M6 E2E speedup (8.8–19.7 s, 0% GPU / 100% CPU) vs native OpenROAD 26Q4 + Yosys + KLayout + Magic + Netgen across IHP SG13G2, SKY130A, and GF180MCU D with zero Python.
 site_url: https://lab-emi.github.io/RustEDA/
 repo_url: https://github.com/lab-emi/RustEDA
 repo_name: lab-emi/RustEDA
