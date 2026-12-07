@@ -1,6 +1,6 @@
 ---
 title: RustEDA — Clean-Room Pure-Rust Open-Source RTL-to-GDS & EDA Suite
-description: Complete 11-module pure-Rust open-source ASIC and EDA suite (OpenROAD, LibreLane, Yosys, OpenSTA, Magic, KLayout, Netgen, ngspice, OpenRAM, Icarus Verilog alternative) delivering 3.55x-8.39x faster RTL-to-GDS across IHP SG13G2, SKY130A, and GF180MCU D with zero Python.
+description: Complete 11-module pure-Rust open-source ASIC and EDA suite (OpenROAD, LibreLane, Yosys, OpenSTA, Magic, KLayout, Netgen, ngspice, OpenRAM, Icarus Verilog alternative) closing full RTL-to-GDS in 8.9–18.8 s (102.5x–137.3x pure-Rust E2E; 3.55x–8.39x paired 4-vCPU Linux) across IHP SG13G2, SKY130A, and GF180MCU D with zero Python.
 hide:
   - toc
   - navigation
@@ -12,7 +12,7 @@ hide:
 
 # From SystemVerilog to verified silicon, at native Rust speed.
 
-<p class="eda-lead">A complete, deterministic, AI-agent-native open-source RTL-to-GDS suite written from scratch in Rust — delivering <strong>3.55×–8.39× faster chip flows</strong> across <strong>IHP SG13G2</strong>, <strong>SKY130A</strong>, and <strong>GF180MCU D</strong> with zero Python at runtime and 0 false negatives across 9 external referees.</p>
+<p class="eda-lead">A complete, deterministic, AI-agent-native open-source RTL-to-GDS suite written from scratch in Rust — closing full chip flows in <strong>8.9–18.8 s</strong> (<strong>102.5×–137.3× pure-Rust E2E</strong> on Apple M6 vs. LibreLane baselines; <strong>3.55×–8.39×</strong> on paired 4-vCPU Linux) across <strong>IHP SG13G2</strong>, <strong>SKY130A</strong>, and <strong>GF180MCU D</strong> with zero Python at runtime and live confirmation across 9 external referees.</p>
 
 [Start building](development.md){ .md-button .md-button--primary }
 [vs OpenROAD / LibreLane](comparisons.md){ .md-button }
@@ -21,20 +21,20 @@ hide:
 
 <div class="eda-metrics">
   <div>
+    <strong>102.5×–137.3×</strong>
+    <span>Pure-Rust E2E on all 4 multi-design chips (8.9–18.8 s @ M6 12T · 89.7–115.2× @ 4T vs. LL ref · 14/14 PASS)</span>
+  </div>
+  <div>
+    <strong>36.7×–51.2×</strong>
+    <span>Same-host full-chip RustDRC vs. KLayout 0.30 &amp; Magic 8.3 (0 vs 0) · 12.7×–14.2× RustLVS vs. KL+Netgen</span>
+  </div>
+  <div>
     <strong>7.95× / 8.39×</strong>
-    <span>Faster RTL-to-GDS vs LibreLane 3.0.17 on Ibex &amp; PicoRV32 (IHP SG13G2 · up to 4.8× less RAM)</span>
-  </div>
-  <div>
-    <strong>3.55×</strong>
-    <span>Clean single-binary SKY130A Ibex (499.6 vs 1,771.8 s · 631 MiB RSS · 0/0 DRC · 0 DRV)</span>
-  </div>
-  <div>
-    <strong>11 Engines · 0 Python</strong>
-    <span>Full native stack: RustSys, RustSTA, RustROAD, RustRCX, RustDRC, RustLVS, RustSim, RustSRAM, RustSpice, RustLayout</span>
+    <span>Paired 4-vCPU Linux RTL-to-GDS vs. LibreLane 3.0.17 on Ibex &amp; PicoRV32 (3.55× SKY130 · up to 4.8× less RAM)</span>
   </div>
   <div>
     <strong>0 False Negatives</strong>
-    <span>Audited live across 9 black-box referees (KLayout, Magic, Netgen, OpenSTA ≤ 0.30 ps, Yosys+ABC, Verilator, iverilog, ngspice)</span>
+    <span>11 pure-Rust engines · 0 Python · Audited live across 9 black-box referees (OpenSTA ≤ 0.02% Fmax / ≤ 0.30 ps)</span>
   </div>
 </div>
 
@@ -48,7 +48,20 @@ Every RustEDA module runs **standalone** over standard EDA file formats (`SV-201
 
 Optimizing synthesis alone (`40×` faster) gives just **`1.04×`** end-to-end speedup because routing (`75.3%` of LibreLane's GDS time) and legacy external DRC/LVS signoff (`52.7%` of RustEDA's wall time before native `RustDRC`/`RustLVS`) dominate wall clock. RustEDA eliminates every serial bottleneck across the full pipeline:
 
-![Amdahl's Law RTL-to-GDS stage-by-stage wall-clock breakdown comparing LibreLane 3.0.17 and RustEDA on Ibex IHP SG13G2 plus multi-PDK speedups](assets/rusteda-amdahl-breakdown.svg)
+![Amdahl's Law RTL-to-GDS stage-by-stage wall-clock breakdown comparing LibreLane 3.0.17 and RustEDA on Ibex IHP SG13G2 plus 2026-12-07 100x+ E2E and same-host oracle speedups](assets/rusteda-amdahl-breakdown.svg)
+
+### 2026-12-07 100×+ Pure-Rust Multi-Design Campaign (Apple M6 12T / 4T)
+
+All four open-source cores pass **`14/14` native manufacturability gates** (`0` Python, `0` `sv2v`) and are confirmed live on the exact same Apple M6 host by KLayout 0.30.13, Magic 8.3.703, Netgen 1.5.330, OpenSTA 3.2.0, and Yosys 0.71+ABC (cross-host E2E vs. frozen 4-vCPU Linux LibreLane 3.0.17 baselines; full disclosures in [Multi-Design Report](benchmarks/multi-design.md)):
+
+| Target | RustEDA 12T (4T) E2E | LibreLane Ref E2E | **E2E Speedup (12T / 4T)** | Same-Host Ext. DRC / LVS | Live External Referee QoR (Same M6 Host) |
+| --- | ---: | ---: | ---: | --- | --- |
+| **`ihp_sha256_core`** | **8.85 s** (`10.12 s`) | `907.73 s` | **102.5×** (`89.7×`) | **42.1×** KLayout · **14.2×** KL+Netgen | **0/0** KL DRC/Ant · `87.8k` LVS · **80.39 MHz** · **0/0/0 DRVs** |
+| **`ihp_picorv32_top`** | **15.51 s** (`17.68 s`) | `1,870.79 s` | **120.6×** (`105.8×`) | **38.5×** KLayout · **12.7×** KL+Netgen | **0/0** KL DRC/Ant · `152.8k` LVS · **47.60 MHz** (`0.00%` Δ) · **0/0/0 DRVs** |
+| **`ihp_aes_core`** | **18.76 s** (`22.35 s`) | `2,575.37 s` | **137.3×** (`115.2×`) | **36.7×** KLayout · **14.1×** KL+Netgen | **0/0** KL DRC/Ant · `190.0k` LVS · **63.86 MHz** (`+69.7%`) · `−0.9%` vs Yosys |
+| **`sky130_sha256_core`** | **11.58 s** (`12.93 s`) | `1,375.56 s` | **118.8×** (`106.4×`) | **51.2×** Magic · **1.8×** Netgen | **0/0** Magic · **Netgen PASS** · **−8.1% area** · **+22.1% Fmax** · **0/0/0 DRVs** |
+
+### Paired Quiet-Host Baselines (Same 4-vCPU Linux Host, vs. LibreLane 3.0.17)
 
 | Benchmark (RustEDA / LibreLane 3.0.17) | RTL to GDS (s) | Speedup | Area &amp; Power | SS Fmax (MHz) | Signoff Outcome |
 | --- | ---: | ---: | --- | ---: | --- |
@@ -79,7 +92,7 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
 
 - ![RustSys](modules/rustsys/assets/rustsys-logo.svg){ width="44" } **RustSys**
 
-    33.8–47.4× faster synthesis (`6.6×` less RAM), native SV-2017 (`0` `sv2v`), `rustsys lint` (`33/33`), `--infer-sram`, and SAT/IC3 `rustsys lec` (`24/24` + `44/44` mutants).
+    33.8–47.4× Ibex (`6.6×` RAM), **5.46× faster &amp; −0.9% smaller** AES vs live Yosys 0.71, native SV-2017 (`0` `sv2v`), `rustsys lint` (`33/33`), `--infer-sram`, and SAT/IC3 `rustsys lec` (`24/24` + `44/44` mutants).
 
     [Explore RustSys →](modules/rustsys/index.md)
 
@@ -91,7 +104,7 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
 
 - ![RustROAD](modules/rustroad/assets/rustroad-logo.svg){ width="44" } **RustROAD**
 
-    Auto `macro-place`, multi-VDD `pdn`, placement, CTS, in-memory `resize`, `7.8×` routing, antenna, IR-drop/EM, `159×` GDSII &amp; `106k–526k` scale in `≤ 541 MiB`.
+    Auto `macro-place`, multi-VDD `pdn`, placement, CTS, in-memory `resize`, **`2.1–5.2 s`** full-chip route (powering **`102.5–137.3×`** E2E), antenna, IR-drop/EM, `159×` GDSII &amp; `106k–526k` scale in `≤ 541 MiB`.
 
     [Explore RustROAD →](modules/rustroad/index.md)
 
@@ -103,13 +116,13 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
 
 - ![RustSTA](modules/ruststa/assets/ruststa-logo.svg){ width="44" } **RustSTA**
 
-    2.0× faster multi-corner STA (`≤ 0.27 ps` OpenSTA parity, 13–30% less RAM), Exact CPPR, generated clocks, SI/crosstalk, CCS, VCD/SAIF power &amp; `Arc<TimingLib>`.
+    `1.17–3.04 s` 3-corner signoff (**`2.0–3.5×`/corner** vs OpenSTA, `≤ 0.27 ps` / `≤ 0.02%` Fmax parity, 13–30% less RAM), Exact CPPR, generated clocks, SI/crosstalk, CCS, VCD/SAIF power &amp; `Arc<TimingLib>`.
 
     [Explore RustSTA →](modules/ruststa/index.md)
 
 - ![RustRCX](modules/rustrcx/assets/rustrcx-logo.svg){ width="44" } **RustRCX**
 
-    18–229× faster stdcell RCX vs Magic/KPEX, `41.2 ms` 53k-wire DEF, `0.388 s` hier. 30.8k-FET SRAM, native `3d-fd`/`3d-bem`, 2D FVM &amp; TICER.
+    18–229× faster stdcell RCX vs Magic/KPEX, `41.2 ms` 53k-wire DEF, **`2.39–5.83 s`** full-chip 88k–190k-FET GDS LVS ext, native `3d-fd`/`3d-bem`, 2D FVM &amp; TICER.
 
     [Explore RustRCX →](modules/rustrcx/index.md)
 
@@ -121,13 +134,13 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
 
 - ![RustDRC](modules/rustdrc/assets/rustdrc-logo.svg){ width="44" } **RustDRC**
 
-    Hierarchical + Hilbert halo-tiled 3-PDK DRC, `109–229×` process-order antenna, exact-`u64` CPU/Metal density & latch-up (`108/108` mutants, `0` FN vs KLayout/Magic, `.lyrdb` export).
+    **36.7–51.2×** faster same-host full-chip DRC (`1.66–5.33 s`, `0` vs `0`) with fused `--suite-out`, `109–229×` process-order antenna, exact-`u64` density &amp; latch-up (`108/108` mutants, `0` FN vs KLayout/Magic).
 
     [Explore RustDRC →](modules/rustdrc/index.md)
 
 - ![RustLVS](modules/rustlvs/assets/rustlvs-logo.svg){ width="44" } **RustLVS**
 
-    4.38× faster hierarchical device-level LVS & ERC vs Netgen 1.5.330 (`30/30` parity, `60/60` mutants, in-process `RustRCX` GDS LVS, Metal 1-WL large-graph refinement, DBU overlays).
+    **12.7–14.2×** faster same-host 88k–190k-FET GDS LVS (`2.39–5.83 s`) vs KLayout+Netgen, `4.38×` vs Netgen on SRAM (`30/30` parity, `60/60` mutants, SKY130 parallel-finger PASS, Metal 1-WL, DBU overlays).
 
     [Explore RustLVS →](modules/rustlvs/index.md)
 

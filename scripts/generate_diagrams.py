@@ -156,7 +156,7 @@ def build_ecosystem_svg() -> str:
                 "Zero-sv2v SV-2017, macro timing,",
                 "--infer-sram, lint & SAT/IC3 LEC",
                 "33/33 lint · 24/24 LEC · 44/44 mut",
-                "33.8–47.4× synth · 6.6× less RAM",
+                "5.4× Yosys · -0.9% AES · 6.6× RAM",
                 PURPLE,
             ),
             (
@@ -178,7 +178,7 @@ def build_ecosystem_svg() -> str:
                 "Macro-place, multi-VDD PDN, place,",
                 "CTS, in-mem resizer, route & GDSII",
                 "106k flat / 526k hier · 0.53 GiB RSS",
-                "7.8× route · 159× GDS · 526k scale",
+                "102–137× E2E · 0/0/0 DRVs · 526k",
                 COPPER,
             ),
             (
@@ -200,7 +200,7 @@ def build_ecosystem_svg() -> str:
                 "Exact CPPR, PVT×RC, crosstalk SI,",
                 "CCS, VCD/SAIF power & Arc<Lib>",
                 "",
-                "2.0× faster · ≤ 0.27 ps parity",
+                "2.0–3.5×/corner · ≤0.02% Fmax",
                 BLUE,
             ),
             (
@@ -210,7 +210,7 @@ def build_ecosystem_svg() -> str:
                 "Sweepline DEF, hier. GDS, 3D-FD,",
                 "3D-BEM, 2D FVM sheet R & TICER",
                 "",
-                "18–229× stdcell · 41 ms 53k DEF",
+                "2.4–5.8s 190k LVS ext · 18–229×",
                 BLUE,
             ),
             (
@@ -232,7 +232,7 @@ def build_ecosystem_svg() -> str:
                 "Hilbert halo-tiled booleans, process",
                 "antenna, density & latch-up rules",
                 "",
-                "108/108 mutants · 0 FN vs ref",
+                "37–51× KL/Magic · 108/108 mut",
                 TEAL,
             ),
             (
@@ -242,7 +242,7 @@ def build_ecosystem_svg() -> str:
                 "Parallel MOS finger reduce, hier.",
                 "graph match, ERC & DBU overlays",
                 "",
-                "4.38× Netgen · 30/30 · 60/60 mut",
+                "13–14× KL+Netgen · 190k devs",
                 TEAL,
             ),
             (
@@ -362,7 +362,7 @@ def build_amdahl_svg() -> str:
             12.5,
             MUTED,
         ),
-        pill(968, 22, 200, 28, "7.8–7.95× TO GDS · 4.4× E2E", TEAL_SOFT, TEAL, TEAL, 11.5),
+        pill(932, 22, 236, 28, "102–137× E2E (M6) · 7.95× (4vCPU)", TEAL_SOFT, TEAL, TEAL, 10.8),
         f'<line x1="32" y1="78" x2="{W - 32}" y2="78" stroke="{BORDER}" stroke-width="1.5"/>',
     ]
 
@@ -510,34 +510,34 @@ def build_amdahl_svg() -> str:
 
     # Takeaway box at bottom of left panel
     parts.append(f'<rect x="50" y="754" width="500" height="24" rx="6" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
-    parts.append(txt(60, 770, "*Phase 10 native zero-Python flows (with RustDRC/LVS/Sim): 0 FN across 9 external referees.", 10.0, TEAL, weight=600))
+    parts.append(txt(60, 770, "*Fused RustDRC + parallel RustLVS/STA/ROAD break the wall → 102–137× E2E (14/14 PASS).", 9.8, TEAL, weight=600))
 
     # Right Panel: x=584..1168, y=462..788
     parts.append(f'<rect x="584" y="462" width="584" height="326" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
-    parts.append(txt(602, 488, "3. VERIFIED RTL-TO-GDS SPEEDUPS ACROSS 3 PDKs & 4 DESIGNS", 12.5, TEAL, weight=700, mono=True))
-    parts.append(txt(602, 509, "Paired quiet-host medians vs. LibreLane 3.0.17 (identical RTL, constraints & die area)", 11.8, MUTED))
+    parts.append(txt(602, 488, "3. 2026-12-07 PURE-RUST 100×+ E2E & SAME-HOST ORACLES", 12.2, TEAL, weight=700, mono=True))
+    parts.append(txt(602, 509, "Top 4: Apple M6 12T E2E vs 4-vCPU Linux LibreLane ref · Bottom 3: same-host M6 oracles", 10.8, MUTED))
 
     multi_rows = [
-        ("picorv32_top (IHP SG13G2)", 8.39, "173 vs 1,448 s · 4.1× RAM", TEAL),
-        ("Ibex + 2 SRAMs (IHP, 3-blk)", 7.95, "220 vs 1,746 s · 9/9 PASS", TEAL),
-        ("aes_core (IHP SG13G2)", 6.62, "292 vs 1,931 s · 3.6× RAM", TEAL),
-        ("sha256_core (IHP SG13G2)", 5.40, "114 vs 616 s · 4.8× RAM", BLUE),
-        ("Ibex + 2 OpenRAM (SKY130A)", 3.55, "500 vs 1,772 s · 631 MiB", COPPER),
-        ("sha256_core (SKY130A)", 1.59, "250 vs 397 s · 0/0 DRC", COPPER),
-        ("Ibex + 1 SRAM (GF180MCU D)", 1.50, "591 vs 886 s · 0/0 ant.", AMBER),
+        ("aes_core (IHP SG13G2)", 137.3, "18.8 vs 2,575 s · 14/14", TEAL),
+        ("picorv32_top (IHP SG13G2)", 120.6, "15.5 vs 1,871 s · 14/14", TEAL),
+        ("sha256_core (SKY130A)", 118.8, "11.6 vs 1,376 s · -8.1% A", TEAL),
+        ("sha256_core (IHP SG13G2)", 102.5, "8.9 vs 908 s · 14/14", BLUE),
+        ("RustDRC vs Magic (SKY130)", 51.2, "1.66 vs 85.1 s · 0 vs 0", COPPER),
+        ("RustDRC vs KLayout (IHP)", 42.1, "2.42 vs 101.9 s · 0 vs 0", COPPER),
+        ("RustLVS vs KL+Netgen (IHP)", 14.2, "2.39 vs 34.0 s · 88k dev", AMBER),
     ]
     r_bar_x = 786.0
-    r_bar_max = 136.0
+    r_bar_max = 132.0
     for i, (name, mult, detail, col) in enumerate(multi_rows):
         ry = 528 + i * 34
-        parts.append(txt(776, ry + 15, name, 11.3, PAPER, weight=600, anchor="end"))
+        parts.append(txt(776, ry + 15, name, 11.1, PAPER, weight=600, anchor="end"))
         parts.append(f'<rect x="{r_bar_x}" y="{ry + 2}" width="{r_bar_max}" height="18" rx="4" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
-        bw = max(12.0, (mult / 9.0) * r_bar_max)
+        bw = max(12.0, (mult / 145.0) * r_bar_max)
         parts.append(f'<rect x="{r_bar_x}" y="{ry + 2}" width="{bw:.1f}" height="18" rx="4" fill="{col}"/>')
-        parts.append(txt(972, ry + 15, f"{mult:.2f}×", 11.5, col, weight=700, mono=True, anchor="end"))
-        parts.append(txt(1152, ry + 15, detail, 9.8, MUTED, mono=True, anchor="end"))
+        parts.append(txt(976, ry + 15, f"{mult:.1f}×", 11.4, col, weight=700, mono=True, anchor="end"))
+        parts.append(txt(1154, ry + 15, detail, 9.7, MUTED, mono=True, anchor="end"))
 
-    parts.append(txt(602, 774, "Receipts: ibex-three-pdk · multi-design · tight-clock-fmax · phase10-pure-rust-campaign", 9.8, DIM, mono=True))
+    parts.append(txt(602, 774, "Paired 4-vCPU Linux RTL→GDS: 3.55–8.39× · Receipts: multi-design-100x-20261207 & ibex-three-pdk", 9.4, DIM, mono=True))
 
     return wrap_svg(
         W,

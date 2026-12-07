@@ -5,12 +5,13 @@ description: Module-by-module development milestones and receipt-backed verifica
 
 # Engine development
 
-Updated **2026-12-06**. RustEDA’s **eleven** engine and foundation repositories keep independent Git histories pinned by the superproject; flow, CLI, and Studio live in `apps/`.
+Updated **2026-12-07**. RustEDA’s **eleven** engine and foundation repositories keep independent Git histories pinned by the superproject; flow, CLI, and Studio live in `apps/`.
 
-## Latest milestones (2026-11-15 – 2026-12-06 · Phases 0–10)
+## Latest milestones (2026-11-15 – 2026-12-07 · Phases 0–10 + 100×+ Campaign)
 
 | Engine | Key Verified Advances | Evidence |
 | --- | --- | --- |
+| **100×+ Pure-Rust Flow (2026-12-07)** | Fused single-parse `RustDRC` (`--suite-out`), parallel post-GDS signoff DAG, `69×` faster `RustROAD` `batches_plan`, spanning-rect `RectIndex` + parallel Y-strip unions in `RustRCX`, and SKY130 parallel-finger merging in `RustLVS`: all four multi-design cores close in **`8.85–18.76 s` E2E (`102.5×–137.3×` @ M6 12T; `89.7×–115.2×` @ 4T vs. frozen 4-vCPU Linux LibreLane 3.0.17 baselines, `14/14` PASS, `0` Python)**, confirmed live on the same Apple M6 host by KLayout (`36.7×–42.1×`, `0/0`), Magic (`51.2×`, `0/0`), KLayout+Netgen (`12.7×–14.2×`), Magic+Netgen (`Circuits match uniquely.`), OpenSTA (`≤ 0.02%` Fmax, `0/0/0` DRVs), and Yosys 0.71+ABC (`5.46×` & `−0.9%` on `ihp_aes_core`, `4/4` post-PnR CEC). | [Multi-Design 100×+ Campaign](benchmarks/multi-design.md) · [JSON Receipt](benchmarks/multi-design-100x-20261207.json) |
 | **Pure-Rust Flow (Phase 10)** | Zero-Python, zero-`sv2v` `rusteda-flow` (`rusteda.design.v1`) wired for `infer_sram`, `macro_place`, and multi-VDD `pdn` (`68/68` tests); live integrated SoC closes **`16/16` PASS** (`21.91 s`, `59.0 MiB` RSS); 15 primary + 6 larger 3-PDK SV-2017 runs (`≤ 601.3 MiB` RSS) with **0 false negatives** across 9 external referees. | [Phase 10 Campaign](benchmarks/phase10-pure-rust-campaign.md) · [JSON Receipt](benchmarks/phase10-pure-rust-campaign.json) |
 | **RustSys** | Native SV-2017 zero-`sv2v` (`12/12` parity), `rustsys lint` (`33/33` mutants, `4.88 ms`), pure-Rust SAT/IC3 `rustsys lec` (`24/24` proofs vs ABC, `44/44` mutants), macro-aware `--goal delay` (`131.5 MHz` IHP), and `--infer-sram` (`10×–1,822×` cell reduction). | [RustSys](../modules/RustSys/docs/index.md) · [Multi-design](benchmarks/multi-design.md) |
 | **RustSTA** | Pure-Rust VCD/SAIF power (`power.rbin`), Exact CPPR, generated clocks, decoupled PVT×RC matrix, Crosstalk/SI, CCS high-R driver (`< 1 ps` vs OpenSTA 3.2.0; `≤ 0.298 ps` across 20 Phase 10 corners), and zero-clone `Arc<TimingLib>` (`3.04–3.15×` incr. ECO). | [RustSTA](../modules/RustSTA/docs/index.md) · [Tight-clock Fmax](benchmarks/tight-clock-fmax.md) |

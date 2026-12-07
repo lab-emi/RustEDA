@@ -507,10 +507,22 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
     } else {
         Vec::new()
     };
-    let tools = tools(&design, base, verify, bounds)?;
-    let implementation = Identity::file(&env::current_exe()?, bounds)?;
     let profile = Profile::new(&design, threads, bounds);
-    let tech = Technology::load(&assets, &profile, bounds)?;
+    let current_exe = env::current_exe()?;
+    let (tools, tech) = std::thread::scope(|scope| -> Result<_> {
+        let tools_handle = scope.spawn(|| tools(&design, base, verify, bounds));
+        let tech_res = Technology::load(&assets, &profile, bounds)?;
+        let tools_res = tools_handle
+            .join()
+            .map_err(|_| Error::new("DESIGN_GRAPH", "tool pinning worker panicked"))??;
+        Ok((tools_res, tech_res))
+    })?;
+    let implementation = if let Some(tool) = tools.get("rusteda").filter(|t| t.path == current_exe)
+    {
+        tool.identity.clone()
+    } else {
+        Identity::file(&current_exe, bounds)?
+    };
     let mut lefs = vec![assets.cell_lef.clone()];
     let mut gds = vec![assets.cell_gds.clone()];
     let mut liberty: BTreeMap<&str, Vec<PathBuf>> = assets
@@ -565,17 +577,52 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         }
         bytes = storage::append_bytes(bytes, tool.identity.bytes, bounds)?;
     }
-    let mut identities = BTreeMap::new();
-    for p in external {
+    let external_list: Vec<&Path> = external.into_iter().collect();
+    for &p in &external_list {
         if overlaps(p) {
             return Err(Error::new(
                 "DESIGN_INPUT",
                 format!("input overlaps managed flow output: {}", p.display()),
             ));
         }
-        let (identity, stamp) = FileStamp::pin(p, bounds)?;
+    }
+    let pin_workers = threads.clamp(1, 8).min(external_list.len().max(1));
+    let pinned_external: Vec<(PathBuf, Identity, FileStamp)> =
+        if pin_workers <= 1 || external_list.len() < 4 {
+            let mut out = Vec::with_capacity(external_list.len());
+            for p in external_list {
+                let (identity, stamp) = FileStamp::pin(p, bounds)?;
+                out.push((p.to_path_buf(), identity, stamp));
+            }
+            out
+        } else {
+            let chunk_size = external_list.len().div_ceil(pin_workers);
+            std::thread::scope(|scope| -> Result<Vec<(PathBuf, Identity, FileStamp)>> {
+                let mut handles = Vec::with_capacity(pin_workers);
+                for chunk in external_list.chunks(chunk_size) {
+                    handles.push(scope.spawn(move || -> Result<_> {
+                        let mut local = Vec::with_capacity(chunk.len());
+                        for &p in chunk {
+                            let (identity, stamp) = FileStamp::pin(p, bounds)?;
+                            local.push((p.to_path_buf(), identity, stamp));
+                        }
+                        Ok(local)
+                    }));
+                }
+                let mut out = Vec::with_capacity(external_list.len());
+                for handle in handles {
+                    let chunk = handle.join().map_err(|_| {
+                        Error::new("DESIGN_GRAPH", "input pinning worker panicked")
+                    })??;
+                    out.extend(chunk);
+                }
+                Ok(out)
+            })?
+        };
+    let mut identities = BTreeMap::new();
+    for (p, identity, stamp) in pinned_external {
         bytes = storage::append_bytes(bytes, identity.bytes, bounds)?;
-        identities.insert(p.to_path_buf(), (identity, stamp));
+        identities.insert(p, (identity, stamp));
     }
 
     let mut graph = Graph {
@@ -622,7 +669,7 @@ fn tools(
         .chain(current.ancestors())
         .chain(manifest.ancestors())
         .find(|path| path.join(".work/target").is_dir() && path.join("apps/Cargo.toml").is_file());
-    let mut choices = [
+    let choices = [
         ("rustsys", "RustSys", choices.rustsys),
         ("rustroad", "RustROAD", choices.rustroad),
         ("ruststa", "RustSTA", choices.ruststa),
@@ -645,72 +692,89 @@ fn tools(
             .then_some(("rustsim", "RustSim", choices.rustsim)),
     )
     .chain((verify == VerifyMode::Referee).then_some(("referee", "", choices.referee)));
-    choices.try_fold(BTreeMap::new(), |mut tools, (name, module, choice)| {
-        let path = if let Some(path) = choice {
-            engine::resolve_tool(&base.join(path))?
-        } else if name == "rusteda" && current.file_name().is_some_and(|n| n == "rusteda") {
-            engine::resolve_tool(&current)?
-        } else if name == "referee" {
-            engine::resolve_tool(Path::new("rusteda-referee")).map_err(|_| {
-                Error::new(
-                    "REFEREE_UNAVAILABLE",
-                    "set tools.referee or install rusteda-referee for independent verification",
-                )
-            })?
-        } else {
-            let local = root.map(|root| {
-                let release = root
-                    .join(".work/target")
-                    .join(module)
-                    .join("release")
-                    .join(name);
-                if release.is_file() {
-                    release
-                } else {
-                    root.join(".work/target")
-                        .join(module)
-                        .join("debug")
-                        .join(name)
-                }
-            });
-            let local = || {
-                engine::resolve_tool(
-                    local
-                        .as_deref()
-                        .filter(|p| p.is_file())
-                        .unwrap_or_else(|| Path::new(name)),
-                )
-                .map_err(|err| {
-                    let hint = if module.is_empty() {
-                        String::new()
-                    } else {
-                        format!(
-                            " (build with `./dev build {module} --release` or set tools.{name} in design.json)"
-                        )
-                    };
-                    Error::new(err.code, format!("{}{}", err.message, hint))
-                })
-            };
-            if matches!(name, "rustsram" | "rustsim") {
-                let sibling = current.with_file_name(name);
-                engine::resolve_tool(&sibling)
-                    .or_else(|_| engine::resolve_tool(Path::new(name)))
-                    .or_else(|_| local())?
+    let resolved: Vec<(&'static str, PathBuf)> = choices
+        .map(|(name, module, choice)| -> Result<_> {
+            let path = if let Some(path) = choice {
+                engine::resolve_tool(&base.join(path))?
+            } else if name == "rusteda" && current.file_name().is_some_and(|n| n == "rusteda") {
+                engine::resolve_tool(&current)?
+            } else if name == "referee" {
+                engine::resolve_tool(Path::new("rusteda-referee")).map_err(|_| {
+                    Error::new(
+                        "REFEREE_UNAVAILABLE",
+                        "set tools.referee or install rusteda-referee for independent verification",
+                    )
+                })?
             } else {
-                local()?
-            }
-        };
-        let (identity, stamp) = FileStamp::pin(&path, bounds)?;
-        native_process::require_native(&path)?;
-        stamp.verify(&path)?;
-        tools.insert(
-            name,
-            Tool {
-                path,
-                identity,
-                stamp,
-            },
-        );
+                let local = root.map(|root| {
+                    let release = root
+                        .join(".work/target")
+                        .join(module)
+                        .join("release")
+                        .join(name);
+                    if release.is_file() {
+                        release
+                    } else {
+                        root.join(".work/target")
+                            .join(module)
+                            .join("debug")
+                            .join(name)
+                    }
+                });
+                let local = || {
+                    engine::resolve_tool(
+                        local
+                            .as_deref()
+                            .filter(|p| p.is_file())
+                            .unwrap_or_else(|| Path::new(name)),
+                    )
+                    .map_err(|err| {
+                        let hint = if module.is_empty() {
+                            String::new()
+                        } else {
+                            format!(
+                                " (build with `./dev build {module} --release` or set tools.{name} in design.json)"
+                            )
+                        };
+                        Error::new(err.code, format!("{}{}", err.message, hint))
+                    })
+                };
+                if matches!(name, "rustsram" | "rustsim") {
+                    let sibling = current.with_file_name(name);
+                    engine::resolve_tool(&sibling)
+                        .or_else(|_| engine::resolve_tool(Path::new(name)))
+                        .or_else(|_| local())?
+                } else {
+                    local()?
+                }
+            };
+            Ok((name, path))
+        })
+        .collect::<Result<_>>()?;
+    std::thread::scope(|scope| -> Result<BTreeMap<&'static str, Tool>> {
+        let mut handles = Vec::with_capacity(resolved.len());
+        for (name, path) in resolved {
+            handles.push(scope.spawn(move || -> Result<(&'static str, Tool)> {
+                let (identity, stamp) = FileStamp::pin(&path, bounds)?;
+                native_process::require_native(&path)?;
+                stamp.verify(&path)?;
+                Ok((
+                    name,
+                    Tool {
+                        path,
+                        identity,
+                        stamp,
+                    },
+                ))
+            }));
+        }
+        let mut tools = BTreeMap::new();
+        for handle in handles {
+            let (name, tool) = handle
+                .join()
+                .map_err(|_| Error::new("DESIGN_TOOL", "tool pinning worker panicked"))??;
+            tools.insert(name, tool);
+        }
         Ok(tools)
     })
 }

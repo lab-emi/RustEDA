@@ -21,11 +21,20 @@ description: Answers to common questions about RustEDA's pure-Rust RTL-to-GDS fl
 ## Performance & Amdahl's Law
 
 ### How fast is RustEDA compared to LibreLane / OpenLane / OpenROAD?
-In paired quiet-host comparisons against **LibreLane 3.0.17** on identical RTL, constraints, die areas, and signoff checks:
-- **Ibex + 2 SRAMs (IHP SG13G2, 3-block median)**: **219.6 s vs. 1,745.5 s** (**7.95× faster** to GDS; **3.27×** including serial external signoff; **9/9 PASS** vs. LibreLane timing failure).
-- **Ibex + 2 OpenRAMs (SKY130A, clean single binary, non-PGO)**: **499.6 s vs. 1,771.8 s** (**3.55× faster**, **631 MiB** peak RSS vs. ~2.2 GiB, `0/0` DRC, `0/0/0` DRVs, `−35.3%` power).
-- **Ibex + 1 SRAM + fill (GF180MCU D, 3-block median)**: **591.3 s vs. 885.6 s** (**1.50× faster**).
-- **Non-Ibex open-source cores (IHP SG13G2, 50 ns)**: `picorv32_top` (**8.39×**), `aes_core` (**6.62×**), `sha256_core` (**5.40×**), all **8/8 PASS** with **3.6×–4.8× less peak RAM**; plus SKY130A `sha256_core` (**1.59×**, `0/0` DRC).
+Two complementary, receipt-backed views answer this honestly:
+
+1. **2026-12-07 100×+ Pure-Rust Multi-Design Campaign (Apple M6 12T / 4T, `0` Python, `14/14` PASS, live same-host referees):**
+   - **`ihp_aes_core`**: **`18.76 s`** (`22.35 s` @ 4T) vs. `2,575.37 s` LibreLane ref (**`137.3×`** @ 12T / **`115.2×`** @ 4T); same-host **36.7×** KLayout DRC (`0/0`), **14.1×** KLayout+Netgen LVS, **5.46×** & `−0.9%` area vs. Yosys+ABC.
+   - **`ihp_picorv32_top`**: **`15.51 s`** (`17.68 s` @ 4T) vs. `1,870.79 s` (**`120.6×`** / **`105.8×`**); same-host **38.5×** KLayout DRC (`0/0`), **12.7×** LVS, exact `0.00%` OpenSTA Fmax parity (`47.60 MHz`).
+   - **`sky130_sha256_core`** (identical `sky130_fd_sc_hd`): **`11.58 s`** (`12.93 s` @ 4T) vs. `1,375.56 s` (**`118.8×`** / **`106.4×`**); same-host **51.2×** Magic DRC (`0/0`), Netgen `Circuits match uniquely.`, **`−8.1%` smaller area**, **`+22.1%` higher Fmax**, and **`0/0/0` DRVs** vs. LibreLane's `605/68/1` failure.
+   - **`ihp_sha256_core`**: **`8.85 s`** (`8.39 s` post-cleanup / `10.12 s` @ 4T) vs. `907.73 s` (**`102.5×`–`108.2×`** / **`89.7×`**); same-host **42.1×** KLayout DRC (`0/0`), **14.2×** LVS.
+   *(Cross-host LibreLane E2E ratios compare Apple M6 runs against frozen 4-vCPU Linux LibreLane baselines; all external referee speedups are same-host Apple M6 head-to-heads. See [Multi-Design Report](benchmarks/multi-design.md).)*
+
+2. **Paired Same-Host 4-vCPU Linux Quiet-Host Baselines (identical CPU/RAM cgroups vs. LibreLane 3.0.17):**
+   - **Ibex + 2 SRAMs (IHP SG13G2, 3-block median)**: **219.6 s vs. 1,745.5 s** (**7.95× faster** to GDS; **3.27×** including serial external signoff; **9/9 PASS** vs. LibreLane timing failure).
+   - **Ibex + 2 OpenRAMs (SKY130A, clean single binary, non-PGO)**: **499.6 s vs. 1,771.8 s** (**3.55× faster**, **631 MiB** peak RSS vs. ~2.2 GiB, `0/0` DRC, `0/0/0` DRVs, `−35.3%` power).
+   - **Ibex + 1 SRAM + fill (GF180MCU D, 3-block median)**: **591.3 s vs. 885.6 s** (**1.50× faster**).
+   - **Non-Ibex open-source cores (IHP SG13G2, 50 ns)**: `picorv32_top` (**8.39×**), `aes_core` (**6.62×**), `sha256_core` (**5.40×**), all **8/8 PASS** with **3.6×–4.8× less peak RAM**; plus SKY130A `sha256_core` (**1.59×**, `0/0` DRC).
 
 ### Why does Amdahl's Law matter so much in RTL-to-GDS?
 On Ibex SG13G2 (`3,283 s` LibreLane end-to-end baseline), **synthesis is only `3.9%`** of total wall time (`129 s`), while **routing is `75.3%` of GDS time (`2,083 s`)**. Accelerating synthesis alone by `40×` yields only **`1.04×`** end-to-end speedup. Even after RustEDA cut RTL→GDS by `7.8×` (`2,766 s → 355 s`), legacy external KLayout/Magic/Netgen signoff became **`52.7%` (`396 s`)** of RustEDA's wall time. Replacing every stage in pure Rust (`RustSys`, `RustROAD`, `RustSTA`, `RustRCX`, `RustDRC`, `RustLVS`, `RustSim`) is the only way to eliminate every serial bottleneck.

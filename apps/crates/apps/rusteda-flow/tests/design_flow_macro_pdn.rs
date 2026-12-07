@@ -235,10 +235,22 @@ fn main() {
         }
         "route" => {
             fs::write(ws.unwrap().join("HEAD"), "rev4\n").unwrap();
+            if let Some(def_out) = flag(&args, "--out-def") {
+                fs::write(def_out, "VERSION 5.8 ;\nDESIGN demo ;\nUNITS DISTANCE MICRONS 1000 ;\nCOMPONENTS 1 ;\n- u0 sg13g2_buf_1 + PLACED ( 10000 10000 ) N ;\nEND COMPONENTS\nPINS 1 ;\n- q + NET q + FIXED ( 20000 10000 ) N ;\nEND PINS\nNETS 1 ;\n- q ( u0 X ) ( PIN q ) + ROUTED Metal1 ( 10000 10000 ) ( 20000 * ) ;\nEND NETS\nEND DESIGN\n").unwrap();
+            }
+            if let Some(v_out) = flag(&args, "--out-verilog") {
+                fs::write(v_out, "module demo(input clk, input a, output q); sg13g2_buf_1 u0 (.A(a), .X(q)); endmodule\n").unwrap();
+            }
             println!("{{}}");
         }
         "close-antenna" => {
             fs::write(ws.unwrap().join("HEAD"), "rev5\n").unwrap();
+            if let Some(def_out) = flag(&args, "--out-def") {
+                fs::write(def_out, "VERSION 5.8 ;\nDESIGN demo ;\nUNITS DISTANCE MICRONS 1000 ;\nCOMPONENTS 1 ;\n- u0 sg13g2_buf_1 + PLACED ( 10000 10000 ) N ;\nEND COMPONENTS\nPINS 1 ;\n- q + NET q + FIXED ( 20000 10000 ) N ;\nEND PINS\nNETS 1 ;\n- q ( u0 X ) ( PIN q ) + ROUTED Metal1 ( 10000 10000 ) ( 20000 * ) ;\nEND NETS\nEND DESIGN\n").unwrap();
+            }
+            if let Some(v_out) = flag(&args, "--out-verilog") {
+                fs::write(v_out, "module demo(input clk, input a, output q); sg13g2_buf_1 u0 (.A(a), .X(q)); endmodule\n").unwrap();
+            }
             println!("{{\"schema\":\"rusteda.v1\",\"engine\":\"rustroad\",\"command\":\"rustroad close-antenna\",\"ok\":true,\"pdk\":\"ihp-sg13g2\",\"status\":\"closed\",\"base_rev\":\"rev4\",\"new_rev\":\"rev5\",\"violations_before\":0,\"violations_after\":0,\"diodes_inserted\":0,\"metal_jumpers_applied\":0,\"via_offsets_applied\":0,\"rounds\":1,\"partial_model_nets\":0}}");
         }
         "export-def" => {

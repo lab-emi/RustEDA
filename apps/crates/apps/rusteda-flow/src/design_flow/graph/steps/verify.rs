@@ -107,7 +107,19 @@ pub(super) fn verification(
                 "--out",
                 spef.display(),
                 "--extract-memory-mib",
-                g.limits.resources.memory_mib.min(2048),
+                g.limits.resources.memory_mib.min(4096),
+                "--max-spef-mib",
+                "512",
+                "--max-rc-nodes",
+                "4000000",
+                "--max-rc-elements",
+                "24000000",
+                "--max-coupling-caps",
+                "16000000",
+                "--max-extract-candidates",
+                "65536",
+                "--min-coupling-ff",
+                "0.1",
                 "--max-extract-work",
                 (g.limits.resources.max_route_expansions as u64 * 50).max(200_000_000)
             ],
@@ -432,7 +444,8 @@ fn signoff(g: &mut Graph, gds: &Path, physical: &'static str) -> Result<()> {
     }
     let step = "lvs";
     let powered = g.path(step, "powered.v");
-    let cell_cdl = if g.design.pdk == design::Pdk::Ihp {
+    let normalized_cdl = matches!(g.design.pdk, design::Pdk::Ihp | design::Pdk::Sky130);
+    let cell_cdl = if normalized_cdl {
         g.path(step, "cell.cdl")
     } else {
         g.assets.cell_cdl.clone()
@@ -470,7 +483,7 @@ fn signoff(g: &mut Graph, gds: &Path, physical: &'static str) -> Result<()> {
                 "--top",
                 g.design.top(),
                 "--threads",
-                g.threads.min(256),
+                (g.threads / 2).clamp(2, 256).min(g.threads.max(1)),
                 "--json",
                 "--out-overlay",
                 g.path(step, overlay).display()
@@ -481,7 +494,7 @@ fn signoff(g: &mut Graph, gds: &Path, physical: &'static str) -> Result<()> {
         .findings(),
     ];
     let mut lvs_outputs = vec!["powered.v", "report.json", overlay];
-    if g.design.pdk == design::Pdk::Ihp {
+    if normalized_cdl {
         lvs_outputs.push("cell.cdl");
     }
     g.add(
@@ -497,11 +510,12 @@ fn signoff(g: &mut Graph, gds: &Path, physical: &'static str) -> Result<()> {
 fn timing(g: &mut Graph, spef: &Path, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<()> {
     let step = "sta";
     let workspace = g.path(step, "workspace");
+    let sta_threads = g.threads.clamp(1, 64);
     let driver = args![
         "-w",
         workspace.display(),
         "--threads",
-        g.threads,
+        sta_threads,
         "--format",
         "json"
     ];
@@ -514,7 +528,17 @@ fn timing(g: &mut Graph, spef: &Path, libraries: &BTreeMap<&str, Vec<PathBuf>>) 
             "--netlist",
             g.path(g.physical_stage(), "routed.v").display(),
             "--sdc",
-            g.path("prepare_inputs", "design.sdc").display()
+            g.path("prepare_inputs", "design.sdc").display(),
+            "--max-spef-mib",
+            "256",
+            "--max-rc-nets",
+            "800000",
+            "--max-rc-nodes",
+            "4000000",
+            "--max-rc-elements",
+            "8000000",
+            "--max-rc-name-mib",
+            "128"
         ],
     ]
     .concat();
@@ -522,8 +546,8 @@ fn timing(g: &mut Graph, spef: &Path, libraries: &BTreeMap<&str, Vec<PathBuf>>) 
         for lib in &libraries[corner] {
             import.extend(args!["--lib", lib.display(), "--corner", corner]);
         }
-        import.extend(args!["--spef", spef.display(), "--spef-corner", corner]);
     }
+    import.extend(args!["--spef", spef.display(), "--spef-corner", "tt"]);
     let mut commands = vec![
         g.command("rusteda", [driver, args!["init"]].concat())?
             .capture(g.path(step, "init.json")),
@@ -539,9 +563,16 @@ fn timing(g: &mut Graph, spef: &Path, libraries: &BTreeMap<&str, Vec<PathBuf>>) 
                 "--base-rev",
                 "rev1",
                 "--threads",
-                g.threads,
+                sta_threads,
                 "--require-wire-model",
                 "spef_rc",
+                "--concurrent-corners",
+                "--scenario",
+                "tt=tt:tt",
+                "--scenario",
+                "ss=ss:tt",
+                "--scenario",
+                "ff=ff:tt",
                 "--format",
                 "json",
                 "--max-state-gib",
@@ -572,7 +603,7 @@ fn timing(g: &mut Graph, spef: &Path, libraries: &BTreeMap<&str, Vec<PathBuf>>) 
                     "--corner",
                     corner,
                     "--threads",
-                    g.threads,
+                    sta_threads,
                     "--section",
                     "summary",
                     "--section",
@@ -601,7 +632,7 @@ fn timing(g: &mut Graph, spef: &Path, libraries: &BTreeMap<&str, Vec<PathBuf>>) 
         "--rev",
         "rev2",
         "--threads",
-        g.threads,
+        g.threads.min(64),
         "--format",
         "json",
         "--out-rbin",

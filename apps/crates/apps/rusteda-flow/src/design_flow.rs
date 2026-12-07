@@ -9,22 +9,21 @@ mod evidence;
 mod graph;
 mod native_process;
 mod profiles;
+mod runner_steps;
 mod signoff;
 mod sram;
 mod storage;
 mod tool_checks;
 
 use crate::{
-    checks::{self, CellSource, Diagnostic, Evidence, Verdict, lef},
+    checks::{Diagnostic, Evidence, Verdict, lef},
     design::{REPORT_SCHEMA, VerifyMode, read_bytes, read_text},
     error::{Error, Result},
     process::{ProcessLimits, ProcessReceipt},
 };
 pub use evidence::report_manufacturability;
 use evidence::{
-    combined_grid, evidence, findings, generated_sdc, json_file, macro_place_evidence,
-    native_evidence, output_optional, passed, pdn_evidence, primary_sdc,
-    sync_macro_place_density_floorplan, tool_diagnostic,
+    findings, generated_sdc, json_file, output_optional, passed, primary_sdc, tool_diagnostic,
 };
 use graph::{Graph, Invocation, Step};
 use serde::{Deserialize, Serialize};
@@ -163,67 +162,198 @@ struct Runner<'a> {
 impl Runner<'_> {
     fn run(mut self, started: Instant) -> Result<Value> {
         let needed = self.required_steps();
+        let total = self.graph.steps.len();
+        let mut reports: Vec<Option<Value>> = vec![None; total];
+        let mut state: Vec<u8> = vec![0; total]; // 0 = pending, 1 = running, 2 = done
         let mut ok = true;
-        for step in &self.graph.steps {
+        let index_of: BTreeMap<&'static str, usize> = self
+            .graph
+            .steps
+            .iter()
+            .enumerate()
+            .map(|(i, s)| (s.id, i))
+            .collect();
+        for (i, step) in self.graph.steps.iter().enumerate() {
             if !needed.contains(step.id) {
-                self.reports
-                    .push(json!({"step": step.id, "status": "skipped"}));
-                continue;
-            }
-            let tracked = if let Some(dep) = self.unavailable_dependency(step) {
-                if step.selected {
-                    let mut receipt = Receipt::new(step, None, BTreeMap::new());
-                    receipt.status = "blocked".into();
-                    receipt.evidence.verdict = Verdict::Blocked;
-                    receipt.evidence.error = Some(Diagnostic {
-                        code: "DESIGN_DEPENDENCY".into(),
-                        message: format!("{dep} has no current usable receipt"),
-                    });
-                    self.write_receipt(step, &receipt)?;
-                    Some((receipt, false))
-                } else {
-                    None
-                }
-            } else {
-                let inputs = self.inputs(step)?;
-                let key = storage::key((&step.cache_key, &inputs))?;
-                if let Some(receipt) = self.current_receipt(step, &key, &inputs) {
-                    if receipt.evidence.verdict == Verdict::Failed && step.selected {
-                        Some((self.execute(step, key, inputs)?, false))
-                    } else {
-                        let cached = receipt.evidence.verdict != Verdict::Failed;
-                        Some((receipt, cached))
-                    }
-                } else if step.selected {
-                    Some((self.execute(step, key, inputs)?, false))
-                } else {
-                    None
-                }
-            };
-            if let Some((receipt, cached)) = tracked {
-                let status = if !step.selected {
-                    "skipped"
-                } else if cached {
-                    "cached"
-                } else {
-                    &receipt.status
-                };
-                self.reports.push(json!({
-                    "step": step.id, "status": status, "cache_hit": cached, "cache_key": receipt.cache_key,
-                    "elapsed_seconds": if step.selected && !cached { receipt.elapsed_seconds } else { 0.0 },
-                    "receipt": self.graph.receipt_path(step.id), "evidence": receipt.evidence,
-                }));
-                if step.selected
-                    && matches!(receipt.evidence.verdict, Verdict::Failed | Verdict::Blocked)
-                {
-                    ok = false;
-                }
-                self.receipts.insert(step.id, receipt);
-            } else {
-                self.reports
-                    .push(json!({"step": step.id, "status": "skipped"}));
+                reports[i] = Some(json!({"step": step.id, "status": "skipped"}));
+                state[i] = 2;
             }
         }
+        let max_concurrent = self.graph.threads.max(1);
+        std::thread::scope(|scope| -> Result<()> {
+            let (tx, rx) = std::sync::mpsc::channel::<Vec<(usize, Result<Receipt>)>>();
+            let mut in_flight = 0usize;
+            loop {
+                let mut progressed = false;
+                if in_flight < max_concurrent
+                    && let Some(fused) = self.ready_fused_drc(&index_of, &state)?
+                {
+                    for &(i, _, _) in &fused {
+                        state[i] = 1;
+                    }
+                    in_flight += 1;
+                    progressed = true;
+                    let graph = self.graph;
+                    let tx_step = tx.clone();
+                    scope.spawn(move || {
+                        let worker = Runner {
+                            graph,
+                            receipts: BTreeMap::new(),
+                            reports: Vec::new(),
+                        };
+                        let res = worker.execute_fused_drc(fused);
+                        let _ = tx_step.send(res);
+                    });
+                }
+                for i in 0..total {
+                    if state[i] != 0 {
+                        continue;
+                    }
+                    let step = &self.graph.steps[i];
+                    let deps_done = step
+                        .depends_on
+                        .iter()
+                        .all(|dep| index_of.get(dep).is_none_or(|&di| state[di] == 2));
+                    if !deps_done {
+                        continue;
+                    }
+                    if let Some(dep) = self.unavailable_dependency(step) {
+                        if step.selected {
+                            let mut receipt = Receipt::new(step, None, BTreeMap::new());
+                            receipt.status = "blocked".into();
+                            receipt.evidence.verdict = Verdict::Blocked;
+                            receipt.evidence.error = Some(Diagnostic {
+                                code: "DESIGN_DEPENDENCY".into(),
+                                message: format!("{dep} has no current usable receipt"),
+                            });
+                            self.write_receipt(step, &receipt)?;
+                            reports[i] = Some(json!({
+                                "step": step.id, "status": &receipt.status, "cache_hit": false,
+                                "cache_key": receipt.cache_key, "elapsed_seconds": 0.0,
+                                "receipt": self.graph.receipt_path(step.id), "evidence": receipt.evidence,
+                            }));
+                            ok = false;
+                            self.receipts.insert(step.id, receipt);
+                        } else {
+                            reports[i] = Some(json!({"step": step.id, "status": "skipped"}));
+                        }
+                        state[i] = 2;
+                        progressed = true;
+                        continue;
+                    }
+                    let inputs = self.inputs(step)?;
+                    let key = storage::key((&step.cache_key, &inputs))?;
+                    if let Some(receipt) = self.current_receipt(step, &key, &inputs) {
+                        if !(receipt.evidence.verdict == Verdict::Failed && step.selected) {
+                            let cached = receipt.evidence.verdict != Verdict::Failed;
+                            let status = if !step.selected {
+                                "skipped"
+                            } else if cached {
+                                "cached"
+                            } else {
+                                &receipt.status
+                            };
+                            reports[i] = Some(json!({
+                                "step": step.id, "status": status, "cache_hit": cached,
+                                "cache_key": receipt.cache_key, "elapsed_seconds": 0.0,
+                                "receipt": self.graph.receipt_path(step.id), "evidence": receipt.evidence,
+                            }));
+                            if step.selected
+                                && matches!(
+                                    receipt.evidence.verdict,
+                                    Verdict::Failed | Verdict::Blocked
+                                )
+                            {
+                                ok = false;
+                            }
+                            self.receipts.insert(step.id, receipt);
+                            state[i] = 2;
+                            progressed = true;
+                            continue;
+                        }
+                    } else if !step.selected {
+                        reports[i] = Some(json!({"step": step.id, "status": "skipped"}));
+                        state[i] = 2;
+                        progressed = true;
+                        continue;
+                    }
+                    // `report_manufacturability` reads `self.receipts`, so run it on the
+                    // coordinator thread once all in-flight tasks finish.
+                    if step.id == "report_manufacturability" {
+                        if in_flight > 0 {
+                            continue;
+                        }
+                        let receipt = self.execute(step, key, inputs)?;
+                        reports[i] = Some(json!({
+                            "step": step.id, "status": &receipt.status, "cache_hit": false,
+                            "cache_key": receipt.cache_key,
+                            "elapsed_seconds": receipt.elapsed_seconds,
+                            "receipt": self.graph.receipt_path(step.id), "evidence": receipt.evidence,
+                        }));
+                        if matches!(receipt.evidence.verdict, Verdict::Failed | Verdict::Blocked) {
+                            ok = false;
+                        }
+                        self.receipts.insert(step.id, receipt);
+                        state[i] = 2;
+                        progressed = true;
+                        continue;
+                    }
+                    if in_flight >= max_concurrent {
+                        continue;
+                    }
+                    state[i] = 1;
+                    in_flight += 1;
+                    progressed = true;
+                    let graph = self.graph;
+                    let tx_step = tx.clone();
+                    scope.spawn(move || {
+                        let worker = Runner {
+                            graph,
+                            receipts: BTreeMap::new(),
+                            reports: Vec::new(),
+                        };
+                        let res = worker.execute(step, key, inputs);
+                        let _ = tx_step.send(vec![(i, res)]);
+                    });
+                }
+                if in_flight == 0 {
+                    if progressed {
+                        continue;
+                    }
+                    break;
+                }
+                let batch = rx.recv().map_err(|_| {
+                    Error::new(
+                        "DESIGN_FLOW",
+                        "parallel step worker terminated unexpectedly",
+                    )
+                })?;
+                in_flight -= 1;
+                for (i, result) in batch {
+                    let step = &self.graph.steps[i];
+                    let receipt = result?;
+                    reports[i] = Some(json!({
+                        "step": step.id, "status": &receipt.status, "cache_hit": false,
+                        "cache_key": receipt.cache_key,
+                        "elapsed_seconds": receipt.elapsed_seconds,
+                        "receipt": self.graph.receipt_path(step.id), "evidence": receipt.evidence,
+                    }));
+                    if matches!(receipt.evidence.verdict, Verdict::Failed | Verdict::Blocked) {
+                        ok = false;
+                    }
+                    self.receipts.insert(step.id, receipt);
+                    state[i] = 2;
+                }
+            }
+            Ok(())
+        })?;
+        self.reports = reports
+            .into_iter()
+            .enumerate()
+            .map(|(i, r)| {
+                r.unwrap_or_else(|| json!({"step": self.graph.steps[i].id, "status": "skipped"}))
+            })
+            .collect();
         let manufacturability = self.receipts.get("report_manufacturability").map(|m| {
             json!({
                 "ok": m.evidence.verdict == Verdict::Passed, "verdict": m.evidence.verdict,
@@ -548,6 +678,13 @@ impl Runner<'_> {
                     bounds,
                 )?;
             }
+            "lvs" if g.design.pdk == crate::design::Pdk::Sky130 => {
+                signoff::normalize_sky130_cell_spice(
+                    &g.assets.cell_cdl,
+                    &g.path(step.id, "cell.cdl"),
+                    bounds,
+                )?;
+            }
             "ir_drop" => {
                 signoff::ir_power_table(
                     &g.path("power", "report.json"),
@@ -561,8 +698,127 @@ impl Runner<'_> {
     }
 
     fn commands(&self, step: &Step, receipt: &mut Receipt, work: &Path) -> Result<()> {
+        // Independent read-only command groups (`ir_drop` VDD/VSS solves and
+        // trailing `sta` corner reports) execute concurrently while preserving
+        // deterministic receipt ordering.
+        if step.id == "ir_drop" && step.commands.len() > 1 {
+            return self.invoke_parallel(step, &step.commands, receipt, work);
+        }
+        if step.id == "sta" && step.commands.len() > 4 {
+            for invocation in &step.commands[..3] {
+                self.invoke(step, invocation, receipt, work)?;
+            }
+            return self.invoke_parallel(step, &step.commands[3..], receipt, work);
+        }
         for invocation in &step.commands {
             self.invoke(step, invocation, receipt, work)?;
+        }
+        Ok(())
+    }
+
+    fn invoke_parallel(
+        &self,
+        step: &Step,
+        invocations: &[Invocation],
+        receipt: &mut Receipt,
+        work: &Path,
+    ) -> Result<()> {
+        let bounds = &self.graph.limits.resources;
+        let limits = ProcessLimits {
+            timeout_secs: step.timeout_secs,
+            memory_mib: bounds.memory_mib,
+            max_log_bytes: bounds.max_log_bytes,
+        };
+        let base_idx = receipt.processes.len();
+        let mut prepared = Vec::with_capacity(invocations.len());
+        for (offset, invocation) in invocations.iter().enumerate() {
+            let log = work.join(format!("command-{}", base_idx + offset + 1));
+            let pin = self
+                .graph
+                .tools
+                .get(invocation.tool)
+                .ok_or_else(|| Error::new("DESIGN_GRAPH", "missing tool identity"))?;
+            pin.stamp.verify(&invocation.program)?;
+            let mut args = invocation.args.clone();
+            for overlay in &invocation.optional_overlays {
+                if receipt.inputs.get(overlay).is_some_and(Option::is_some) {
+                    args.extend(["--overlay".into(), overlay.display().to_string()]);
+                }
+            }
+            if let Some(kind) = invocation.sram_inputs {
+                args.extend(sram::command_inputs(self.graph, kind)?);
+            }
+            prepared.push((invocation, pin, log, args));
+        }
+        let limits_ref = &limits;
+        let results: Vec<Result<crate::process::ProcessReceipt>> = std::thread::scope(|scope| {
+            let handles: Vec<_> = prepared
+                .iter()
+                .map(|(invocation, _, log, args)| {
+                    scope.spawn(move || {
+                        native_process::run(
+                            &invocation.program,
+                            args,
+                            work,
+                            log,
+                            limits_ref,
+                            invocation.tool != "rustlvs",
+                        )
+                    })
+                })
+                .collect();
+            handles
+                .into_iter()
+                .map(|h| {
+                    h.join()
+                        .map_err(|_| Error::new("DESIGN_TOOL_FAILED", "command worker panicked"))?
+                })
+                .collect()
+        });
+        for ((invocation, pin, _, _), result) in prepared.into_iter().zip(results) {
+            let result = result?;
+            let usable = result.success()
+                || (invocation.report_on_failure
+                    && result.exit_code.is_some()
+                    && !result.timed_out
+                    && !result.log_limit_exceeded
+                    && (fs::metadata(&result.stdout).is_ok_and(|meta| meta.len() != 0)
+                        || (invocation.stdout.is_none()
+                            && step.file("report.json").is_some_and(|p| {
+                                fs::metadata(p).is_ok_and(|meta| meta.len() != 0)
+                            }))));
+            receipt.processes.push(result);
+            pin.stamp.verify(&invocation.program)?;
+            let result = receipt
+                .processes
+                .last()
+                .ok_or_else(|| Error::new("DESIGN_GRAPH", "missing process result"))?;
+            if let Some(path) = &invocation.stdout {
+                let maximum = if path.extension().is_some_and(|s| s == "json") {
+                    bounds.max_log_bytes.min(bounds.max_text_bytes)
+                } else {
+                    bounds.max_log_bytes
+                };
+                let bytes = read_bytes(&result.stdout, maximum)?;
+                storage::write(path, &bytes, maximum)?;
+            }
+            if !usable {
+                let message = format!(
+                    "{} exited {:?}; {} (stderr: {})",
+                    invocation.tool,
+                    result.exit_code,
+                    tool_diagnostic(&result.stderr),
+                    result.stderr.display()
+                );
+                let code = if result.timed_out {
+                    "DESIGN_TOOL_TIMEOUT"
+                } else if result.log_limit_exceeded {
+                    "DESIGN_TOOL_LOG_LIMIT"
+                } else {
+                    "DESIGN_TOOL_FAILED"
+                };
+                return Err(Error::new(code, message));
+            }
         }
         Ok(())
     }
@@ -648,346 +904,5 @@ impl Runner<'_> {
             return Err(Error::new(code, message));
         }
         Ok(())
-    }
-
-    fn after_commands(&self, step: &Step, receipt: &Receipt) -> Result<Evidence> {
-        let g = self.graph;
-        let bounds = &g.limits.resources;
-        let output = |name| {
-            step.file(name)
-                .ok_or_else(|| Error::new("DESIGN_GRAPH", format!("missing output {name}")))
-        };
-        let prepared = g.cell_lef();
-        let mapped = g.path(g.mapped_stage(), "mapped.v");
-        let physical = g.physical_stage();
-        let def = g.path(physical, "routed.def");
-        let exit = receipt
-            .processes
-            .last()
-            .and_then(|process| process.exit_code);
-        let check = match step.id {
-            "synth" => {
-                let generated = read_text(output("raw.v")?, bounds)?;
-                let normalized = checks::sanitize(
-                    &generated,
-                    bounds,
-                    &g.profile.buffer,
-                    &g.profile.high,
-                    &g.profile.low,
-                )?;
-                let controls = g
-                    .clock
-                    .iter()
-                    .chain(&g.design.reset_port)
-                    .chain(&g.design.reset_ports)
-                    .map(String::as_str);
-                checks::validate_control_ports(&normalized, controls, bounds)?;
-                storage::write(
-                    output("mapped.v")?,
-                    normalized.as_bytes(),
-                    bounds.max_text_bytes,
-                )?;
-                None
-            }
-            "floorplan" => {
-                let compiled = sram::compiled(g)?;
-                let cells = lef::parse(&read_text(&prepared, bounds)?, bounds)?;
-                let mapped = read_text(&mapped, bounds)?;
-                let floor = profiles::floorplan(
-                    &g.design,
-                    Some(&mapped),
-                    &g.tech,
-                    &g.profile,
-                    &cells,
-                    &compiled,
-                    bounds,
-                )?;
-                storage::json(output("floorplan.json")?, &floor, bounds.max_text_bytes)?;
-                let dbu = f64::from(g.tech.dbu);
-                let die = ["lx", "ly", "ux", "uy"].map(|coord| {
-                    floor["die_area"][coord].as_i64().unwrap_or_default() as f64 / dbu
-                });
-                let mut macros: BTreeMap<_, _> = g.design.macros.iter().flat_map(|spec| {
-                    spec.placements.iter().map(|(name, placement)| {
-                        (name.clone(), json!({"cell":spec.master,"location_um":placement.origin_um,"orientation":placement.orientation}))
-                    })
-                }).collect();
-                let coord = |value: &Value, key| value[key].as_i64().unwrap_or_default();
-                let halo = if compiled.is_empty() {
-                    0.0
-                } else {
-                    profiles::macro_halo(g.design.pdk)
-                };
-                for m in &compiled {
-                    for name in &m.instances {
-                        let placement = &floor["macro_placements"][name];
-                        let x = coord(placement, "x");
-                        let y = coord(placement, "y");
-                        macros.insert(
-                            name.clone(),
-                            json!({
-                                "cell":m.name, "location_um":[x as f64 / dbu, y as f64 / dbu],
-                                "orientation":placement["orientation"],
-                            }),
-                        );
-                    }
-                }
-                if let Some(path) = step.file("physical.json") {
-                    let mut physical_config =
-                        json_file(&g.path("prepare_inputs", "physical.json"), bounds)?;
-                    if !compiled.is_empty() && g.design.pdk == crate::design::Pdk::Ihp {
-                        physical_config["macro_supply"]["pin_via"] = json!(sram::IHP_SUPPLY_VIA);
-                    }
-                    if macros.is_empty()
-                        && let Some(config) = physical_config.as_object_mut()
-                    {
-                        config.remove("macro_supply");
-                    }
-                    storage::json(path, &physical_config, bounds.max_text_bytes)?;
-                }
-                let density = json!({
-                    "top":g.design.top(),"die_um":die,"macro_halo_um":halo,"macros":macros
-                });
-                storage::json(
-                    output("density-floorplan.json")?,
-                    &density,
-                    bounds.max_text_bytes,
-                )?;
-                None
-            }
-            "macro_place" => {
-                let report = json_file(output("report.json")?, bounds)?;
-                let evidence = macro_place_evidence(&report, exit)?;
-                if evidence.verdict != Verdict::Passed {
-                    return Ok(evidence);
-                }
-                let floor = json_file(output("floorplan.json")?, bounds)?;
-                let physical_cfg = json_file(output("physical.json")?, bounds)?;
-                if !floor.is_object() || !physical_cfg.is_object() {
-                    return Err(Error::new(
-                        "DESIGN_CHECK_PROTOCOL",
-                        "macro_place must emit JSON objects for floorplan and physical config",
-                    ));
-                }
-                sync_macro_place_density_floorplan(
-                    g,
-                    &floor,
-                    &prepared,
-                    &mapped,
-                    output("density-floorplan.json")?,
-                    bounds,
-                )?;
-                return Ok(evidence);
-            }
-            "pdn" => {
-                let report = json_file(output("report.json")?, bounds)?;
-                let evidence = pdn_evidence(&report, exit)?;
-                if evidence.verdict == Verdict::Passed
-                    && !json_file(output("pdn.json")?, bounds)?.is_object()
-                {
-                    return Err(Error::new(
-                        "DESIGN_CHECK_PROTOCOL",
-                        "pdn must emit a JSON object for --out-pdn",
-                    ));
-                }
-                return Ok(evidence);
-            }
-            "check_netlist_assigns" => Some(checks::netlist_assigns(
-                &mapped,
-                g.limits.allow_const_assigns,
-                bounds,
-            )?),
-            "check_disconnected_pins" => {
-                let buses = g
-                    .design
-                    .macros
-                    .iter()
-                    .map(|m| (m.master.clone(), m.pin_buses.clone()))
-                    .chain(
-                        sram::compiled(g)?
-                            .iter()
-                            .map(|m| (m.name.clone(), m.bus_ranges())),
-                    )
-                    .collect();
-                Some(checks::disconnected_pins_with_buses(
-                    &g.path(physical, "routed.v"),
-                    &[&prepared],
-                    &[],
-                    g.limits.max_disconnected_pins,
-                    bounds,
-                    &buses,
-                )?)
-            }
-            "report_wirelength" => Some(checks::wirelength(
-                &def,
-                &[&prepared],
-                g.limits.max_wirelength_um,
-                bounds,
-            )?),
-            "report_cell_frequency" => Some(checks::cell_frequency(
-                CellSource::Def(&def),
-                &[&prepared],
-                &[],
-                bounds,
-            )?),
-            "ir_drop" => {
-                let result = combined_grid(output("power.json")?, output("ground.json")?, bounds)?;
-                return Ok(evidence(&result));
-            }
-            "check_power_grid" => Some(combined_grid(
-                &g.path("ir_drop", "power.json"),
-                &g.path("ir_drop", "ground.json"),
-                bounds,
-            )?),
-            "sta" => {
-                let mut corners = BTreeMap::new();
-                for corner in ["tt", "ss", "ff"] {
-                    let path = step.file(&format!("report-{corner}.json")).ok_or_else(|| {
-                        Error::new("DESIGN_GRAPH", format!("missing {corner} timing output"))
-                    })?;
-                    let raw = json_file(path, bounds)?;
-                    if raw["scope"]["corner"] != corner || raw["scope"]["wire_model"] != "spef_rc" {
-                        return Err(Error::new(
-                            "DESIGN_CHECK_PROTOCOL",
-                            format!("missing extracted {corner} timing report"),
-                        ));
-                    }
-                    corners.insert(corner, native_evidence(step.id, &raw)?);
-                }
-                let pass = corners
-                    .values()
-                    .all(|corner| corner.verdict == Verdict::Passed);
-                let mut failing_corners = Vec::new();
-                let mut total_setup = 0u64;
-                let mut total_hold = 0u64;
-                let mut total_tran = 0u64;
-                let mut total_cap = 0u64;
-                let mut total_fanout = 0u64;
-                for (name, ev) in &corners {
-                    if ev.verdict != Verdict::Passed {
-                        failing_corners.push(*name);
-                        if let Some(m) = ev.metrics.as_object() {
-                            total_setup = total_setup.saturating_add(
-                                m.get("violating_endpoints")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0),
-                            );
-                            total_hold = total_hold.saturating_add(
-                                m.get("hold_violating_endpoints")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0),
-                            );
-                            total_tran = total_tran.saturating_add(
-                                m.get("max_transition_violating")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0),
-                            );
-                            total_cap = total_cap.saturating_add(
-                                m.get("max_capacitance_violating")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0),
-                            );
-                            total_fanout = total_fanout.saturating_add(
-                                m.get("max_fanout_violating")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0),
-                            );
-                        }
-                    }
-                }
-                let total_drv = total_tran
-                    .saturating_add(total_cap)
-                    .saturating_add(total_fanout);
-                let corner_list = failing_corners.join(", ");
-                let message = if total_setup == 0 && total_hold == 0 && total_drv > 0 {
-                    format!(
-                        "setup/hold timing met across all corners; DRV-only violations in {corner_list} \
-                         (max_transition={total_tran}, max_capacitance={total_cap}, max_fanout={total_fanout})"
-                    )
-                } else if total_drv == 0 && (total_setup > 0 || total_hold > 0) {
-                    format!(
-                        "setup/hold timing violations in {corner_list} \
-                         ({total_setup} setup, {total_hold} hold; DRV clean)"
-                    )
-                } else if total_setup > 0 || total_hold > 0 {
-                    format!(
-                        "setup/hold timing and DRV violations in {corner_list} \
-                         ({total_setup} setup, {total_hold} hold; \
-                         DRV: max_transition={total_tran}, max_capacitance={total_cap}, max_fanout={total_fanout})"
-                    )
-                } else {
-                    format!("STA check failed in corners: {corner_list}")
-                };
-                return Ok(findings(json!(corners), pass, "STA_CHECK", message));
-            }
-            "close_antenna" => {
-                let base = read_text(&g.path("route", "workspace/HEAD"), bounds)?;
-                let head = read_text(&output("workspace")?.join("HEAD"), bounds)?;
-                return signoff::closure(
-                    &json_file(output("report.json")?, bounds)?,
-                    g.design.pdk.name(),
-                    base.trim(),
-                    head.trim(),
-                );
-            }
-            "drc_main" | "drc_antenna" | "check_latchup" => {
-                return signoff::drc(
-                    step.id,
-                    &json_file(output("report.json")?, bounds)?,
-                    g.design.pdk.name(),
-                    g.design.top(),
-                    exit,
-                );
-            }
-            "lvs" => return signoff::lvs(&json_file(output("report.json")?, bounds)?, exit),
-            "lint" | "lec" | "lec_routed" | "sim" => {
-                let report = json_file(output("report.json")?, bounds)?;
-                let vcd = (step.id == "sim")
-                    .then(|| {
-                        g.design
-                            .simulation
-                            .as_ref()?
-                            .vcd
-                            .as_ref()
-                            .map(|vcd| g.dir(step.id).join(vcd))
-                    })
-                    .flatten();
-                return tool_checks::evidence(step.id, &report, exit, vcd.as_deref());
-            }
-            "drc" | "check_density" | "power" | "referee" => {
-                return native_evidence(step.id, &json_file(output("report.json")?, bounds)?);
-            }
-            "report_manufacturability" => {
-                let input = step
-                    .depends_on
-                    .iter()
-                    .filter_map(|id| {
-                        self.receipts
-                            .get(id)
-                            .map(|r| (id.to_string(), r.evidence.clone()))
-                    })
-                    .collect();
-                let (report, markdown) =
-                    checks::manufacturability(input, g.verify == VerifyMode::Referee);
-                storage::json(
-                    output("manufacturability.json")?,
-                    &report,
-                    bounds.max_text_bytes,
-                )?;
-                storage::write(
-                    output("manufacturability.md")?,
-                    markdown.as_bytes(),
-                    bounds.max_text_bytes,
-                )?;
-                return Ok(evidence(&report));
-            }
-            _ => None,
-        };
-        if let Some(check) = check {
-            storage::json(output("report.json")?, &check, bounds.max_text_bytes)?;
-            Ok(evidence(&check))
-        } else {
-            Ok(passed(Value::Null))
-        }
     }
 }

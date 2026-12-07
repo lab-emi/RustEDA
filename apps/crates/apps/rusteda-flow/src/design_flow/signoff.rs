@@ -233,6 +233,77 @@ pub(super) fn normalize_ihp_cell_cdl(
     storage::write(output, out.as_bytes(), bounds.max_text_bytes)
 }
 
+/// Stage the SKY130 standard-cell SPICE/CDL netlist for RustLVS, converting
+/// Magic/ngspice `scale=1e-6` MOSFET/resistor `w=`/`l=` (`>= 1e-3`, e.g.
+/// `w=420000u`) and picometer diode `perim=`/`area=` parameters into standard
+/// SI meters while leaving already-SI netlists untouched.
+pub(super) fn normalize_sky130_cell_spice(
+    source: &Path,
+    output: &Path,
+    bounds: &ResourceLimits,
+) -> Result<()> {
+    let text = read_text(source, bounds)?;
+    let mut out = String::with_capacity(text.len());
+    let mut lines = text.split_inclusive('\n').peekable();
+    while let Some(line) = lines.next() {
+        let mut statement = line.to_owned();
+        while let Some(rest) = lines.next_if(|next| next.trim_start().starts_with('+')) {
+            statement.push_str(rest);
+        }
+        let trimmed = statement.trim_start();
+        let keyword = trimmed.split_whitespace().next().unwrap_or_default();
+        if keyword.eq_ignore_ascii_case(".include") || keyword.eq_ignore_ascii_case(".inc") {
+            let rewritten = resolve_cdl_include(source, &statement)?;
+            out.push_str(&rewritten);
+        } else if keyword.starts_with(['X', 'x', 'M', 'm', 'D', 'd', 'R', 'r'])
+            && let Some(rewritten) = normalize_sky130_device_card(&statement)
+        {
+            out.push_str(&rewritten);
+        } else {
+            out.push_str(&statement);
+        }
+        if out.len() as u64 > bounds.max_text_bytes {
+            return Err(Error::new(
+                "DESIGN_BUDGET",
+                "normalized LVS cell SPICE exceeds text budget",
+            ));
+        }
+    }
+    storage::write(output, out.as_bytes(), bounds.max_text_bytes)
+}
+
+fn normalize_sky130_device_card(statement: &str) -> Option<String> {
+    let tokens: Vec<&str> = statement
+        .split_whitespace()
+        .filter(|&tok| tok != "+")
+        .collect();
+    if tokens.len() < 4 {
+        return None;
+    }
+    let mut changed = false;
+    let mut rebuilt = Vec::with_capacity(tokens.len());
+    for tok in tokens {
+        if let Some((key, val)) = tok.split_once('=')
+            && let Some(parsed) = parse_spice_number(val)
+            && parsed > 0.0
+        {
+            let scaled = match key.to_ascii_lowercase().as_str() {
+                "w" | "l" if parsed >= 1e-3 => Some(parsed * 1e-6),
+                "perim" | "p" | "pj" if parsed >= 1e3 => Some(parsed * 1e-12),
+                "area" | "a" if parsed >= 1e6 => Some(parsed * 1e-24),
+                _ => None,
+            };
+            if let Some(si) = scaled {
+                rebuilt.push(format!("{key}={si:.9e}"));
+                changed = true;
+                continue;
+            }
+        }
+        rebuilt.push(tok.to_owned());
+    }
+    changed.then(|| format!("{}\n", rebuilt.join(" ")))
+}
+
 fn resolve_cdl_include(source: &Path, statement: &str) -> Result<String> {
     let joined: String = statement
         .lines()
@@ -432,6 +503,28 @@ mod tests {
         assert!(out.contains("DD2 VSS A dantenna m=1 w=780n l=780n a=999f p=3.12u\n"));
         // MOSFETs are untouched.
         assert!(out.contains("MN0 Y A VSS VSS sg13_lv_nmos w=740n l=130n\n"));
+    }
+
+    #[test]
+    fn sky130_spice_normalization_scales_magic_units_to_si() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("stdcell.spice");
+        let dst = dir.path().join("norm.spice");
+        std::fs::write(
+            &src,
+            ".subckt sky130_fd_sc_hd__diode_2 DIODE VGND VNB VPB VPWR\n\
+             XD0 VNB DIODE sky130_fd_pr__diode_pw2nd_05v5 perim=2.64e+06 area=4.347e+11\n\
+             X0 VGND A Y VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u\n\
+             X1 VGND A Y VNB sky130_fd_pr__nfet_01v8 w=0.42u l=0.15u\n\
+             .ends\n",
+        )
+        .unwrap();
+        normalize_sky130_cell_spice(&src, &dst, &ResourceLimits::default()).unwrap();
+        let out = std::fs::read_to_string(&dst).unwrap();
+        assert!(out.contains("perim=2.640000000e-6 area=4.347000000e-13"));
+        assert!(out.contains("w=4.200000000e-7 l=1.500000000e-7"));
+        // Already-SI cards are left verbatim.
+        assert!(out.contains("X1 VGND A Y VNB sky130_fd_pr__nfet_01v8 w=0.42u l=0.15u\n"));
     }
 
     #[test]

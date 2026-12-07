@@ -75,7 +75,8 @@ mod macos {
         time::{Duration, Instant},
     };
 
-    const POLL: Duration = Duration::from_millis(5);
+    const POLL: Duration = Duration::from_millis(1);
+    const READ_TIMEOUT: Duration = Duration::from_millis(25);
 
     pub(super) fn run(
         program: &Path,
@@ -93,8 +94,8 @@ mod macos {
         let stderr_file = create(&stderr)?;
         let (out, out_child) = UnixStream::pair()?;
         let (err, err_child) = UnixStream::pair()?;
-        out.set_nonblocking(true)?;
-        err.set_nonblocking(true)?;
+        out.set_read_timeout(Some(READ_TIMEOUT))?;
+        err.set_read_timeout(Some(READ_TIMEOUT))?;
         let start = Instant::now();
         let mut command = Command::new(program);
         if !inherit_environment {
@@ -166,35 +167,40 @@ mod macos {
 
     fn capture(
         mut pipe: UnixStream,
-        mut file: File,
+        file: File,
         bytes: &AtomicU64,
         done: &AtomicBool,
         exceeded: &AtomicBool,
         limit: u64,
     ) -> io::Result<()> {
-        let mut buffer = [0; 16384];
+        let mut writer = io::BufWriter::with_capacity(256 * 1024, file);
+        let mut buffer = [0u8; 65536];
         loop {
             match pipe.read(&mut buffer) {
                 Ok(0) => break,
                 Ok(n) => {
                     let old = bytes.fetch_add(n as u64, Ordering::AcqRel);
                     let count = n.min(limit.saturating_sub(old) as usize);
-                    file.write_all(&buffer[..count])?;
+                    writer.write_all(&buffer[..count])?;
                     if count != n {
                         exceeded.store(true, Ordering::Release);
                         break;
                     }
                 }
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                Err(error)
+                    if matches!(
+                        error.kind(),
+                        io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
+                    ) =>
+                {
                     if done.load(Ordering::Acquire) {
                         break;
                     }
-                    thread::sleep(POLL);
                 }
                 Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
                 Err(error) => return Err(error),
             }
         }
-        file.flush()
+        writer.flush()
     }
 }

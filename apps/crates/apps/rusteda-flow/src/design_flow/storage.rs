@@ -99,20 +99,53 @@ impl Identity {
         let mut bytes = 0u64;
         let mut paths = Vec::new();
         visit(path, path, bounds, &mut paths, &mut 0, &mut |_, _| Ok(()))?;
-        let mut files = Vec::with_capacity(paths.len());
-        for (path, relative) in paths {
-            let hash = Self::file(&path, bounds)?;
-            bytes = append_bytes(bytes, hash.bytes, bounds)?;
-            files.push((relative, hash));
-        }
-        if files.is_empty() {
+        if paths.is_empty() {
             return Err(Error::new(
                 "DESIGN_ARTIFACT",
                 format!("empty artifact directory: {}", path.display()),
             ));
         }
+        let workers = std::thread::available_parallelism()
+            .map(usize::from)
+            .unwrap_or(1)
+            .clamp(1, 8)
+            .min(paths.len());
+        let hashed: Vec<(PathBuf, Identity)> = if workers <= 1 || paths.len() < 4 {
+            let mut files = Vec::with_capacity(paths.len());
+            for (file_path, relative) in paths {
+                let hash = Self::file(&file_path, bounds)?;
+                files.push((relative, hash));
+            }
+            files
+        } else {
+            let chunk_size = paths.len().div_ceil(workers);
+            std::thread::scope(|scope| -> Result<Vec<(PathBuf, Identity)>> {
+                let mut handles = Vec::with_capacity(workers);
+                for chunk in paths.chunks(chunk_size) {
+                    handles.push(scope.spawn(move || -> Result<Vec<(PathBuf, Identity)>> {
+                        let mut out = Vec::with_capacity(chunk.len());
+                        for (file_path, relative) in chunk {
+                            let hash = Self::file(file_path, bounds)?;
+                            out.push((relative.clone(), hash));
+                        }
+                        Ok(out)
+                    }));
+                }
+                let mut files = Vec::with_capacity(paths.len());
+                for handle in handles {
+                    let chunk = handle.join().map_err(|_| {
+                        Error::new("DESIGN_ARTIFACT", "artifact hashing worker panicked")
+                    })??;
+                    files.extend(chunk);
+                }
+                Ok(files)
+            })?
+        };
+        for (_, hash) in &hashed {
+            bytes = append_bytes(bytes, hash.bytes, bounds)?;
+        }
         Ok(Self {
-            sha256: key(files)?,
+            sha256: key(hashed)?,
             bytes,
             directory: true,
         })

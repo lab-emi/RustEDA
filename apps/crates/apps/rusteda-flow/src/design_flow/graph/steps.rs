@@ -249,9 +249,11 @@ fn synth(
         "--print",
         "none",
         "--effort",
-        "low",
+        "medium",
         "--goal",
-        "area"
+        "area",
+        "--assume-full-case",
+        "--aligned-selects"
     ];
     for path in &libraries["tt"] {
         arguments.extend(args!["--lib", path.display()]);
@@ -306,6 +308,7 @@ fn lec(
     let mut args = args![
         "lec",
         "--json",
+        "--assume-full-case",
         "--top",
         g.design.top(),
         "--threads",
@@ -607,57 +610,52 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
                 "--scope",
                 "all",
                 "--config",
-                p(g, "routing.json").display()
+                p(g, "routing.json").display(),
+                "--out-def",
+                g.path(step, "routed.def").display(),
+                "--out-verilog",
+                g.path(step, "routed.v").display()
             ],
         )?
         .capture(g.path(step, "route.json"));
-    let mut commands = vec![route];
-    commands.extend(physical_exports(g, step)?);
     g.add(
         step,
         "route-and-export-physical-design",
         &["prepare_inputs", prior],
         [],
         &["workspace", "route.json", "routed.def", "routed.v"],
-        commands,
+        vec![route],
     )?;
     if g.design.close_antenna {
         let step = "close_antenna";
+        let mut ant_args = args![
+            "close-antenna",
+            "--base-rev",
+            format!("rev{}", revision + 1),
+            "--pdk",
+            g.design.pdk.family(),
+            "--routing-config",
+            p(g, "routing.json").display(),
+            "--out-def",
+            g.path(step, "routed.def").display(),
+            "--out-verilog",
+            g.path(step, "routed.v").display(),
+            "--json"
+        ];
+        if g.design.pdk == crate::design::Pdk::Sky130 {
+            ant_args.push("--enable-via-offsets".into());
+        }
         let command = g
-            .road(
-                Some(&g.path(step, "workspace")),
-                args![
-                    "close-antenna",
-                    "--base-rev",
-                    format!("rev{}", revision + 1),
-                    "--pdk",
-                    g.design.pdk.family(),
-                    "--routing-config",
-                    p(g, "routing.json").display(),
-                    "--json"
-                ],
-            )?
+            .road(Some(&g.path(step, "workspace")), ant_args)?
             .capture(g.path(step, "report.json"));
-        let mut commands = vec![command];
-        commands.extend(physical_exports(g, step)?);
         g.add(
             step,
             "repair-routed-process-antenna",
             &["prepare_inputs", "route"],
             [],
             &["workspace", "report.json", "routed.def", "routed.v"],
-            commands,
+            vec![command],
         )?;
     }
     Ok(())
-}
-
-fn physical_exports(g: &Graph, step: &str) -> Result<[Invocation; 2]> {
-    let work = g.path(step, "workspace");
-    Ok([
-        g.road(Some(&work), args!["export-def"])?
-            .capture(g.path(step, "routed.def")),
-        g.road(Some(&work), args!["export-verilog"])?
-            .capture(g.path(step, "routed.v")),
-    ])
 }

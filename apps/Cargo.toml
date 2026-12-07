@@ -55,6 +55,7 @@ needless_range_loop = "allow"
 
 [profile.release]
 debug = "line-tables-only"
+lto = "thin"
 
 [profile.dev.package."*"]
 opt-level = 2

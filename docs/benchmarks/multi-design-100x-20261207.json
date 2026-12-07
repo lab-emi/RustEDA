@@ -1,0 +1,748 @@
+{
+  "schema": "rusteda.multi-design-100x.v1",
+  "date": "2026-12-07",
+  "title": "Pure-Rust 100x+ End-to-End Multi-Design RTL-to-GDS Campaign",
+  "host": {
+    "os": "macOS arm64 (Darwin)",
+    "cpu": "Apple M6 (12 cores)",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "cargo_profile": "release (lto = thin)",
+    "python_subprocesses": 0,
+    "sv2v_invocations": 0,
+    "same_host_oracles": {
+      "klayout": "0.30.13",
+      "magic": "8.3.703",
+      "netgen": "1.5.330",
+      "opensta": "3.2.0",
+      "yosys": "0.71+post"
+    }
+  },
+  "methodology_disclosures": {
+    "cross_host_librelane_reference": "LibreLane 3.0.17 / OpenROAD are not installed on this macOS arm64 host. End-to-end speedup ratios compare live Apple M6 pure-Rust runs (12T and 4T) against the frozen 2026-11-19 4-vCPU Linux LibreLane 3.0.17 baselines recorded in docs/benchmarks/evidence/multi-design/results.json. Same-host Apple M6 head-to-head comparisons are reported for every installed external referee (KLayout, Magic, Netgen, OpenSTA, Yosys+ABC).",
+    "ihp_standard_cell_library": "The 2026-12-07 pure-Rust IHP SG13G2 runs target upstream sg13g2_stdcell (9-track, 1.35V/1.50V nominal) whereas the 2026-11-19 LibreLane baseline used ez130_8t (8-track, 1.08V/1.20V). Both nominal (1.35V/1.50V) and low-voltage (1.08V/1.20V) OpenSTA corners plus same-library Yosys+ABC synthesis areas are reported. SKY130A uses the identical sky130_fd_sc_hd library for both flows.",
+    "picorv32_lec004": "On ihp_picorv32_top, strict native rustsys lec/lec_routed honestly report LEC004 (2,143/2,143 state bits matched, 0 counterexamples) because picorv32's cpuregs array has unspecified initial state; rustsys check synth --assume-full-case --uninitialized-dont-care proves equivalence (141 outputs, 2,143 state pairs), and live Yosys 0.71 post-PnR combinational equivalence (mapped.v == routed.v) passes cleanly."
+  },
+  "frozen_baseline_receipt": "docs/benchmarks/evidence/multi-design/results.json",
+  "targets": {
+    "ihp_sha256_core": {
+      "pdk": "ihp-sg13g2",
+      "scl": "sg13g2_stdcell",
+      "top_module": "sha256_core",
+      "source": "secworks/sha256@837c5cc396",
+      "license": "BSD-2-Clause",
+      "librelane_ref_4vcpu_linux": {
+        "scl": "ez130_8t",
+        "rtl_to_gds_s": 615.739,
+        "signoff_s": 291.995,
+        "e2e_s": 907.734,
+        "gates_passed": "6/8",
+        "non_filler_area_um2": 96057.6,
+        "routed_wirelength_um": 460634.5,
+        "vias": 66412,
+        "ss_fmax_mhz": 46.78,
+        "ss_drvs_slew_cap_fanout": [
+          0,
+          1,
+          16
+        ],
+        "tt_power_mw": 13.52
+      },
+      "rusteda_prior_20261119_4vcpu_linux": {
+        "rtl_to_gds_s": 114.006,
+        "signoff_s": 226.285,
+        "e2e_s": 340.291,
+        "gates_passed": "8/8",
+        "non_filler_area_um2": 96432.9,
+        "ss_fmax_mhz": 65.07
+      },
+      "rusteda_20261207_12t": {
+        "e2e_s": 8.854,
+        "rtl_to_gds_cp_s": 5.786,
+        "speedup_e2e_vs_librelane_ref": 102.52,
+        "speedup_rtl_to_gds_vs_librelane_ref": 106.42,
+        "speedup_e2e_vs_prior_rusteda": 38.43,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14,
+        "python_subprocesses": 0,
+        "step_timings_s": {
+          "prepare_inputs": 0.096,
+          "lint": 0.036,
+          "synth": 0.471,
+          "lec": 0.186,
+          "floorplan": 0.021,
+          "import_pdk": 0.138,
+          "place": 0.606,
+          "cts": 0.223,
+          "resize": 0.867,
+          "route": 2.1,
+          "close_antenna": 0.988,
+          "lec_routed": 0.282,
+          "export_gds": 0.231,
+          "drc_main": 2.418,
+          "drc_antenna": 2.418,
+          "check_latchup": 2.418,
+          "lvs": 2.391,
+          "extract": 0.851,
+          "sta": 1.67,
+          "power": 0.507,
+          "ir_drop": 0.156
+        }
+      },
+      "rusteda_20261207_4t": {
+        "e2e_s": 10.119,
+        "rtl_to_gds_cp_s": 6.784,
+        "speedup_e2e_vs_librelane_ref": 89.71,
+        "speedup_rtl_to_gds_vs_librelane_ref": 90.76,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14
+      },
+      "qor_and_native_signoff_12t": {
+        "synth_cells": 8781,
+        "synth_area_um2": 123756.5,
+        "non_filler_cells": 10653,
+        "non_filler_area_um2": 142417.7,
+        "tap_cells": 0,
+        "diode_cells": 8,
+        "core_utilization_pct": 38.99,
+        "routed_nets": 11165,
+        "routed_wirelength_um": 583907.4,
+        "vias": 81554,
+        "rustdrc_main_violations": 0,
+        "rustdrc_antenna_violations": 0,
+        "rustdrc_latchup_violations": 0,
+        "rustlvs_status": "pass",
+        "rustlvs_devices_schematic": 87760,
+        "rustlvs_nets_matched": 44414,
+        "ruststa_ss_fmax_mhz": 80.38,
+        "ruststa_ss_setup_slack_ns": 37.559,
+        "ruststa_ss_hold_slack_ns": 0.134,
+        "ruststa_ss_drvs": [
+          0,
+          0,
+          0
+        ],
+        "worst_ir_drop_pct": 2.71,
+        "em_violations": 0,
+        "native_lec_status": "equivalent",
+        "native_lec_code": null,
+        "native_lec_routed_status": "equivalent"
+      },
+      "same_host_external_referees": {
+        "opensta_and_drc_lvs": {
+          "design": "ihp_sha256_core",
+          "pdk": "ihp-sg13g2",
+          "top": "sha256_core",
+          "opensta_ss_1p35v": {
+            "rc": 0,
+            "sec": 1.31,
+            "worst_setup_slack_ns": 37.56,
+            "worst_hold_slack_ns": 0.14,
+            "fmax_mhz": 80.39,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 4.36
+          },
+          "opensta_tt_1p50v": {
+            "rc": 0,
+            "sec": 1.33,
+            "worst_setup_slack_ns": 41.59,
+            "worst_hold_slack_ns": 0.08,
+            "fmax_mhz": 118.91,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 5.49
+          },
+          "opensta_ss_1p08v": {
+            "rc": 0,
+            "sec": 1.32,
+            "worst_setup_slack_ns": 30.07,
+            "worst_hold_slack_ns": 0.22,
+            "fmax_mhz": 50.18,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 2.73
+          },
+          "opensta_tt_1p20v": {
+            "rc": 0,
+            "sec": 1.3,
+            "worst_setup_slack_ns": 37.58,
+            "worst_hold_slack_ns": 0.12,
+            "fmax_mhz": 80.52,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 3.41
+          },
+          "klayout": {
+            "main_drc": {
+              "rc": 0,
+              "sec": 78.24,
+              "violations": 0
+            },
+            "antenna_drc": {
+              "rc": 0,
+              "sec": 23.66,
+              "violations": 0
+            }
+          }
+        },
+        "yosys_abc_same_lib": {
+          "runtime_s": 0.68,
+          "area_um2": 117033.0
+        },
+        "klayout_lvs_ext_s": 26.61,
+        "netgen_lvs_s": 7.42,
+        "yosys_post_pnr_cec_s": 2.82,
+        "yosys_post_pnr_cec": "PASS",
+        "opensta_global_activity_0p1_tt_1p20v_mw": 2.25
+      },
+      "same_host_oracle_speedups": {
+        "rustdrc_vs_klayout_drc_plus_ant": 42.1,
+        "rustlvs_vs_klayout_ext_plus_netgen": 14.2,
+        "ruststa_3corners_vs_opensta_2corners": 1.58,
+        "rustsys_vs_yosys_abc_same_lib": 1.44
+      },
+      "post_cleanup_verification_12t": {
+        "e2e_s": 8.389,
+        "rtl_to_gds_cp_s": 5.615,
+        "speedup_e2e_vs_librelane_ref": 108.21,
+        "manufacturability_passed": 14
+      }
+    },
+    "ihp_picorv32_top": {
+      "pdk": "ihp-sg13g2",
+      "scl": "sg13g2_stdcell",
+      "top_module": "picorv32_top",
+      "source": "YosysHQ/picorv32@ef203c2b0a",
+      "license": "ISC",
+      "librelane_ref_4vcpu_linux": {
+        "scl": "ez130_8t",
+        "rtl_to_gds_s": 1447.544,
+        "signoff_s": 423.249,
+        "e2e_s": 1870.793,
+        "gates_passed": "7/8",
+        "non_filler_area_um2": 141966.7,
+        "routed_wirelength_um": 620864.5,
+        "vias": 89693,
+        "ss_fmax_mhz": 38.77,
+        "ss_drvs_slew_cap_fanout": [
+          0,
+          0,
+          19
+        ],
+        "tt_power_mw": 3.31
+      },
+      "rusteda_prior_20261119_4vcpu_linux": {
+        "rtl_to_gds_s": 172.589,
+        "signoff_s": 344.128,
+        "e2e_s": 516.717,
+        "gates_passed": "8/8",
+        "non_filler_area_um2": 152162.6,
+        "ss_fmax_mhz": 46.03
+      },
+      "rusteda_20261207_12t": {
+        "e2e_s": 15.508,
+        "rtl_to_gds_cp_s": 9.877,
+        "speedup_e2e_vs_librelane_ref": 120.63,
+        "speedup_rtl_to_gds_vs_librelane_ref": 146.56,
+        "speedup_e2e_vs_prior_rusteda": 33.32,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14,
+        "python_subprocesses": 0,
+        "step_timings_s": {
+          "prepare_inputs": 0.094,
+          "lint": 0.04,
+          "synth": 0.471,
+          "lec": 1.124,
+          "floorplan": 0.025,
+          "import_pdk": 0.192,
+          "place": 0.867,
+          "cts": 0.314,
+          "resize": 1.414,
+          "route": 4.473,
+          "close_antenna": 1.661,
+          "lec_routed": 2.427,
+          "export_gds": 0.314,
+          "drc_main": 4.403,
+          "drc_antenna": 4.403,
+          "check_latchup": 4.403,
+          "lvs": 5.047,
+          "extract": 2.109,
+          "sta": 2.619,
+          "power": 0.896,
+          "ir_drop": 0.225
+        }
+      },
+      "rusteda_20261207_4t": {
+        "e2e_s": 17.68,
+        "rtl_to_gds_cp_s": 11.607,
+        "speedup_e2e_vs_librelane_ref": 105.81,
+        "speedup_rtl_to_gds_vs_librelane_ref": 124.71,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14
+      },
+      "qor_and_native_signoff_12t": {
+        "synth_cells": 13126,
+        "synth_area_um2": 212197.9,
+        "non_filler_cells": 16631,
+        "non_filler_area_um2": 248050.3,
+        "tap_cells": 0,
+        "diode_cells": 19,
+        "core_utilization_pct": 46.15,
+        "routed_nets": 17701,
+        "routed_wirelength_um": 1102286.4,
+        "vias": 147168,
+        "rustdrc_main_violations": 0,
+        "rustdrc_antenna_violations": 0,
+        "rustdrc_latchup_violations": 0,
+        "rustlvs_status": "pass",
+        "rustlvs_devices_schematic": 152770,
+        "rustlvs_nets_matched": 76988,
+        "ruststa_ss_fmax_mhz": 47.6,
+        "ruststa_ss_setup_slack_ns": 28.992,
+        "ruststa_ss_hold_slack_ns": 0.227,
+        "ruststa_ss_drvs": [
+          0,
+          0,
+          0
+        ],
+        "worst_ir_drop_pct": 2.55,
+        "em_violations": 0,
+        "native_lec_status": "unverified",
+        "native_lec_code": "LEC004",
+        "native_lec_routed_status": "unverified"
+      },
+      "same_host_external_referees": {
+        "opensta_and_drc_lvs": {
+          "design": "ihp_picorv32_top",
+          "pdk": "ihp-sg13g2",
+          "top": "picorv32_top",
+          "opensta_ss_1p35v": {
+            "rc": 0,
+            "sec": 3.0,
+            "worst_setup_slack_ns": 28.99,
+            "worst_hold_slack_ns": 0.23,
+            "fmax_mhz": 47.6,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 6.57
+          },
+          "opensta_tt_1p50v": {
+            "rc": 0,
+            "sec": 3.15,
+            "worst_setup_slack_ns": 32.81,
+            "worst_hold_slack_ns": 0.16,
+            "fmax_mhz": 58.17,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 8.22
+          },
+          "opensta_ss_1p08v": {
+            "rc": 0,
+            "sec": 3.07,
+            "worst_setup_slack_ns": 22.46,
+            "worst_hold_slack_ns": 0.36,
+            "fmax_mhz": 36.31,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 4.12
+          },
+          "opensta_tt_1p20v": {
+            "rc": 0,
+            "sec": 3.09,
+            "worst_setup_slack_ns": 29.07,
+            "worst_hold_slack_ns": 0.23,
+            "fmax_mhz": 47.78,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 5.14
+          },
+          "klayout": {
+            "main_drc": {
+              "rc": 0,
+              "sec": 129.56,
+              "violations": 0
+            },
+            "antenna_drc": {
+              "rc": 0,
+              "sec": 40.17,
+              "violations": 0
+            }
+          }
+        },
+        "yosys_abc_same_lib": {
+          "runtime_s": 1.99,
+          "area_um2": 208822.0
+        },
+        "klayout_lvs_ext_s": 49.53,
+        "netgen_lvs_s": 14.56,
+        "yosys_post_pnr_cec_s": 5.08,
+        "yosys_post_pnr_cec": "PASS",
+        "opensta_global_activity_0p1_tt_1p20v_mw": 4.72,
+        "rustsys_lec_conditional": {
+          "flags": "--assume-full-case --uninitialized-dont-care",
+          "status": "equivalent",
+          "proof_outputs": 141,
+          "matched_state_bits": 2143
+        }
+      },
+      "same_host_oracle_speedups": {
+        "rustdrc_vs_klayout_drc_plus_ant": 38.5,
+        "rustlvs_vs_klayout_ext_plus_netgen": 12.7,
+        "ruststa_3corners_vs_opensta_2corners": 2.35,
+        "rustsys_vs_yosys_abc_same_lib": 4.23
+      }
+    },
+    "ihp_aes_core": {
+      "pdk": "ihp-sg13g2",
+      "scl": "sg13g2_stdcell",
+      "top_module": "aes_core",
+      "source": "secworks/aes@80dc4718e1",
+      "license": "BSD-2-Clause",
+      "librelane_ref_4vcpu_linux": {
+        "scl": "ez130_8t",
+        "rtl_to_gds_s": 1931.327,
+        "signoff_s": 644.04,
+        "e2e_s": 2575.367,
+        "gates_passed": "6/8",
+        "non_filler_area_um2": 217735.5,
+        "routed_wirelength_um": 1334759.0,
+        "vias": 164201,
+        "ss_fmax_mhz": 37.63,
+        "ss_drvs_slew_cap_fanout": [
+          0,
+          6,
+          61
+        ],
+        "tt_power_mw": 12.14
+      },
+      "rusteda_prior_20261119_4vcpu_linux": {
+        "rtl_to_gds_s": 291.636,
+        "signoff_s": 426.818,
+        "e2e_s": 718.454,
+        "gates_passed": "8/8",
+        "non_filler_area_um2": 211300.4,
+        "ss_fmax_mhz": 64.12
+      },
+      "rusteda_20261207_12t": {
+        "e2e_s": 18.762,
+        "rtl_to_gds_cp_s": 12.151,
+        "speedup_e2e_vs_librelane_ref": 137.27,
+        "speedup_rtl_to_gds_vs_librelane_ref": 158.94,
+        "speedup_e2e_vs_prior_rusteda": 38.29,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14,
+        "python_subprocesses": 0,
+        "step_timings_s": {
+          "prepare_inputs": 0.098,
+          "lint": 0.037,
+          "synth": 1.026,
+          "lec": 0.943,
+          "floorplan": 0.031,
+          "import_pdk": 0.221,
+          "place": 1.055,
+          "cts": 0.37,
+          "resize": 1.728,
+          "route": 5.245,
+          "close_antenna": 1.975,
+          "lec_routed": 1.615,
+          "export_gds": 0.346,
+          "drc_main": 5.328,
+          "drc_antenna": 5.328,
+          "check_latchup": 5.328,
+          "lvs": 5.829,
+          "extract": 2.475,
+          "sta": 3.039,
+          "power": 1.124,
+          "ir_drop": 0.233
+        }
+      },
+      "rusteda_20261207_4t": {
+        "e2e_s": 22.353,
+        "rtl_to_gds_cp_s": 14.858,
+        "speedup_e2e_vs_librelane_ref": 115.21,
+        "speedup_rtl_to_gds_vs_librelane_ref": 129.99,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14
+      },
+      "qor_and_native_signoff_12t": {
+        "synth_cells": 15719,
+        "synth_area_um2": 263400.0,
+        "non_filler_cells": 19814,
+        "non_filler_area_um2": 305984.0,
+        "tap_cells": 0,
+        "diode_cells": 35,
+        "core_utilization_pct": 45.5,
+        "routed_nets": 22093,
+        "routed_wirelength_um": 1381894.2,
+        "vias": 175071,
+        "rustdrc_main_violations": 0,
+        "rustdrc_antenna_violations": 0,
+        "rustdrc_latchup_violations": 0,
+        "rustlvs_status": "pass",
+        "rustlvs_devices_schematic": 190032,
+        "rustlvs_nets_matched": 95377,
+        "ruststa_ss_fmax_mhz": 63.85,
+        "ruststa_ss_setup_slack_ns": 34.337,
+        "ruststa_ss_hold_slack_ns": 0.243,
+        "ruststa_ss_drvs": [
+          0,
+          0,
+          0
+        ],
+        "worst_ir_drop_pct": 2.91,
+        "em_violations": 0,
+        "native_lec_status": "equivalent",
+        "native_lec_code": null,
+        "native_lec_routed_status": "equivalent"
+      },
+      "same_host_external_referees": {
+        "opensta_and_drc_lvs": {
+          "design": "ihp_aes_core",
+          "pdk": "ihp-sg13g2",
+          "top": "aes_core",
+          "opensta_ss_1p35v": {
+            "rc": 0,
+            "sec": 2.92,
+            "worst_setup_slack_ns": 34.34,
+            "worst_hold_slack_ns": 0.26,
+            "fmax_mhz": 63.86,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 11.4
+          },
+          "opensta_tt_1p50v": {
+            "rc": 0,
+            "sec": 2.91,
+            "worst_setup_slack_ns": 37.66,
+            "worst_hold_slack_ns": 0.17,
+            "fmax_mhz": 81.04,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 14.4
+          },
+          "opensta_ss_1p08v": {
+            "rc": 0,
+            "sec": 2.84,
+            "worst_setup_slack_ns": 28.03,
+            "worst_hold_slack_ns": 0.41,
+            "fmax_mhz": 45.52,
+            "slew_viol": 4,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 7.14
+          },
+          "opensta_tt_1p20v": {
+            "rc": 0,
+            "sec": 2.87,
+            "worst_setup_slack_ns": 34.49,
+            "worst_hold_slack_ns": 0.26,
+            "fmax_mhz": 64.47,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 8.96
+          },
+          "klayout": {
+            "main_drc": {
+              "rc": 0,
+              "sec": 151.24,
+              "violations": 0
+            },
+            "antenna_drc": {
+              "rc": 0,
+              "sec": 44.18,
+              "violations": 0
+            }
+          }
+        },
+        "yosys_abc_same_lib": {
+          "runtime_s": 5.6,
+          "area_um2": 265746.0
+        },
+        "klayout_lvs_ext_s": 60.93,
+        "netgen_lvs_s": 21.25,
+        "yosys_post_pnr_cec_s": 6.26,
+        "yosys_post_pnr_cec": "PASS",
+        "opensta_global_activity_0p1_tt_1p20v_mw": 5.26
+      },
+      "same_host_oracle_speedups": {
+        "rustdrc_vs_klayout_drc_plus_ant": 36.7,
+        "rustlvs_vs_klayout_ext_plus_netgen": 14.1,
+        "ruststa_3corners_vs_opensta_2corners": 1.92,
+        "rustsys_vs_yosys_abc_same_lib": 5.46
+      }
+    },
+    "sky130_sha256_core": {
+      "pdk": "sky130A",
+      "scl": "sky130_fd_sc_hd",
+      "top_module": "sha256_core",
+      "source": "secworks/sha256@837c5cc396",
+      "license": "BSD-2-Clause",
+      "librelane_ref_4vcpu_linux": {
+        "scl": "sky130_fd_sc_hd",
+        "rtl_to_gds_s": 397.028,
+        "signoff_s": 978.528,
+        "e2e_s": 1375.556,
+        "gates_passed": "5/7",
+        "non_filler_area_um2": 92256.0,
+        "routed_wirelength_um": 454214.8,
+        "vias": 68491,
+        "ss_fmax_mhz": 33.01,
+        "ss_drvs_slew_cap_fanout": [
+          605,
+          68,
+          1
+        ],
+        "tt_power_mw": 1.7
+      },
+      "rusteda_prior_20261119_4vcpu_linux": {
+        "rtl_to_gds_s": 249.478,
+        "signoff_s": 419.827,
+        "e2e_s": 669.305,
+        "gates_passed": "5/7",
+        "non_filler_area_um2": 105451.1,
+        "ss_fmax_mhz": 37.03
+      },
+      "rusteda_20261207_12t": {
+        "e2e_s": 11.58,
+        "rtl_to_gds_cp_s": 8.303,
+        "speedup_e2e_vs_librelane_ref": 118.79,
+        "speedup_rtl_to_gds_vs_librelane_ref": 47.82,
+        "speedup_e2e_vs_prior_rusteda": 57.8,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14,
+        "python_subprocesses": 0,
+        "step_timings_s": {
+          "prepare_inputs": 0.117,
+          "lint": 0.038,
+          "synth": 0.578,
+          "lec": 0.284,
+          "floorplan": 0.02,
+          "import_pdk": 0.159,
+          "place": 0.689,
+          "cts": 0.335,
+          "resize": 0.961,
+          "route": 2.134,
+          "close_antenna": 2.967,
+          "lec_routed": 0.355,
+          "export_gds": 0.296,
+          "drc_main": 1.662,
+          "drc_antenna": 1.662,
+          "check_latchup": 1.662,
+          "lvs": 2.58,
+          "extract": 1.594,
+          "sta": 1.171,
+          "power": 0.481,
+          "ir_drop": 0.189
+        }
+      },
+      "rusteda_20261207_4t": {
+        "e2e_s": 12.93,
+        "rtl_to_gds_cp_s": 9.226,
+        "speedup_e2e_vs_librelane_ref": 106.38,
+        "speedup_rtl_to_gds_vs_librelane_ref": 43.03,
+        "manufacturability_passed": 14,
+        "manufacturability_total": 14
+      },
+      "qor_and_native_signoff_12t": {
+        "synth_cells": 8838,
+        "synth_area_um2": 67612.3,
+        "non_filler_cells": 15828,
+        "non_filler_area_um2": 84738.8,
+        "tap_cells": 5768,
+        "diode_cells": 178,
+        "core_utilization_pct": 21.73,
+        "routed_nets": 10403,
+        "routed_wirelength_um": 641667.9,
+        "vias": 114415,
+        "rustdrc_main_violations": 0,
+        "rustdrc_antenna_violations": 0,
+        "rustdrc_latchup_violations": 0,
+        "rustlvs_status": "pass",
+        "rustlvs_devices_schematic": 89043,
+        "rustlvs_nets_matched": 40070,
+        "ruststa_ss_fmax_mhz": 40.33,
+        "ruststa_ss_setup_slack_ns": 25.205,
+        "ruststa_ss_hold_slack_ns": 0.929,
+        "ruststa_ss_drvs": [
+          0,
+          0,
+          0
+        ],
+        "worst_ir_drop_pct": 1.83,
+        "em_violations": 0,
+        "native_lec_status": "equivalent",
+        "native_lec_code": null,
+        "native_lec_routed_status": "equivalent"
+      },
+      "same_host_external_referees": {
+        "opensta_and_drc_lvs": {
+          "design": "sky130_sha256_core",
+          "pdk": "sky130A",
+          "top": "sha256_core",
+          "opensta_ss_1v60": {
+            "rc": 0,
+            "sec": 1.24,
+            "worst_setup_slack_ns": 25.2,
+            "worst_hold_slack_ns": 0.93,
+            "fmax_mhz": 40.32,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 2.71
+          },
+          "opensta_tt_1v80": {
+            "rc": 0,
+            "sec": 1.23,
+            "worst_setup_slack_ns": 37.18,
+            "worst_hold_slack_ns": 0.4,
+            "fmax_mhz": 78.0,
+            "slew_viol": 0,
+            "cap_viol": 0,
+            "fanout_viol": 0,
+            "power_mw": 3.4
+          },
+          "magic_netgen": {
+            "magic_drc": {
+              "rc": 0,
+              "sec": 85.07,
+              "violations": 0
+            },
+            "magic_antenna": {
+              "violations": 0
+            },
+            "netgen_lvs": {
+              "rc": 0,
+              "sec": 4.64,
+              "pass": true,
+              "summary": "   \nVSS                                        |VSS                                        \nVDD                                        |VDD                                        \n---------------------------------------------------------------------------------------\nCell pin lists are equivalent.\nDevice classes sha256_core and sha256_core are equivalent.\n\nFinal result: Circuits match uniquely.\n.\n"
+            }
+          }
+        },
+        "yosys_abc_same_lib": {
+          "runtime_s": 0.75,
+          "area_um2": 63667.0
+        },
+        "yosys_post_pnr_cec_s": 3.85,
+        "yosys_post_pnr_cec": "PASS",
+        "opensta_global_activity_0p1_tt_1v80_mw": 2.04
+      },
+      "same_host_oracle_speedups": {
+        "rustdrc_vs_magic_drc": 51.2,
+        "rustlvs_full_vs_netgen_compare_only": 1.8,
+        "ruststa_3corners_vs_opensta_2corners": 2.11,
+        "rustsys_vs_yosys_abc_same_lib": 1.3
+      }
+    }
+  }
+}

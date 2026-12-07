@@ -78,7 +78,7 @@ impl Assets {
             cell_gds: pdk_file(&format!("{reference}/gds/{scl}.gds"))?,
             cell_cdl: match cell_cdl {
                 Some(path) => path,
-                None => cell_netlist(&root.join(reference), scl)?,
+                None => cell_netlist(&root.join(reference), pdk, scl)?,
             },
             gds_map: pdk_file(&format!("libs.tech/klayout/tech/{map}.map"))?,
             rc_rules: pdk_file(&format!("libs.tech/librelane/{rc}"))?,
@@ -111,15 +111,27 @@ impl Assets {
     }
 }
 
-fn cell_netlist(reference: &Path, scl: &str) -> Result<PathBuf> {
+fn cell_netlist(reference: &Path, pdk: Pdk, scl: &str) -> Result<PathBuf> {
     let cdl_first = &["cdl", "spice", "spi", "sp", "cir"];
     let spice_first = &["spice", "spi", "sp", "cir", "cdl"];
-    for (directory, extensions) in [
-        ("cdl", cdl_first),
-        ("spice", spice_first),
-        ("lvs", cdl_first),
-        ("", cdl_first),
-    ] {
+    let order = if pdk == Pdk::Sky130 {
+        // SkyWater SKY130 CDL omits antenna diode devices inside diode_2 cells
+        // while the PDK SPICE library includes the exact extracted devices.
+        [
+            ("spice", spice_first),
+            ("cdl", cdl_first),
+            ("lvs", cdl_first),
+            ("", cdl_first),
+        ]
+    } else {
+        [
+            ("cdl", cdl_first),
+            ("spice", spice_first),
+            ("lvs", cdl_first),
+            ("", cdl_first),
+        ]
+    };
+    for (directory, extensions) in order {
         for extension in extensions {
             let path = reference.join(directory).join(format!("{scl}.{extension}"));
             if path.is_file() {
@@ -351,15 +363,25 @@ impl Profile {
         let high = pin("sg13g2_tiehi", "L_HI");
         let low = pin("sg13g2_tielo", "L_LO");
         let cuts = &["Via1", "Via2", "Via3", "Via4", "TopVia1", "TopVia2"];
-        let physical = json!({
+        let strap_width = match (design.die_area, design.core_area) {
+            (Some(die), Some(core)) if core[0] - die[0] >= 15.0 => 6000,
+            _ => 2500,
+        };
+        let mut physical = json!({
             "power_pin": "VDD", "ground_pin": "VSS", "body_power_pins": ["VDD!"], "body_ground_pins": ["VSS!"],
             "rail_layer": "Metal1", "strap_layer": "Metal2", "via": "Via1_XX", "io_layer": "Metal3",
-            "io_width": 300, "io_spacing": 840, "strap_width": 500, "strap_spacing": 600,
+            "io_width": 300, "io_spacing": 840, "strap_width": strap_width, "strap_spacing": 600,
             "supply_left_inset": 840,
             "filler_cells": ["sg13g2_fill_8", "sg13g2_fill_4", "sg13g2_fill_2", "sg13g2_fill_1"],
             "macro_supply": {"collection_layer": "Metal5", "pin_layer": "Metal4",
                 "pin_via": "Via4_XX", "via_stack": ["Via2_XX", "Via3_XX", "Via4_XX"], "wire_width": 1000}
         });
+        let allow_spacing = design
+            .core_utilization
+            .is_none_or(|u| if u <= 1.0 { u <= 0.55 } else { u <= 55.0 });
+        if allow_spacing {
+            physical["cell_spacing_sites"] = json!(1);
+        }
         let mut routing = routing(
             &[
                 ("Metal1", 180),
@@ -385,20 +407,60 @@ impl Profile {
             2520,
             bounds,
         );
+        if let Some(layers) = routing["layers"].as_array_mut() {
+            for layer in layers {
+                if matches!(
+                    layer["name"].as_str(),
+                    Some("Metal2" | "Metal3" | "Metal4" | "Metal5")
+                ) {
+                    layer["wide_spacing"] =
+                        json!({"width": 390, "parallel_run": 1000, "spacing": 240});
+                }
+            }
+        }
+        routing["track_router"]["max_routing_layer"] = json!("Metal5");
+        routing["track_router"]["global_iterations"] = json!(20);
+        routing["track_router"]["capacity_percent"] = json!(80);
+        routing["track_router"]["guide_margin"] = json!(1);
+        routing["track_router"]["expand_margin"] = json!(4);
+        routing["track_router"]["wrong_way_factor"] = json!(6);
+        routing["track_router"]["repair_heuristic_weight"] = json!(2);
+        routing["track_router"]["qor"]["bend_cost"] = json!(100);
+        routing["track_router"]["qor"]["small_net_terminals"] = json!(10);
+        routing["track_router"]["qor"]["small_net_weight"] = json!(2);
+        routing["limits"]["max_hard_search_expansions"] = json!(40000);
+        routing["limits"]["max_target_segments"] = json!(32768);
+        routing["limits"]["eager_repair_expansions"] = json!(40000);
+        routing["limits"]["eager_repair_max_victims"] = json!(8);
+        routing["limits"]["scouts"] = json!({
+            "wide_hard_expansions": 60000,
+            "soft_expansions": 24000,
+            "reuse_expansions": 4000,
+            "fast_expansions": 16000,
+            "owner_first_expansions": 4000,
+            "owner_progress_expansions": 12000,
+            "first_pass_expansions": 8000
+        });
         routing["track_router"]["tracks"] =
             json!([{"layer":"Metal2","offset":0}, {"layer":"Metal4","offset":0}]);
+        let mut physical = physical_roles(
+            physical,
+            design,
+            threads,
+            bounds,
+            &buffer,
+            &high,
+            &low,
+            "sg13g2_buf_4",
+            "CLK",
+        );
+        physical["max_tie_fanout"] = json!(8);
+        physical["clock"]["max_fanout"] = json!(8);
+        physical["clock"]["level_cells"] = json!(["sg13g2_buf_4", "sg13g2_buf_8"]);
+        physical["placer"]["electrostatic"]["target_density_milli"] = json!(480);
+        physical["placer"]["electrostatic"]["pin_density_sites_milli"] = json!(1500);
         Self {
-            physical: physical_roles(
-                physical,
-                design,
-                threads,
-                bounds,
-                &buffer,
-                &high,
-                &low,
-                "sg13g2_buf_4",
-                "CLK",
-            ),
+            physical,
             routing,
             buffer,
             high,
@@ -419,37 +481,49 @@ impl Profile {
         let high = pin(master("conb_1"), "HI");
         let low = pin(master("conb_1"), "LO");
         let cuts = &["mcon", "via", "via2", "via3", "via4"];
+        let sky_large = design.die_area.is_some_and(|die| die[2] - die[0] >= 150.0);
+        let (tap_gap, tap_phase) = if sky_large {
+            (24840, 12420)
+        } else {
+            (11500, 5520)
+        };
         let physical = json!({
             "power_pin":"VPWR", "ground_pin":"VGND", "body_power_pins":["VPB","vccd1"], "body_ground_pins":["VNB","vssd1"],
             "rail_layer":"met1", "strap_layer":"met4", "via":"M1M2_PR",
             "rail_via_stack":["M1M2_PR","M2M3_PR","M3M4_PR"], "io_layer":"met3",
             "io_width":400, "io_spacing":800, "strap_width":1600, "strap_spacing":1000,
-            "supply_left_inset":680, "cell_spacing_sites":1,
+            "supply_left_inset":680, "cell_spacing_sites":2,
             "filler_cells":[master("fill_8"),master("fill_4"),master("fill_2"),master("fill_1")],
-            "tap":{"cell":master("tapvpwrvgnd_1"),"max_gap":11500,"well_layer":"nwell","substrate_layer":"pwell",
-                "pattern":{"kind":"staggered","phase":5520,"unpaired":"both"}},
+            "tap":{"cell":master("tapvpwrvgnd_1"),"max_gap":tap_gap,"well_layer":"nwell","substrate_layer":"pwell",
+                "pattern":{"kind":"staggered","phase":tap_phase,"unpaired":"both"}},
             "constant_cells":[{"cell":master("conb_1"),"high":["HI"],"low":["LO"]}],
             "macro_supply":{"collection_layer":"met5","pin_layer":"met4","pin_via":"M4M5_PR",
                 "via_stack":["M4M5_PR"],"wire_width":1600,"wire_spacing":1600,"nearest_spine":true}
         });
+        let clk_cell = if sky_large {
+            master("clkbuf_4")
+        } else {
+            master("clkbuf_1")
+        };
         let mut physical = physical_roles(
-            physical,
-            design,
-            threads,
-            bounds,
-            &buffer,
-            &high,
-            &low,
-            &master("clkbuf_1"),
-            "CLK",
+            physical, design, threads, bounds, &buffer, &high, &low, &clk_cell, "CLK",
         );
+        if sky_large {
+            physical["clock"]["max_fanout"] = json!(16);
+            physical["clock"]["level_cells"] = json!([master("clkbuf_4"), master("clkbuf_8")]);
+        } else {
+            physical["placer"] = json!({"retarget_isolated":true,"local_detail":true,"electrostatic":{
+                "target_density_milli": 500, "max_iterations": 100, "max_evaluations": 256,
+                "max_backtracks": 4, "workers":threads.min(4), "spacing_aware_density":true
+            }});
+        }
         // A conb pin at the top or bottom of a cell may be inaccessible after
         // tie fanout cloning. The qualified rail-fed inverter keeps the route local.
         physical["tie_high"] =
             json!({"cell":master("inv_1"),"pin":"Y","rail_input":{"pin":"A","supply":"ground"}});
         physical["tie_low"] =
             json!({"cell":master("inv_1"),"pin":"Y","rail_input":{"pin":"A","supply":"power"}});
-        let routing = routing(
+        let mut routing = routing(
             &[
                 ("li1", 170),
                 ("met1", 140),
@@ -469,9 +543,60 @@ impl Profile {
             "met1",
             680,
             10880,
-            1360,
+            if sky_large { 3400 } else { 1360 },
             bounds,
         );
+        if let Some(layers) = routing["layers"].as_array_mut() {
+            for layer in layers {
+                match layer["name"].as_str() {
+                    Some("met1" | "met2") => {
+                        layer["wide_spacing"] =
+                            json!({"width": 3000, "parallel_run": 0, "spacing": 280});
+                    }
+                    Some("met3" | "met4") => {
+                        layer["wide_spacing"] =
+                            json!({"width": 3000, "parallel_run": 0, "spacing": 400});
+                    }
+                    _ => {}
+                }
+            }
+        }
+        routing["track_router"]["max_routing_layer"] = json!("met5");
+        if sky_large {
+            routing["track_router"]["global_iterations"] = json!(20);
+            routing["track_router"]["capacity_percent"] = json!(80);
+            routing["track_router"]["guide_margin"] = json!(1);
+            routing["track_router"]["expand_margin"] = json!(4);
+            routing["track_router"]["wrong_way_factor"] = json!(6);
+            routing["track_router"]["repair_heuristic_weight"] = json!(2);
+            routing["track_router"]["qor"]["bend_cost"] = json!(100);
+            routing["track_router"]["qor"]["small_net_terminals"] = json!(10);
+            routing["track_router"]["qor"]["small_net_weight"] = json!(2);
+            routing["track_router"]["qor"]["net_aware_access"] = json!(false);
+            routing["track_router"]["instance_index"] = json!("fine_template_layers");
+            routing["track_router"]["qor"]["layer_cost_milli"] = json!({"met5": 1500});
+            routing["track_router"]["qor"]["via_cost_milli"] = json!({"met5": 1500});
+            routing["limits"]["max_hard_search_expansions"] = json!(40000);
+            routing["limits"]["max_active_nodes"] = json!(400000);
+            routing["limits"]["max_target_segments"] = json!(65536);
+            routing["limits"]["eager_repair_expansions"] = json!(40000);
+            routing["limits"]["eager_repair_max_victims"] = json!(8);
+            routing["limits"]["scouts"] = json!({
+                "wide_hard_expansions": 60000,
+                "soft_expansions": 40000,
+                "reuse_expansions": 8000,
+                "fast_expansions": 24000,
+                "owner_first_expansions": 8000,
+                "owner_progress_expansions": 24000,
+                "first_pass_expansions": 6000
+            });
+            routing["track_router"]["max_ripups_per_net"] = json!(256);
+            routing["track_router"]["max_repair_rounds"] = json!(2000000);
+            routing["track_router"]["max_history_entries"] = json!(4000000);
+            physical["placer"]["detailed_passes"] = json!(0);
+            physical["placer"]["electrostatic"]["target_density_milli"] = json!(400);
+            physical["placer"]["electrostatic"]["pin_density_sites_milli"] = json!(2500);
+        }
         Self {
             physical,
             routing,
@@ -592,9 +717,9 @@ fn physical_roles(
     physical["max_tie_fanout"] = json!(1);
     physical["max_added_cells"] = json!(bounds.max_records.min(250_000));
     physical["io_min_area"] = json!(true);
-    physical["placer"] = json!({"retarget_isolated":true,"local_detail":true,"electrostatic":{
-        "target_density_milli": 500, "max_iterations": 100, "max_evaluations": 256,
-        "max_backtracks": 4, "workers":threads.min(4), "spacing_aware_density":true
+    physical["placer"] = json!({"retarget_isolated":true,"local_detail":true,"optimize_io":true,"detailed_passes":1,"electrostatic":{
+        "target_density_milli": 400, "pin_density_sites_milli": 2000, "max_iterations": 90, "max_evaluations": 240,
+        "max_backtracks": 4, "workers":threads.clamp(1, 12), "spacing_aware_density":true
     }});
     physical["clock"] = json!({
         "port":"clk","cell":clock_buffer,"input_pin":buffer.input,"output_pin":buffer.output,
@@ -818,9 +943,12 @@ pub(super) fn floorplan(
     }
     // Reserve room for tap/tie cells and clock buffers, and room along the
     // perimeter for the number of I/O bits. Core rows are exact site multiples.
+    // On SKY130 (`unithd` row height 2.72 um, met1/met2 track pitch 0.34 um),
+    // aligning the automatic margin to 3 row heights (8.16 um = 24 * 0.34 um)
+    // keeps standard-cell pin windows aligned to the routing track grid.
     let margin = match design.pdk {
         Pdk::Ihp => 8.0,
-        Pdk::Sky130 => 8.0,
+        Pdk::Sky130 => 8.16,
         Pdk::Gf180 => 14.0,
     };
     let margin_dbu = snap_up(um_to_dbu(margin), grid);
