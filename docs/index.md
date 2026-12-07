@@ -48,7 +48,7 @@ Every RustEDA module runs **standalone** over standard EDA file formats (`SV-201
 
 Optimizing synthesis alone (`40×` faster) gives just **`1.04×`** end-to-end speedup because routing (`75.3%` of LibreLane's GDS time) and legacy external DRC/LVS signoff (`52.7%` of RustEDA's wall time before native `RustDRC`/`RustLVS`) dominate wall clock. RustEDA eliminates every serial bottleneck across the full pipeline:
 
-![Amdahl's Law RTL-to-GDS stage-by-stage wall-clock breakdown comparing LibreLane 3.0.17 and RustEDA on Ibex IHP SG13G2 plus 2026-12-07 100x+ E2E and same-host oracle speedups](assets/rusteda-amdahl-breakdown.svg)
+![Amdahl's Law shattered on ihp_aes_core: wall-clock collapse from LibreLane 3.0.17 (2,575 s) to Nov 2026 Hybrid RustEDA (718 s, 3.6x) to Dec 2026 Full-Stack Pure-Rust RustEDA (18.76 s, 137.3x E2E), with 18.76 s stage zoom-in, Amdahl proof, and 102.5x–137.3x multi-design + same-host oracle speedups](assets/rusteda-amdahl-breakdown.svg)
 
 ### 2026-12-07 100×+ Pure-Rust Multi-Design Campaign (Apple M6 12T / 4T)
 
@@ -180,12 +180,12 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
 Explore how tool time fraction ($f$) and aggregate speedup ($s$) determine real human-or-agent iteration speedup ($S_{\text{total}} = \frac{1}{(1 - f) + f / s}$):
 
 <div class="eda-amdahl" role="group" aria-label="Illustrative Amdahl's law calculator">
-  <label for="tool-fraction">Time spent in accelerated EDA stages <output id="fraction-value">85%</output></label>
-  <input id="tool-fraction" type="range" min="0" max="99" step="1" value="85">
-  <label for="tool-speedup">Aggregate tool speedup <output id="tool-value">8×</output></label>
-  <input id="tool-speedup" type="range" min="1" max="50" step="1" value="8">
-  <p><output id="iteration-speedup" aria-live="polite">3.90×</output> illustrative end-to-end iteration speedup</p>
-  <small>1 / ((1 − f) + f / s). Illustrative model; see the measured Ibex stage breakdown above for receipt-backed numbers.</small>
+  <label for="tool-fraction">Time spent in accelerated EDA stages <output id="fraction-value">100%</output></label>
+  <input id="tool-fraction" type="range" min="0" max="100" step="1" value="100">
+  <label for="tool-speedup">Aggregate tool speedup <output id="tool-value">120×</output></label>
+  <input id="tool-speedup" type="range" min="1" max="150" step="1" value="120">
+  <p><output id="iteration-speedup" aria-live="polite">120.00×</output> illustrative end-to-end iteration speedup</p>
+  <small>1 / ((1 − f) + f / s). Illustrative model; see the measured 2,575 s → 18.76 s (137.3×) ihp_aes_core stage breakdown above for receipt-backed numbers.</small>
 </div>
 
 [Measurement scope &amp; historical campaigns](benchmarks.md#measurement-scope) ·

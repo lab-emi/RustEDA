@@ -340,7 +340,7 @@ def build_ecosystem_svg() -> str:
 
 
 def build_amdahl_svg() -> str:
-    W, H = 1200, 820
+    W, H = 1200, 840
     parts: list[str] = [
         "<defs>",
         '  <linearGradient id="am-bg" x1="0" y1="0" x2="1" y2="1">',
@@ -354,35 +354,34 @@ def build_amdahl_svg() -> str:
         "</defs>",
         f'<rect x="2" y="2" width="{W - 4}" height="{H - 4}" rx="20" fill="url(#am-bg)" stroke="{BORDER_HI}" stroke-width="2.5"/>',
         # Header
-        txt(32, 42, "AMDAHL'S LAW IN RTL-TO-GDS  ·  END-TO-END STAGE BREAKDOWN", 22, PAPER, weight=700),
+        txt(32, 42, "AMDAHL'S LAW SHATTERED  ·  102.5×–137.3× PURE-RUST E2E", 22, PAPER, weight=700),
         txt(
             32,
             64,
-            "Matched Ibex RV32IMC + 2 Hard SRAMs on IHP SG13G2 (same 4-vCPU host, inputs & checks · receipt: ibex-sg13g2-ez130-host-20261113.json)",
-            12.5,
+            "End-to-end RTL-to-GDS + Signoff on ihp_aes_core (secworks/aes): LibreLane 3.0.17 vs. Nov '26 Hybrid vs. Dec '26 Full-Stack Pure-Rust",
+            12.2,
             MUTED,
         ),
-        pill(932, 22, 236, 28, "102–137× E2E (M6) · 7.95× (4vCPU)", TEAL_SOFT, TEAL, TEAL, 10.8),
+        pill(940, 22, 228, 28, "102.5×–137.3× E2E · 14/14 PASS", TEAL_SOFT, TEAL, TEAL, 11.0),
         f'<line x1="32" y1="78" x2="{W - 32}" y2="78" stroke="{BORDER}" stroke-width="1.5"/>',
     ]
 
-    # --- SECTION 1: Proportional Stacked Wall-Clock Bars (y=92..446) ---
-    parts.append(f'<rect x="32" y="92" width="{W - 64}" height="352" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
-    parts.append(txt(50, 118, "1. WHERE EVERY SECOND GOES: LIBRELANE 3.0.17 vs. RUSTEDA (EXACT WALL-CLOCK BREAKDOWN)", 12.5, TEAL, weight=700, mono=True))
+    # --- SECTION 1: 3-Generation Wall-Clock Collapse on ihp_aes_core + 18.76 s Zoom Strip (y=92..468) ---
+    parts.append(f'<rect x="32" y="92" width="{W - 64}" height="376" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
+    parts.append(txt(50, 118, "1. BREAKING THE SIGNOFF WALL ON ihp_aes_core: 2,575 s → 718 s → 18.76 s (137.3× FASTER E2E)", 12.2, TEAL, weight=700, mono=True))
 
-    # Axis scale: x=204 to x=1064 (860 px = 3400 s -> leaves generous room on right for 3,283 s label)
-    ax_x0 = 204.0
-    ax_w = 860.0
-    max_s = 3400.0
+    # Axis scale: x=222 to x=1042 (820 px = 2700 s)
+    ax_x0 = 222.0
+    ax_w = 820.0
+    max_s = 2700.0
     scale = ax_w / max_s
 
     # Vertical gridlines
-    for sec in range(0, 3500, 500):
+    for sec in range(0, 2750, 500):
         gx = ax_x0 + sec * scale
-        parts.append(f'<line x1="{gx:.1f}" y1="132" x2="{gx:.1f}" y2="332" stroke="{BORDER}" stroke-width="1" stroke-dasharray="3 4"/>')
-        parts.append(txt(gx, 348, f"{sec:,}s", 10.5, DIM, mono=True, anchor="middle"))
+        parts.append(f'<line x1="{gx:.1f}" y1="130" x2="{gx:.1f}" y2="314" stroke="{BORDER}" stroke-width="1" stroke-dasharray="3 4"/>')
+        parts.append(txt(gx, 330, f"{sec:,}s", 10.5, DIM, mono=True, anchor="middle"))
 
-    # Stage colors
     C_SYNTH = PURPLE
     C_PLACE = AMBER
     C_ROUTE = CORAL
@@ -390,132 +389,101 @@ def build_amdahl_svg() -> str:
     C_EXPORT = COPPER
     C_EXT = "url(#hatch-slate)"
 
-    # LibreLane 3.0.17 (sum = 2762.7 flow + 516.7 concurrent ext signoff + 3.7 prep/other = 3283.05 s)
-    ll_segs = [
-        ("Synth", 129.4, C_SYNTH),
-        ("Place/CTS/ECO", 105.7, C_PLACE),
-        ("Route + Antenna", 2083.4, C_ROUTE),
-        ("STA (6×) + RCX/IR", 177.9, C_STA_RCX),
-        ("GDS/LEF/XOR", 266.3, C_EXPORT),
-        ("Ext. DRC/Ant/LVS", 520.4, C_EXT),
+    # Bar 1: LibreLane 3.0.17 (1931.3 s RTL->GDS + 644.0 s external signoff = 2575.4 s)
+    parts.append(txt(210, 160, "LibreLane 3.0.17", 13.8, PAPER, weight=700, anchor="end"))
+    parts.append(txt(210, 177, "4-vCPU Linux ref · 6/8 gates", 10.5, MUTED, anchor="end"))
+    w_ll_gds = 1931.327 * scale
+    w_ll_sig = 644.040 * scale
+    parts.append(f'<rect x="{ax_x0:.1f}" y="142" width="{w_ll_gds:.1f}" height="42" fill="{CORAL}" stroke="{INK}" stroke-width="1.2"/>')
+    parts.append(txt(ax_x0 + w_ll_gds / 2, 161, "1,931 s  (75.0%)", 12.2, INK, weight=700, mono=True, anchor="middle"))
+    parts.append(txt(ax_x0 + w_ll_gds / 2, 176, "RTL → GDS (OpenROAD + Yosys + Magic)", 10.0, INK, weight=600, anchor="middle"))
+    parts.append(f'<rect x="{ax_x0 + w_ll_gds:.1f}" y="142" width="{w_ll_sig:.1f}" height="42" fill="{C_EXT}" stroke="{INK}" stroke-width="1.2"/>')
+    parts.append(txt(ax_x0 + w_ll_gds + w_ll_sig / 2, 161, "644 s (25.0%)", 11.5, PAPER, weight=700, mono=True, anchor="middle"))
+    parts.append(txt(ax_x0 + w_ll_gds + w_ll_sig / 2, 176, "Ext. Signoff", 10.0, PAPER, weight=600, anchor="middle"))
+    ll_end = ax_x0 + w_ll_gds + w_ll_sig
+    parts.append(txt(ll_end + 12, 161, "2,575 s", 13.8, CORAL, weight=700, mono=True))
+    parts.append(txt(ll_end + 12, 177, "(42.9 min · 0/6/61 DRV)", 10.0, MUTED, mono=True))
+
+    # Bar 2: RustEDA v1 (2026-11-19 Hybrid: 291.6 s RTL->GDS + 426.8 s external signoff = 718.5 s)
+    parts.append(txt(210, 218, "RustEDA v1 (Nov '26)", 13.5, AMBER, weight=700, anchor="end"))
+    parts.append(txt(210, 235, "4-vCPU Linux · ext. signoff", 10.5, MUTED, anchor="end"))
+    w_v1_gds = 291.636 * scale
+    w_v1_sig = 426.818 * scale
+    parts.append(f'<rect x="{ax_x0:.1f}" y="200" width="{w_v1_gds:.1f}" height="42" fill="{BLUE}" stroke="{INK}" stroke-width="1.2"/>')
+    parts.append(txt(ax_x0 + w_v1_gds / 2, 225, "292 s", 11.5, INK, weight=700, mono=True, anchor="middle"))
+    parts.append(f'<rect x="{ax_x0 + w_v1_gds:.1f}" y="200" width="{w_v1_sig:.1f}" height="42" fill="{C_EXT}" stroke="{INK}" stroke-width="1.2"/>')
+    parts.append(txt(ax_x0 + w_v1_gds + w_v1_sig / 2, 219, "427 s", 11.5, PAPER, weight=700, mono=True, anchor="middle"))
+    parts.append(txt(ax_x0 + w_v1_gds + w_v1_sig / 2, 234, "59.4% wall!", 9.8, COPPER, weight=700, mono=True, anchor="middle"))
+    v1_end = ax_x0 + w_v1_gds + w_v1_sig
+    parts.append(txt(v1_end + 12, 218, "718 s  (3.6× E2E · 6.6× to GDS)", 12.8, AMBER, weight=700, mono=True))
+    parts.append(txt(v1_end + 12, 235, "Amdahl wall: external KLayout/Netgen still takes 59.4% (Ibex 4-vCPU: 4.4× E2E)", 10.5, MUTED))
+
+    # Bar 3: RustEDA v2 (2026-12-07 Full-Stack Pure-Rust: 12.15 s RTL->GDS + 6.61 s native parallel signoff = 18.76 s)
+    parts.append(txt(210, 278, "RustEDA v2 (Dec '26)", 14.0, TEAL, weight=700, anchor="end"))
+    parts.append(txt(210, 295, "Apple M6 12T · 100% Rust", 10.5, TEAL, anchor="end"))
+    w_v2_gds = max(4.2, 12.151 * scale)
+    w_v2_sig = max(2.6, 6.611 * scale)
+    parts.append(f'<rect x="{ax_x0:.1f}" y="260" width="{w_v2_gds:.1f}" height="42" fill="{TEAL}" stroke="{TEAL}" stroke-width="1.0"/>')
+    parts.append(f'<rect x="{ax_x0 + w_v2_gds:.1f}" y="260" width="{w_v2_sig:.1f}" height="42" fill="{COPPER}" stroke="{COPPER}" stroke-width="1.0"/>')
+    v2_end = ax_x0 + w_v2_gds + w_v2_sig
+    parts.append(txt(v2_end + 14, 278, "18.76 s  —  137.3× FASTER E2E", 15.0, TEAL, weight=700, mono=True))
+    parts.append(pill(v2_end + 318, 260, 248, 24, "14/14 PASS · 0 KL DRC/Ant · 63.86 MHz", TEAL_SOFT, TEAL, TEAL, 10.0))
+    parts.append(txt(v2_end + 14, 297, "12.15 s RTL→GDS (158.9×) + 6.61 s parallel native signoff (97.4×)  ·  4T: 22.35 s (115.2×)  ·  0 Python  ·  0 sv2v", 10.6, PAPER))
+
+    # Zoom-in strip showing every stage inside the 18.76 s pure-Rust run (y=344..454)
+    parts.append(f'<rect x="48" y="344" width="1104" height="110" rx="10" fill="{PANEL_WELL}" stroke="{BORDER_HI}" stroke-width="1.2"/>')
+    parts.append(txt(62, 365, "ZOOM-IN — WHERE EVERY SECOND OF THE 18.76 s PURE-RUST RUN GOES (ihp_aes_core, 12T · 19.8k cells · 190k FETs):", 10.6, PAPER, weight=700, mono=True))
+    parts.append(txt(1138, 365, "Post-GDS signoff runs in parallel → 6.61 s wall", 10.2, TEAL, weight=700, mono=True, anchor="end"))
+
+    zoom_cards = [
+        ("Synth + LEC", "1.03 s", "5.46× Yosys · −0.9% A", C_SYNTH),
+        ("Place / CTS / Resize", "3.15 s", "1.06 + 0.37 + 1.73 s", C_PLACE),
+        ("Route + Antenna", "7.22 s", "5.25 s rt + 1.98 s ant", C_ROUTE),
+        ("GDSII Streamout", "0.35 s", "exact i64 DBU export", C_EXPORT),
+        ("Fused RustDRC ∥", "5.33 s", "36.7× KL (195 s) · 0/0", TEAL),
+        ("RustLVS ∥ STA/RCX", "5.83 s", "14.1× KL+Ng · 3c 3.0s", C_STA_RCX),
     ]
-    # RustEDA (sum = 354.5 native RTL->GDS+STA + 362.8 concurrent ext signoff + 34.2 completion gates = 751.54 s)
-    re_segs = [
-        ("Synth", 3.1, C_SYNTH),
-        ("Place/CTS/ECO", 33.4, C_PLACE),
-        ("Route + Antenna", 280.4, C_ROUTE),
-        ("RCX + STA", 36.5, C_STA_RCX),
-        ("GDS", 1.7, C_EXPORT),
-        ("Ext. DRC/Ant/LVS + gates", 396.4, C_EXT),
-    ]
+    zw = 174
+    zgap = 7
+    for idx, (sname, sec_txt, detail, col) in enumerate(zoom_cards):
+        zx = 62 + idx * (zw + zgap)
+        parts.append(f'<rect x="{zx}" y="376" width="{zw}" height="66" rx="7" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.1"/>')
+        parts.append(f'<rect x="{zx + 9}" y="385" width="10" height="10" rx="2.5" fill="{col}"/>')
+        parts.append(txt(zx + 25, 394, sname, 10.4, PAPER, weight=700))
+        parts.append(txt(zx + 10, 415, sec_txt, 14.0, col, weight=700, mono=True))
+        parts.append(txt(zx + 10, 432, detail, 9.6, MUTED, mono=True))
 
-    # Draw Bar 1: LibreLane (y=158, h=46)
-    parts.append(txt(192, 178, "LibreLane 3.0.17", 14, PAPER, weight=700, anchor="end"))
-    parts.append(txt(192, 196, "65 steps + ext. signoff", 11, MUTED, anchor="end"))
-    cur = ax_x0
-    for label, sec, color in ll_segs:
-        sw = sec * scale
-        parts.append(f'<rect x="{cur:.1f}" y="156" width="{max(sw, 1.5):.1f}" height="46" fill="{color}" stroke="{INK}" stroke-width="1.2"/>')
-        if sw >= 66:
-            parts.append(txt(cur + sw / 2, 177, f"{sec:,.0f}s", 12, INK if color != C_EXT else PAPER, weight=700, mono=True, anchor="middle"))
-            pct = sec / 3283.05 * 100.0
-            parts.append(txt(cur + sw / 2, 193, f"{pct:.1f}%", 9.8, INK if color != C_EXT else PAPER, weight=600, mono=True, anchor="middle"))
-        elif sw >= 30:
-            parts.append(txt(cur + sw / 2, 183, f"{sec:.0f}s", 10, INK, weight=700, mono=True, anchor="middle"))
-        cur += sw
-    parts.append(txt(cur + 10, 177, "3,283 s", 13.5, CORAL, weight=700, mono=True))
-    parts.append(txt(cur + 10, 194, "(54.7 min)", 10.5, MUTED, mono=True))
-
-    # Callout annotation above LibreLane routing bottleneck
-    r_mid = ax_x0 + (129.4 + 105.7 + 2083.4 / 2) * scale
-    parts.append(f'<line x1="{r_mid:.1f}" y1="154" x2="{r_mid:.1f}" y2="147" stroke="{CORAL}" stroke-width="1.6"/>')
-    parts.append(pill(r_mid - 190, 125, 380, 22, "BOTTLENECK #1: Routing = 2,083 s (75.3% of GDS!)", CORAL_SOFT, CORAL, PAPER, 10.2))
-
-    # Draw Bar 2: RustEDA (y=246, h=46)
-    parts.append(txt(192, 266, "RustEDA", 14.5, TEAL, weight=700, anchor="end"))
-    parts.append(txt(192, 284, "114 steps + ext. signoff", 11, MUTED, anchor="end"))
-    cur = ax_x0
-    for label, sec, color in re_segs:
-        sw = sec * scale
-        parts.append(f'<rect x="{cur:.1f}" y="244" width="{max(sw, 1.5):.1f}" height="46" fill="{color}" stroke="{INK}" stroke-width="1.2"/>')
-        if sw >= 62:
-            parts.append(txt(cur + sw / 2, 265, f"{sec:,.0f}s", 11.5, INK if color != C_EXT else PAPER, weight=700, mono=True, anchor="middle"))
-            pct = sec / 751.54 * 100.0
-            parts.append(txt(cur + sw / 2, 281, f"{pct:.1f}%", 9.6, INK if color != C_EXT else PAPER, weight=600, mono=True, anchor="middle"))
-        cur += sw
-    parts.append(txt(cur + 12, 263, "752 s (12.5 min) — 4.4× faster E2E", 13.5, TEAL, weight=700, mono=True))
-    parts.append(txt(cur + 12, 281, "355 s to GDS+STA (7.8× faster) · 0 DRV vs 112 LL DRV", 11, MUTED))
-
-    # Bracket & callout below RustEDA external signoff Amdahl wall
-    ext_x1 = ax_x0 + 355.1 * scale
-    ext_x2 = ax_x0 + 751.5 * scale
-    ext_mid = (ext_x1 + ext_x2) / 2
-    parts.append(f'<path d="M{ext_x1:.1f} 294 V302 H{ext_x2:.1f} V294" fill="none" stroke="{COPPER}" stroke-width="1.6"/>')
-    parts.append(f'<line x1="{ext_mid:.1f}" y1="302" x2="{ext_x2 + 24:.1f}" y2="314" stroke="{COPPER}" stroke-width="1.5"/>')
-    parts.append(
-        pill(
-            ext_x2 + 24,
-            303,
-            560,
-            24,
-            "AMDAHL WALL: External signoff = 52.7% of RustEDA → native RustDRC/LVS/Sim",
-            COPPER_SOFT,
-            COPPER,
-            PAPER,
-            10.2,
-        )
-    )
-
-    # Compact Stage Speedup Legend Strip (y=362..430)
-    legend = [
-        ("Synthesis", "129.4 → 3.1 s", "40.3×", C_SYNTH),
-        ("Place / CTS / ECO", "105.7 → 33.4 s", "3.2×", C_PLACE),
-        ("Routing + Antenna", "2,083 → 280.4 s", "7.4×", C_ROUTE),
-        ("In-Flow STA + RCX", "177.9 → 36.5 s", "4.9×", C_STA_RCX),
-        ("GDS / LEF / XOR", "266.3 → 1.7 s", "159×", C_EXPORT),
-        ("Ext. Signoff (KL/Netgen)", "516.7 → 362.8 s", "1.4×*", C_EXT),
-    ]
-    lw = 176
-    lgap = 9
-    for idx, (sname, times, spd, col) in enumerate(legend):
-        lx = 48 + idx * (lw + lgap)
-        parts.append(f'<rect x="{lx}" y="362" width="{lw}" height="68" rx="8" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1.1"/>')
-        parts.append(f'<rect x="{lx + 10}" y="373" width="12" height="12" rx="3" fill="{col}" stroke="{BORDER_HI}" stroke-width="0.8"/>')
-        parts.append(txt(lx + 28, 383, sname, 10.8, PAPER, weight=700))
-        parts.append(txt(lx + 10, 403, times, 10.5, MUTED, mono=True))
-        parts.append(txt(lx + 10, 421, spd + " faster", 12, TEAL if idx < 5 else COPPER, weight=700, mono=True))
-
-    # --- SECTION 2: Bottom Left (Amdahl Proof) & Bottom Right (Multi-PDK / Multi-Design Speedups) ---
-    # Left Panel: x=32..566, y=462..788
-    parts.append(f'<rect x="32" y="462" width="536" height="326" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
-    parts.append(txt(50, 488, "2. WHY FULL-STACK RUST BEATS AMDAHL'S LAW", 12.5, COPPER, weight=700, mono=True))
-    parts.append(txt(50, 509, "S_total = 1 / ((1 - f) + f / s)  applied to the 3,283 s LibreLane baseline:", 11.8, MUTED))
+    # --- SECTION 2: Bottom Left (Amdahl Proof) & Bottom Right (Multi-Design 100x+ & Same-Host Oracles) ---
+    # Left Panel: x=32..568, y=482..814
+    parts.append(f'<rect x="32" y="482" width="536" height="332" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
+    parts.append(txt(50, 508, "2. WHY FULL-STACK RUST BEATS AMDAHL'S LAW", 12.5, COPPER, weight=700, mono=True))
+    parts.append(txt(50, 529, "S_total = 1 / ((1 - f) + f / s)  applied to the 2,575 s ihp_aes_core baseline:", 11.4, MUTED))
 
     amdahl_rows = [
-        ("Accelerate Synthesis only (40×)", "f = 3.9% of E2E", 1.04, "1.04×", DIM),
-        ("Accelerate Synth + Place + STA", "f = 13.8% of E2E", 1.14, "1.14×", AMBER),
-        ("Accelerate Full RTL→GDS (7.8×)", "f = 84.3% · ext. signoff caps E2E", 4.40, "4.40×", COPPER),
-        ("+ Native RustDRC / LVS / Sim", "f → 100% · breaks signoff ceiling", 7.95, "7.95×+", TEAL),
+        ("Accelerate Synthesis only (100×)", "f ≈ 5% of E2E · PnR + signoff unchanged", 1.05, "1.05×", DIM),
+        ("Hybrid RTL→GDS (6.6×) + ext. signoff", "Nov '26: 427 s KLayout/Netgen = 59.4% wall", 3.58, "3.58×", AMBER),
+        ("RTL→GDS 159×, keep 644 s ext. signoff", "Amdahl ceiling without native RustDRC/LVS!", 3.93, "3.93×", COPPER),
+        ("Full-Stack Pure-Rust (Dec '26, 12T)", "f = 100% · fused RustDRC + parallel LVS/STA", 137.3, "137.3×", TEAL),
     ]
-    bar_max_w = 212.0
+    bar_max_w = 200.0
     for i, (title, sub, val, vlabel, col) in enumerate(amdahl_rows):
-        ry = 532 + i * 56
-        parts.append(txt(50, ry + 14, title, 12.2, PAPER, weight=700))
-        parts.append(txt(50, ry + 31, sub, 10.5, MUTED))
-        bx = 276.0
+        ry = 550 + i * 56
+        parts.append(txt(50, ry + 14, title, 11.6, PAPER if i < 3 else TEAL, weight=700))
+        parts.append(txt(50, ry + 31, sub, 10.0, MUTED))
+        bx = 290.0
         parts.append(f'<rect x="{bx}" y="{ry + 6}" width="{bar_max_w}" height="22" rx="5" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
-        bw = max(14.0, min(bar_max_w, (val / 8.5) * bar_max_w))
+        bw = max(7.0, min(bar_max_w, (val / 140.0) * bar_max_w))
         parts.append(f'<rect x="{bx}" y="{ry + 6}" width="{bw:.1f}" height="22" rx="5" fill="{col}"/>')
         parts.append(txt(552, ry + 22, vlabel, 12.2, col if col != DIM else MUTED, weight=700, mono=True, anchor="end"))
 
     # Takeaway box at bottom of left panel
-    parts.append(f'<rect x="50" y="754" width="500" height="24" rx="6" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
-    parts.append(txt(60, 770, "*Fused RustDRC + parallel RustLVS/STA/ROAD break the wall → 102–137× E2E (14/14 PASS).", 9.8, TEAL, weight=600))
+    parts.append(f'<rect x="50" y="776" width="500" height="24" rx="6" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
+    parts.append(txt(60, 792, "Same-host 4-vCPU Linux baseline: 4.4× E2E / 7.95× GDS (Ibex). Pure-Rust breaks the ceiling → 102–137×.", 9.4, TEAL, weight=600))
 
-    # Right Panel: x=584..1168, y=462..788
-    parts.append(f'<rect x="584" y="462" width="584" height="326" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
-    parts.append(txt(602, 488, "3. 2026-12-07 PURE-RUST 100×+ E2E & SAME-HOST ORACLES", 12.2, TEAL, weight=700, mono=True))
-    parts.append(txt(602, 509, "Top 4: Apple M6 12T E2E vs 4-vCPU Linux LibreLane ref · Bottom 3: same-host M6 oracles", 10.8, MUTED))
+    # Right Panel: x=584..1168, y=482..814
+    parts.append(f'<rect x="584" y="482" width="584" height="332" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
+    parts.append(txt(602, 508, "3. 2026-12-07 PURE-RUST 100×+ E2E & SAME-HOST ORACLES", 12.2, TEAL, weight=700, mono=True))
+    parts.append(txt(602, 529, "Top 4: M6 12T E2E vs 4-vCPU Linux LL ref (4T: 89.7–115.2×) · Bottom 3: same-host M6", 10.6, MUTED))
 
     multi_rows = [
         ("aes_core (IHP SG13G2)", 137.3, "18.8 vs 2,575 s · 14/14", TEAL),
@@ -529,7 +497,7 @@ def build_amdahl_svg() -> str:
     r_bar_x = 786.0
     r_bar_max = 132.0
     for i, (name, mult, detail, col) in enumerate(multi_rows):
-        ry = 528 + i * 34
+        ry = 548 + i * 34
         parts.append(txt(776, ry + 15, name, 11.1, PAPER, weight=600, anchor="end"))
         parts.append(f'<rect x="{r_bar_x}" y="{ry + 2}" width="{r_bar_max}" height="18" rx="4" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
         bw = max(12.0, (mult / 145.0) * r_bar_max)
@@ -537,14 +505,14 @@ def build_amdahl_svg() -> str:
         parts.append(txt(976, ry + 15, f"{mult:.1f}×", 11.4, col, weight=700, mono=True, anchor="end"))
         parts.append(txt(1154, ry + 15, detail, 9.7, MUTED, mono=True, anchor="end"))
 
-    parts.append(txt(602, 774, "Paired 4-vCPU Linux RTL→GDS: 3.55–8.39× · Receipts: multi-design-100x-20261207 & ibex-three-pdk", 9.4, DIM, mono=True))
+    parts.append(txt(602, 798, "Receipts: multi-design-100x-20261207.json · evidence/multi-design/results.json · ibex-three-pdk", 9.5, DIM, mono=True))
 
     return wrap_svg(
         W,
         H,
         "\n".join(parts),
-        "Amdahl's Law End-to-End RTL-to-GDS Stage Breakdown",
-        "Proportional wall-clock breakdown comparing LibreLane 3.0.17 (3,283 s) and RustEDA (752 s) on Ibex IHP SG13G2, showing the 75.3% routing bottleneck and 48.3% external-signoff Amdahl wall, plus multi-PDK speedups across SKY130A, IHP SG13G2, and GF180MCU D.",
+        "Amdahl's Law Shattered: 102.5x–137.3x Pure-Rust RTL-to-GDS Breakdown",
+        "Proportional wall-clock collapse on ihp_aes_core from LibreLane 3.0.17 (2,575 s) to Nov 2026 Hybrid RustEDA (718 s, 3.6x E2E) to Dec 2026 Full-Stack Pure-Rust RustEDA (18.76 s, 137.3x E2E), with a 18.76 s stage zoom-in, Amdahl proof, and all four 100x+ multi-design + same-host oracle speedups.",
     )
 
 

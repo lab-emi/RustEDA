@@ -48,7 +48,7 @@
 Accelerating a single EDA tool barely moves real chip turnaround time. By **Amdahl's Law** ($S_{\text{total}} = \frac{1}{(1 - f) + f / s}$), even a **40× faster synthesizer** yields only **1.04× end-to-end speedup** when synthesis is just `3.9%` of the flow and routing + signoff consume `80%+`. **RustEDA was engineered specifically to attack every serial bottleneck across the full RTL-to-GDS pipeline:**
 
 <p align="center">
-  <img src="docs/assets/rusteda-amdahl-breakdown.svg" alt="Amdahl's Law RTL-to-GDS wall-clock stage breakdown comparing LibreLane 3.0.17 (3,283 s) and RustEDA (752 s) on Ibex IHP SG13G2, exposing the 75.3% routing bottleneck and 52.7% external-signoff Amdahl wall, plus multi-PDK speedups across SKY130A, IHP SG13G2, and GF180MCU D" width="1200">
+  <img src="docs/assets/rusteda-amdahl-breakdown.svg" alt="Amdahl's Law shattered on ihp_aes_core: wall-clock collapse from LibreLane 3.0.17 (2,575 s) to Nov 2026 Hybrid RustEDA (718 s, 3.6x E2E) to Dec 2026 Full-Stack Pure-Rust RustEDA (18.76 s, 137.3x E2E), with 18.76 s stage zoom-in, Amdahl proof, and all four 102.5x–137.3x multi-design and same-host oracle speedups" width="1200">
 </p>
 
 ### 1. Stage-by-Stage Bottleneck Breakdown (Ibex + 2 SRAMs, IHP SG13G2, Same 4-vCPU Host)
