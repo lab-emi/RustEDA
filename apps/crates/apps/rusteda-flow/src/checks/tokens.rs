@@ -52,7 +52,10 @@ pub(super) fn lex<'a>(
             i += delimited(tail, "*/", "comment")?;
             continue;
         }
-        if format == Format::Verilog && tail.starts_with("(*") {
+        if format == Format::Verilog
+            && tail.starts_with("(*")
+            && !tail[2..].trim_start().starts_with(')')
+        {
             i += delimited(tail, "*)", "attribute")?;
             continue;
         }
@@ -136,4 +139,23 @@ pub(super) fn word(text: &str) -> &str {
 
 pub(super) fn at<'a>(tokens: &[Token<'a>], i: usize) -> &'a str {
     tokens.get(i).map_or("", |t| t.text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn verilog_star_sensitivity_is_not_an_attribute() {
+        let limits = ResourceLimits::default();
+        for src in [
+            "module m; always @(*) y = a; endmodule",
+            "module m; always @ (*) y = a; endmodule",
+            "module m; always @ ( * ) y = a; endmodule",
+            "module m; (* full_case *) case (s) 1'b0: y = a; endcase endmodule",
+        ] {
+            let toks = lex(src, Format::Verilog, &limits).expect(src);
+            assert!(!toks.is_empty());
+        }
+    }
 }

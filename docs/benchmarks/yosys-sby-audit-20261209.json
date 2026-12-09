@@ -1,0 +1,6044 @@
+{
+  "schema": "rusteda.yosys-sby-audit.v1",
+  "date": "2026-12-09",
+  "host": "Apple M6 Mac (12 logical cores, 32 GiB UMA, macOS arm64)",
+  "revisions": {
+    "RustSys": "87f6c3cbe55ee347aa4489f2e386a328dffdb9bf",
+    "RustROAD": "8d17fbbe00863be6756647780f11bbe0b34b72f0"
+  },
+  "toolchain": {
+    "yosys": "Yosys 0.71+post (git sha1 5628c13240f670b97aaaca3d47940c4afb8ff572, Release, AppleClang clang++ 21.0.0.21000401)",
+    "sby": "Traceback (most recent call last):",
+    "yosys_abc": "bundled with Yosys 0.71 (abc &get; &fraig; &put; pdr / abc pdr)",
+    "sv2v": "sv2v 0.0.13",
+    "verifier_script": "scripts/verify_yosys_sby.py"
+  },
+  "methods": [
+    "sby_comb_miter (combinational miter -equiv -flatten + xprop -assume-def-inputs -formal, SBY mode prove depth 1)",
+    "sby_monolithic_pdr (direct temporal clk2fflogic + multiclock on, NO state cutting, SBY abc pdr)",
+    "sby_transition_cutpoint (arbitrary-initial-state inductive transition-relation miter, bijective FF pairing + sound free inputs for unmatched gold FFs + xprop -assume-def-inputs -formal, SBY mode prove depth 1; zero equiv_simple/equiv_induct shortcuts)",
+    "powered_netlist_lef_strip (LEF-verified removal of zero-output physical-only cells and POWER/GROUND pins with explicit PG polarity short detection)"
+  ],
+  "summary": {
+    "rustsys_passed": 86,
+    "rustroad_pnr_passed": 74,
+    "rustroad_powered_passed": 74,
+    "e2e_passed": 73,
+    "monolithic_pdr_passed": 32,
+    "silent_functional_bugs": 0,
+    "negative_controls_caught": 7,
+    "negative_controls_total": 7,
+    "bugs_found_and_fixed": [
+      {
+        "component": "modules/RustROAD (clock.rs, floorplan.rs) + apps/rusteda-flow (profiles.rs)",
+        "issue": "CTS rejected negative-edge flip-flop clock pins (CLKN, CLK_N) and single clock-root inverters synthesized for negedge clk on posedge-only PDKs",
+        "fix_commit_rustroad": "8d17fbbe00863be6756647780f11bbe0b34b72f0",
+        "verified_by": "adv_negedge_sync_rst (3 PDKs, 6/6 SBY checks incl. monolithic PDR) and adv_mixed_edge_clk (gf180mcuD, 6/6 SBY checks)"
+      },
+      {
+        "component": "apps/crates/apps/rusteda-flow/src/checks/tokens.rs",
+        "issue": "Verilog pre-check tokenizer misparsed always @(*) as an unterminated Verilog-2001 attribute instance, blocking serv_rf_top",
+        "verified_by": "serv_rf_top full flow (ihp-sg13g2 4/4 SBY checks with resize+antenna closure; RustSys 3/3 PDKs) + unit test"
+      }
+    ]
+  },
+  "tier1_adversarial_3pdk": [
+    {
+      "case": "adv_async_rst_hi__gf180mcuD",
+      "design": "adv_async_rst_hi",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.23,
+          "sby_wall_s": 0.158,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.237,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.342,
+          "sby_wall_s": 0.243,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.421,
+          "sby_wall_s": 0.333,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.48,
+          "sby_wall_s": 0.291,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 204,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 242
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_async_rst_hi__ihp-sg13g2",
+      "design": "adv_async_rst_hi",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 4,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.47,
+          "sby_wall_s": 0.406,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.198,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.268,
+          "sby_wall_s": 0.176,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 4,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.206,
+          "sby_wall_s": 0.159,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.214,
+          "sby_wall_s": 0.171,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 102,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 197
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_async_rst_hi__sky130A",
+      "design": "adv_async_rst_hi",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.209,
+          "sby_wall_s": 0.151,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.204,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.235,
+          "sby_wall_s": 0.146,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.206,
+          "sby_wall_s": 0.15,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.262,
+          "sby_wall_s": 0.172,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 208,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 354
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_async_rst_lo__gf180mcuD",
+      "design": "adv_async_rst_lo",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.196,
+          "sby_wall_s": 0.132,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.17,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.278,
+          "sby_wall_s": 0.182,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.228,
+          "sby_wall_s": 0.165,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.321,
+          "sby_wall_s": 0.205,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 76,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 118
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_async_rst_lo__ihp-sg13g2",
+      "design": "adv_async_rst_lo",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 4,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.189,
+          "sby_wall_s": 0.149,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.161,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.22,
+          "sby_wall_s": 0.178,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 4,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.173,
+          "sby_wall_s": 0.131,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.213,
+          "sby_wall_s": 0.173,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 60,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 148
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_async_rst_lo__sky130A",
+      "design": "adv_async_rst_lo",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.298,
+          "sby_wall_s": 0.233,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.185,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.316,
+          "sby_wall_s": 0.183,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.24,
+          "sby_wall_s": 0.181,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.213,
+          "sby_wall_s": 0.133,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 104,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 255
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_async_set_rst__gf180mcuD",
+      "design": "adv_async_set_rst",
+      "pdk": "gf180mcuD",
+      "checks": {},
+      "note": "Expected fail-closed RustSys diagnostic S0304 (multi-async-control FF not supported; zero silent miscompilation)"
+    },
+    {
+      "case": "adv_async_set_rst__ihp-sg13g2",
+      "design": "adv_async_set_rst",
+      "pdk": "ihp-sg13g2",
+      "checks": {},
+      "note": "Expected fail-closed RustSys diagnostic S0304 (multi-async-control FF not supported; zero silent miscompilation)"
+    },
+    {
+      "case": "adv_async_set_rst__sky130A",
+      "design": "adv_async_set_rst",
+      "pdk": "sky130A",
+      "checks": {},
+      "note": "Expected fail-closed RustSys diagnostic S0304 (multi-async-control FF not supported; zero silent miscompilation)"
+    },
+    {
+      "case": "adv_async_set_rst_sep__gf180mcuD",
+      "design": "adv_async_set_rst_sep",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.229,
+          "sby_wall_s": 0.167,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.276,
+          "sby_wall_s": 0.177,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.311,
+          "sby_wall_s": 0.195,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.372,
+          "sby_wall_s": 0.207,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 104,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 160
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_async_set_rst_sep__ihp-sg13g2",
+      "design": "adv_async_set_rst_sep",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 4,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.428,
+          "sby_wall_s": 0.334,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.212,
+          "sby_wall_s": 0.157,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 4,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.176,
+          "sby_wall_s": 0.143,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.189,
+          "sby_wall_s": 0.149,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 56,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 144
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_async_set_rst_sep__sky130A",
+      "design": "adv_async_set_rst_sep",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.195,
+          "sby_wall_s": 0.141,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.231,
+          "sby_wall_s": 0.158,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.21,
+          "sby_wall_s": 0.155,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.252,
+          "sby_wall_s": 0.174,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 116,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 272
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_comb_arith__gf180mcuD",
+      "design": "adv_comb_arith",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_comb": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 1.893,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.347,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 2.016,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.369,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 2024,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1606
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_comb_arith__ihp-sg13g2",
+      "design": "adv_comb_arith",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_comb": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 1.487,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.323,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 1.354,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.273,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 1038,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1369
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_comb_arith__sky130A",
+      "design": "adv_comb_arith",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_comb": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 2.382,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.335,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 2.514,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.374,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 1968,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 2208
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_fsm_casez__gf180mcuD",
+      "design": "adv_fsm_casez",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.273,
+          "sby_wall_s": 0.198,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.172,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.251,
+          "sby_wall_s": 0.16,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.229,
+          "sby_wall_s": 0.169,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.273,
+          "sby_wall_s": 0.172,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 100,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 104
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_fsm_casez__ihp-sg13g2",
+      "design": "adv_fsm_casez",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.255,
+          "sby_wall_s": 0.212,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.143,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.167,
+          "sby_wall_s": 0.131,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.223,
+          "sby_wall_s": 0.179,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.183,
+          "sby_wall_s": 0.146,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 60,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 97
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_fsm_casez__sky130A",
+      "design": "adv_fsm_casez",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.511,
+          "sby_wall_s": 0.373,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.279,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.267,
+          "sby_wall_s": 0.178,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.225,
+          "sby_wall_s": 0.17,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 3,
+          "gate_ffs": 3,
+          "matched_state_vars": 3,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.222,
+          "sby_wall_s": 0.138,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 100,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 178
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_hold_fanout_stress__gf180mcuD",
+      "design": "adv_hold_fanout_stress",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.234,
+          "sby_wall_s": 0.165,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.247,
+          "sby_wall_s": 0.144,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.226,
+          "sby_wall_s": 0.16,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.241,
+          "sby_wall_s": 0.14,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 664,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1204
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_hold_fanout_stress__ihp-sg13g2",
+      "design": "adv_hold_fanout_stress",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 32,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.359,
+          "sby_wall_s": 0.287,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.273,
+          "sby_wall_s": 0.21,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 32,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.293,
+          "sby_wall_s": 0.238,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.299,
+          "sby_wall_s": 0.24,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 324,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 970
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_hold_fanout_stress__sky130A",
+      "design": "adv_hold_fanout_stress",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.326,
+          "sby_wall_s": 0.249,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.363,
+          "sby_wall_s": 0.235,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.383,
+          "sby_wall_s": 0.282,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.372,
+          "sby_wall_s": 0.228,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 696,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1666
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_negedge_sync_rst__gf180mcuD",
+      "design": "adv_negedge_sync_rst",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.222,
+          "sby_wall_s": 0.153,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.207,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.242,
+          "sby_wall_s": 0.141,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.209,
+          "sby_wall_s": 0.144,
+          "gold_frontend": "yosys"
+        },
+        "e2e_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.213,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.255,
+          "sby_wall_s": 0.152,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 416,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 444
+          }
+        }
+      },
+      "note": "Passed post-fix (RustROAD CTS single-inverter root & extra_sink_pins CLKN/CLK_N)"
+    },
+    {
+      "case": "adv_negedge_sync_rst__ihp-sg13g2",
+      "design": "adv_negedge_sync_rst",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.242,
+          "sby_wall_s": 0.19,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.186,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.191,
+          "sby_wall_s": 0.143,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.185,
+          "sby_wall_s": 0.144,
+          "gold_frontend": "yosys"
+        },
+        "e2e_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.19,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.188,
+          "sby_wall_s": 0.14,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 220,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 412
+          }
+        }
+      },
+      "note": "Passed post-fix (RustROAD CTS single-inverter root & extra_sink_pins CLKN/CLK_N)"
+    },
+    {
+      "case": "adv_negedge_sync_rst__sky130A",
+      "design": "adv_negedge_sync_rst",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.223,
+          "sby_wall_s": 0.157,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.27,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.253,
+          "sby_wall_s": 0.158,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.232,
+          "sby_wall_s": 0.172,
+          "gold_frontend": "yosys"
+        },
+        "e2e_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.243,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.246,
+          "sby_wall_s": 0.155,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 452,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 692
+          }
+        }
+      },
+      "note": "Passed post-fix (RustROAD CTS single-inverter root & extra_sink_pins CLKN/CLK_N)"
+    },
+    {
+      "case": "adv_sv2017_pkg_gen__gf180mcuD",
+      "design": "adv_sv2017_pkg_gen",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.375,
+          "sby_wall_s": 0.277,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.353,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.34,
+          "sby_wall_s": 0.214,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.414,
+          "sby_wall_s": 0.306,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.349,
+          "sby_wall_s": 0.201,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 616,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 564
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_sv2017_pkg_gen__ihp-sg13g2",
+      "design": "adv_sv2017_pkg_gen",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.423,
+          "sby_wall_s": 0.352,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.255,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.264,
+          "sby_wall_s": 0.196,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.274,
+          "sby_wall_s": 0.217,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.329,
+          "sby_wall_s": 0.227,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 310,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 481
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_sv2017_pkg_gen__sky130A",
+      "design": "adv_sv2017_pkg_gen",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.371,
+          "sby_wall_s": 0.289,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.398,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.591,
+          "sby_wall_s": 0.415,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.695,
+          "sby_wall_s": 0.542,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.497,
+          "sby_wall_s": 0.348,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 692,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 876
+          }
+        }
+      }
+    },
+    {
+      "case": "adv_mixed_edge_clk__gf180mcuD",
+      "design": "adv_mixed_edge_clk",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.187,
+          "sby_wall_s": 0.128,
+          "gold_frontend": "yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.181,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.206,
+          "sby_wall_s": 0.119,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.179,
+          "sby_wall_s": 0.12,
+          "gold_frontend": "yosys"
+        },
+        "e2e_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.19,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.21,
+          "sby_wall_s": 0.118,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 236,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 313
+          }
+        }
+      },
+      "note": "Mixed posedge CLK + negedge CLKN in single module (passed post-fix)"
+    },
+    {
+      "case": "adv_latch_hi_lo__ihp-sg13g2",
+      "design": "adv_latch_hi_lo",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8
+        }
+      },
+      "note": "Active-high and active-low level-sensitive latches (standalone RustSys synthesis check)"
+    },
+    {
+      "case": "adv_latch_hi_lo__sky130A",
+      "design": "adv_latch_hi_lo",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8
+        }
+      },
+      "note": "Active-high and active-low level-sensitive latches (standalone RustSys synthesis check)"
+    },
+    {
+      "case": "adv_latch_hi_lo__gf180mcuD",
+      "design": "adv_latch_hi_lo",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8
+        }
+      },
+      "note": "Active-high and active-low level-sensitive latches (standalone RustSys synthesis check)"
+    }
+  ],
+  "tier2_rustroad_fixtures_3pdk": [
+    {
+      "case": "alu__gf180mcuD",
+      "design": "alu",
+      "top": "alu",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_comb": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.289,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.247,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.323,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.264,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 852,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 681
+          }
+        }
+      }
+    },
+    {
+      "case": "alu__ihp-sg13g2",
+      "design": "alu",
+      "top": "alu",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_comb": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.297,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.235,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.24,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.194,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 460,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 610
+          }
+        }
+      }
+    },
+    {
+      "case": "alu__sky130A",
+      "design": "alu",
+      "top": "alu",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_comb": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.27,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.234,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.318,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.268,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 864,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 959
+          }
+        }
+      }
+    },
+    {
+      "case": "counter__gf180mcuD",
+      "design": "counter",
+      "top": "counter",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.257,
+          "sby_wall_s": 0.189,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.229,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.23,
+          "sby_wall_s": 0.129,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.279,
+          "sby_wall_s": 0.202,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.369,
+          "sby_wall_s": 0.262,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 184,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 203
+          }
+        }
+      }
+    },
+    {
+      "case": "counter__ihp-sg13g2",
+      "design": "counter",
+      "top": "counter",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.281,
+          "sby_wall_s": 0.203,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.25,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.178,
+          "sby_wall_s": 0.137,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.199,
+          "sby_wall_s": 0.161,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.187,
+          "sby_wall_s": 0.14,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 90,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 183
+          }
+        }
+      }
+    },
+    {
+      "case": "counter__sky130A",
+      "design": "counter",
+      "top": "counter",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.376,
+          "sby_wall_s": 0.275,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.247,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.225,
+          "sby_wall_s": 0.139,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.228,
+          "sby_wall_s": 0.168,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.252,
+          "sby_wall_s": 0.164,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 192,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 311
+          }
+        }
+      }
+    },
+    {
+      "case": "dense__gf180mcuD",
+      "design": "dense",
+      "top": "lane_smoke",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.268,
+          "sby_wall_s": 0.19,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.188,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.252,
+          "sby_wall_s": 0.156,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.226,
+          "sby_wall_s": 0.152,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.279,
+          "sby_wall_s": 0.176,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 132,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 126
+          }
+        }
+      }
+    },
+    {
+      "case": "dense__ihp-sg13g2",
+      "design": "dense",
+      "top": "lane_smoke",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.178,
+          "sby_wall_s": 0.132,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.148,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.159,
+          "sby_wall_s": 0.123,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.153,
+          "sby_wall_s": 0.123,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.157,
+          "sby_wall_s": 0.121,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 60,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 116
+          }
+        }
+      }
+    },
+    {
+      "case": "dense__sky130A",
+      "design": "dense",
+      "top": "lane_smoke",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.176,
+          "sby_wall_s": 0.126,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.152,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.211,
+          "sby_wall_s": 0.136,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.224,
+          "sby_wall_s": 0.174,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 6,
+          "gate_ffs": 6,
+          "matched_state_vars": 6,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.318,
+          "sby_wall_s": 0.237,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 116,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 2,
+            "physical_only_cells_removed": 196
+          }
+        }
+      }
+    },
+    {
+      "case": "fifo__gf180mcuD",
+      "design": "fifo",
+      "top": "fifo",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.443,
+          "sby_wall_s": 0.347,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.534,
+          "sby_wall_s": 0.342,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.53,
+          "sby_wall_s": 0.441,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.492,
+          "sby_wall_s": 0.362,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 620,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 832
+          }
+        }
+      }
+    },
+    {
+      "case": "fifo__ihp-sg13g2",
+      "design": "fifo",
+      "top": "fifo",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.439,
+          "sby_wall_s": 0.352,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.338,
+          "sby_wall_s": 0.253,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.411,
+          "sby_wall_s": 0.334,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.291,
+          "sby_wall_s": 0.212,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 274,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 718
+          }
+        }
+      }
+    },
+    {
+      "case": "fifo__sky130A",
+      "design": "fifo",
+      "top": "fifo",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.329,
+          "sby_wall_s": 0.252,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.297,
+          "sby_wall_s": 0.189,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.321,
+          "sby_wall_s": 0.247,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 39,
+          "gate_ffs": 39,
+          "matched_state_vars": 39,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.297,
+          "sby_wall_s": 0.188,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 740,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1120
+          }
+        }
+      },
+      "note": "Relaxed core_utilization=0.25 for sky130A routing closure"
+    },
+    {
+      "case": "mult__gf180mcuD",
+      "design": "mult",
+      "top": "mult",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.544,
+          "sby_wall_s": 0.44,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.952,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.454,
+          "sby_wall_s": 0.293,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.463,
+          "sby_wall_s": 0.348,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.536,
+          "sby_wall_s": 0.375,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 1380,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1262
+          }
+        }
+      }
+    },
+    {
+      "case": "mult__ihp-sg13g2",
+      "design": "mult",
+      "top": "mult",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.545,
+          "sby_wall_s": 0.438,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 1.073,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.499,
+          "sby_wall_s": 0.36,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.524,
+          "sby_wall_s": 0.439,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.366,
+          "sby_wall_s": 0.266,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 754,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1042
+          }
+        }
+      }
+    },
+    {
+      "case": "mult__sky130A",
+      "design": "mult",
+      "top": "mult",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.61,
+          "sby_wall_s": 0.508,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.998,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.468,
+          "sby_wall_s": 0.289,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.55,
+          "sby_wall_s": 0.439,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 12,
+          "gate_ffs": 12,
+          "matched_state_vars": 12,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.465,
+          "sby_wall_s": 0.299,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 1396,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1725
+          }
+        }
+      }
+    },
+    {
+      "case": "regfile__gf180mcuD",
+      "design": "regfile",
+      "top": "regfile",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.511,
+          "sby_wall_s": 0.395,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.469,
+          "sby_wall_s": 0.296,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.504,
+          "sby_wall_s": 0.396,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.465,
+          "sby_wall_s": 0.303,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 1068,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1541
+          }
+        }
+      }
+    },
+    {
+      "case": "regfile__ihp-sg13g2",
+      "design": "regfile",
+      "top": "regfile",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.471,
+          "sby_wall_s": 0.401,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.367,
+          "sby_wall_s": 0.262,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.499,
+          "sby_wall_s": 0.392,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.364,
+          "sby_wall_s": 0.265,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 554,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1238
+          }
+        }
+      }
+    },
+    {
+      "case": "regfile__sky130A",
+      "design": "regfile",
+      "top": "regfile",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 64,
+          "gate_ffs": 64,
+          "matched_state_vars": 64,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.543,
+          "sby_wall_s": 0.432,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "status": "missing"
+        },
+        "rustroad_powered": {
+          "status": "missing"
+        }
+      }
+    },
+    {
+      "case": "rv_core__gf180mcuD",
+      "design": "rv_core",
+      "top": "rv_core",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1024,
+          "gate_ffs": 1024,
+          "matched_state_vars": 1024,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 8.212,
+          "sby_wall_s": 7.006,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "status": "missing"
+        },
+        "rustroad_powered": {
+          "status": "missing"
+        }
+      }
+    },
+    {
+      "case": "rv_core__ihp-sg13g2",
+      "design": "rv_core",
+      "top": "rv_core",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1024,
+          "gate_ffs": 1024,
+          "matched_state_vars": 1024,
+          "inverted_ffs": 1,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 6.991,
+          "sby_wall_s": 5.965,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1024,
+          "gate_ffs": 1024,
+          "matched_state_vars": 1024,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 4.803,
+          "sby_wall_s": 3.199,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1024,
+          "gate_ffs": 1024,
+          "matched_state_vars": 1024,
+          "inverted_ffs": 1,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 7.613,
+          "sby_wall_s": 6.422,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1024,
+          "gate_ffs": 1024,
+          "matched_state_vars": 1024,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 5.767,
+          "sby_wall_s": 3.915,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 16028,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 35060
+          }
+        }
+      },
+      "note": "Full flow with resize=true, close_antenna=true, core_utilization=0.25, max_route_expansions=100M"
+    },
+    {
+      "case": "rv_core__sky130A",
+      "design": "rv_core",
+      "top": "rv_core",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1024,
+          "gate_ffs": 1024,
+          "matched_state_vars": 1024,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 9.048,
+          "sby_wall_s": 7.442,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "status": "missing"
+        },
+        "rustroad_powered": {
+          "status": "missing"
+        }
+      }
+    },
+    {
+      "case": "serv__gf180mcuD",
+      "design": "serv",
+      "top": "serv_rf_top",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1337,
+          "gate_ffs": 1337,
+          "matched_state_vars": 1337,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 6.239,
+          "sby_wall_s": 5.318,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "status": "missing"
+        },
+        "rustroad_powered": {
+          "status": "missing"
+        }
+      },
+      "note": "Passed RustSys synthesis post-fix; PnR stopped at default route budget / sky130 pin access"
+    },
+    {
+      "case": "serv__ihp-sg13g2",
+      "design": "serv",
+      "top": "serv_rf_top",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1337,
+          "gate_ffs": 1337,
+          "matched_state_vars": 1337,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 5.749,
+          "sby_wall_s": 4.927,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1337,
+          "gate_ffs": 1337,
+          "matched_state_vars": 1337,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 4.058,
+          "sby_wall_s": 2.734,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1337,
+          "gate_ffs": 1337,
+          "matched_state_vars": 1337,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 5.685,
+          "sby_wall_s": 4.836,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1337,
+          "gate_ffs": 1337,
+          "matched_state_vars": 1337,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 4.948,
+          "sby_wall_s": 3.507,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 13102,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 36367
+          }
+        }
+      },
+      "note": "Passed full flow post-fix (rusteda-flow always @(*) tokenizer fix) with resize=true, close_antenna=true"
+    },
+    {
+      "case": "serv__sky130A",
+      "design": "serv",
+      "top": "serv_rf_top",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1337,
+          "gate_ffs": 1337,
+          "matched_state_vars": 1337,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 6.606,
+          "sby_wall_s": 5.532,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "status": "missing"
+        },
+        "rustroad_powered": {
+          "status": "missing"
+        }
+      },
+      "note": "Passed RustSys synthesis post-fix; PnR stopped at default route budget / sky130 pin access"
+    },
+    {
+      "case": "uart_tx__gf180mcuD",
+      "design": "uart_tx",
+      "top": "uart_tx",
+      "pdk": "gf180mcuD",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.302,
+          "sby_wall_s": 0.227,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 2.909,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.3,
+          "sby_wall_s": 0.193,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.319,
+          "sby_wall_s": 0.239,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.299,
+          "sby_wall_s": 0.189,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 352,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 466
+          }
+        }
+      }
+    },
+    {
+      "case": "uart_tx__ihp-sg13g2",
+      "design": "uart_tx",
+      "top": "uart_tx",
+      "pdk": "ihp-sg13g2",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 1,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.59,
+          "sby_wall_s": 0.533,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 2.39,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.222,
+          "sby_wall_s": 0.168,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 1,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.277,
+          "sby_wall_s": 0.228,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.278,
+          "sby_wall_s": 0.22,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 228,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 390
+          }
+        }
+      }
+    },
+    {
+      "case": "uart_tx__sky130A",
+      "design": "uart_tx",
+      "top": "uart_tx",
+      "pdk": "sky130A",
+      "checks": {
+        "rustsys_tr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.443,
+          "sby_wall_s": 0.348,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustsys_mono": {
+          "method": "sby_monolithic_pdr",
+          "engine": "abc pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 2.577,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.31,
+          "sby_wall_s": 0.167,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.294,
+          "sby_wall_s": 0.212,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.27,
+          "sby_wall_s": 0.169,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 400,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 707
+          }
+        }
+      }
+    }
+  ],
+  "tier3_phase10_sv2017_sram_3pdk": [
+    {
+      "case": "gf180_aes128_round_core",
+      "top": "aes128_round_core",
+      "pdk": "gf180mcuD",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.982,
+          "sby_wall_s": 0.709,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.191,
+          "sby_wall_s": 0.736,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.891,
+          "sby_wall_s": 0.642,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.266,
+          "sby_wall_s": 0.782,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 6016,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 5345
+          }
+        }
+      }
+    },
+    {
+      "case": "gf180_rv32_alu_rf_core",
+      "top": "rv32_alu_rf_core",
+      "pdk": "gf180mcuD",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 81,
+          "gate_ffs": 81,
+          "matched_state_vars": 81,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 1.228,
+          "sby_wall_s": 1.011,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 81,
+          "gate_ffs": 81,
+          "matched_state_vars": 81,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.054,
+          "sby_wall_s": 0.672,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 81,
+          "gate_ffs": 81,
+          "matched_state_vars": 81,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 1.189,
+          "sby_wall_s": 0.9,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 81,
+          "gate_ffs": 81,
+          "matched_state_vars": 81,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.05,
+          "sby_wall_s": 0.693,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 3936,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 3172
+          }
+        }
+      }
+    },
+    {
+      "case": "gf180_sha256_pipe_core",
+      "top": "sha256_pipe_core",
+      "pdk": "gf180mcuD",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.727,
+          "sby_wall_s": 1.344,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.39,
+          "sby_wall_s": 0.879,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.607,
+          "sby_wall_s": 1.292,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.452,
+          "sby_wall_s": 0.957,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 7620,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 8541
+          }
+        }
+      }
+    },
+    {
+      "case": "gf180_sv_aes_gf_comb",
+      "top": "sv_aes_gf_comb",
+      "pdk": "gf180mcuD",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.23,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.198,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.173,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.207,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 212,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 290
+          }
+        }
+      }
+    },
+    {
+      "case": "gf180_sv_aes_gf_core",
+      "top": "sv_aes_gf_core",
+      "pdk": "gf180mcuD",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.289,
+          "sby_wall_s": 0.208,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.398,
+          "sby_wall_s": 0.301,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.25,
+          "sby_wall_s": 0.177,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.283,
+          "sby_wall_s": 0.187,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 224,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 435
+          }
+        }
+      }
+    },
+    {
+      "case": "gf180_sv_alu8_core",
+      "top": "sv_alu8_core",
+      "pdk": "gf180mcuD",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.308,
+          "sby_wall_s": 0.226,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.303,
+          "sby_wall_s": 0.181,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.315,
+          "sby_wall_s": 0.23,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.347,
+          "sby_wall_s": 0.192,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 524,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 485
+          }
+        }
+      }
+    },
+    {
+      "case": "gf180_sv_crypto_alu_comb",
+      "top": "sv_crypto_alu_comb",
+      "pdk": "gf180mcuD",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.33,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.298,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.322,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.256,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 668,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 660
+          }
+        }
+      }
+    },
+    {
+      "case": "gf180_sv_sha16_core",
+      "top": "sv_sha16_core",
+      "pdk": "gf180mcuD",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.403,
+          "sby_wall_s": 0.288,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.444,
+          "sby_wall_s": 0.287,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.374,
+          "sby_wall_s": 0.282,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.403,
+          "sby_wall_s": 0.247,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 940,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 952
+          }
+        }
+      }
+    },
+    {
+      "case": "gf180_sv_sram_soc",
+      "top": "sv_sram_soc",
+      "pdk": "gf180mcuD",
+      "infer_sram": true,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 520,
+          "gate_ffs": 520,
+          "wall_s": 1.726
+        },
+        "rustroad_pnr": {
+          "status": "missing"
+        },
+        "rustroad_powered": {
+          "status": "missing"
+        }
+      },
+      "note": "RustSys + RustSRAM inference verified (520/520 FFs); GF180 macro supply via access remains open track"
+    },
+    {
+      "case": "ihp_aes128_round_core",
+      "top": "aes128_round_core",
+      "pdk": "ihp-sg13g2",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.083,
+          "sby_wall_s": 0.81,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.238,
+          "sby_wall_s": 0.841,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.971,
+          "sby_wall_s": 0.72,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.273,
+          "sby_wall_s": 0.856,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 3558,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 4089
+          }
+        }
+      }
+    },
+    {
+      "case": "ihp_rv32_alu_rf_core",
+      "top": "rv32_alu_rf_core",
+      "pdk": "ihp-sg13g2",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 81,
+          "gate_ffs": 81,
+          "matched_state_vars": 81,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 1.212,
+          "sby_wall_s": 1.004,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 81,
+          "gate_ffs": 81,
+          "matched_state_vars": 81,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.835,
+          "sby_wall_s": 0.577,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 81,
+          "gate_ffs": 81,
+          "matched_state_vars": 81,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 1.076,
+          "sby_wall_s": 0.878,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 81,
+          "gate_ffs": 81,
+          "matched_state_vars": 81,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.827,
+          "sby_wall_s": 0.537,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 2162,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 3099
+          }
+        }
+      }
+    },
+    {
+      "case": "ihp_sha256_pipe_core",
+      "top": "sha256_pipe_core",
+      "pdk": "ihp-sg13g2",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.961,
+          "sby_wall_s": 1.625,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.733,
+          "sby_wall_s": 1.243,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 2.073,
+          "sby_wall_s": 1.714,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.461,
+          "sby_wall_s": 0.903,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 4646,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 7577
+          }
+        }
+      }
+    },
+    {
+      "case": "ihp_sv_aes_gf_comb",
+      "top": "sv_aes_gf_comb",
+      "pdk": "ihp-sg13g2",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.199,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.199,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.215,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.161,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 138,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 238
+          }
+        }
+      }
+    },
+    {
+      "case": "ihp_sv_aes_gf_core",
+      "top": "sv_aes_gf_core",
+      "pdk": "ihp-sg13g2",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.243,
+          "sby_wall_s": 0.207,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.212,
+          "sby_wall_s": 0.169,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.225,
+          "sby_wall_s": 0.184,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.216,
+          "sby_wall_s": 0.174,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 148,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 338
+          }
+        }
+      }
+    },
+    {
+      "case": "ihp_sv_alu8_core",
+      "top": "sv_alu8_core",
+      "pdk": "ihp-sg13g2",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.374,
+          "sby_wall_s": 0.29,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.314,
+          "sby_wall_s": 0.227,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.298,
+          "sby_wall_s": 0.241,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.261,
+          "sby_wall_s": 0.194,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 274,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 435
+          }
+        }
+      }
+    },
+    {
+      "case": "ihp_sv_crypto_alu_comb",
+      "top": "sv_crypto_alu_comb",
+      "pdk": "ihp-sg13g2",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.216,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.196,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.31,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.201,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 364,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 527
+          }
+        }
+      }
+    },
+    {
+      "case": "ihp_sv_sha16_core",
+      "top": "sv_sha16_core",
+      "pdk": "ihp-sg13g2",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.319,
+          "sby_wall_s": 0.246,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.34,
+          "sby_wall_s": 0.253,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.332,
+          "sby_wall_s": 0.259,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.339,
+          "sby_wall_s": 0.244,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 532,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 850
+          }
+        }
+      }
+    },
+    {
+      "case": "ihp_sv_sram_soc",
+      "top": "sv_sram_soc",
+      "pdk": "ihp-sg13g2",
+      "infer_sram": true,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 520,
+          "gate_ffs": 520,
+          "wall_s": 1.822
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 520,
+          "gate_ffs": 520,
+          "wall_s": 0.937
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 520,
+          "gate_ffs": 520,
+          "wall_s": 0.977
+        }
+      },
+      "note": "End-to-end SRAM inference verified via RustSRAM behavioral model (520/520 FFs); PnR/Powered verified on routed Phase 10 SRAM SoC view"
+    },
+    {
+      "case": "ihp_sv_sram_soc_baseline",
+      "top": "sv_sram_soc",
+      "pdk": "ihp-sg13g2",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 520,
+          "gate_ffs": 520,
+          "matched_state_vars": 520,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 2.459,
+          "sby_wall_s": 2.095,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 520,
+          "gate_ffs": 520,
+          "matched_state_vars": 520,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.84,
+          "sby_wall_s": 1.278,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 520,
+          "gate_ffs": 520,
+          "matched_state_vars": 520,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 2.44,
+          "sby_wall_s": 2.048,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 520,
+          "gate_ffs": 520,
+          "matched_state_vars": 520,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 2.01,
+          "sby_wall_s": 1.444,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 4140,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 8681
+          }
+        }
+      }
+    },
+    {
+      "case": "sky130_aes128_round_core",
+      "top": "aes128_round_core",
+      "pdk": "sky130A",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.284,
+          "sby_wall_s": 0.943,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "status": "missing"
+        },
+        "rustroad_powered": {
+          "status": "missing"
+        }
+      }
+    },
+    {
+      "case": "sky130_rv32_alu_rf_core",
+      "top": "rv32_alu_rf_core",
+      "pdk": "sky130A",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 81,
+          "gate_ffs": 81,
+          "matched_state_vars": 81,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 1.286,
+          "sby_wall_s": 1.044,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "status": "missing"
+        },
+        "rustroad_powered": {
+          "status": "missing"
+        }
+      }
+    },
+    {
+      "case": "sky130_sha256_pipe_core",
+      "top": "sha256_pipe_core",
+      "pdk": "sky130A",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 2.29,
+          "sby_wall_s": 1.84,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 1.82,
+          "sby_wall_s": 1.184,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 2.377,
+          "sby_wall_s": 1.879,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 256,
+          "gate_ffs": 256,
+          "matched_state_vars": 256,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 2.18,
+          "sby_wall_s": 1.436,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 9392,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 19316
+          }
+        }
+      }
+    },
+    {
+      "case": "sky130_sv_aes_gf_comb",
+      "top": "sv_aes_gf_comb",
+      "pdk": "sky130A",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.219,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.218,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.199,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.233,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 436,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 491
+          }
+        }
+      }
+    },
+    {
+      "case": "sky130_sv_aes_gf_core",
+      "top": "sv_aes_gf_core",
+      "pdk": "sky130A",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.267,
+          "sby_wall_s": 0.193,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.301,
+          "sby_wall_s": 0.193,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.267,
+          "sby_wall_s": 0.181,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.318,
+          "sby_wall_s": 0.213,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 448,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 664
+          }
+        }
+      }
+    },
+    {
+      "case": "sky130_sv_alu8_core",
+      "top": "sv_alu8_core",
+      "pdk": "sky130A",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 8,
+          "gate_ffs": 8,
+          "matched_state_vars": 8,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 0.387,
+          "sby_wall_s": 0.291,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "status": "missing"
+        },
+        "rustroad_powered": {
+          "status": "missing"
+        }
+      }
+    },
+    {
+      "case": "sky130_sv_crypto_alu_comb",
+      "top": "sv_crypto_alu_comb",
+      "pdk": "sky130A",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.362,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.257,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.292,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_comb_miter",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "wall_s": 0.244,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 788,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 937
+          }
+        }
+      }
+    },
+    {
+      "case": "sky130_sv_sha16_core",
+      "top": "sv_sha16_core",
+      "pdk": "sky130A",
+      "infer_sram": false,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.361,
+          "sby_wall_s": 0.264,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.431,
+          "sby_wall_s": 0.292,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.449,
+          "sby_wall_s": 0.278,
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 16,
+          "gate_ffs": 16,
+          "matched_state_vars": 16,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 0.435,
+          "sby_wall_s": 0.29,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 948,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 1308
+          }
+        }
+      }
+    },
+    {
+      "case": "sky130_sv_sram_soc",
+      "top": "sv_sram_soc",
+      "pdk": "sky130A",
+      "infer_sram": true,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "unverified",
+          "gold_frontend": "sv2v+yosys"
+        },
+        "rustroad_pnr": {
+          "status": "missing"
+        },
+        "rustroad_powered": {
+          "status": "missing"
+        }
+      }
+    }
+  ],
+  "tier4_large_chips_head": [
+    {
+      "case": "ihp_aes_core",
+      "top": "aes_core",
+      "pdk": "ihp-sg13g2",
+      "flow_rc": 0,
+      "flow_s": 18.89,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 2470,
+          "gate_ffs": 2470,
+          "matched_state_vars": 2470,
+          "inverted_ffs": 4,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 24.541,
+          "sby_wall_s": 15.558,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 2470,
+          "gate_ffs": 2470,
+          "matched_state_vars": 2470,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 12.487,
+          "sby_wall_s": 8.302,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 2470,
+          "gate_ffs": 2470,
+          "matched_state_vars": 2470,
+          "inverted_ffs": 4,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 26.133,
+          "sby_wall_s": 16.323,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 2470,
+          "gate_ffs": 2470,
+          "matched_state_vars": 2470,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 12.506,
+          "sby_wall_s": 8.338,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 39558,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 39985
+          }
+        }
+      }
+    },
+    {
+      "case": "ihp_picorv32_top",
+      "top": "picorv32_top",
+      "pdk": "ihp-sg13g2",
+      "flow_rc": 0,
+      "flow_s": 15.79,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "failed",
+          "sby_done": "FAIL, rc=2",
+          "gold_ffs": 2175,
+          "gate_ffs": 2141,
+          "matched_state_vars": 2141,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 34,
+          "gold_has_x": true,
+          "wall_s": 20.402,
+          "sby_wall_s": 18.119,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 2141,
+          "gate_ffs": 2141,
+          "matched_state_vars": 2141,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 11.141,
+          "sby_wall_s": 7.355,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "failed",
+          "sby_done": "FAIL, rc=2",
+          "gold_ffs": 2175,
+          "gate_ffs": 2141,
+          "matched_state_vars": 2141,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 34,
+          "gold_has_x": true,
+          "wall_s": 21.401,
+          "sby_wall_s": 18.658,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 2141,
+          "gate_ffs": 2141,
+          "matched_state_vars": 2141,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 11.351,
+          "sby_wall_s": 6.949,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 33224,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 32133
+          }
+        },
+        "rustsys_full_case_x": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 2175,
+          "gate_ffs": 2141,
+          "matched_state_vars": 2141,
+          "unmatched_gold_free_inputs": 34,
+          "wall_s": 14.112
+        },
+        "e2e_full_case_x": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 2175,
+          "gate_ffs": 2141,
+          "matched_state_vars": 2141,
+          "unmatched_gold_free_inputs": 34,
+          "wall_s": 15.209
+        }
+      },
+      "note": "RustROAD PnR and Powered pass unmodified strict SBY (--no-ignore-gold-x). Unmodified RTL vs mapped.v differs on unreachable multi-hot/non-matching states because picorv32.v uses (* parallel_case, full_case *) pragmas: RustSys --assume-full-case keeps IEEE priority-case (safer than Yosys default parallel_case $pmux) and folds sequential (* full_case *) defaults to last-item; modeling exact IEEE priority-case + full_case X don't-cares in gold proves all 2,141 FFs + all POs for both mapped.v (14.1s) and routed.v (15.2s)."
+    },
+    {
+      "case": "ihp_sha256_core",
+      "top": "sha256_core",
+      "pdk": "ihp-sg13g2",
+      "flow_rc": 0,
+      "flow_s": 9.06,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1033,
+          "gate_ffs": 1033,
+          "matched_state_vars": 1033,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 13.042,
+          "sby_wall_s": 11.794,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1033,
+          "gate_ffs": 1033,
+          "matched_state_vars": 1033,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 5.831,
+          "sby_wall_s": 3.741,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1033,
+          "gate_ffs": 1033,
+          "matched_state_vars": 1033,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 12.923,
+          "sby_wall_s": 11.511,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1033,
+          "gate_ffs": 1033,
+          "matched_state_vars": 1033,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 5.586,
+          "sby_wall_s": 3.581,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 21290,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 22456
+          }
+        }
+      }
+    },
+    {
+      "case": "sky130_sha256_core",
+      "top": "sha256_core",
+      "pdk": "sky130A",
+      "flow_rc": 0,
+      "flow_s": 12.19,
+      "checks": {
+        "rustsys": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1033,
+          "gate_ffs": 1033,
+          "matched_state_vars": 1033,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 14.864,
+          "sby_wall_s": 13.426,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_pnr": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1033,
+          "gate_ffs": 1033,
+          "matched_state_vars": 1033,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 7.004,
+          "sby_wall_s": 4.478,
+          "gold_frontend": "liberty+verilog"
+        },
+        "e2e": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1033,
+          "gate_ffs": 1033,
+          "matched_state_vars": 1033,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": true,
+          "wall_s": 15.49,
+          "sby_wall_s": 13.854,
+          "gold_frontend": "yosys"
+        },
+        "rustroad_powered": {
+          "method": "sby_transition_cutpoint",
+          "engine": "abc &get; &fraig; &put; pdr",
+          "status": "passed",
+          "sby_done": "PASS, rc=0",
+          "gold_ffs": 1033,
+          "gate_ffs": 1033,
+          "matched_state_vars": 1033,
+          "inverted_ffs": 0,
+          "unmatched_gold_free_inputs": 0,
+          "gold_has_x": false,
+          "wall_s": 7.961,
+          "sby_wall_s": 5.056,
+          "gold_frontend": "liberty+verilog",
+          "powered_strip": {
+            "pg_conns_dropped": 39528,
+            "ports_removed": [
+              "VDD",
+              "VSS"
+            ],
+            "rail_tied_signals_count": 0,
+            "physical_only_cells_removed": 48017
+          }
+        }
+      }
+    }
+  ],
+  "tier5_hostile_negative_controls": [
+    {
+      "name": "NEG1_sha_clk_inv",
+      "expected": "failed",
+      "status": "failed",
+      "sby_done": "FAIL, rc=2",
+      "wall_s": 10.174,
+      "caught": true
+    },
+    {
+      "name": "NEG2_sha_pinswap",
+      "expected": "failed",
+      "status": "failed",
+      "sby_done": "FAIL, rc=2",
+      "wall_s": 10.748,
+      "caught": true
+    },
+    {
+      "name": "NEG3_sha_bad_rst",
+      "expected": "failed",
+      "status": "failed",
+      "sby_done": "FAIL, rc=2",
+      "wall_s": 10.108,
+      "caught": true
+    },
+    {
+      "name": "NEG4_alu_nand2nor",
+      "expected": "failed",
+      "status": "failed",
+      "sby_done": "FAIL, rc=2",
+      "wall_s": 0.322,
+      "caught": true
+    },
+    {
+      "name": "NEG5_aes_xprop_mut",
+      "expected": "failed",
+      "status": "failed",
+      "sby_done": "ERROR, rc=16",
+      "wall_s": 54.737,
+      "caught": true
+    },
+    {
+      "name": "NEG6_cnt_mono_clk",
+      "expected": "failed",
+      "status": "failed",
+      "sby_done": "FAIL, rc=2",
+      "wall_s": 0.242,
+      "caught": true
+    },
+    {
+      "name": "NEG7_pg_short",
+      "expected": "failed",
+      "status": "failed",
+      "sby_done": null,
+      "wall_s": null,
+      "caught": true
+    }
+  ]
+}

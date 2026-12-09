@@ -723,7 +723,8 @@ fn physical_roles(
     }});
     physical["clock"] = json!({
         "port":"clk","cell":clock_buffer,"input_pin":buffer.input,"output_pin":buffer.output,
-        "sink_pin":clock_pin,"max_fanout":8,"max_buffers": bounds.max_records.min(4096),
+        "sink_pin":clock_pin,"extra_sink_pins":["CLKN","CLK_N"],
+        "max_fanout":8,"max_buffers": bounds.max_records.min(4096),
         "max_work": 1_000_000, "clustering":"hilbert","seed_from_placement":true
     });
     if design.macros.is_empty()
