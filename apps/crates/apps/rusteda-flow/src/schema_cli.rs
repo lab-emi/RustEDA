@@ -82,7 +82,7 @@ pub(crate) fn schema_document() -> Value {
             "macro_place": "Optional object { enabled, halo_um, channel_um, peripheral_weight, seed, max_clusters }",
             "pdn": "Optional object { spec, validate_ir }",
             "macros": "Optional array of hard macro specs { master, lef, gds, liberty, placements, pin_buses }",
-            "tools": "Optional path overrides for rustsys, ruststa, rustroad, rustrcx, rustemx, rustdrc, rustlvs, rustsim, rustsram, rustlayout, rusteda",
+            "tools": "Optional path overrides for rustsys, ruststa, rustroad, rustrcx, rustems, rustdrc, rustlvs, rustsim, rustsram, rustlayout, rusteda",
             "limits": "Optional resource/signoff limits { timeout_secs, max_wirelength_um, max_disconnected_pins, max_density_percent, max_ir_drop_percent }"
         },
         "example": {

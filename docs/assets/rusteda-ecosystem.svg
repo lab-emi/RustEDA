@@ -88,13 +88,13 @@
 <text x="348.0" y="471.8" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">94/94 1P &amp; 58/58 2P · 0 losses</text>
 <rect x="330" y="497.3" width="252" height="114.7" rx="10" fill="#121D2A" stroke="#33506A" stroke-width="1.3"/>
 <rect x="330" y="507.3" width="3.5" height="94.7" rx="1.75" fill="#F08A4B"/>
-<text x="342" y="522.3" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">EMX</tspan></text>
+<text x="342" y="522.3" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="16" font-weight="700"><tspan fill="#F08A4B">Rust</tspan><tspan fill="#F5F2EA">EMS</tspan></text>
 <text x="574.0" y="521.3" fill="#6E8496" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="9.5" font-weight="600" text-anchor="end">vs AWS Palace / openEMS</text>
 <text x="342.0" y="542.3" fill="#F5F2EA" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="12" font-weight="600" text-anchor="start">2.5D/3D RFIC &amp; KiCad PCB EM</text>
-<text x="342.0" y="561.3" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">PEEC/MPIE, AFS, VF, 1× adjoints</text>
-<text x="342.0" y="577.3" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">CPU sweeps · Metal dense LU 1.89×</text>
+<text x="342.0" y="561.3" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">3D PEEC, RWG-MPIE, 2D pFFT, VF</text>
+<text x="342.0" y="577.3" fill="#9EB1C0" font-family="'Fira Sans','Inter','SF Pro Display','Segoe UI','DejaVu Sans',sans-serif" font-size="11" font-weight="400" text-anchor="start">CPU sweeps/pFFT · Metal LU 3.39×</text>
 <rect x="340" y="584.0" width="232" height="21" rx="5" fill="#091018" stroke="#273C4F" stroke-width="1"/>
-<text x="348.0" y="598.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">81–3,757× Palace O2 · 28G LNA RSI</text>
+<text x="348.0" y="598.5" fill="#4ADBC0" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="10.0" font-weight="700" text-anchor="start">755–7,175× Palace · LNA &amp; BPF RSI</text>
 <rect x="608" y="204" width="272" height="414" rx="14" fill="#091018" stroke="#273C4F" stroke-width="1.5"/>
 <rect x="609" y="205" width="270" height="32" rx="13" fill="#14263D"/>
 <text x="744.0" y="226.0" fill="#5BA4F5" font-family="'JetBrains Mono','Hack','SF Mono','DejaVu Sans Mono',monospace" font-size="11.5" font-weight="700" text-anchor="middle" letter-spacing="0.6">03 · TIMING, RCX &amp; CIRCUIT</text>

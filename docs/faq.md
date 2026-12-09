@@ -8,7 +8,7 @@ description: Answers to common questions about RustEDA's pure-Rust RTL-to-GDS fl
 ## General & Architecture
 
 ### What is RustEDA?
-**RustEDA** is a clean-room, Apache-2.0 licensed **open-source Electronic Design Automation (EDA) and RTL-to-GDS ASIC & RF/EM suite** written in **100% pure Rust**. It consists of **12 independently versioned submodules** (`RustSys`, `RustSTA`, `RustROAD`, `RustRCX`, `RustEMX`, `RustDRC`, `RustLVS`, `RustSim`, `RustSRAM`, `RustSpice`, `RustLayout`, and `RustEDA-Common`) plus the unified **`RustEDA` CLI, zero-Python declarative flow executor (`rusteda flow`), and `RustEDA Studio` workbench**.
+**RustEDA** is a clean-room, Apache-2.0 licensed **open-source Electronic Design Automation (EDA) and RTL-to-GDS ASIC & RF/EM suite** written in **100% pure Rust**. It consists of **12 independently versioned submodules** (`RustSys`, `RustSTA`, `RustROAD`, `RustRCX`, `RustEMS`, `RustDRC`, `RustLVS`, `RustSim`, `RustSRAM`, `RustSpice`, `RustLayout`, and `RustEDA-Common`) plus the unified **`RustEDA` CLI, zero-Python declarative flow executor (`rusteda flow`), and `RustEDA Studio` workbench**.
 
 ### Does RustEDA depend on Python, Tcl, C++, or Docker at runtime?
 **No.** A pure-Rust `rusteda flow run --verify native` execution spawns **`0` Python subprocesses**, **`0` `sv2v` invocations**, and **`0` background daemons**. Python is only used for optional developer helper scripts (`./dev`) and building the static MkDocs documentation site, or if you explicitly opt into `--verify referee` to cross-check against external foundry tools (`KLayout`, `Magic`, `Netgen`, `OpenSTA`, `Yosys`, `ABC`, `Verilator`, `iverilog`, `ngspice`).
@@ -36,7 +36,7 @@ See [Same-Host Apple M6 Multi-Design Report](benchmarks/multi-design.md) for the
   - `RustSpice`: Ozaki-II FP64 DGEMM (`672.0 GFLOP/s`, `1.81×` vs 12T CPU) & DF64 Batched DC (`1.56M corners/s`, `2.64×` vs 12T CPU) — while standalone SPICE `69/69` & `22/22` OSDI are `0% GPU`.
   - `RustROAD`: `≥ 250k`-node PDN `ir-drop` CSR-PCG (`92.7 ms`, `3.30×` vs 12T / `4.02×` vs 2T CPU, `1.11e-16 V` diff) — while PnR and `< 250k`-node IR-drop are `0% GPU`.
   - `RustRCX`: `3d-fd` (`2.0×` vs 12T CPU) & `3d-bem` (`1.42×` vs 12T CPU) — while 2.5D DEF/GDS extraction is `0% GPU`.
-  - `RustEMX` (v0.2): batched simdgroup complex LU + `f64` iterative refinement (`batch = 8`, `N = 1,536–2,560`, `119.1–392.5 ms`, `2.50×–3.39×` vs 12T CPU, `3.40e-14` rel. parity) — while multi-frequency IC/PCB sweeps, 16-port `pFFT`, and both 28 GHz LNA & KiCad BPF RSI loops are `0% GPU`.
+  - `RustEMS` (v0.2): batched simdgroup complex LU + `f64` iterative refinement (`batch = 8`, `N = 1,536–2,560`, `119.1–392.5 ms`, `2.50×–3.39×` vs 12T CPU, `3.40e-14` rel. parity) — while multi-frequency IC/PCB sweeps, 16-port `pFFT`, and both 28 GHz LNA & KiCad BPF RSI loops are `0% GPU`.
   - `RustLayout`: `wgpu` interactive/multi-frame rendering (`120–400+ FPS`, `4.68×` vs 12T CPU) — while cold single-frame CLI `render` (`69.2 ms`), parsing, and exact-DBU XOR are `0% GPU`.
   - `RustSTA` (722k-node resident kernel `1.19×` vs 12T), `RustLVS` (36k-FET flat 1-WL `1.09×` vs 12T), `RustSys` (opt-in Metal cut-map `1.64×` vs 1T), and `RustDRC` (exact-`u64` density).
   - `RustSim` & `RustSRAM`: `0% GPU` (100% CPU).

@@ -15,7 +15,7 @@ MAX_FILES = 10_000
 MAX_FILE_BYTES = 8 * 1024 * 1024
 MAX_TOTAL_BYTES = 256 * 1024 * 1024
 MAX_FINDINGS = 256
-RETIRED = r"(?:rustlane|rusteda-studio)"
+RETIRED = r"(?:rustlane|rusteda-studio|rustemx)"
 BOUNDARY = r"(?=$|[\s/\\\"'`?#<>@]|\.git\b|\.exe\b)"
 RULES = {
     "retired_repository": re.compile(

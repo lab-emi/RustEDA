@@ -60,7 +60,7 @@ PRODUCTS = [
     ("RustSTA", "ruststa", "RustSTA", "Multi-corner static timing", "TIMING", ROOT / "modules/RustSTA/docs/assets"),
     ("RustROAD", "rustroad", "RustROAD", "Place, CTS, route & GDSII", "PHYSICAL", ROOT / "modules/RustROAD/docs/assets"),
     ("RustRCX", "rustrcx", "RustRCX", "2.5D/3D RC extraction & field solvers", "EXTRACTION", ROOT / "modules/RustRCX/docs/assets"),
-    ("RustEMX", "rustemx", "RustEMX", "2.5D/3D RF EM & adjoint solver", "RF / EM SOLVER", ROOT / "modules/RustEMX/docs/assets"),
+    ("RustEMS", "rustems", "RustEMS", "2.5D/3D RF EM & adjoint solver", "RF / EM SOLVER", ROOT / "modules/RustEMS/docs/assets"),
     ("RustLayout", "rustlayout", "RustLayout", "GPU-accelerated GDSII/OASIS viewer", "LAYOUT VIEWER", ROOT / "modules/RustLayout/docs/assets"),
     ("RustSRAM", "rustsram", "RustSRAM", "Memory compiler for open PDKs", "SRAM COMPILER", ROOT / "modules/RustSRAM/docs/assets"),
     ("RustSpice", "rustspice", "RustSpice", "Differentiable SPICE & adjoints", "SPICE + AD", ROOT / "modules/RustSpice/docs/assets"),
@@ -186,7 +186,7 @@ def mark(slug: str, uid: str = "m") -> str:
             f'<rect x="142" y="150" width="20" height="20" rx="4" fill="{PAPER}"/>'
             f'<rect x="147" y="155" width="10" height="10" rx="2" fill="{INK}"/>'
         )
-    elif slug == "rustemx":
+    elif slug == "rustems":
         # Octagonal RF spiral inductor (copper) + TopMetal1 underpass (paper) + propagating EM wavefront arcs (mint)
         body += (
             f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
@@ -1617,19 +1617,19 @@ def banner_rustsim(frame: int) -> str:
     )
 
 
-def banner_rustemx(frame: int) -> str:
+def banner_rustems(frame: int) -> str:
     t = frame / FRAMES
     stage = 0 if t < 0.24 else (1 if t < 0.50 else (2 if t < 0.76 else 3))
     active_card = 0 if stage == 0 else (1 if stage in (1, 2) else 2)
     cards = [
-        (32, 314, "LAYOUTS & STACKUPS", "GDSII · KiCad · Bondwire"),
-        (366, 468, "LAYERED-MEDIUM EM ENGINE", "MPIE/DCIM · pFFT · Metal"),
-        (854, 314, "RF NETWORKS & ADJOINTS", ".sNp · VF SPICE · dS/dp"),
+        (28, 294, "01", "GDSII · KICAD · WIRE"),
+        (388, 424, "02", "3D PEEC · RWG · pFFT"),
+        (878, 294, "03", ".SNP · VF · ADJOINTS"),
     ]
     body = base_canvas(
-        "rustemx",
-        "RustEMX",
-        "GDSII · KICAD PCB  →  FULL-WAVE MPIE / DCIM  →  .SNP · ADJOINT",
+        "rustems",
+        "RustEMS",
+        "GDSII · KICAD PCB  →  3D PEEC / RWG-MPIE / pFFT  →  .SNP · ADJOINT",
         cards,
         active_card,
     )
@@ -1643,7 +1643,7 @@ def banner_rustemx(frame: int) -> str:
         body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
         body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
         body += text(82, y + 18, label, 11.5, MUTED)
-    body += text(46, 308, "Pure Rust · Zero Palace/EMX", 11.5, TEAL, weight=700, mono=True)
+    body += text(46, 308, "Pure Rust · Zero External FEM", 11.5, TEAL, weight=700, mono=True)
     body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
 
     # Center card: octagonal TopMetal2 spiral + propagating EM wavefronts + S-parameter trace
@@ -1687,23 +1687,23 @@ def banner_rustemx(frame: int) -> str:
     body += text(896, 168, ".sNp · dS/dp", 20, TEAL, weight=700, mono=True)
     body += text(1154, 167, "passive", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
-        ("vs Palace", "50×–2,400× faster", TEAL),
-        ("adjoint", "< 1e-6 FD · 0 extra LU", PAPER),
-        ("invariants", "Recip · Pass · Causal", PAPER),
-        ("co-sim", "RustSpice 28GHz LNA", COPPER),
+        ("vs Palace", "755×–7,175× faster", TEAL),
+        ("adjoint", "< 1e-5 FD · 0 extra LU", PAPER),
+        ("invariants", "Recip · Pass · Hamil. VF", PAPER),
+        ("co-sim", "28G LNA & KiCad BPF RSI", COPPER),
     ]):
         y = 202 + i * 26
         body += text(896, y, k, 12.5, MUTED, mono=True)
         body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
     body += text(896, 308, "Pure Rust · #![deny(unsafe)]", 11.5, TEAL, weight=700, mono=True)
 
-    body += cli_bar("rustemx solve ind.gds --stackup ihp-sg13g2 --tier full-wave --afs --out ind.s2p", "em · adjoint → .sNp")
+    body += cli_bar("rustems solve ind.gds --stackup ihp-sg13g2 --tier full-wave --afs --out ind.s2p", "em · adjoint → .sNp")
     return svg(
         WIDTH,
         HEIGHT,
         body,
-        "RustEMX: pure-Rust 2.5D/3D layered-medium RF EM extraction and adjoint solver",
-        "GDSII RFIC layouts, native KiCad RF PCBs, and 3D bondwires feed full-wave MPIE/DCIM, pFFT, Apple Metal GPU dense LU, and zero-factorization reciprocal adjoint sensitivities to emit strictly passive Touchstone .sNp networks and Vector-Fitted SPICE macromodels.",
+        "RustEMS: pure-Rust 2.5D/3D layered-medium RF EM extraction and adjoint solver",
+        "GDSII RFIC layouts, native KiCad RF PCBs, and 3D bondwires feed 3D thick-metal PEEC, conformal RWG-MPIE, stratified 2D pFFT, Apple Metal batched LU, and zero-factorization reciprocal adjoint sensitivities to emit strictly passive Touchstone .sNp networks and Hamiltonian Vector-Fitted SPICE macromodels.",
     )
 
 
@@ -1713,7 +1713,7 @@ BANNERS = {
     "ruststa": banner_ruststa,
     "rustroad": banner_rustroad,
     "rustrcx": banner_rustrcx,
-    "rustemx": banner_rustemx,
+    "rustems": banner_rustems,
     "rustlayout": banner_rustlayout,
     "rustsram": banner_rustsram,
     "rustspice": banner_rustspice,

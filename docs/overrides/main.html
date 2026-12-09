@@ -6,7 +6,7 @@
   {% set canonical_url = page.canonical_url if page and page.canonical_url else config.site_url %}
   {% set og_image = config.site_url ~ "assets/rusteda-og-card.png" %}
 
-  <meta name="keywords" content="RustEDA, open-source EDA, RTL to GDS, Rust ASIC flow, OpenROAD alternative, LibreLane alternative, OpenLane alternative, Yosys alternative, OpenSTA alternative, Magic DRC alternative, KLayout DRC alternative, Netgen LVS alternative, ngspice alternative, OpenRAM alternative, Icarus Verilog alternative, EMX alternative, KiCad RF PCB EM, SKY130A, IHP SG13G2, GF180MCU, RustSys, RustSTA, RustROAD, RustRCX, RustEMX, RustDRC, RustLVS, RustSim, RustSRAM, RustSpice, RustLayout">
+  <meta name="keywords" content="RustEDA, open-source EDA, RTL to GDS, Rust ASIC flow, OpenROAD alternative, LibreLane alternative, OpenLane alternative, Yosys alternative, OpenSTA alternative, Magic DRC alternative, KLayout DRC alternative, Netgen LVS alternative, ngspice alternative, OpenRAM alternative, Icarus Verilog alternative, AWS Palace alternative, KiCad RF PCB EM, SKY130A, IHP SG13G2, GF180MCU, RustSys, RustSTA, RustROAD, RustRCX, RustEMS, RustDRC, RustLVS, RustSim, RustSRAM, RustSpice, RustLayout">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="alternate" type="text/plain" href="{{ config.site_url }}llms.txt" title="RustEDA LLM Context Index (llms.txt)">
   <link rel="alternate" type="text/plain" href="{{ config.site_url }}llms-full.txt" title="RustEDA Full LLM Technical Digest (llms-full.txt)">
@@ -55,7 +55,7 @@
           "RustSTA: 1.70x-2.30x faster 3-corner signoff STA vs OpenSTA 3.2.0 (<=0.30 ps / <=0.02% Fmax parity), Exact CPPR, SI/crosstalk, CCS, and VCD/SAIF power",
           "RustROAD: 14.3x-42.3x faster route+antenna vs OpenROAD 26Q4, 217x vs Magic GDS, auto macro-place, multi-VDD PDN, Metal 250k-node IR-drop (3.30x vs 12T CPU), 106k-526k scale",
           "RustRCX: 18-229x faster stdcells vs Magic/KPEX, 41.2 ms 53k DEF, 0.388 s 30.8k-FET SRAM, native Metal 3D-FD (2.0x) and 3D-BEM (1.42x)",
-          "RustEMX: 81x-3,757x faster RFIC GDSII, 3D bondwire & native KiCad RF PCB EM extraction vs AWS Palace Order-2 (43-59 ms, 0.08% 1T L err, 1.89x Metal dense LU, <1e-6 adjoints, 106-iter 28 GHz SiGe LNA RSI in 100 s)",
+          "RustEMS (v0.2): 755x-7,175x faster 3D thick-metal RFIC PEEC & conformal RWG-MPIE vs 3D AWS Palace Order-2 (0.69%-1.23% Q, -0.47% SRF, 0.16-1.69 deg phase), 16-port 12k-unknown stratified 2D pFFT (9.4 s, 1.01 GiB), 3.39x Metal batched LU (3.4e-14), 11/11 Hamiltonian VF, unconstrained 28 GHz SiGe LNA (|dS21|=0.106 dB) & native KiCad BPF (0.034 dB) RSI",
           "RustDRC: 28.5x-35.7x faster vs KLayout deep and 57.9x vs Magic, 108/108 mutants, 0 false negatives, 109-229x faster process-order antenna",
           "RustLVS: 6.6x-9.9x faster full-chip 88k-190k-FET GDS LVS vs KLayout deep ext + Netgen, 4.38x SRAM, 30/30 parity, 60/60 mutants",
           "RustSim: 1.58x-2.41x faster 4-state Verilog and IEEE 1497 SDF simulation vs Icarus Verilog with O(1) streaming VCD",
@@ -91,7 +91,7 @@
         "name": "What is RustEDA and what open-source EDA tools does it replace?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "RustEDA is a clean-room, Apache-2.0 open-source RTL-to-GDS ASIC and RF/EM design and verification suite written in pure Rust across 12 modular repositories. It provides high-speed native alternatives to LibreLane/OpenLane (RustEDA Flow), Yosys+ABC+sv2v+Verilator lint (RustSys), OpenROAD (RustROAD), OpenSTA (RustSTA), OpenRCX/Magic/KPEX (RustRCX), AWS Palace/openEMS/EMX (RustEMX), KLayout/Magic DRC (RustDRC), Netgen/KLayout LVS (RustLVS), Icarus Verilog (RustSim), OpenRAM (RustSRAM), ngspice (RustSpice), and KLayout Viewer/XOR (RustLayout)."
+          "text": "RustEDA is a clean-room, Apache-2.0 open-source RTL-to-GDS ASIC and RF/EM design and verification suite written in pure Rust across 12 modular repositories. It provides high-speed native alternatives to LibreLane/OpenLane (RustEDA Flow), Yosys+ABC+sv2v+Verilator lint (RustSys), OpenROAD (RustROAD), OpenSTA (RustSTA), OpenRCX/Magic/KPEX (RustRCX), AWS Palace/openEMS/Sonnet (RustEMS), KLayout/Magic DRC (RustDRC), Netgen/KLayout LVS (RustLVS), Icarus Verilog (RustSim), OpenRAM (RustSRAM), ngspice (RustSpice), and KLayout Viewer/XOR (RustLayout)."
         }
       },
       {
