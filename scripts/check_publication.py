@@ -87,6 +87,22 @@ def check_apple_m6_benchmarks():
     assert emx['metal_gpu_dense_lu']['gpu_used'] is True
     assert emx['ihp_28ghz_lna_rsi_signoff']['all_phase5_passed'] is True
 
+    emx_v2_path = ROOT/'docs/benchmarks/rustemx-v02-apple-m6-20261208.json'
+    assert emx_v2_path.stat().st_size <= 65536, 'rustemx v0.2 receipt exceeds byte cap'
+    emx_v2 = json.loads(emx_v2_path.read_text())
+    assert emx_v2['schema'] == 'rustemx.apple-m6-v02-benchmark.v1'
+    assert 'Apple M6' in emx_v2['host']['cpu']
+    assert all(v['bit_exact_1t_4t_12t_cpu'] is True for v in emx_v2['determinism_1t_4t_12t_cpu'].values())
+    assert emx_v2['apple_m6_metal_batched_lu']['gpu_used'] is True
+    assert emx_v2['apple_m6_metal_batched_lu']['meets_v2_g3_gate'] is True
+    assert emx_v2['large_scale_stratified_pfft']['dense_vs_pfft_3k']['below_1e4'] is True
+    assert emx_v2['large_scale_stratified_pfft']['kicad_4l_quad_serdes_bus']['invariants_passed'] is True
+    assert emx_v2['phase4_vf_and_sim2real']['hamiltonian_vf_all_passive'] is True
+    assert emx_v2['phase4_vf_and_sim2real']['hamiltonian_vf_all_100ns_tran_stable'] is True
+    assert emx_v2['phase4_vf_and_sim2real']['sim2real_ihp_vna_calibration']['all_passed'] is True
+    assert emx_v2['ihp_28ghz_lna_rsi_signoff']['all_phase5_passed'] is True
+    assert emx_v2['kicad_28ghz_bpf_rsi_signoff']['all_passed'] is True
+
     retired_markers = ('<!-- open-hardware-benchmark:start -->',
                        '<!-- benchmark-16-core:start -->',
                        '<!-- benchmark-full-matrix:start -->',

@@ -113,9 +113,9 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
 
     [Explore RustRCX →](modules/rustrcx/index.md)
 
-- ![RustEMX](modules/rustemx/assets/rustemx-logo.svg){ width="44" } **RustEMX** *(CPU sweeps · Metal dense LU `1.89×`)*
+- ![RustEMX](modules/rustemx/assets/rustemx-logo.svg){ width="44" } **RustEMX (v0.2)** *(CPU sweeps/`pFFT` · Metal batched LU `3.39×`)*
 
-    **43–59 ms** RFIC, 3D bondwire &amp; native KiCad RF PCB EM extraction (**81×–3,757×** vs AWS Palace Order-2), `0.08%` 1T L err, `< 1e-6` adjoints &amp; **106-iter 28 GHz SiGe LNA RSI** (`|ΔS21| = 0.396 dB` vs Palace + `ngspice-47`).
+    **78–293 ms** 3D thick-metal RFIC PEEC (**755×–7,175×** vs 3D AWS Palace O2, `0.69%–1.23%` Q / `-0.47%` SRF), `0.16°–1.69°` RWG-MPIE phase, `12k`-unk 16-port `pFFT` (`9.4 s`), `11/11` Hamiltonian VF, **28 GHz SiGe LNA (`|ΔS21| = 0.106 dB`)** &amp; **KiCad BPF (`0.034 dB`) RSI**.
 
     [Explore RustEMX →](modules/rustemx/index.md)
 
