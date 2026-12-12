@@ -59,7 +59,9 @@ const PYTHON_ML_PREFIXES: [&str; 10] = [
 const COMPUTE: &str = "rusteda-compute";
 
 /// The workspace crates each shared crate may depend on.
-const SHARED_DEPS: [(&str, &[&str]); 5] = [
+const SHARED_DEPS: [(&str, &[&str]); 7] = [
+    ("rusteda-ams-contract", &[]),
+    ("rusteda-focus", &[]),
     ("rusteda-core", &[]),
     ("rusteda-workspace", &["rusteda-core"]),
     ("rusteda-compute", &["rusteda-core"]),
@@ -78,7 +80,10 @@ const SHARED_DEPS: [(&str, &[&str]); 5] = [
 ];
 
 /// The workbench and the workspace crates it may use (plan §2).
-const STUDIO: (&str, &[&str]) = ("rusteda-studio", &["rusteda-core", "rusteda-workspace"]);
+const STUDIO: (&str, &[&str]) = (
+    "rusteda-studio",
+    &["rusteda-core", "rusteda-workspace", "rusteda-focus"],
+);
 
 /// True when `name` is `prefix` or continues it with `-` or `_`.
 fn has_prefix(name: &str, prefix: &str) -> bool {
@@ -317,6 +322,12 @@ pub(super) fn check(root: &Path, files: &[String], r: &mut Report) {
                 deny("Python and ML crates are forbidden, Rule 1.3");
                 continue;
             }
+            if matches!(me, "rusteda-ams-contract" | "rusteda-focus")
+                && (q == COMPUTE || q.starts_with("rustsim") || q.starts_with("rustspice"))
+            {
+                deny("wire contracts do not depend on simulators or GPU compute");
+                continue;
+            }
             if me != COMPUTE && is_gpu_binding(q) {
                 deny("GPU bindings are used only by rusteda-compute, RustEDA contract 1");
                 continue;
@@ -394,6 +405,8 @@ mod tests {
         let t = Tree::new(tag);
         let crates = [
             ("core/rusteda-core", "rusteda-core"),
+            ("core/rusteda-ams-contract", "rusteda-ams-contract"),
+            ("core/rusteda-focus", "rusteda-focus"),
             ("core/rusteda-workspace", "rusteda-workspace"),
             ("core/rusteda-compute", "rusteda-compute"),
             ("formats/rusteda-formats", "rusteda-formats"),
@@ -429,6 +442,33 @@ mod tests {
         let mut r = Report::default();
         check(t.root(), &t.files(), &mut r);
         r.errors
+    }
+
+    #[test]
+    fn wire_contracts_reject_simulators_and_compute_even_through_aliases() {
+        let t = tree(
+            "wire-contracts",
+            &[
+                (
+                    "rusteda-ams-contract",
+                    "dependencies",
+                    r#"sim = { package = "rustsim-core", version = "=1.0.0" }"#,
+                ),
+                (
+                    "rusteda-focus",
+                    "dev-dependencies",
+                    r#"rustspice = "=1.0.0""#,
+                ),
+                (
+                    "rusteda-focus",
+                    "build-dependencies",
+                    "rusteda-compute.workspace = true",
+                ),
+            ],
+        );
+        let issues = errors(&t);
+        assert_eq!(issues.len(), 3, "{issues:?}");
+        assert!(issues.iter().all(|e| e.contains("wire contracts")));
     }
 
     // the layout rules, 7.1, 9.2 and the RustEDA contract: the edges of the workspace pass, and those of
@@ -502,7 +542,7 @@ mod tests {
                 (
                     "rusteda-studio",
                     "dependencies",
-                    "rusteda-core.workspace = true\nrusteda-workspace.workspace = true\ngpui = { workspace = true, optional = true }",
+                    "rusteda-core.workspace = true\nrusteda-workspace.workspace = true\nrusteda-focus.workspace = true\ngpui = { workspace = true, optional = true }",
                 ),
                 (
                     "rusteda-studio",

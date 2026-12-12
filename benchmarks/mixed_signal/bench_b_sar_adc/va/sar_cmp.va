@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 RustEDA contributors
+
+`include "disciplines.vams"
+
+// Clean-room behavioral Verilog-A analog comparator with rail tracking and finite slew/pole.
+module sar_cmp(vinp, vinn, vdd, vss, vout);
+    inout vinp, vinn, vdd, vss, vout;
+    electrical vinp, vinn, vdd, vss, vout;
+
+    parameter real gain = 2000.0 from (1.0:inf);
+    parameter real rout = 500.0 from (1.0:inf);
+    parameter real cout = 50.0e-15 from (0.0:inf);
+    parameter real vos  = 0.0;
+
+    real vdiff, vhi, vlo, vmid, vhalf, vtarget;
+
+    analog begin
+        vhi     = V(vdd);
+        vlo     = V(vss);
+        vmid    = 0.5 * (vhi + vlo);
+        vhalf   = 0.5 * (vhi - vlo);
+        vdiff   = (V(vinp) - V(vinn)) - vos;
+        vtarget = vmid + vhalf * tanh(gain * vdiff / max(vhalf, 1.0e-3));
+
+        // First-order output pole modeling finite comparator settling time
+        I(vout, vss) <+ (V(vout) - vtarget) / rout + ddt(cout * (V(vout) - vlo));
+    end
+endmodule

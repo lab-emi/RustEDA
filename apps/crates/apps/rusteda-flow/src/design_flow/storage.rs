@@ -45,7 +45,7 @@ pub(super) struct FileStamp {
 }
 
 impl FileStamp {
-    fn for_path(path: &Path) -> Result<Self> {
+    pub(super) fn for_path(path: &Path) -> Result<Self> {
         let metadata = fs::metadata(path)?;
         #[cfg(unix)]
         use std::os::unix::fs::MetadataExt;

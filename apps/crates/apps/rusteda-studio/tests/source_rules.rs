@@ -88,7 +88,8 @@ fn gui_never_mutates_workspace() {
     }
 }
 
-// STUDIO-REQ-0241: of the RustEDA crates, the workbench uses the core and the workspace only.
+// STUDIO-REQ-0241 + ADR-06: of the RustEDA crates, the workbench uses only core, workspace, and
+// the tool-neutral semantic focus channel.
 #[test]
 fn uses_core_and_workspace_only() {
     let manifest = read("Cargo.toml");
@@ -97,5 +98,5 @@ fn uses_core_and_workspace_only() {
         .filter(|l| l.starts_with("rusteda-"))
         .map(|l| l.split(['.', ' ', '=']).next().unwrap_or(""))
         .collect();
-    assert_eq!(deps, ["rusteda-core", "rusteda-workspace"]);
+    assert_eq!(deps, ["rusteda-core", "rusteda-focus", "rusteda-workspace"]);
 }

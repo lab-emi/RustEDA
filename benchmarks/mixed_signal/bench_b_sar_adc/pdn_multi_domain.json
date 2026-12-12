@@ -1,0 +1,41 @@
+{
+  "schema": "rusteda.power-intent.v1",
+  "design": "sar_adc_top",
+  "pdk": "ihp-sg13g2",
+  "domains": [
+    {
+      "domain_id": "AVDD_1P2",
+      "supply_net": "AVDD",
+      "ground_net": "AVSS",
+      "nominal_v": 1.2,
+      "kind": "analog",
+      "instances": ["u_analog"]
+    },
+    {
+      "domain_id": "DVDD_1P2",
+      "supply_net": "DVDD",
+      "ground_net": "DVSS",
+      "nominal_v": 1.2,
+      "kind": "digital",
+      "instances": ["u_ctrl"]
+    }
+  ],
+  "crossings": [
+    {
+      "net": "comp_out",
+      "from_domain": "AVDD_1P2",
+      "to_domain": "DVDD_1P2",
+      "requires_level_shifter": false,
+      "requires_isolation": false,
+      "note": "Same nominal 1.2 V rail; split quiet analog/digital supplies require clean ground return"
+    },
+    {
+      "net": "dac_code[7:0]",
+      "from_domain": "DVDD_1P2",
+      "to_domain": "AVDD_1P2",
+      "requires_level_shifter": false,
+      "requires_isolation": false,
+      "note": "Digital-to-analog DAC control bus; simulation D2A bridge never substitutes for physical level-shifter when rails differ"
+    }
+  ]
+}

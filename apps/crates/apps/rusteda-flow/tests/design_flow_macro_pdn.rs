@@ -734,3 +734,9 @@ fn macro_place_and_pdn_end_to_end_argv_dag_and_failure_propagation() {
     assert_eq!(stage(&mp_fail, "import_pdk")["status"], "blocked");
     assert_eq!(mp_fail["manufacturability"]["verdict"], "failed");
 }
+
+#[path = "design_flow_macro_pdn/abstracts.rs"]
+mod abstracts;
+
+#[path = "design_flow_macro_pdn/promote_sync.rs"]
+mod promote_sync;

@@ -1,6 +1,6 @@
 ---
-title: RustEDA — Clean-Room Pure-Rust Open-Source RTL-to-GDS & EDA Suite
-description: Complete 12-module pure-Rust open-source ASIC and RF/EM EDA suite delivering 21.8x–29.1x same-host Apple M6 E2E speedup (8.8–19.7 s, 0% GPU / 100% CPU) vs native OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Magic + Netgen across IHP SG13G2, SKY130A, and GF180MCU D with zero Python.
+title: RustEDA — Clean-Room Pure-Rust Open-Source RTL-to-GDS, Analog/RF & Mixed-Signal EDA Suite
+description: Complete 13-module pure-Rust open-source ASIC, RF/EM and mixed-signal EDA suite delivering 21.8x–29.1x same-host Apple M6 E2E speedup (8.8–19.7 s, 0% GPU / 100% CPU) vs native OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Magic + Netgen, plus end-to-end RustSchem + rusteda-ams + RustLayout mixed-signal flows across IHP SG13G2, SKY130A, and GF180MCU D.
 hide:
   - toc
   - navigation
@@ -8,16 +8,17 @@ hide:
 
 <div class="eda-home" markdown>
 
-<p class="eda-eyebrow">CLEAN-ROOM · ZERO PYTHON · 12 MODULAR RUST ENGINES · APPLE M6 SAME-HOST VERIFIED</p>
+<p class="eda-eyebrow">CLEAN-ROOM · ZERO PYTHON · 13 MODULAR RUST ENGINES · DIGITAL + MIXED-SIGNAL · APPLE M6 VERIFIED</p>
 
-# From SystemVerilog to verified silicon, at native Rust speed.
+# From SystemVerilog &amp; schematics to verified silicon, at native Rust speed.
 
-<p class="eda-lead">A complete, deterministic, AI-agent-native open-source RTL-to-GDS suite written from scratch in Rust — delivering <strong>21.8×–29.1× same-host end-to-end speedup</strong> (<strong>8.83–19.72 s</strong> vs. <strong>238.5–521.7 s</strong> for native Apple Silicon <code>OpenROAD 26Q4</code> + <code>Yosys 0.71</code> + <code>OpenSTA 3.2.0</code> + <code>KLayout 0.30</code> + <code>Magic 8.3</code> + <code>Netgen 1.5</code> on the exact same Apple M6 12-core Mac, <strong>0% GPU / 100% CPU</strong>, zero Python, <strong>14/14 PASS</strong>) across <strong>IHP SG13G2</strong>, <strong>SKY130A</strong>, and <strong>GF180MCU D</strong>.</p>
+<p class="eda-lead">A complete, deterministic, AI-agent-native open-source RTL-to-GDS, analog/RF, and mixed-signal EDA suite written from scratch in Rust — delivering <strong>21.8×–29.1× same-host digital E2E speedup</strong> (<strong>8.83–19.72 s</strong> vs. <strong>238.5–521.7 s</strong> for native Apple Silicon <code>OpenROAD 26Q4</code> + <code>Yosys 0.71</code> + <code>OpenSTA 3.2.0</code> + <code>KLayout 0.30</code> + <code>Magic 8.3</code> + <code>Netgen 1.5</code> on the exact same Apple M6 12-core Mac, <strong>0% GPU / 100% CPU</strong>, zero Python, <strong>14/14 PASS</strong>) and a verified <strong>20/20-gate mixed-signal flow</strong> uniting <code>RustSchem</code> v2, lock-step <code>rusteda-ams</code> SPICE+HDL co-simulation, Tier 0–3 virtual analog abstracts, and custom 3-PDK layout in <code>RustLayout</code> across <strong>IHP SG13G2</strong>, <strong>SKY130A</strong>, and <strong>GF180MCU D</strong>.</p>
 
 [Start building](development.md){ .md-button .md-button--primary }
+[Mixed-Signal Flow](mixed-signal.md){ .md-button }
 [vs OpenROAD / LibreLane](comparisons.md){ .md-button }
 [Apple M6 Benchmarks](benchmarks/multi-design.md){ .md-button }
-[Explore all 12 modules](modules.md){ .md-button }
+[Explore all 13 modules](modules.md){ .md-button }
 
 <div class="eda-metrics">
   <div>
@@ -71,11 +72,17 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
 
 ![Six-stage RustEDA RTL-to-GDS flowchart showing owning modules and all four iterative closure loops](assets/rusteda-rtl2gds-flow.svg)
 
-[Run a zero-Python flow →](flows.md) · [Tool-by-Tool Comparison Matrix →](comparisons.md) · [FAQ →](faq.md)
+[Run a zero-Python flow →](flows.md) · [Mixed-Signal Analog + Digital Flow →](mixed-signal.md) · [Tool-by-Tool Comparison Matrix →](comparisons.md) · [FAQ →](faq.md)
 
-## All 12 Modular Rust Submodules + Flow &amp; Studio
+## All 13 Modular Rust Submodules + Flow, `rusteda-ams` &amp; Studio
 
 <div class="grid cards" markdown>
+
+- ![RustSchem](modules/rustschem/assets/rustschem-logo.svg){ width="44" } **RustSchem** *(CPU CLI/plot · Metal `wgpu` canvas)*
+
+    Analog/RF &amp; mixed-signal v2 schematic capture: Paper &amp; Ink SVG/PDF/4K PNG (`10.3 ms` CPU), `1.29 ms` P50 @ 25k devices (Metal), Razavi auto-layout (`8.09 ms`), live RTL (`112 ms` sync) &amp; Verilog-A/OSDI import, `RustSpice`/`RustEMS`/`rusteda-ams` co-sim &amp; 7-mode/Mixed Plot.
+
+    [Explore RustSchem →](modules/rustschem/index.md)
 
 - ![RustSys](modules/rustsys/assets/rustsys-logo.svg){ width="44" } **RustSys** *(CPU · opt-in Metal cut-map)*
 
@@ -137,17 +144,17 @@ Real silicon closure iterates across four tight feedback loops — pre-route `Pl
 
     [Explore RustLVS →](modules/rustlvs/index.md)
 
-- ![RustLayout](modules/rustlayout/assets/rustlayout-logo.svg){ width="44" } **RustLayout** *(Metal `wgpu` · CPU CLI/XOR)*
+- ![RustLayout](modules/rustlayout/assets/rustlayout-logo.svg){ width="44" } **RustLayout** *(Metal `wgpu` · CPU CLI/edit/XOR)*
 
-    Pure-Rust `wgpu` + Rayon CPU GDSII/OASIS viewer (**120–400+ FPS** Metal GPU, `69.2 ms` cold CPU render), `0.048 ms` `.rlay` cache, `20/20` exact-DBU XOR &amp; DRC/LVS/IR overlays.
+    Pure-Rust `wgpu` + Rayon CPU GDSII/OASIS viewer (**120–400+ FPS** Metal GPU, `69.2 ms` CPU render), editable `.rlayout` custom analog/RF workbench (3-PDK DRC-0 PCells, SDL/ECO, A* router, Tier 2 LEF), `0.048 ms` `.rlay` cache, `20/20` exact-DBU XOR &amp; `rusteda.focus.v1`.
 
     [Explore RustLayout →](modules/rustlayout/index.md)
 
-- ![RustEDA](assets/rusteda-logo.svg){ width="44" } **RustEDA Flow** *(CPU · 0% GPU)*
+- ![RustEDA](assets/rusteda-logo.svg){ width="44" } **RustEDA Flow &amp; `rusteda-ams`** *(CPU · 0% GPU)*
 
-    Zero-Python declarative `rusteda.design.v1` executor (`flow schema`, `steps`, `init-config`, `status`), unified `--device auto` propagation, `--base-rev` locking &amp; `manufacturability.json`.
+    Zero-Python declarative `rusteda.design.v1` executor, Tier 0–3 Virtual Abstracts &amp; `rusteda sync`, lock-step `RustSpice`+`RustSim` mixed-signal co-simulation (`20/20` gates, `4 fs` crossing), `--base-rev` locking &amp; `manufacturability.json`.
 
-    [Run a flow →](flows.md)
+    [Run a flow →](flows.md) · [Mixed-Signal →](mixed-signal.md)
 
 - ![RustEDA Studio](workbench/assets/rusteda-studio-logo.svg){ width="44" } **RustEDA Studio** *(CPU)*
 

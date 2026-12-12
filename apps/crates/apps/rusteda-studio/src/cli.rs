@@ -93,6 +93,9 @@ struct Args {
     /// Compute accelerator (`auto` default, `cpu`, `gpu`, `metal`, `cuda`).
     #[arg(long, value_enum, default_value_t = DeviceArg::Auto, env = "RUSTEDA_DEVICE")]
     device: DeviceArg,
+    /// Optional path to shared `.rusteda/focus.json` (`rusteda.focus.v1`) channel.
+    #[arg(long = "watch-focus", alias = "focus-file", value_name = "FILE")]
+    focus_file: Option<PathBuf>,
     /// Suppress non-essential output.
     #[arg(short = 'q', long)]
     quiet: bool,
@@ -129,6 +132,7 @@ fn options(args: &Args) -> Result<StudioOptions, StudioDiag> {
         o.budgets.cone_fanout_depth = n.min(16);
     }
     o.split = args.split.into();
+    o.focus_path = args.focus_file.clone();
     for h in &args.select {
         match Handle::parse(h) {
             Ok(x) if x.prefix() == "path" || x.prefix() == "inst" => {}

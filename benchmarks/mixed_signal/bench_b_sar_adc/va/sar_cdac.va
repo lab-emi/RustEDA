@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 RustEDA contributors
+
+`include "disciplines.vams"
+
+// Clean-room behavioral Verilog-A 8-bit binary-weighted CDAC with finite RC settling.
+module sar_cdac(vref, vss, b7, b6, b5, b4, b3, b2, b1, b0, vdac);
+    inout vref, vss, b7, b6, b5, b4, b3, b2, b1, b0, vdac;
+    electrical vref, vss, b7, b6, b5, b4, b3, b2, b1, b0, vdac;
+
+    parameter real rout = 200.0 from (1.0:inf);
+    parameter real cout = 256.0e-15 from (0.0:inf);
+    parameter real vth_frac = 0.5 from (0.1:0.9);
+    parameter real sharp = 40.0 from (1.0:inf);
+
+    real vr, vs, vspan, vth;
+    real d7, d6, d5, d4, d3, d2, d1, d0;
+    real vtarget;
+
+    analog begin
+        vr    = V(vref);
+        vs    = V(vss);
+        vspan = max(vr - vs, 1.0e-3);
+        vth   = vs + vth_frac * vspan;
+
+        d7 = 0.5 * (1.0 + tanh(sharp * (V(b7) - vth) / vspan));
+        d6 = 0.5 * (1.0 + tanh(sharp * (V(b6) - vth) / vspan));
+        d5 = 0.5 * (1.0 + tanh(sharp * (V(b5) - vth) / vspan));
+        d4 = 0.5 * (1.0 + tanh(sharp * (V(b4) - vth) / vspan));
+        d3 = 0.5 * (1.0 + tanh(sharp * (V(b3) - vth) / vspan));
+        d2 = 0.5 * (1.0 + tanh(sharp * (V(b2) - vth) / vspan));
+        d1 = 0.5 * (1.0 + tanh(sharp * (V(b1) - vth) / vspan));
+        d0 = 0.5 * (1.0 + tanh(sharp * (V(b0) - vth) / vspan));
+
+        vtarget = vs + vspan * (
+            128.0 * d7 + 64.0 * d6 + 32.0 * d5 + 16.0 * d4 +
+              8.0 * d3 +  4.0 * d2 +  2.0 * d1 +  1.0 * d0
+        ) / 256.0;
+
+        I(vdac, vss) <+ (V(vdac) - vtarget) / rout + ddt(cout * (V(vdac) - vs));
+    end
+endmodule

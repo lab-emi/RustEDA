@@ -36,6 +36,11 @@ impl Runner<'_> {
         index_of: &BTreeMap<&'static str, usize>,
         state: &[u8],
     ) -> Result<Option<Vec<(usize, String, BTreeMap<PathBuf, Option<Identity>>)>>> {
+        // Preview checks require per-step provisional evidence. Unresolved
+        // macros must go through the normal runner's structured blocker path.
+        if !self.graph.macros.unresolved.is_empty() {
+            return Ok(None);
+        }
         let ids = ["drc_main", "drc_antenna", "check_latchup"];
         let mut ready = Vec::with_capacity(ids.len());
         let mut shared_program: Option<&Path> = None;
@@ -333,6 +338,7 @@ impl Runner<'_> {
                     &g.profile.buffer,
                     &g.profile.high,
                     &g.profile.low,
+                    &g.macros.analog,
                 )?;
                 let controls = g
                     .clock

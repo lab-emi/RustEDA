@@ -8,6 +8,14 @@ pub use rusteda_cli_shared::*;
 pub fn command() -> clap::Command {
     command_with_version(env!("CARGO_PKG_VERSION"))
         .subcommand(clap::Command::new("flow").about("Run and inspect revisioned design flows"))
+        .subcommand(
+            clap::Command::new("abstract")
+                .about("Estimate, negotiate, promote and inspect analog macro abstracts"),
+        )
+        .subcommand(
+            clap::Command::new("sync")
+                .about("Inspect, plan and apply hash-based mixed-signal ECO synchronization"),
+        )
         .subcommand(clap::Command::new("studio").about("Open the RustEDA workbench"))
 }
 
@@ -61,6 +69,10 @@ pub fn run(args: Vec<std::ffi::OsString>) -> std::process::ExitCode {
         }
         if token == "flow" {
             dispatched = Some(("flow", idx));
+        } else if token == "abstract" {
+            dispatched = Some(("abstract", idx));
+        } else if token == "sync" {
+            dispatched = Some(("sync", idx));
         } else if token == "studio" {
             dispatched = Some(("studio", idx));
         }
@@ -74,6 +86,10 @@ pub fn run(args: Vec<std::ffi::OsString>) -> std::process::ExitCode {
         forwarded.extend(args.into_iter().skip(cmd_idx + 1));
         return if command == "flow" {
             rusteda_flow::cli::run(forwarded)
+        } else if command == "abstract" {
+            rusteda_flow::cli::run_abstract(forwarded)
+        } else if command == "sync" {
+            rusteda_flow::cli::run_sync(forwarded)
         } else {
             rusteda_studio::cli::run(forwarded)
         };

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 RustEDA contributors
 
+pub use crate::design_flow::abstracts::run_abstract;
+pub use crate::design_flow::sync::run_sync;
+
 use crate::{
     checks::{self, CellSource},
     design::{Pdk, REPORT_SCHEMA, ResourceLimits, VerifyMode},
@@ -44,7 +47,7 @@ impl From<DeviceArg> for DeviceChoice {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
-enum OutputFormat {
+pub(crate) enum OutputFormat {
     Json,
     Text,
 }
@@ -67,7 +70,7 @@ enum ColorArg {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
-enum PdkArg {
+pub(crate) enum PdkArg {
     #[value(name = "ihp-sg13g2", alias = "ihp", alias = "sg13g2")]
     IhpSg13g2,
     #[value(name = "sky130A", alias = "sky130a", alias = "sky130")]
@@ -209,6 +212,9 @@ struct RunArguments {
     /// Enable formal RTL-vs-gate equivalence check (`rustsys lec`) even if omitted from design.json.
     #[arg(long, requires = "config")]
     lec: bool,
+    /// Permit explicitly stamped preview streamout for unresolved virtual macros.
+    #[arg(long, requires = "config")]
+    provisional: bool,
     /// Print the design graph and resolved commands without creating the output directory.
     #[arg(long, requires = "config")]
     dry_run: bool,
@@ -536,6 +542,7 @@ fn run_design(
             verify: arguments.verify,
             threads,
             device,
+            provisional: arguments.provisional,
             infer_sram: arguments.infer_sram,
             lint: arguments.lint,
             lec: arguments.lec,
@@ -832,7 +839,13 @@ pub fn run(args: Vec<std::ffi::OsString>) -> ExitCode {
     } else if serde_json::to_writer(&mut stdout, &value).is_err() || writeln!(stdout).is_err() {
         return ExitCode::FAILURE;
     }
-    ExitCode::from(code)
+    ExitCode::from(
+        if value["error"]["code"] == "RSCHEM_VIRTUAL_MACRO_UNRESOLVED" {
+            2
+        } else {
+            code
+        },
+    )
 }
 
 #[cfg(test)]

@@ -26,6 +26,10 @@ jobs:
         run: |
           ulimit -v 524288
           timeout 60s python3 scripts/check_repository_boundaries.py
+      - name: Check dependency direction
+        run: |
+          ulimit -v 524288
+          timeout 60s python3 scripts/check_dependency_direction.py
       - run: free -h
       - name: Fetch locked metadata dependencies
         working-directory: apps
@@ -62,6 +66,10 @@ jobs:
         run: |
           ulimit -v 524288
           timeout 60s python3 scripts/check_repository_boundaries.py
+      - name: Check dependency direction
+        run: |
+          ulimit -v 524288
+          timeout 60s python3 scripts/check_dependency_direction.py
       - run: free -h
       - name: Fetch locked metadata dependencies
         working-directory: apps

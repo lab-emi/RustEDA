@@ -1,0 +1,51 @@
+{
+  "schema": "rusteda.ams-run.v1",
+  "name": "bench_a_rc_schmitt",
+  "stop_time_fs": 65000000,
+  "tstep_s": 1e-10,
+  "tmax_s": 2e-11,
+  "crossing_tol_fs": 10,
+  "max_delta_cycles": 64,
+  "analog": {
+    "netlist": "rc_schmitt_analog.sp",
+    "osdi": [],
+    "params": {}
+  },
+  "digital": {
+    "top": "rc_schmitt_fsm",
+    "sources": ["rc_schmitt_fsm.sv"],
+    "libs": [],
+    "stimulus": [
+      { "at_fs": 0, "signal": "rst_n", "value": "0" },
+      { "at_fs": 100000, "signal": "rst_n", "value": "1" }
+    ]
+  },
+  "power_domains": {
+    "VDD_CORE": { "supply_net": "vdd", "ground_net": "vss", "nominal_v": 1.2 }
+  },
+  "bridges": [
+    {
+      "bridge_id": "a2d_schmitt",
+      "kind": "a2d",
+      "domain_id": "VDD_CORE",
+      "analog_net": "vc",
+      "digital_port": "schmitt_in",
+      "v_hi_frac": 0.6666666666666666,
+      "v_lo_frac": 0.3333333333333333,
+      "t_delay_fs": 0
+    },
+    {
+      "bridge_id": "d2a_fb",
+      "kind": "d2a",
+      "domain_id": "VDD_CORE",
+      "digital_port": "fb_drive",
+      "analog_net": "drv",
+      "r_hi_resistor": "R__d2a_hi_fb",
+      "r_lo_resistor": "R__d2a_lo_fb",
+      "r_on_ohm": 10.0,
+      "r_off_ohm": 1e9,
+      "tr_fs": 0,
+      "tf_fs": 0
+    }
+  ]
+}

@@ -108,7 +108,14 @@ impl std::fmt::Debug for Workbench {
 impl Workbench {
     /// The workbench on `studio`, with its polling loop (STUDIO-REQ-0160, STUDIO-REQ-0166).
     pub fn new(studio: Studio, window: &mut Window, cx: &mut Context<Self>) -> Workbench {
-        let watcher = Watcher::new(&studio.options().workspace, studio.options().debounce);
+        let watcher = match &studio.options().focus_path {
+            Some(path) => Watcher::with_focus(
+                &studio.options().workspace,
+                path.clone(),
+                studio.options().debounce,
+            ),
+            None => Watcher::new(&studio.options().workspace, studio.options().debounce),
+        };
         let poll = studio.options().poll;
         let task = cx.spawn(
             async move |this: WeakEntity<Workbench>, cx: &mut AsyncApp| {
@@ -248,6 +255,7 @@ impl Workbench {
     /// After a selection: the file the workbench wrote is not news (STUDIO-REQ-0146).
     pub(super) fn after_select(&mut self, cx: &mut Context<Self>) {
         self.watcher.mark_ui_state_seen();
+        self.watcher.mark_focus_seen();
         if self.studio.options().verbose {
             if let Some(u) = self.studio.shared() {
                 eprintln!(

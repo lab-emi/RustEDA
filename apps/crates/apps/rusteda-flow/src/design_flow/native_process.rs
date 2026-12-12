@@ -15,7 +15,9 @@ pub(super) fn run(
     limits: &ProcessLimits,
     inherit_environment: bool,
 ) -> Result<ProcessReceipt> {
-    if args.len() > 256 || args.iter().map(String::len).sum::<usize>() > 1024 * 1024 {
+    if args.len() > crate::process::MAX_ARGUMENTS
+        || args.iter().map(String::len).sum::<usize>() > 1024 * 1024
+    {
         return Err(Error::new(
             "DESIGN_COMMAND",
             "tool argument count or size exceeds its bound",

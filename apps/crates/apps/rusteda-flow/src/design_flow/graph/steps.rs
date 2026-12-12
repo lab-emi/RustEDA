@@ -19,7 +19,7 @@ pub(super) fn compile(
     libraries: &BTreeMap<&str, Vec<PathBuf>>,
     sram_inputs: Vec<PathBuf>,
 ) -> Result<()> {
-    prepare(graph, gds)?;
+    prepare(graph)?;
     synth(graph, &rtl_sources, libraries)?;
     if graph.design.infer_sram {
         let mut outputs = vec![
@@ -43,7 +43,9 @@ pub(super) fn compile(
             "compile_srams",
             "compile-and-bind-inferred-sram-macros",
             &["prepare_inputs", "synth"],
-            sram_inputs.into_iter().chain(gds.iter().cloned()),
+            sram_inputs
+                .into_iter()
+                .chain([graph.assets.cell_gds.clone()]),
             &outputs,
             commands,
         )?;
@@ -105,7 +107,7 @@ pub(super) fn compile(
     verify::verification(graph, libraries, gds)
 }
 
-fn prepare(g: &mut Graph, gds: &[PathBuf]) -> Result<()> {
+fn prepare(g: &mut Graph) -> Result<()> {
     let step = "prepare_inputs";
     let p = |name| g.path(step, name);
     let a = &g.assets;
@@ -131,7 +133,7 @@ fn prepare(g: &mut Graph, gds: &[PathBuf]) -> Result<()> {
     } else {
         a.magic.clone()
     };
-    let mut commands = vec![
+    let commands = vec![
         g.road(None, map_args)?,
         rc_profile(g, &a.tech_lef, &p("rc-nom.json"), &magic)?,
     ];
@@ -151,19 +153,10 @@ fn prepare(g: &mut Graph, gds: &[PathBuf]) -> Result<()> {
     if combined_magic {
         names.push("magic.tech");
     }
-    if gds.len() > 1 {
-        let mut bundle = args!["bundle-cell-gds", "--out", p("cells.gds").display()];
-        for gds in gds {
-            bundle.extend(args!["--gds", gds.display()]);
-        }
-        commands.push(g.road(None, bundle)?);
-        names.push("cells.gds");
-    }
     let inputs: Vec<_> = a
         .inputs()
         .map(Path::to_path_buf)
         .chain(g.lefs.clone())
-        .chain(gds.iter().cloned())
         .chain(g.sdc_source.iter().cloned())
         .collect();
     g.add(
@@ -370,6 +363,7 @@ fn simulation(g: &mut Graph, libraries: &[PathBuf]) -> Result<()> {
         outputs.push(name);
     }
     args.push(g.path(g.physical_stage(), "routed.v").display().to_string());
+    args.extend(g.macros.verilog.iter().map(|p| p.display().to_string()));
     args.extend(inputs.testbench.iter().map(|p| p.display().to_string()));
     let command = g
         .command("rustsim", args)?

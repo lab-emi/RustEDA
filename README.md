@@ -3,11 +3,12 @@
 </p>
 
 <p align="center">
-  <strong>Clean-room, 100% pure-Rust open-source RTL-to-GDS ASIC suite — 21.8×–29.1× faster end-to-end than the native OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Magic + Netgen stack on the exact same Apple M6 host (8.8–19.7 s · 0% GPU / 100% CPU · zero Python).</strong><br>
-  12 modular Rust engines · Three open PDKs (<code>IHP SG13G2</code> · <code>SKY130A</code> · <code>GF180MCU D</code>) · 14.3×–42.3× faster routing &amp; 28.5×–57.9× faster DRC · Audited by 11 external referees<br><br>
+  <strong>Clean-room, 100% pure-Rust open-source RTL-to-GDS, Analog/RF &amp; Mixed-Signal ASIC suite — 21.8×–29.1× faster end-to-end than the native OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Magic + Netgen stack on the exact same Apple M6 host (8.8–19.7 s · 0% GPU / 100% CPU · zero Python), plus end-to-end schematic-to-signoff mixed-signal co-simulation &amp; custom 3-PDK analog layout.</strong><br>
+  13 modular Rust engines · Three open PDKs (<code>IHP SG13G2</code> · <code>SKY130A</code> · <code>GF180MCU D</code>) · 14.3×–42.3× faster routing &amp; 28.5×–57.9× faster DRC · Mixed-Signal <code>rusteda-ams</code> + <code>RustSchem</code> + <code>RustLayout</code> · Audited by 11 external referees<br><br>
   <a href="https://lab-emi.github.io/RustEDA/">Documentation</a> ·
   <a href="#the-rusteda-ecosystem">Ecosystem</a> ·
   <a href="#benchmarks-same-host-apple-m6-beating-amdahls-law">Same-Host Benchmarks</a> ·
+  <a href="#4-mixed-signal-analog--digital-flow-2020-gates-verified">Mixed-Signal Flow</a> ·
   <a href="#gpu-participation-cpu-only-e2e-vs-metal-gpu-kernels">CPU vs. GPU Audit</a> ·
   <a href="#how-the-rtl-to-gds-flow-works-stages--iterative-loops">Flow &amp; Loops</a> ·
   <a href="#quick-start">Quick Start</a> ·
@@ -28,8 +29,9 @@
 
 | Component | Role in the Flow | Replaces / Compares With | Headline Same-Host Apple M6 Result | Compute / GPU | Repo |
 | --- | --- | --- | --- | :---: | --- |
-| **RustEDA CLI & Flow** | Zero-Python declarative DAG (`rusteda.design.v1`), fused DRC & parallel signoff, `--base-rev` locking & JSON receipts | LibreLane / OpenLane | **`0` Python**, **`8.83–19.72 s` E2E (`21.8×–29.1×` same-host M6)**, `14/14` & `16/16` PASS | **CPU (0% GPU)** | [`apps/`](docs/flows.md) |
-| **RustEDA Studio** | Interactive hierarchy, critical timing cones & RTL cross-probing synced with CLI/AI agents | Custom GUI glue | Zero-daemon live mmap `.rbin` sync (`rev3`, `path1`, `sel1`) | **CPU** | [`apps/`](apps/docs/index.md) |
+| **RustEDA CLI, Flow & `rusteda-ams`** | Zero-Python declarative DAG (`rusteda.design.v1`), Tier 0–3 Virtual Abstracts & `rusteda sync`, lock-step SPICE+HDL `rusteda-ams` co-sim, fused DRC & parallel signoff, `--base-rev` locking & JSON receipts | LibreLane / OpenLane / commercial AMS | **`0` Python**, **`8.83–19.72 s` E2E (`21.8×–29.1×` same-host M6)**, `14/14` & `16/16` PASS; **`20/20`** Mixed-Signal gates (`4 fs` crossing, `2.86%` idle overhead) | **CPU (0% GPU)** | [`apps/`](docs/flows.md) |
+| **RustEDA Studio** | Interactive hierarchy, critical timing cones, RTL cross-probing & bi-directional `rusteda.focus.v1` | Custom GUI glue | Zero-daemon live mmap `.rbin` sync (`rev3`, `path1`, `sel1`) & 3-tool semantic focus | **CPU** | [`apps/`](apps/docs/index.md) |
+| **[RustSchem](https://github.com/lab-emi/RustSchem)** | Analog/RF & mixed-signal v2 schematic capture, Paper & Ink SVG/PDF/4K PNG, Razavi auto-layout, live RTL & Verilog-A/OSDI import, `RustSpice`/`RustEMS`/`rusteda-ams` co-sim, 7-mode + Mixed Plot, direct GDS LVS & xschem/Qucs-S/CDL interop | xschem / Qucs-S / Virtuoso Schematic | **`3.34 ms`** startup, **`10.3 ms`** 4K PNG (CPU), **`1.29 ms`** P50 @ 25k devices (Metal), **`8.09 ms`** auto-layout, `112 ms` warm RTL sync, `18.6 ms` warm OSDI cache, `6.4e-15` AC vs `ngspice-47` | **CPU** *(CLI/render/plot)* · **Metal GPU** *(`wgpu` canvas)* | [`modules/RustSchem`](modules/RustSchem) |
 | **[RustSys](https://github.com/lab-emi/RustSys)** | Raw SV-2017 synthesis, RTL lint, `--infer-sram` & SAT/IC3 formal LEC | Yosys + ABC + `sv2v` + Verilator lint | **`1.03×–4.00×`** vs native Yosys 0.71+ABC (`0.47–0.98 s`), `33/33` lint, `24/24` LEC | **CPU (0% GPU)** *(opt-in Metal)* | [`modules/RustSys`](modules/RustSys) |
 | **[RustSim](https://github.com/lab-emi/RustSim)** | 4-state Verilog + IEEE 1497 SDF gate-level sim & `O(1)` streaming VCD | Icarus Verilog (`iverilog`/`vvp`) | **`1.58×–2.41×`** faster, `8,257/8,257` cycles × 3 PDKs, `14/14` SDF mutants | **CPU (0% GPU)** | [`modules/RustSim`](modules/RustSim) |
 | **[RustROAD](https://github.com/lab-emi/RustROAD)** | Auto `macro-place`, multi-VDD `pdn`, placement, CTS, in-memory `resize`, route, antenna, IR/EM & GDSII | OpenROAD + Magic streamout/LEF | **`14.3×–42.3×`** route+ant vs OpenROAD 26Q4, **`217×`** Magic GDS, `106k/526k` scale | **CPU** *(Metal `ir-drop` `≥250k`)* | [`modules/RustROAD`](modules/RustROAD) |
@@ -40,7 +42,7 @@
 | **[RustSpice](https://github.com/lab-emi/RustSpice)** | Differentiable SPICE, live 3-PDK OpenVAF OSDI, KLU-class LU, discrete adjoints & Metal FP64 | ngspice-47 (SPARSE 1.3 & KLU) | **`1.47×–11.5×`** (`69/69`, `0` losses), `22/22` OSDI (`≤ 0.089%`), **`672 GFLOP/s`** FP64 | **CPU** + **Metal GPU** *(Ozaki/Batch)* | [`modules/RustSpice`](modules/RustSpice) |
 | **[RustDRC](https://github.com/lab-emi/RustDRC)** | Hierarchical + Hilbert halo-tiled GDSII/OASIS DRC, fused `--suite-out`, antenna, density & latch-up | KLayout DRC / Magic DRC | **`28.5×–35.7×`** vs KLayout deep, **`57.9×`** vs Magic (`1.84–6.21 s`), `108/108` mut., `0` FN | **CPU (0% GPU)** *(Metal density)* | [`modules/RustDRC`](modules/RustDRC) |
 | **[RustLVS](https://github.com/lab-emi/RustLVS)** | Hierarchical device-level LVS (GDS/CDL vs powered Verilog) & ERC | Netgen / KLayout LVS | **`6.6×–9.9×`** IHP 88k–190k-FET GDS LVS (`2.44–6.72 s`), **`4.38×`** SRAM, `30/30` parity | **CPU** *(Metal flat 1-WL)* | [`modules/RustLVS`](modules/RustLVS) |
-| **[RustLayout](https://github.com/lab-emi/RustLayout)** | Pure-Rust `wgpu` + Rayon CPU GDSII/OASIS viewer, `.rlay` cache, exact-DBU XOR & overlays | KLayout Viewer / XOR | **`120–400+ FPS`** Retina GPU, `69.2 ms` CPU render, `0.048 ms` reopen, `20/20` XOR | **Metal GPU** *(view)* · **CPU** *(CLI/XOR)* | [`modules/RustLayout`](modules/RustLayout) |
+| **[RustLayout](https://github.com/lab-emi/RustLayout)** | Pure-Rust `wgpu` + Rayon CPU GDSII/OASIS viewer, editable `.rlayout` custom analog/RF workbench (3-PDK PCells, live DRC, SDL/ECO, A* router, Tier 2 LEF export), `.rlay` cache, exact-DBU XOR & `rusteda.focus.v1` overlays | KLayout Viewer / Editor / XOR | **`120–400+ FPS`** Retina GPU, `69.2 ms` CPU render, `0.048 ms` reopen, `20/20` XOR, **100%** 3-PDK PCells `RustDRC` 0 + `RustRCX` recovered, 0-DBU XOR GDS export & 512-step undo | **Metal GPU** *(view)* · **CPU** *(CLI/edit/XOR)* | [`modules/RustLayout`](modules/RustLayout) |
 | **[RustEDA-Common](https://github.com/lab-emi/RustEDA-Common)** | Pinned 5-crate foundation: arenas, tri-PDK parsers, mmap `.rbin`, Metal/CUDA compute & `--device auto` | Shared C++/Tcl/OpenDB glue | Zero `Rc<RefCell>`, zero daemons, 6D `--device auto` (safe CPU fallback), `rusteda.v1` JSON | **CPU / Metal / CUDA** | [`modules/RustEDA-Common`](modules/RustEDA-Common) |
 
 ---
@@ -93,6 +95,14 @@ In [Phase 10](docs/benchmarks/phase10-pure-rust-campaign.md) (measured on this e
 
 [Full Apple M6 Benchmarks](docs/benchmarks.md) · [Same-Host Multi-Design Report](docs/benchmarks/multi-design.md) · [Phase 10 3-PDK Campaign](docs/benchmarks/phase10-pure-rust-campaign.md)
 
+### 4. Mixed-Signal Analog + Digital Flow (`20/20` Gates Verified · Same Apple M6 Mac)
+
+RustEDA closes a complete **pure-Rust mixed-signal IC flow** uniting **`RustSchem` v2** (live SystemVerilog RTL + Verilog-A/OSDI import, packed buses, coordinate-invariant `elec_rev`, stacked Mixed Plot), **`rusteda-ams`** (in-process lock-step `RustSpice::TransientSession` + `RustSim::DigitalSession` on a `1 fs` master timeline with double-buffered OSDI rollback to `≤ 1e-12 V`), **Tier 0–3 Virtual Analog Abstracts** in `RustROAD` (`PinUse::Analog`, `NetClass`, `rustroad pin-plan`), and **custom 3-PDK layout in `RustLayout`** (`.rlayout` editing, DRC-0 PCells, non-destructive SDL/ECO, Tier 2 LEF `abstract-export`, bi-directional `rusteda.focus.v1`). All `20/20` gates pass on LLVM `--release` binaries ([Mixed-Signal Flow Guide](docs/mixed-signal.md) · [Receipt](docs/benchmarks/mixed-signal-receipt.json)):
+
+- **8-Bit IHP SG13G2 SAR ADC (`Bench B`) — All 4 Views `256/256` Codes (`DNL = 0`, `INL = 0`)**: Functional SV + OpenVAF OSDI (`324.8 ms`), Transistor PSP103 (`8.87 s`), Timed Routed IHP Gates + SPEF→SDF 3.0 (`13.30 s`, `rustsys lec` formal equivalent), and **Post-Layout Extracted PEX** (`RustLayout` 47-device GDS → `RustRCX` strict-15-port 2.5D PEX + Routed SDF, `167.55 s` 256-pt + 5/5 exact TICER `rcc`).
+- **Full-Chip Signoff & Zero-Churn Tier 1 → Tier 3 Promotion**: Virtual P&R closes with **zero drawn analog polygons** across all 3 PDKs (reducing pin HPWL by **28.6%–36.2%**; hard-blocking `< Tier 3` macros at signoff with `RSCHEM_VIRTUAL_MACRO_UNRESOLVED`). Promoting the DRC/LVS/PEX-verified `sar_analog` macro via `rusteda abstract promote --run-checks` and `rusteda sync --target road` closes full-chip signoff (**`29/29`** steps green, full-chip `RustDRC` **`0/103`** main / **`0/28`** ant / **`0/2`** latchup, full-chip `RustLVS` **PASS** `1,681` devices / `812/812` nets) with **0 edits to `design.json`** and **0 P&R re-runs (`7/7` cached)**.
+- **Co-Simulation Precision, Overhead, Scale & 3-PDK Parity**: `Bench A` RC+Schmitt achieves **`4 fs`** smooth / **`607 fs`** prod crossing error and **`10/10`** byte-identical `[1, 4, 8]T` runs; `Bench C` Digitally-Assisted LDO (RTL + Routed IHP Gates + SDF, formal LEC equivalent) regulates **`0.9033 V`** (`trim_code = 42`) with **`2.86%`** idle (`≤ 5%`) and **`11.92%`** active (`≤ 20%`) overhead; scales to **1,024** bridge lanes (`9.3 ms`) and **5.44M** digital events (`351.7 ms`); `Bench D` verifies bidirectional open-drain + `AMS_BIDIR_CONTENTION`; foundry transistor sweeps hit **`256/256`** codes across **IHP SG13G2 (`1.2 V`), SKY130A (`1.8 V`), and GF180MCU D (`3.3 V`)**.
+
 ---
 
 ## GPU Participation: CPU-Only E2E vs. Metal GPU Kernels
@@ -105,7 +115,8 @@ Every RustEDA binary defaults to **`--device auto`** (honoring `$RUSTEDA_DEVICE`
   - **`RustROAD` (Metal GPU on `≥ 250k`-node PDNs)**: Mixed-precision **Metal CSR-PCG `ir-drop`** solves 250k-node PDNs in **`92.7 ms`** (**`3.30×`** vs 12T CPU / **`4.02×`** vs 2T, `1.11e-16 V` diff). *(All PnR stages & in-flow `< 250k`-node IR-drop are **100% CPU, 0% GPU**.)*
   - **`RustRCX` (Metal GPU on 3D field solvers)**: Metal multi-RHS **`3d-fd`** PCG (**`2.0×`** vs 12T / **`8.5×`** vs 1T on 112k-grid 16-net solve) and **`3d-bem`** batched matvec (**`1.42×`** vs 12T on 2,016 panels). *(In-flow 2.5D DEF/GDS extraction is **100% CPU, 0% GPU**.)*
   - **`RustEMS` (Metal GPU on batched dense complex LU)**: Metal batched simdgroup complex LU + `f64` iterative refinement (`batch = 8`, `N = 1,536–2,560`) solves in **`119.1–392.5 ms`** vs `297.5–1,329.1 ms` 12T CPU (**`2.50×–3.39×`**, `max rel err = 3.40e-14`). *(Multi-frequency IC/PCB sweeps, 16-port `pFFT`, and both 28 GHz LNA & KiCad BPF RSI loops run **100% CPU, 0% GPU**.)*
-  - **`RustLayout` (`wgpu` Metal GPU for interactive/multi-frame rendering)**: **`120–400+ FPS`** Retina 3K (**`4.68×`** render / **`11.1×`** layer toggle vs 12T CPU). *(Cold single-frame CLI `render` `69.2 ms`, GDS/OASIS parsing, and exact-DBU XOR are **100% CPU, 0% GPU**.)*
+  - **`RustSchem` (`wgpu` Metal GPU for interactive/multi-frame canvas)**: **`1.29 ms` P50 (`777 FPS`)** with 25k devices at Retina `3024×1964` (`0.51 ms` at 1k). *(CLI startup `3.34 ms`, SVG/PDF/4K PNG `4.3–10.3 ms`, auto-layout `8.09 ms`, 10M-pt mipmap plotter, and `rusteda-ams` co-sim are **100% CPU, 0% GPU**.)*
+  - **`RustLayout` (`wgpu` Metal GPU for interactive/multi-frame rendering)**: **`120–400+ FPS`** Retina 3K (**`4.68×`** render / **`11.1×`** layer toggle vs 12T CPU). *(Cold single-frame CLI `render` `69.2 ms`, GDS/OASIS parsing, `.rlayout` editing/PCells/SDL, and exact-DBU XOR are **100% CPU, 0% GPU**.)*
   - **`RustSTA` / `RustLVS` / `RustSys` / `RustDRC` (large/opt-in Metal kernels)**: `RustSTA` 722k-node Metal DF64/F32 resident kernel (`10.2 ms`, `1.19×` vs 12T), `RustLVS` 36k-FET flat Metal 1-WL (`622.4 ms`, `1.09×` vs 12T, `> 2×` WL1 stage), `RustSys` opt-in Metal priority-cut map (`1.64×` vs 1T), and `RustDRC` exact-`u64` sliding-window density. *(All standard E2E runs stay **100% CPU, 0% GPU**.)*
   - **`RustSim` & `RustSRAM`**: **100% CPU (0% GPU)**.
 
@@ -140,7 +151,7 @@ A real ASIC RTL-to-GDS flow is **not a single straight line** — several stages
 ## Built for Silicon Engineers & AI Agents
 
 1. **Zero-Python, zero-daemon closed loops with self-documenting schemas**: Generate validated starter configs in one command (`rusteda flow init-config`, `rusteda flow schema`, `rusteda flow steps`, `rustroad schema`, `rustsram schema` / `init-spec`), run end-to-end with content-addressed step caching (`--from`, `--to`, `--only`, `--skip`), and inspect results via `rusteda flow status` (read-only exit code `0`, separating setup/hold timing from DRV-only findings). Blind AI-agent RTL-to-GDS benchmarks dropped turns by **51.6%** (`31 → 15` turns) with **10/10** engines passing standalone.
-2. **Unified CLI & Task-/Hardware-Aware `--device auto` (Guaranteed CPU Fallback)**: All **12** binaries share global `--device <auto|cpu|gpu|metal|cuda>` (default **`auto`**, honoring `$RUSTEDA_DEVICE`), `--threads 0` (all logical CPUs), `--format <text|json>`, `-q`/`--quiet`, `-v`/`--verbose`, and case-insensitive PDK aliases. `--device auto` keeps small/latency-bound E2E stages on CPU (`0% GPU`), engages **Apple Silicon Metal** or **NVIDIA CUDA** on GPU-favorable standalone/large kernels, and **always falls back safely to pure-Rust CPU** whenever neither Metal nor CUDA is present.
+2. **Unified CLI & Task-/Hardware-Aware `--device auto` (Guaranteed CPU Fallback)**: All **13** modular engines plus `rusteda` / `rusteda-ams` share global `--device <auto|cpu|gpu|metal|cuda>` (default **`auto`**, honoring `$RUSTEDA_DEVICE`), `--threads 0` (all logical CPUs), `--format <text|json>`, `-q`/`--quiet`, `-v`/`--verbose`, and case-insensitive PDK aliases. `--device auto` keeps small/latency-bound E2E stages on CPU (`0% GPU`), engages **Apple Silicon Metal** or **NVIDIA CUDA** on GPU-favorable standalone/large kernels, and **always falls back safely to pure-Rust CPU** whenever neither Metal nor CUDA is present.
 3. **Optimistic concurrency & honest, hash-bound receipts**: Every mutating command acquires `workspace.lock`, requires `--base-rev <rev>` (`REVISION_CONFLICT` on stale state), emits bounded `rusteda.v1` JSON with shell-safe handles (`rev3`, `path1`, `sel1`), shares live mmap `.rbin` views with `RustEDA Studio`, and records SHA-256 hashes, analysis scope, and explicit `unverified` verdicts whenever a check is omitted or a budget cap is reached.
 
 [Flow Guide](docs/flows.md) · [RustEDA vs OpenROAD / LibreLane](docs/comparisons.md) · [FAQ](docs/faq.md) · [Executor Source](apps/crates/apps/rusteda-flow/src/exec/mod.rs)
@@ -152,7 +163,7 @@ A real ASIC RTL-to-GDS flow is **not a single straight line** — several stages
 Baseline requirements: Linux or macOS (`arm64` / `x86_64`), Git, and Rust `>= 1.100.0` (works with any Cargo installation on `PATH` or `CARGO` — `rustup` is optional; Python 3.11+ is only needed for the optional `./dev` wrapper & docs build, while **zero Python is required at RTL-to-GDS runtime**).
 
 ```sh
-# 1. Clone the superproject and all 12 engine submodules
+# 1. Clone the superproject and all 13 engine submodules
 git clone --recurse-submodules https://github.com/lab-emi/RustEDA.git
 cd RustEDA
 
@@ -189,7 +200,9 @@ Build any standalone module directly inside bounded memory/timeout caps:
 ./dev build RustSim --release       # 4-state Verilog + IEEE 1497 SDF simulation
 ./dev build RustSRAM --release      # 3-PDK SRAM & register-file compiler
 ./dev build RustSpice --release     # Differentiable SPICE + 3-PDK OpenVAF OSDI
-./dev build RustLayout --release    # GPU GDSII/OASIS viewer, exact-DBU XOR & overlays
+./dev build RustEMS --release       # Differentiable 2.5D/3D RF/mmWave & KiCad PCB EM
+./dev build RustSchem --release     # Analog/RF & mixed-signal v2 schematic capture & plotter
+./dev build RustLayout --release    # GPU GDSII/OASIS viewer, 3-PDK analog editor, PCells & XOR
 ```
 
 See [Development Guide](docs/development.md) and [PDK Setup](docs/pdks.md).

@@ -268,11 +268,18 @@ pub struct MacroPlacement {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct MacroSpec {
-    #[serde(alias = "name")]
+    #[serde(default, alias = "name")]
     pub master: String,
-    pub lef: PathBuf,
-    pub gds: PathBuf,
-    pub liberty: PathBuf,
+    #[serde(rename = "abstract", skip_serializing_if = "Option::is_none")]
+    pub abstract_manifest: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lef: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gds: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub liberty: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cdl: Option<String>,
     pub liberty_ss: Option<PathBuf>,
     pub liberty_ff: Option<PathBuf>,
     #[serde(default)]
@@ -407,6 +414,9 @@ pub struct Design {
     pub core_utilization: Option<f64>,
     #[serde(default)]
     pub macros: Vec<MacroSpec>,
+    /// Explicitly allow stamped GDS previews for unverified abstracts.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub provisional: bool,
     #[serde(default)]
     pub verify_mode: VerifyMode,
     pub threads: Option<usize>,
@@ -522,14 +532,34 @@ impl Design {
                 "core_utilization must be a positive fraction or percent",
             ));
         }
-        if self.macros.len() > 16 {
-            return Err(invalid("at most 16 macro masters are supported"));
+        if self.macros.len() > 256 {
+            return Err(invalid("at most 256 macro masters are supported"));
         }
         let mut masters = BTreeSet::new();
         let mut names = BTreeSet::new();
         for m in &self.macros {
-            if !identifier(&m.master)
-                || !masters.insert(&m.master)
+            let explicit = [&m.lef, &m.gds, &m.liberty];
+            let valid_views = match &m.abstract_manifest {
+                Some(path) => {
+                    !path.as_os_str().is_empty()
+                        && explicit.into_iter().all(Option::is_none)
+                        && m.liberty_ss.is_none()
+                        && m.liberty_ff.is_none()
+                        && m.cdl.is_none()
+                }
+                None => {
+                    !m.master.is_empty()
+                        && explicit
+                            .into_iter()
+                            .all(|p| p.as_ref().is_some_and(|p| !p.as_os_str().is_empty()))
+                }
+            };
+            if !valid_views {
+                return Err(invalid(
+                    "provide either a macro abstract or explicit master, lef, gds and liberty views",
+                ));
+            }
+            if (!m.master.is_empty() && (!identifier(&m.master) || !masters.insert(&m.master)))
                 || m.placements.len() > 256
                 || m.pin_buses.len() > 256
                 || m.placements.iter().any(|(name, p)| {

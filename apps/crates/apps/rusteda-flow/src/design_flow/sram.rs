@@ -392,11 +392,8 @@ pub(super) fn compile(
     fs::create_dir(&dir)?;
     let base_lef = g.path("prepare_inputs", "cells.lef");
     let mut macro_lefs = Vec::new();
-    let cell_gds = if g.design.macros.is_empty() {
-        g.assets.cell_gds.clone()
-    } else {
-        g.path("prepare_inputs", "cells.gds")
-    };
+    // Manual bodies are merged at streamout, independently of inferred SRAM generation.
+    let cell_gds = g.assets.cell_gds.clone();
     let mut gds_files = Vec::new();
     let mut cdl_files = Vec::new();
     for (index, m) in macros.values_mut().enumerate() {
@@ -508,6 +505,7 @@ pub(super) fn compile(
             &g.profile.buffer,
             &g.profile.high,
             &g.profile.low,
+            &g.macros.analog,
         )?;
         storage::write(
             &work.join("mapped.v"),

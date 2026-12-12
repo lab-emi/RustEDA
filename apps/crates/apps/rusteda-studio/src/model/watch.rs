@@ -59,6 +59,8 @@ pub enum WatchEvent {
     ManifestLost,
     /// `ui_state.json` changed, appeared or disappeared.
     UiState,
+    /// Shared `.rusteda/focus.json` (`rusteda.focus.v1`) changed.
+    Focus,
 }
 
 /// One watched file.
@@ -113,15 +115,22 @@ impl Watched {
 pub struct Watcher {
     manifest: Watched,
     ui_state: Watched,
+    focus: Watched,
     debounce: Duration,
 }
 
 impl Watcher {
     /// A watcher of the workspace at `root` that takes the files' current states as seen.
     pub fn new(root: &Path, debounce: Duration) -> Watcher {
+        Self::with_focus(root, root.join(".rusteda").join("focus.json"), debounce)
+    }
+
+    /// A watcher of `root` with an explicit `rusteda.focus.v1` focus file path.
+    pub fn with_focus(root: &Path, focus_path: PathBuf, debounce: Duration) -> Watcher {
         Watcher {
             manifest: Watched::new(root.join(layout::MANIFEST)),
             ui_state: Watched::new(root.join(layout::UI_STATE)),
+            focus: Watched::new(focus_path),
             debounce,
         }
     }
@@ -139,6 +148,9 @@ impl Watcher {
         if self.ui_state.poll(now, self.debounce).is_some() {
             out.push(WatchEvent::UiState);
         }
+        if self.focus.poll(now, self.debounce).is_some() {
+            out.push(WatchEvent::Focus);
+        }
         out
     }
 
@@ -147,6 +159,12 @@ impl Watcher {
     pub fn mark_ui_state_seen(&mut self) {
         self.ui_state.seen = fingerprint(&self.ui_state.path);
         self.ui_state.pending = None;
+    }
+
+    /// Takes the current state of the focus channel file as seen after Studio wrote it.
+    pub fn mark_focus_seen(&mut self) {
+        self.focus.seen = fingerprint(&self.focus.path);
+        self.focus.pending = None;
     }
 }
 

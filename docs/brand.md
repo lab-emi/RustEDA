@@ -1,11 +1,11 @@
 ---
 title: Signal Forge v2 Visual Identity
-description: Unified Signal Forge v2 icon marks, color tokens, wordmarks, and 1200x400 animated banners across RustEDA, all 12 engine submodules, and RustEDA Studio.
+description: Unified Signal Forge v2 icon marks, color tokens, wordmarks, and 1200x400 animated banners across RustEDA, all 13 engine submodules, and RustEDA Studio.
 ---
 
 # Signal Forge v2 visual identity
 
-Every RustEDA repository — the suite, **all twelve** core engine/foundation submodules, and RustEDA Studio (`14` brand families total) — shares one precision IC die architecture, palette, typography, and animation contract.
+Every RustEDA repository — the suite, **all thirteen** core engine/foundation submodules, and RustEDA Studio (`15` brand families total) — shares one precision IC die architecture, palette, typography, and animation contract.
 
 ## Mark geometry
 
@@ -19,7 +19,8 @@ Each `256 × 256` emblem places a distinct hardware glyph inside a chamfered Pin
 | **RustROAD** | ![RustROAD mark](../modules/RustROAD/docs/assets/rustroad-logo.svg){ width="40" } | Orthogonal multi-layer metal tracks &amp; vias | `PHYSICAL` |
 | **RustRCX** | ![RustRCX mark](../modules/RustRCX/docs/assets/rustrcx-logo.svg){ width="40" } | Multi-layer metal bars, coupling capacitor &amp; sheet-resistance trace | `EXTRACTION` |
 | **RustEMS** | ![RustEMS mark](../modules/RustEMS/docs/assets/rustems-logo.svg){ width="40" } | Planar octagonal RF spiral coil, concentric field waves &amp; S-parameter gradient arc | `EM SOLVER` |
-| **RustLayout** | ![RustLayout mark](../modules/RustLayout/docs/assets/rustlayout-logo.svg){ width="40" } | Overlapping stippled GDS masks &amp; optical zoom reticle | `LAYOUT VIEWER` |
+| **RustSchem** | ![RustSchem mark](../modules/RustSchem/docs/assets/rustschem-logo.svg){ width="40" } | Differential pair gate/wire topology &amp; Paper &amp; Ink waveform badge | `SCHEMATIC` |
+| **RustLayout** | ![RustLayout mark](../modules/RustLayout/docs/assets/rustlayout-logo.svg){ width="40" } | Overlapping stippled GDS masks &amp; optical zoom reticle | `LAYOUT / EDITOR` |
 | **RustSRAM** | ![RustSRAM mark](../modules/RustSRAM/docs/assets/rustsram-logo.svg){ width="40" } | 6T bitcell array, wordline decoder rail &amp; differential sense amp | `SRAM COMPILER` |
 | **RustSpice** | ![RustSpice mark](../modules/RustSpice/docs/assets/rustspice-logo.svg){ width="40" } | Step excitation, transient wave &amp; adjoint tangent | `SPICE + AD` |
 | **RustDRC** | ![RustDRC mark](../modules/RustDRC/docs/assets/rustdrc-logo.svg){ width="40" } | Parallel mask bars, exact-DBU spacing caliper &amp; verified check shield | `DRC / ANTENNA` |

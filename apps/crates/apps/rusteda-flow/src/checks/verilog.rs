@@ -564,6 +564,7 @@ pub(crate) fn sanitize(
     buffer: &BufferCell,
     high: &CellPin,
     low: &CellPin,
+    analog: &BTreeMap<String, BTreeSet<String>>,
 ) -> Result<String> {
     let tokens = tokens::lex(source, Format::Verilog, bounds)?;
     let netlist = parse(&tokens, source, bounds)?;
@@ -581,13 +582,92 @@ pub(crate) fn sanitize(
         })
         .collect();
 
+    // RustSys exposes opaque macro input/output cuts as continuous
+    // assignments. Inline aliases touching analog pins before the normal
+    // digital assignment-to-buffer lowering. Keep digital cuts unchanged.
     let mut substitutions = BTreeMap::new();
+    let mut analog_aliases = BTreeSet::new();
+    let sizes = netlist.sizes();
+    let mut cuts = BTreeSet::new();
+    for inst in &netlist.instances {
+        let Some(pins) = analog.get(inst.master) else {
+            continue;
+        };
+        for c in &inst.connections {
+            if c.pin.is_some_and(|pin| pins.contains(pin))
+                && let [wire] = c.expression
+            {
+                cuts.insert(wire.text);
+            }
+        }
+    }
+    let mut bus_bits = BTreeMap::new();
+    let mut bit_buses = BTreeSet::new();
+    for a in &netlist.assigns {
+        let [(lhs, rhs)] = a.pairs.as_slice() else {
+            continue;
+        };
+        let (Some(left), Some(right)) = (lhs.first(), rhs.first()) else {
+            continue;
+        };
+        if !cuts.contains(left.text) && !cuts.contains(right.text) {
+            continue;
+        }
+        // Some mappers already reconnect the pin directly but leave the
+        // generated alias behind. Always fold the generated side in this case.
+        let (cut, other) = if right.text.starts_with("__rustsys_macro_cut_")
+            || netlist.ports.contains_key(left.text)
+        {
+            (rhs, lhs)
+        } else {
+            (lhs, rhs)
+        };
+        let name = cut[0].text;
+        if netlist.ports.contains_key(name) {
+            return Err(invalid("analog alias between top-level ports"));
+        }
+        let replacement = scalar(other).ok_or_else(|| invalid("non-wire analog macro alias"))?;
+        let key = scalar(cut).ok_or_else(|| invalid("non-scalar analog macro assignment"))?;
+        let prev = if cut.len() == 1 {
+            substitutions.insert(name, reference(&replacement))
+        } else {
+            bit_buses.insert(name);
+            bus_bits.insert(key, reference(&replacement))
+        };
+        if prev.is_some_and(|p| p != reference(&replacement)) {
+            return Err(invalid("conflicting analog aliases"));
+        }
+        analog_aliases.insert(a.statement[0].start);
+    }
+    for name in bit_buses {
+        let Some(Some([msb, lsb])) = sizes.get(name) else {
+            return Err(invalid("undeclared analog bus alias"));
+        };
+        let mut bits = Vec::new();
+        for i in 0..=msb.abs_diff(*lsb) {
+            let index = if msb >= lsb {
+                msb - i as i32
+            } else {
+                msb + i as i32
+            };
+            bits.push(
+                bus_bits
+                    .get(&format!("{name}[{index}]"))
+                    .ok_or_else(|| invalid("partial analog bus alias"))?
+                    .as_str(),
+            );
+        }
+        substitutions.insert(name, format!("{{{}}}", bits.join(",")));
+    }
     let mut folded = BTreeSet::new();
     let mut edits = Vec::new();
     let mut n = 0;
     for wire in &netlist.wires {
         let mut remaining = Vec::new();
         for token in &wire.names {
+            if substitutions.contains_key(token.text) {
+                continue;
+            }
             let Some(bit) = colliding_port_bit(token.text, &netlist) else {
                 remaining.push(token.text.to_owned());
                 continue;
@@ -637,9 +717,16 @@ pub(crate) fn sanitize(
         }
     }
 
-    let sizes = netlist.sizes();
     let mut n = 0;
     for assign in &netlist.assigns {
+        if analog_aliases.contains(&assign.statement[0].start) {
+            edits.push((
+                assign.statement[0].start,
+                after_statement(source, assign.statement)?,
+                String::new(),
+            ));
+            continue;
+        }
         let mut replacement = String::new();
         let mut lowered = true;
         for (lhs, rhs) in &assign.pairs {
@@ -1064,5 +1151,47 @@ mod sram_tests {
         let tokens = tokens::lex(&expanded, Format::Verilog, &limits).unwrap();
         let linked = parse(&tokens, &expanded, &limits).unwrap();
         assert!(linked.instances.iter().all(|i| i.master == "DFF"));
+    }
+}
+
+#[cfg(test)]
+mod analog_tests {
+    use super::*;
+
+    #[test]
+    fn both_direct_and_synthesized_pin_connections_fold_the_cut() {
+        let pin = CellPin {
+            cell: "TIE".into(),
+            pin: "Q".into(),
+        };
+        let buffer = BufferCell {
+            cell: "BUF".into(),
+            input: "A".into(),
+            output: "Y".into(),
+        };
+        let analog = BTreeMap::from([("ADC".into(), BTreeSet::from(["vin".into()]))]);
+        for signal in ["vin", "__rustsys_macro_cut_2"] {
+            let source = format!(
+                "module top(input vin, input d, output q);
+            wire __rustsys_macro_cut_2;
+            ADC u (.vin({signal}));
+            assign __rustsys_macro_cut_2 = vin;
+            assign q = d;
+            endmodule"
+            );
+            let out = sanitize(
+                &source,
+                &ResourceLimits::default(),
+                &buffer,
+                &pin,
+                &pin,
+                &analog,
+            )
+            .unwrap();
+            assert!(out.contains(".vin(vin)"), "{out}");
+            assert!(!out.contains("__rustsys_macro_cut_2"));
+            assert_eq!(out.matches("BUF ").count(), 1);
+            assert!(out.contains(".A(d)"));
+        }
     }
 }

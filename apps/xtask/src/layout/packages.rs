@@ -10,7 +10,13 @@ use super::manifest;
 use std::path::Path;
 
 /// The crates of this repository: group and package name.
-pub(super) const TOOL: [(&str, &str); 2] = [("apps", "rusteda-studio"), ("apps", "rusteda-flow")];
+pub(super) const TOOL: [(&str, &str); 5] = [
+    ("core", "rusteda-ams-contract"),
+    ("core", "rusteda-focus"),
+    ("apps", "rusteda-studio"),
+    ("apps", "rusteda-flow"),
+    ("apps", "rusteda-ams"),
+];
 
 /// Checks the package of every crate manifest `crates/<group>/<dir>/Cargo.toml` in `files`.
 pub(super) fn check(root: &Path, files: &[String], r: &mut Report) {

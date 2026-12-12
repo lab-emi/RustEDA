@@ -1,0 +1,36 @@
+{
+  "schema": "rusteda.ams-run.v1",
+  "name": "bench_c_ldo",
+  "stop_time_fs": 4000000000,
+  "tstep_s": 5e-9,
+  "tmax_s": 20e-9,
+  "crossing_tol_fs": 1000,
+  "max_delta_cycles": 64,
+  "analog": {
+    "netlist": "spice/ldo_analog.sp",
+    "osdi": [],
+    "params": {}
+  },
+  "digital": {
+    "top": "ldo_ctrl",
+    "sources": ["rtl/ldo_ctrl.sv"],
+    "libs": [],
+    "clock": { "signal": "clk", "period_fs": 50000000, "high_fs": 25000000, "start_fs": 0 },
+    "stimulus": [
+      { "at_fs": 0, "signal": "rst_n", "value": "0" },
+      { "at_fs": 30000000, "signal": "rst_n", "value": "1" }
+    ]
+  },
+  "power_domains": {
+    "VDD_1P2": { "supply_net": "vdd", "ground_net": "vss", "nominal_v": 1.2 }
+  },
+  "bridges": [
+    { "bridge_id": "a2d_verr", "kind": "a2d", "domain_id": "VDD_1P2", "analog_net": "verr", "digital_port": "vout_low", "v_hi_frac": 0.55, "v_lo_frac": 0.45, "t_delay_fs": 0 },
+    { "bridge_id": "d2a_t5", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "trim_code", "bit_index": 5, "analog_net": "t5", "r_hi_resistor": "R__d2a_hi_t5", "r_lo_resistor": "R__d2a_lo_t5", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 200000, "tf_fs": 200000 },
+    { "bridge_id": "d2a_t4", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "trim_code", "bit_index": 4, "analog_net": "t4", "r_hi_resistor": "R__d2a_hi_t4", "r_lo_resistor": "R__d2a_lo_t4", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 200000, "tf_fs": 200000 },
+    { "bridge_id": "d2a_t3", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "trim_code", "bit_index": 3, "analog_net": "t3", "r_hi_resistor": "R__d2a_hi_t3", "r_lo_resistor": "R__d2a_lo_t3", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 200000, "tf_fs": 200000 },
+    { "bridge_id": "d2a_t2", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "trim_code", "bit_index": 2, "analog_net": "t2", "r_hi_resistor": "R__d2a_hi_t2", "r_lo_resistor": "R__d2a_lo_t2", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 200000, "tf_fs": 200000 },
+    { "bridge_id": "d2a_t1", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "trim_code", "bit_index": 1, "analog_net": "t1", "r_hi_resistor": "R__d2a_hi_t1", "r_lo_resistor": "R__d2a_lo_t1", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 200000, "tf_fs": 200000 },
+    { "bridge_id": "d2a_t0", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "trim_code", "bit_index": 0, "analog_net": "t0", "r_hi_resistor": "R__d2a_hi_t0", "r_lo_resistor": "R__d2a_lo_t0", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 200000, "tf_fs": 200000 }
+  ]
+}

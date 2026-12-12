@@ -22,6 +22,7 @@ path = "src/lib.rs"
 
 [dependencies]
 rusteda-core.workspace = true
+rusteda-focus.workspace = true
 rusteda-workspace.workspace = true
 clap.workspace = true
 serde.workspace = true

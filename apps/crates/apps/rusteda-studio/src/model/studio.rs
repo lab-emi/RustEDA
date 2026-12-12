@@ -21,6 +21,7 @@ use rusteda_workspace::{Rev, UiState, Workspace};
 use super::budget::Budgets;
 use super::cone::{ConeRequest, ConeRoot};
 use super::diag::{Code, StudioDiag};
+use super::focus::{ResolvedFocus, StudioFocusBridge, default_focus_path};
 use super::hierarchy::{ScopeId, SearchResult, SplitMode, TreeItem, TreeRow};
 use super::layout::LayoutParams;
 use super::netlist::NetRef;
@@ -50,6 +51,8 @@ pub struct StudioOptions {
     pub layout: LayoutParams,
     /// Log watcher events, reloads and shared selections on standard error.
     pub verbose: bool,
+    /// Optional path to shared `.rusteda/focus.json` (`rusteda.focus.v1`) channel.
+    pub focus_path: Option<PathBuf>,
 }
 
 impl StudioOptions {
@@ -64,6 +67,7 @@ impl StudioOptions {
             poll: Duration::from_millis(250),
             layout: LayoutParams::default(),
             verbose: false,
+            focus_path: None,
         }
     }
 
@@ -120,6 +124,7 @@ pub struct Studio {
     notes: Vec<StudioDiag>,
     fanin: u32,
     fanout: u32,
+    focus_bridge: StudioFocusBridge,
 }
 
 impl Studio {
@@ -137,6 +142,10 @@ impl Studio {
         let revisions = snapshot::revisions(&ws, opts.budgets.max_revisions);
         let fanin = opts.budgets.cone_fanin_depth;
         let fanout = opts.budgets.cone_fanout_depth;
+        let focus_path = opts
+            .focus_path
+            .clone()
+            .unwrap_or_else(|| default_focus_path(&opts.workspace));
         let mut s = Studio {
             ws,
             opts,
@@ -157,6 +166,7 @@ impl Studio {
             notes: Vec::new(),
             fanin,
             fanout,
+            focus_bridge: StudioFocusBridge::new(focus_path),
         };
         s.expanded.insert(0);
         s.refresh_rows();
@@ -359,6 +369,48 @@ impl Studio {
                 format!("ui_state.json: {e}"),
             )),
         }
+        if self.opts.focus_path.is_some() || self.focus_bridge.path().exists() {
+            let _ = self.publish_focus();
+        }
+    }
+
+    /// Publishes the current semantic focus (`Instance` or `TimingPath`) onto the shared
+    /// `rusteda.focus.v1` channel for `RustSchem` and `RustLayout`.
+    pub fn publish_focus(&mut self) -> std::io::Result<Option<rusteda_focus::FocusMessage>> {
+        let Some(focus) = self.focus else {
+            return Ok(None);
+        };
+        self.focus_bridge.publish(&self.snapshot, focus).map(Some)
+    }
+
+    /// Polls the shared `rusteda.focus.v1` channel and applies non-self semantic targets without
+    /// re-publishing an echo. Returns whether focus changed.
+    pub fn poll_focus(&mut self) -> std::io::Result<bool> {
+        let Some(resolved) = self.focus_bridge.poll(&self.snapshot)? else {
+            return Ok(false);
+        };
+        match resolved {
+            ResolvedFocus::Instance(row) => {
+                self.selection = Selection {
+                    paths: Vec::new(),
+                    instances: vec![row],
+                };
+                self.focus_instance(row);
+            }
+            ResolvedFocus::Path(row) => {
+                self.selection = Selection {
+                    paths: vec![row],
+                    instances: Vec::new(),
+                };
+                self.focus_path(row);
+            }
+        }
+        Ok(true)
+    }
+
+    /// Access the semantic focus bridge.
+    pub fn focus_bridge(&self) -> &StudioFocusBridge {
+        &self.focus_bridge
     }
 
     /// Reads `ui_state.json` and shows its selection when it belongs to the displayed
@@ -714,6 +766,9 @@ impl Studio {
                 )),
                 WatchEvent::UiState => {
                     self.read_shared();
+                }
+                WatchEvent::Focus => {
+                    let _ = self.poll_focus();
                 }
             }
         }

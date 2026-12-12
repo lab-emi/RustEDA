@@ -21,7 +21,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
+mod macros;
 mod steps;
+pub(super) use macros::MacroInputs;
 
 #[derive(Debug, Serialize)]
 pub(super) struct Tool {
@@ -130,6 +132,7 @@ pub(super) struct Graph {
     pub steps: Vec<Step>,
     pub identities: BTreeMap<PathBuf, (Identity, FileStamp)>,
     pub config: PathBuf,
+    pub macros: MacroInputs,
     pub implementation: Identity,
 }
 
@@ -141,12 +144,21 @@ pub(super) struct SimulationInputs {
 
 impl Graph {
     pub fn verify_inputs(&self, step: &Step) -> Result<()> {
-        for input in step.inputs.iter().filter(|input| input.producer.is_none()) {
-            let (_, stamp) = self
+        let external = step
+            .inputs
+            .iter()
+            .filter(|input| input.producer.is_none())
+            .map(|i| &i.path);
+        for path in external
+            .chain([&self.config])
+            .chain(self.macros.manifests.keys())
+        {
+            let (identity, stamp) = self
                 .identities
-                .get(&input.path)
+                .get(path)
                 .ok_or_else(|| Error::new("DESIGN_GRAPH", "missing static input identity"))?;
-            stamp.verify(&input.path)?;
+            stamp.verify(path)?;
+            self.macros.verify_digest(path, &identity.sha256)?;
         }
         Ok(())
     }
@@ -233,7 +245,7 @@ impl Graph {
             prefixed.extend(args);
             args = prefixed;
         }
-        if args.len() > 256
+        if args.len() > crate::process::MAX_ARGUMENTS
             || args.iter().any(|a| a.contains('\0'))
             || args.iter().map(String::len).sum::<usize>() > 1024 * 1024
         {
@@ -291,7 +303,12 @@ impl Graph {
         commands: Vec<Invocation>,
     ) -> Result<()> {
         let mut inputs = BTreeMap::new();
-        for path in external.into_iter().chain([self.config.clone()]) {
+        // Preserve the exact signoff inputs for offline receipt verification. Planning
+        // uses the canonical projection so a body edit cannot invalidate cached routes.
+        let signoff = MacroInputs::requires_body(id);
+        let raw_config = (self.macros.plan_key.is_none() || signoff).then(|| self.config.clone());
+        let manifests = self.macros.manifests.keys().filter(|_| signoff).cloned();
+        for path in external.into_iter().chain(raw_config).chain(manifests) {
             let (hash, _) = self.identities.get(&path).ok_or_else(|| {
                 Error::new(
                     "DESIGN_GRAPH",
@@ -368,8 +385,15 @@ impl Graph {
             "lec_models" => Some("rustsys"),
             _ => None,
         };
+        let bodies = matches!(id, "gds_bundle" | "export_gds").then_some((
+            &self.macros.bodies,
+            &self.macros.unresolved,
+            self.macros.preview,
+        ));
         let cache_key = storage::key((
             design::DESIGN_SCHEMA,
+            &self.macros.plan_key,
+            bodies,
             &self.implementation,
             id,
             action,
@@ -398,7 +422,7 @@ impl Graph {
     }
 
     pub fn view(&self) -> Value {
-        json!({
+        let mut view = json!({
             "schema": design::REPORT_SCHEMA, "ok": true, "command": "rusteda flow plan",
             "design_schema": design::DESIGN_SCHEMA, "design_name": self.design.design_name,
             "top_module": self.design.top(), "pdk": self.design.pdk.name(), "scl": self.design.scl(),
@@ -408,7 +432,22 @@ impl Graph {
             "pdn": self.design.pdn_enabled(),
             "pdk_assets": self.assets, "tools": self.tools, "resource_limits": self.limits.resources,
             "cache_key_kind": "recipe", "steps": self.steps, "python_subprocesses": 0
-        })
+        });
+        if self.macros.plan_key.is_some() {
+            view["macro_interface_revs"] = json!(self.macros.interfaces);
+            view["macro_body_revs"] = json!(self.macros.bodies);
+            self.macros.annotate(&mut view);
+            for (step, node) in self
+                .steps
+                .iter()
+                .zip(view["steps"].as_array_mut().into_iter().flatten())
+            {
+                if self.macros.blocked(step.id) {
+                    node["blocker"] = json!(checks::Diagnostic::from(self.macros.diagnostic()));
+                }
+            }
+        }
+        view
     }
 }
 
@@ -422,7 +461,9 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
     let base = path
         .parent()
         .ok_or_else(|| Error::new("DESIGN_CONFIG", "design config has no parent directory"))?;
+    let config_stamp = FileStamp::for_path(&path)?;
     let mut design = Design::load(&path)?;
+    design.provisional |= options.provisional;
     design.infer_sram |= options.infer_sram;
     design.lint |= options.lint;
     design.lec |= options.lec;
@@ -447,12 +488,12 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
             .clone()
             .unwrap_or_else(|| base.join(format!("{}-flow", design.design_name))),
     )?;
-    let rtl = design
+    let mut rtl = design
         .rtl_files
         .iter()
         .map(|path| design::resolve(base, path))
         .collect::<Result<Vec<_>>>()?;
-    let rtl_sources = rtl_inputs(&rtl, bounds)?;
+    let mut rtl_sources = rtl_inputs(&rtl, bounds)?;
     let simulation = design
         .simulation
         .as_ref()
@@ -501,13 +542,13 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
             .map(|path| design::resolve(base, path))
             .transpose()?,
     )?;
-    let cell_cdl_inputs = super::profiles::cell_netlist_inputs(&assets.cell_cdl, bounds)?;
+    let mut cell_cdl_inputs = super::profiles::cell_netlist_inputs(&assets.cell_cdl, bounds)?;
     let sram_inputs = if design.infer_sram {
         sram::pdk_inputs(&assets.root, design.pdk)?
     } else {
         Vec::new()
     };
-    let profile = Profile::new(&design, threads, bounds);
+    let mut profile = Profile::new(&design, threads, bounds);
     let current_exe = env::current_exe()?;
     let (tools, tech) = std::thread::scope(|scope| -> Result<_> {
         let tools_handle = scope.spawn(|| tools(&design, base, verify, bounds));
@@ -530,22 +571,56 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         .iter()
         .map(|(&key, path)| (key, vec![path.clone()]))
         .collect();
-    for spec in &design.macros {
-        lefs.push(design::resolve(base, &spec.lef)?);
-        gds.push(design::resolve(base, &spec.gds)?);
-        for (corner, p) in [
-            ("tt", &spec.liberty),
-            ("ss", spec.liberty_ss.as_ref().unwrap_or(&spec.liberty)),
-            ("ff", spec.liberty_ff.as_ref().unwrap_or(&spec.liberty)),
-        ] {
-            liberty
-                .entry(corner)
-                .or_default()
-                .push(design::resolve(base, p)?);
+    let macros = MacroInputs::resolve(
+        &mut design,
+        base,
+        tech.dbu,
+        bounds,
+        &mut lefs,
+        &mut gds,
+        &mut liberty,
+    )?;
+    // Route SPEF extraction feeds planning STA. A request for device-level
+    // PEX needs the actual body, even when preview streamout is enabled.
+    if !macros.unresolved.is_empty()
+        && options
+            .only
+            .iter()
+            .chain(&options.to)
+            .chain(&options.from)
+            .any(|id| matches!(id.as_str(), "pex" | "signoff_pex" | "signoff-pex"))
+    {
+        return Err(macros.diagnostic());
+    }
+    for shell in &macros.shells {
+        if !rtl_sources.contains(shell) {
+            rtl.push(shell.clone());
         }
+    }
+    rtl_sources.extend(rtl_inputs(&macros.shells, bounds)?);
+    for (name, usage) in &macros.supplies {
+        let kind = if usage == "POWER" { "power" } else { "ground" };
+        if profile.physical[format!("{kind}_pin")] != *name {
+            let pins = profile.physical[format!("body_{kind}_pins")]
+                .as_array_mut()
+                .ok_or_else(|| Error::new("DESIGN_MACRO_ABSTRACT", "missing PDK supply role"))?;
+            if !pins.iter().any(|n| n == name) {
+                pins.push(json!(name));
+            }
+        }
+    }
+    for cdl in &macros.cdl {
+        cell_cdl_inputs.extend(super::profiles::cell_netlist_inputs(cdl, bounds)?);
+    }
+    let macro_verilog = rtl_inputs(&macros.verilog, bounds)?;
+    let mut simulation = simulation;
+    if let Some(inputs) = &mut simulation {
+        inputs.inputs.extend(macro_verilog.iter().cloned());
     }
     let external: BTreeSet<_> = assets
         .inputs()
+        .chain(macros.manifests.keys().map(PathBuf::as_path))
+        .chain(macro_verilog.iter().map(PathBuf::as_path))
         .chain(cell_cdl_inputs.iter().map(PathBuf::as_path))
         .chain(rtl_sources.iter().map(PathBuf::as_path))
         .chain(
@@ -625,8 +700,13 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
         identities.insert(p, (identity, stamp));
     }
 
+    config_stamp.verify(&path)?;
+    for manifest in macros.manifests.keys() {
+        macros.verify_digest(manifest, &identities[manifest].0.sha256)?;
+    }
     let mut graph = Graph {
         design,
+        macros,
         limits,
         verify,
         threads,

@@ -41,58 +41,6 @@ pub(super) fn verification(
             vec![],
         )?;
     }
-    let step = "export_gds";
-    let gds_path = g.path(step, "design.gds");
-    let cells = if g.design.infer_sram {
-        g.path("compile_srams", "cells.gds")
-    } else if gds.len() == 1 {
-        gds[0].clone()
-    } else {
-        prepared(g, "cells.gds")
-    };
-    let commands = vec![
-        g.road(
-            Some(&route),
-            args![
-                "export-gds",
-                "--cell-gds",
-                cells.display(),
-                "--layer-map",
-                prepared(g, "layer-map.json").display(),
-                "--out",
-                gds_path.display(),
-                "--max-gds-bytes",
-                g.limits.resources.max_file_bytes
-            ],
-        )?
-        .capture(g.path(step, "export.json")),
-        g.command(
-            "rustlayout",
-            args![
-                "info",
-                gds_path.display(),
-                "--top",
-                g.design.top(),
-                "--strict-limits",
-                "--json"
-            ],
-        )?
-        .capture(g.path(step, "layout.json")),
-    ];
-    let mut deps = vec!["prepare_inputs", physical];
-    if g.design.infer_sram {
-        deps.push("compile_srams");
-    }
-    g.add(
-        step,
-        "stream-gds-and-inspect-layout",
-        &deps,
-        gds.iter().cloned(),
-        &["design.gds", "export.json", "layout.json"],
-        commands,
-    )?;
-    signoff(g, &gds_path, physical)?;
-
     let step = "extract";
     let spef = g.path(step, "design.nom.spef");
     let extract = g
@@ -274,6 +222,82 @@ pub(super) fn verification(
         &["report.json"],
         vec![command],
     )?;
+    let step = "export_gds";
+    let gds_path = g.path(step, g.gds_name());
+    let mut cells = if g.design.infer_sram {
+        g.path("compile_srams", "cells.gds")
+    } else {
+        gds[0].clone()
+    };
+    if !g.design.macros.is_empty() {
+        let bundle = "gds_bundle";
+        let output = g.path(bundle, "cells.gds");
+        let mut args = args![
+            "bundle-cell-gds",
+            "--out",
+            output.display(),
+            "--gds",
+            cells.display()
+        ];
+        for path in &gds[1..] {
+            args.extend(args!["--gds", path.display()]);
+        }
+        let inferred = g.design.infer_sram;
+        g.add(
+            bundle,
+            "bundle-cell-gds",
+            if inferred { &["compile_srams"] } else { &[] },
+            gds.iter().skip(usize::from(inferred)).cloned(),
+            &["cells.gds"],
+            vec![g.road(None, args)?],
+        )?;
+        cells = output;
+    }
+    let commands = vec![
+        g.road(
+            Some(&route),
+            args![
+                "export-gds",
+                "--cell-gds",
+                cells.display(),
+                "--layer-map",
+                prepared(g, "layer-map.json").display(),
+                "--out",
+                gds_path.display(),
+                "--max-gds-bytes",
+                g.limits.resources.max_file_bytes
+            ],
+        )?
+        .capture(g.path(step, "export.json")),
+        g.command(
+            "rustlayout",
+            args![
+                "info",
+                gds_path.display(),
+                "--top",
+                g.design.top(),
+                "--strict-limits",
+                "--json"
+            ],
+        )?
+        .capture(g.path(step, "layout.json")),
+    ];
+    let mut deps = vec!["prepare_inputs", physical];
+    if !g.design.macros.is_empty() {
+        deps.push("gds_bundle");
+    } else if g.design.infer_sram {
+        deps.push("compile_srams");
+    }
+    g.add(
+        step,
+        "stream-gds-and-inspect-layout",
+        &deps,
+        gds.iter().cloned(),
+        &[g.gds_name(), "export.json", "layout.json"],
+        commands,
+    )?;
+    signoff(g, &gds_path, physical)?;
+
     let step = "check_latchup";
     let bounds = &g.limits.resources;
     let max_input_bytes = bounds.max_file_bytes.min(256 << 20);
@@ -452,7 +476,7 @@ fn signoff(g: &mut Graph, gds: &Path, physical: &'static str) -> Result<()> {
     };
     let overlay = OVERLAYS[2].1;
     let bounds = &g.limits.resources;
-    let commands = vec![
+    let mut commands = vec![
         g.road(
             Some(&g.path(physical, "workspace")),
             args![
@@ -493,6 +517,9 @@ fn signoff(g: &mut Graph, gds: &Path, physical: &'static str) -> Result<()> {
         .capture(g.path(step, "report.json"))
         .findings(),
     ];
+    for cdl in &g.macros.cdl {
+        commands[1].args.extend(args!["--cell-cdl", cdl.display()]);
+    }
     let mut lvs_outputs = vec!["powered.v", "report.json", overlay];
     if normalized_cdl {
         lvs_outputs.push("cell.cdl");

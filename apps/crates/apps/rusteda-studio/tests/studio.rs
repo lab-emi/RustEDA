@@ -499,3 +499,92 @@ fn session_diagnostics_are_bounded() {
     assert!(all.len() > s.notes().len());
     assert!(all.iter().any(|d| d.code == Code::CrossProbeApproximate));
 }
+
+#[test]
+fn semantic_focus_channel_cross_probes_instance_and_timing_path_with_zero_echo() {
+    use rusteda_focus::{FocusChannel, FocusTarget, FocusTargetKind};
+    let root = scratch("focus_bridge");
+    design_workspace(&root, false);
+    let focus_file = root.join(".rusteda/focus.json");
+    let mut opts = StudioOptions::new(&root);
+    opts.focus_path = Some(focus_file.clone());
+    let mut studio = Studio::open(opts).unwrap();
+
+    // 1. Studio selects instance `g3` -> publishes semantic FocusTarget on `rusteda.focus.v1`.
+    let g3_row = studio
+        .snapshot()
+        .netlist
+        .as_ref()
+        .unwrap()
+        .find_instance("g3")
+        .unwrap();
+    studio.select_instance(g3_row, false);
+    assert!(
+        !studio.poll_focus().unwrap(),
+        "self-echo must be suppressed"
+    );
+
+    let mut schem = FocusChannel::new(&focus_file, "rustschem");
+    let msg = schem
+        .poll()
+        .unwrap()
+        .expect("rustschem receives Studio focus");
+    assert_eq!(msg.origin, "rusteda-studio");
+    assert_eq!(msg.targets[0].kind, FocusTargetKind::Instance);
+    assert_eq!(msg.targets[0].path.as_deref(), Some("g3"));
+
+    // 2. RustLayout sends semantic focus for `g0` -> Watcher triggers WatchEvent::Focus -> Studio focuses `g0`!
+    let mut watcher = Watcher::with_focus(&root, focus_file.clone(), Duration::ZERO);
+    let mut layout = FocusChannel::new(&focus_file, "rustlayout");
+    let t0 = Instant::now();
+    layout
+        .write(
+            vec![FocusTarget {
+                kind: FocusTargetKind::Instance,
+                block: "top_hier".into(),
+                path: Some("u_top/g0".into()),
+                uid: None,
+                net: None,
+                bit: None,
+            }],
+            None,
+            vec!["Metal2".into()],
+        )
+        .unwrap();
+    let events = watcher.poll(Instant::now());
+    assert!(events.contains(&WatchEvent::Focus), "{events:?}");
+    studio.handle_events(&events);
+    let g0_row = studio
+        .snapshot()
+        .netlist
+        .as_ref()
+        .unwrap()
+        .find_instance("g0")
+        .unwrap();
+    assert_eq!(studio.focus(), Some(Focus::Instance(g0_row)));
+    assert!(
+        t0.elapsed().as_millis() <= 300,
+        "Studio focus latency exceeded 300 ms"
+    );
+    // Zero echo back to layout.
+    assert!(layout.poll().unwrap().is_none());
+
+    // 3. RustSchem sends a TimingPath focus for `g3/D` -> Studio resolves ranked path 0!
+    schem
+        .write(
+            vec![FocusTarget {
+                kind: FocusTargetKind::TimingPath,
+                block: "top_hier".into(),
+                path: Some("g3/D".into()),
+                uid: None,
+                net: None,
+                bit: None,
+            }],
+            None,
+            Vec::new(),
+        )
+        .unwrap();
+    assert!(studio.poll_focus().unwrap());
+    assert_eq!(studio.focus(), Some(Focus::Path(0)));
+    assert!(schem.poll().unwrap().is_none());
+}

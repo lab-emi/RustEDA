@@ -19,6 +19,9 @@ use crate::error::{Error, Result};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
+// Three corners of 256 macro masters can each require four STA arguments.
+pub(crate) const MAX_ARGUMENTS: usize = 4096;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProcessLimits {
     pub timeout_secs: u64,
@@ -110,7 +113,6 @@ mod linux {
     use std::sync::atomic::{AtomicI32, Ordering};
     use std::time::{Duration, Instant};
 
-    const MAX_ARGUMENTS: usize = 256;
     const MAX_ARGUMENT_BYTES: usize = 1024 * 1024;
     const READ_CHUNK: usize = 16 * 1024;
     const DRAIN_CHUNKS: usize = 8;
@@ -165,7 +167,7 @@ mod linux {
         if args.len() > MAX_ARGUMENTS || argument_bytes.is_none_or(|n| n > MAX_ARGUMENT_BYTES) {
             return Err(Error::new(
                 "COMMAND_BUDGET_EXCEEDED",
-                "at most 256 arguments and 1 MiB of argument text are allowed",
+                format!("at most {MAX_ARGUMENTS} arguments and 1 MiB of argument text are allowed"),
             ));
         }
         let argument_cstrings: Vec<_> = args

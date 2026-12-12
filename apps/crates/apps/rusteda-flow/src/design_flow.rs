@@ -5,6 +5,7 @@
 
 #![deny(unsafe_code)]
 
+pub(crate) mod abstracts;
 mod evidence;
 mod graph;
 mod native_process;
@@ -13,6 +14,7 @@ mod runner_steps;
 mod signoff;
 mod sram;
 mod storage;
+pub(crate) mod sync;
 mod tool_checks;
 
 use crate::{
@@ -21,6 +23,7 @@ use crate::{
     error::{Error, Result},
     process::{ProcessLimits, ProcessReceipt},
 };
+pub use abstracts::run_abstract_value;
 pub use evidence::report_manufacturability;
 use evidence::{
     findings, generated_sdc, json_file, output_optional, passed, primary_sdc, tool_diagnostic,
@@ -35,6 +38,7 @@ use std::{
     time::Instant,
 };
 use storage::Identity;
+pub use sync::run_sync_value;
 
 const RECEIPT_LIMIT: u64 = 8 << 20;
 const STEP_RECEIPT: &str = "design-step-receipt";
@@ -49,6 +53,7 @@ pub struct Options {
     pub verify: Option<VerifyMode>,
     pub threads: Option<usize>,
     pub device: Option<rusteda_compute::device::DeviceChoice>,
+    pub provisional: bool,
     pub infer_sram: bool,
     pub lint: bool,
     pub lec: bool,
@@ -217,15 +222,28 @@ impl Runner<'_> {
                     if !deps_done {
                         continue;
                     }
-                    if let Some(dep) = self.unavailable_dependency(step) {
+                    // Check eligibility before accepting any cached signoff result, even
+                    // for --only selections with missing or stale upstream receipts.
+                    let blocker = if self.graph.macros.blocked(step.id) {
+                        Some(self.graph.macros.diagnostic())
+                    } else {
+                        self.unavailable_dependency(step).map(|dep| {
+                            Error::new(
+                                "DESIGN_DEPENDENCY",
+                                format!("{dep} has no current usable receipt"),
+                            )
+                        })
+                    };
+                    if let Some(blocker) = blocker {
                         if step.selected {
                             let mut receipt = Receipt::new(step, None, BTreeMap::new());
                             receipt.status = "blocked".into();
                             receipt.evidence.verdict = Verdict::Blocked;
-                            receipt.evidence.error = Some(Diagnostic {
-                                code: "DESIGN_DEPENDENCY".into(),
-                                message: format!("{dep} has no current usable receipt"),
-                            });
+                            receipt.evidence.error = Some(blocker.into());
+                            if self.graph.macros.blocked(step.id) {
+                                receipt.evidence.metrics =
+                                    json!({"unresolved_macros": self.graph.macros.unresolved});
+                            }
                             self.write_receipt(step, &receipt)?;
                             reports[i] = Some(json!({
                                 "step": step.id, "status": &receipt.status, "cache_hit": false,
@@ -362,8 +380,14 @@ impl Runner<'_> {
                 "markdown": self.graph.output.join("manufacturability.md"),
             })
         });
-        let error = (!ok).then(|| json!({"code":"DESIGN_FLOW_FAILED","message":"one or more selected design stages failed"}));
-        Ok(json!({
+        let error = (!ok).then(|| {
+            if self.graph.steps.iter().any(|s| s.selected && self.graph.macros.blocked(s.id)) {
+                json!(Diagnostic::from(self.graph.macros.diagnostic()))
+            } else {
+                json!({"code":"DESIGN_FLOW_FAILED","message":"one or more selected design stages failed"})
+            }
+        });
+        let mut summary = json!({
             "schema": REPORT_SCHEMA, "ok": ok, "command": "rusteda flow run",
             "design_name": self.graph.design.design_name, "top_module": self.graph.design.top(),
             "pdk": self.graph.design.pdk.name(), "scl": self.graph.design.scl(), "verify_mode": self.graph.verify,
@@ -373,7 +397,9 @@ impl Runner<'_> {
             "threads": self.graph.threads, "device": self.graph.device.name(), "output": self.graph.output,
             "elapsed_seconds": started.elapsed().as_secs_f64(), "python_subprocesses": 0,
             "steps": self.reports, "manufacturability": manufacturability, "error": error,
-        }))
+        });
+        self.graph.macros.annotate(&mut summary);
+        Ok(summary)
     }
 
     fn required_steps(&self) -> BTreeSet<&'static str> {
@@ -525,10 +551,29 @@ impl Runner<'_> {
                 None => None,
             };
             self.commands(step, &mut receipt, &work)?;
-            let evidence = match runtime_evidence {
+            let mut evidence = match runtime_evidence {
                 Some(evidence) => evidence,
                 None => self.after_commands(step, &receipt)?,
             };
+            if step.id == "sta" && !graph.macros.untimed.is_empty() {
+                evidence.metrics["untimed_pins"] = json!(graph.macros.untimed);
+                evidence.metrics["scope"] = json!("planning");
+            }
+            if graph.macros.preview && graph::MacroInputs::requires_body(step.id) {
+                evidence.metrics = json!({
+                    "provisional_virtual_macros": graph.macros.unresolved,
+                    "preview_metrics": evidence.metrics,
+                });
+                if !matches!(step.id, "gds_bundle" | "export_gds")
+                    && evidence.verdict == Verdict::Passed
+                {
+                    evidence.verdict = Verdict::Partial;
+                    evidence.error = Some(Diagnostic {
+                        code: "PROVISIONAL_VIRTUAL_MACROS".into(),
+                        message: "Checks used preview geometry and cannot establish signoff".into(),
+                    });
+                }
+            }
             graph.verify_inputs(step)?;
             if evidence.verdict == Verdict::Passed
                 && receipt.processes.iter().any(|process| !process.success())

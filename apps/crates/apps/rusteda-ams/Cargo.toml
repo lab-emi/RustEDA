@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "rusteda-ams"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "rusteda-ams"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+rusteda-ams-contract.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rayon.workspace = true
+sha2 = "=0.10.9"
+rustc-hash = "=2.1.2"
+rustspice-core = { path = "../../../../modules/RustSpice/crates/rustspice-core" }
+rustspice-solver = { path = "../../../../modules/RustSpice/crates/rustspice-solver" }
+rustspice-backend-cpu = { path = "../../../../modules/RustSpice/crates/rustspice-backend-cpu" }
+rustsim-ir = { path = "../../../../modules/RustSim/crates/rustsim-ir" }
+rustsim-sdf = { path = "../../../../modules/RustSim/crates/rustsim-sdf" }
+rustsim-engine = { path = "../../../../modules/RustSim/crates/rustsim-engine" }
+
+[dev-dependencies]
+tempfile = "=3.27.0"

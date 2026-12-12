@@ -18,7 +18,9 @@ RustEDA never grades its own homework in isolation. Every engine is audited agai
 | **Gate & SDF Simulation** | `RustSim` | `Icarus Verilog 13.0` (`iverilog` / `vvp`) | `8,257/8,257` cycles × 3 PDKs, `14/14` SDF timing-check mutants |
 | **Transistor SPICE & OSDI** | `RustSpice` | `ngspice-47` (SPARSE 1.3 & KLU) + OpenVAF OSDI v0.3/v0.4 | `874/874` differential PASS (`0` FAIL), `22/22` live 3-PDK OSDI fixtures (`≤ 0.089%` error), RF `.sp` `0.006 dB` S21 / `0.024 dB` NF parity |
 | **RF/mmWave EM & KiCad PCB** | `RustEMS v0.2` | `AWS Palace v0.20.0` (3D-extruded & 3D-solid O2 FEM), `KiCad 10.0.8 kicad-cli pcb drc`, `KLayout 0.30.13` IHP DRC, `ngspice-47` OSDI | `0.69%–1.23%` Q / `-0.47%` SRF (`755×–7,175×`), `0.16°–1.69°` phase, `12k`-unk `pFFT` (`9.4 s`), `3.39×` Metal batched LU (`3.4e-14`), `11/11` Hamiltonian VF, 28 GHz LNA (`\|ΔS21\| = 0.106 dB`) & KiCad BPF (`0.034 dB`) RSI, `0` DRC |
-| **Layout Geometry & XOR** | `RustLayout` | `KLayout 0.30.13` XOR & rendering | `20/20` exact-DBU XOR mutants (`DBU²` parity), `800+` fuzz cases (`0` panics) |
+| **Schematic Capture &amp; Plotter** | `RustSchem` | `ngspice-47`, `qucs-s s26.1.1`, `RustLVS`, NumPy/SciPy oracle | `6.4e-15` AC parity vs `ngspice-47`, `51` `rustschem-expr` fns `≤ 1e-9`, `12` auto-layout topologies LVS-clean, dual Phase 7 flagships PASS, `200+/100-` SV-2017 RTL interface corpus |
+| **Mixed-Signal Co-Sim &amp; Signoff** | `rusteda-ams` + `RustSchem` + `RustLayout` + `RustROAD` | Analytic RC+Schmitt oracle, `rustsys lec`, 3-PDK foundry OSDI, real `RustDRC`/`RustLVS`/`RustRCX` | `20/20` G1–G8 gates PASS (`4 fs` crossing, `256/256` SAR ADC across all 4 views + 3 PDKs, `29/29` full-chip signoff with `0` P&amp;R re-runs, `100%` 3-PDK PCells DRC-0/RCX recovered) |
+| **Layout Viewer, Editor &amp; XOR** | `RustLayout` | `KLayout 0.30.13` XOR &amp; rendering, real `RustDRC`/`RustLVS`/`RustRCX` | `20/20` exact-DBU XOR mutants (`DBU²` parity), `800+` fuzz cases (`0` panics), `0`-DBU XOR GDS export, 512-step undo, `126/126` workspace tests |
 
 ## 2. Honest Scope & Known Limits
 
@@ -35,4 +37,4 @@ RustEDA never grades its own homework in isolation. Every engine is audited agai
 
 Public benchmark and oracle records retain their original identities and scope; publication is not a legal or foundry certification.
 
-[Apple M6 Benchmarks](benchmarks.md) · [Same-Host Multi-Design Receipt](benchmarks/apple-m6-same-host-20261207.json) · [Yosys+SBY Formal Audit Receipt](benchmarks/yosys-sby-audit-20261209.json) · [RustEMS v0.2 Apple M6 Receipt](benchmarks/rustems-v02-apple-m6-20261208.json) · [RustEMS v0.1 Receipt](benchmarks/rustems-apple-m6-20261207.json) · [Phase 10 Campaign Receipt](benchmarks/phase10-pure-rust-campaign.json)
+[Apple M6 Benchmarks](benchmarks.md) · [Mixed-Signal Receipt](benchmarks/mixed-signal-receipt.json) · [Same-Host Multi-Design Receipt](benchmarks/apple-m6-same-host-20261207.json) · [Yosys+SBY Formal Audit Receipt](benchmarks/yosys-sby-audit-20261209.json) · [RustEMS v0.2 Apple M6 Receipt](benchmarks/rustems-v02-apple-m6-20261208.json) · [RustEMS v0.1 Receipt](benchmarks/rustems-apple-m6-20261207.json) · [Phase 10 Campaign Receipt](benchmarks/phase10-pure-rust-campaign.json)

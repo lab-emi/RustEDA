@@ -1,0 +1,623 @@
+{
+  "binaries": {
+    "rustdrc": ".work/target/RustDRC/release/rustdrc",
+    "rusteda": ".work/target/RustEDA/release/rusteda",
+    "rusteda-ams": ".work/target/RustEDA/release/rusteda-ams",
+    "rustlayout": ".work/target/RustLayout/release/rustlayout",
+    "rustlvs": ".work/target/RustLVS/release/rustlvs",
+    "rustrcx": ".work/target/RustRCX/release/rustrcx",
+    "rustroad": ".work/target/RustROAD/release/rustroad",
+    "rustschem": ".work/target/RustSchem/release/rustschem",
+    "rustsim": ".work/target/RustSim/release/rustsim",
+    "rustspice": ".work/target/RustSpice/release/rustspice",
+    "rustsys": ".work/target/RustSys/release/rustsys"
+  },
+  "campaign": "mixed_signal_phase9_e2e",
+  "engines": {
+    "RustDRC": "8a6ebd5401ec",
+    "RustEDA": "a8486dd6094b",
+    "RustEDA-Common": "ed184675a2e0",
+    "RustEMS": "0f0e91098242",
+    "RustLVS": "54e29484c5e1",
+    "RustLayout": "91f77256e294",
+    "RustRCX": "74535b0474d5",
+    "RustROAD": "8d17fbbe0086",
+    "RustSRAM": "46b11cfeb7b5",
+    "RustSTA": "f98c22969104",
+    "RustSchem": "49a08ccfc8af",
+    "RustSim": "a323bf6dfd19",
+    "RustSpice": "4eaed38604fd",
+    "RustSys": "87f6c3cbe55e"
+  },
+  "gates": {
+    "G1_rustschem_corpus_bus_v1": {
+      "ams_flow_corpus_sync_va_ok": true,
+      "ams_flow_ms": 5462.6,
+      "frozen_v1_ms": 118.93,
+      "frozen_v1_ok": true,
+      "gate_pass": true,
+      "mixed_native_and_direct_gds_lvs_ok": true,
+      "mixed_native_ms": 1138.6,
+      "osdi_warm_cache_ms": 275.74,
+      "osdi_warm_cache_ok": true,
+      "packed_bus_ms": 87.61,
+      "packed_bus_mutants_ok": true,
+      "total_ms": 7084.01
+    },
+    "G1_rustschem_rtl_va_partition": {
+      "elec_rev": "sha256:6c266fadcb2c58db9b3710abe40228c2948bbbd4ffa10a989211917b158a28ed",
+      "extracted_locked_code": "RSCHEM_EXTRACTED_LOCKED",
+      "gate_pass": true,
+      "import_rtl_ms": 135.61,
+      "import_va_cdac_ms": 84.87,
+      "import_va_cmp_ms": 165.23,
+      "inspect_ms": 6.51,
+      "partition_functional_ms": 34.71,
+      "partition_transistor_ms": 30.11,
+      "rtl_sync_dry_ms": 86.71,
+      "testbench_only_excluded": true,
+      "v2_sim_functional_dout": "10000000",
+      "v2_sim_functional_ms": 503.68,
+      "v2_sim_transistor_dout": "10000000",
+      "v2_sim_transistor_ms": 228.59
+    },
+    "G2_ams_overhead_and_scale": {
+      "active_bridge_transitions": 2000,
+      "active_crossings": 1000,
+      "active_gate_wall_ms": 8299.58,
+      "active_overhead_pct": 11.92,
+      "gate_pass": true,
+      "idle_and_scale_wall_ms": 807.51,
+      "idle_overhead_pct": 2.86,
+      "stress_1024_crossings": 512,
+      "stress_1024_lanes_ms": 9.3,
+      "stress_1m_events_count": 5440063,
+      "stress_1m_events_ms": 351.7
+    },
+    "G2_sessions_vcd_and_osdi_rollback": {
+      "gate_pass": true,
+      "rustsim_digital_session_vcd_parity_ok": true,
+      "rustsim_session_ms": 50.0,
+      "rustspice_osdi_rollback_1e12_ok": true,
+      "rustspice_rollback_ms": 118.4
+    },
+    "G2_three_pdk_virtual_sar": {
+      "gate_pass": true,
+      "pdks": {
+        "gf180mcuD": {
+          "estimate_ms": 34.23,
+          "gate_pass": true,
+          "hpwl_after_dbu": 883160,
+          "hpwl_before_dbu": 1384320,
+          "negotiate_ms": 59.55,
+          "planning_ms": 2479.8,
+          "planning_ok": true,
+          "provisional_gds_bytes": 359766,
+          "provisional_sync_ms": 598.73,
+          "provisional_sync_ok": true,
+          "signoff_refused_code": "RSCHEM_VIRTUAL_MACRO_UNRESOLVED",
+          "tier0": "Tier0Virtual",
+          "tier1": "Tier1Contract"
+        },
+        "ihp-sg13g2": {
+          "estimate_ms": 38.77,
+          "gate_pass": true,
+          "hpwl_after_dbu": 381850,
+          "hpwl_before_dbu": 553200,
+          "negotiate_ms": 52.68,
+          "planning_ms": 1740.66,
+          "planning_ok": true,
+          "provisional_gds_bytes": 273624,
+          "provisional_sync_ms": 389.79,
+          "provisional_sync_ok": true,
+          "signoff_refused_code": "RSCHEM_VIRTUAL_MACRO_UNRESOLVED",
+          "tier0": "Tier0Virtual",
+          "tier1": "Tier1Contract"
+        },
+        "sky130A": {
+          "estimate_ms": 32.69,
+          "gate_pass": true,
+          "hpwl_after_dbu": 352130,
+          "hpwl_before_dbu": 493260,
+          "negotiate_ms": 65.69,
+          "planning_ms": 2264.44,
+          "planning_ok": true,
+          "provisional_gds_bytes": 417630,
+          "provisional_sync_ms": 539.0,
+          "provisional_sync_ok": true,
+          "signoff_refused_code": "RSCHEM_VIRTUAL_MACRO_UNRESOLVED",
+          "tier0": "Tier0Virtual",
+          "tier1": "Tier1Contract"
+        }
+      }
+    },
+    "G3_bench_a_rc_schmitt": {
+      "byte_identical": true,
+      "digest": "sha256:b15d0aba4e4ae1d00f6a56dc8254471588eb0f3f3262569b2e64923279f07fd5",
+      "gate_pass": true,
+      "median_ms": 3.549,
+      "prod_elapsed_ms": 3.389,
+      "prod_max_err_fs": 607,
+      "runs": 10,
+      "smooth_edges": 8,
+      "smooth_max_err_fs": 4,
+      "stats": {
+        "accepted_steps": 3308,
+        "analog_rows": 651,
+        "bridge_transitions": 17,
+        "crossing_count": 8,
+        "crossing_refinements": 56,
+        "delta_cycles_max": 1,
+        "digital_events": 50,
+        "lu_factorizations": 113,
+        "nr_iterations": 3384,
+        "rejected_steps": 75
+      },
+      "threads_tested": [
+        1,
+        4,
+        8
+      ]
+    },
+    "G3_bench_b_functional": {
+      "config": "benchmarks/mixed_signal/bench_b_sar_adc/cosim_functional.json",
+      "elapsed_ms": 324.819,
+      "metrics": {
+        "bits": 8,
+        "codes_hit": 256,
+        "codes_total": 256,
+        "dnl_max_lsb": 0.0,
+        "dnl_min_lsb": 0.0,
+        "gate_pass": true,
+        "inl_max_lsb": 0.0,
+        "inl_min_lsb": 0.0,
+        "lsb_mv": 4.6875,
+        "max_abs_code_error_lsb": 0,
+        "max_abs_dnl_lsb": 0.0,
+        "max_abs_inl_lsb": 0.0,
+        "mean_offset_lsb": 0.0,
+        "missing_code_count": 0,
+        "missing_codes": [],
+        "sample_count": 256,
+        "vref_v": 1.2
+      },
+      "sample_stats_midpoint": {
+        "accepted_steps": 1176,
+        "analog_rows": 881,
+        "bridge_transitions": 18,
+        "crossing_count": 2,
+        "crossing_refinements": 9,
+        "delta_cycles_max": 1,
+        "digital_events": 227,
+        "lu_factorizations": 1629,
+        "nr_iterations": 1631,
+        "rejected_steps": 11
+      }
+    },
+    "G3_bench_b_routed_gate_sdf_ihp": {
+      "flow_elapsed_ms": 1503.86,
+      "flow_ok": true,
+      "gate_pass": true,
+      "lec_matched_state_bits": 29,
+      "lec_ms": 21.71,
+      "lec_status": "equivalent",
+      "metrics": {
+        "bits": 8,
+        "codes_hit": 256,
+        "codes_total": 256,
+        "dnl_max_lsb": 0.0,
+        "dnl_min_lsb": 0.0,
+        "gate_pass": true,
+        "inl_max_lsb": 0.0,
+        "inl_min_lsb": 0.0,
+        "lsb_mv": 4.6875,
+        "max_abs_code_error_lsb": 0,
+        "max_abs_dnl_lsb": 0.0,
+        "max_abs_inl_lsb": 0.0,
+        "mean_offset_lsb": 0.0,
+        "missing_code_count": 0,
+        "missing_codes": [],
+        "sample_count": 256,
+        "vref_v": 1.2
+      },
+      "sample_stats_midpoint": {
+        "accepted_steps": 2287,
+        "analog_rows": 881,
+        "bridge_transitions": 26,
+        "crossing_count": 2,
+        "crossing_refinements": 7,
+        "delta_cycles_max": 1,
+        "digital_events": 5314,
+        "lu_factorizations": 4585,
+        "nr_iterations": 4594,
+        "rejected_steps": 98
+      },
+      "sdf_summary": {
+        "cell_iopath_arcs": 219,
+        "design": "sar_ctrl",
+        "interconnect_arcs": 272,
+        "max_interconnect_ns": 0.002691
+      },
+      "sweep_elapsed_ms": 13298.79
+    },
+    "G3_bench_b_transistor_ihp": {
+      "config": "benchmarks/mixed_signal/bench_b_sar_adc/cosim_transistor_ihp.json",
+      "elapsed_ms": 8867.024,
+      "metrics": {
+        "bits": 8,
+        "codes_hit": 256,
+        "codes_total": 256,
+        "dnl_max_lsb": 0.0,
+        "dnl_min_lsb": 0.0,
+        "gate_pass": true,
+        "inl_max_lsb": 0.0,
+        "inl_min_lsb": 0.0,
+        "lsb_mv": 4.6875,
+        "max_abs_code_error_lsb": 0,
+        "max_abs_dnl_lsb": 0.0,
+        "max_abs_inl_lsb": 0.0,
+        "mean_offset_lsb": 0.0,
+        "missing_code_count": 0,
+        "missing_codes": [],
+        "sample_count": 256,
+        "vref_v": 1.2
+      },
+      "sample_stats_midpoint": {
+        "accepted_steps": 1436,
+        "analog_rows": 881,
+        "bridge_transitions": 18,
+        "crossing_count": 2,
+        "crossing_refinements": 6,
+        "delta_cycles_max": 1,
+        "digital_events": 227,
+        "lu_factorizations": 3000,
+        "nr_iterations": 3009,
+        "rejected_steps": 63
+      }
+    },
+    "G3_bench_c_ldo": {
+      "digest": "sha256:6be87cba4a724e3ecd5fb2771fa15931cb1d619490892bb951abea6b1e6da348",
+      "elapsed_ms": 10.135,
+      "final_trim_code": 42,
+      "gate_pass": true,
+      "stats": {
+        "accepted_steps": 3180,
+        "analog_rows": 801,
+        "bridge_transitions": 144,
+        "crossing_count": 4,
+        "crossing_refinements": 27,
+        "delta_cycles_max": 1,
+        "digital_events": 848,
+        "lu_factorizations": 4848,
+        "nr_iterations": 4851,
+        "rejected_steps": 31
+      }
+    },
+    "G3_rustschem_mixed_plot_measure": {
+      "edge_time_clk_1_s": 4e-08,
+      "gate_pass": true,
+      "measure_ms": 4.79,
+      "plot_bytes": {
+        "pdf": 107561,
+        "png": 64742,
+        "svg": 53156
+      },
+      "plot_ms": {
+        "pdf": 5.84,
+        "png": 14.01,
+        "svg": 10.14
+      },
+      "sim_ms": 124.05,
+      "vdac_max_err_v": 1.1102230246251565e-16,
+      "vdac_samples_len": 11
+    },
+    "G4_macro_abstract_and_sync": {
+      "elapsed_ms": 13825.77,
+      "gate_pass": true,
+      "sram_abstract_byte_identical_ok": true,
+      "tier0_to_tier3_zero_edit_zero_reroute_ok": true,
+      "virtual_signoff_refusal_ok": true
+    },
+    "G5_rustlayout_pcell_eco_bench_b": {
+      "elapsed_ms": 70868.01,
+      "gate_pass": true,
+      "require_real_tools": true,
+      "tests_failed": 0,
+      "tests_passed": 126
+    },
+    "G6_G7_signoff_and_extracted_pex_ihp": {
+      "abstract_export_ms": 26.09,
+      "abstract_export_status": "conforming",
+      "block_check_ms": 173.07,
+      "block_drc_violations": 0,
+      "block_lvs_matched": true,
+      "block_lvs_nets": 91,
+      "fullchip_drc_antenna_violations": 0,
+      "fullchip_drc_main_rules": 103,
+      "fullchip_drc_main_violations": 0,
+      "fullchip_latchup_violations": 0,
+      "fullchip_lvs_devices_layout": 1681,
+      "fullchip_lvs_mismatches": 0,
+      "fullchip_lvs_nets_matched": 812,
+      "fullchip_lvs_verdict": "pass",
+      "gate_pass": true,
+      "initial_tier": "Tier1Contract",
+      "metrics": {
+        "bits": 8,
+        "codes_hit": 256,
+        "codes_total": 256,
+        "dnl_max_lsb": 0.0,
+        "dnl_min_lsb": 0.0,
+        "gate_pass": true,
+        "inl_max_lsb": 0.0,
+        "inl_min_lsb": 0.0,
+        "lsb_mv": 4.6875,
+        "max_abs_code_error_lsb": 0,
+        "max_abs_dnl_lsb": 0.0,
+        "max_abs_inl_lsb": 0.0,
+        "mean_offset_lsb": 0.0,
+        "missing_code_count": 0,
+        "missing_codes": [],
+        "sample_count": 256,
+        "vref_v": 1.2
+      },
+      "pex_cc_summary": {
+        "extract_ms": 35.78,
+        "mim_caps": 4,
+        "mosfets": 68,
+        "rc_capacitors": 159,
+        "resistors_drawn": 76,
+        "total_coupling_ff": 139.36,
+        "total_ground_ff": 138.12
+      },
+      "pex_ticer_rcc_summary": {
+        "probe_checks": [
+          {
+            "exact": true,
+            "expected": 8,
+            "got": 8,
+            "ms": 17459.6
+          },
+          {
+            "exact": true,
+            "expected": 64,
+            "got": 64,
+            "ms": 17495.8
+          },
+          {
+            "exact": true,
+            "expected": 128,
+            "got": 128,
+            "ms": 16484.3
+          },
+          {
+            "exact": true,
+            "expected": 192,
+            "got": 192,
+            "ms": 16125.8
+          },
+          {
+            "exact": true,
+            "expected": 248,
+            "got": 248,
+            "ms": 14833.1
+          }
+        ],
+        "rc_capacitors": 7625,
+        "rc_nodes": 349,
+        "rc_resistors": 389,
+        "total_coupling_ff": 163.64,
+        "total_ground_ff": 89.56
+      },
+      "promote_body_changed": true,
+      "promote_interface_unchanged": true,
+      "promote_ms": 291.69,
+      "promoted_tier": "Tier3Signoff",
+      "provisional_pnr_ms": 379.94,
+      "rustlayout_edit_ms": 23.77,
+      "rustlayout_edit_rev": null,
+      "sample_stats_midpoint": {
+        "accepted_steps": 4781,
+        "analog_rows": 881,
+        "bridge_transitions": 26,
+        "crossing_count": 2,
+        "crossing_refinements": 5,
+        "delta_cycles_max": 1,
+        "digital_events": 5314,
+        "lu_factorizations": 10249,
+        "nr_iterations": 10258,
+        "rejected_steps": 463
+      },
+      "signoff_design_json_edits": 0,
+      "signoff_pnr_steps_cached": 7,
+      "signoff_pnr_steps_executed": 0,
+      "signoff_sync_ms": 393.87,
+      "signoff_sync_ok": true,
+      "signoff_total_steps": 29,
+      "sweep_elapsed_ms": 167550.85,
+      "virtual_signoff_refused_rc": 2
+    },
+    "G7_bench_c_ldo_routed_gate_sdf_ihp": {
+      "final_trim_code": 42,
+      "flow_elapsed_ms": 1320.52,
+      "flow_ok": true,
+      "gate_pass": true,
+      "lec_matched_state_bits": 6,
+      "lec_ms": 21.61,
+      "lec_status": "equivalent",
+      "sdf_summary": {
+        "cell_iopath_arcs": 97,
+        "design": "ldo_ctrl",
+        "interconnect_arcs": 96,
+        "max_interconnect_ns": 0.001122
+      },
+      "sim_elapsed_ms": 13.76,
+      "stats": {
+        "accepted_steps": 4827,
+        "analog_rows": 801,
+        "bridge_transitions": 144,
+        "crossing_count": 4,
+        "crossing_refinements": 28,
+        "delta_cycles_max": 1,
+        "digital_events": 9656,
+        "lu_factorizations": 6982,
+        "nr_iterations": 6985,
+        "rejected_steps": 32
+      },
+      "vout_final_v": 0.903274
+    },
+    "G7_rustroad_multidomain_pdn": {
+      "analog_net_buffer_protection_ok": true,
+      "gate_pass": true,
+      "multidomain_pdn_crossings_ok": true,
+      "pdn_gate_ms": 319.58,
+      "prep_gate_ms": 166.91
+    },
+    "G8_bench_d_bidir": {
+      "diagnostics_count": 0,
+      "digest": "sha256:e2925365870933278ca92da6a308e4998c5f97ff9da0d2c18a1bf7c1aaa77b64",
+      "din_sequence": [
+        "1",
+        "0",
+        "1"
+      ],
+      "elapsed_ms": 9.6,
+      "gate_pass": true,
+      "stats": {
+        "accepted_steps": 164,
+        "analog_rows": 151,
+        "bridge_transitions": 4,
+        "crossing_count": 2,
+        "crossing_refinements": 12,
+        "delta_cycles_max": 1,
+        "digital_events": 21,
+        "lu_factorizations": 47,
+        "nr_iterations": 186,
+        "rejected_steps": 21
+      }
+    },
+    "G8_repo_hygiene": {
+      "boundaries_active_deps": 0,
+      "boundaries_files_scanned": 5228,
+      "boundaries_ms": 2803.78,
+      "boundaries_ok": true,
+      "checked_manifests": 117,
+      "dependency_direction_ms": 65.62,
+      "dependency_direction_ok": true,
+      "dependency_violations": 0,
+      "foundation_revision": "ed184675a2e07c61957e2b392c5c937ff0581de7",
+      "gate_pass": true,
+      "shared_ms": 428.65,
+      "shared_ok": true
+    },
+    "G8_three_pdk_transistor_cosim": {
+      "gate_pass": true,
+      "pdks": {
+        "gf180mcuD": {
+          "codes_hit": 256,
+          "codes_total": 256,
+          "elapsed_ms": 4601.099,
+          "gate_pass": true,
+          "max_abs_dnl_lsb": 0.0,
+          "max_abs_inl_lsb": 0.0,
+          "missing_code_count": 0,
+          "vdd_v": 3.3
+        },
+        "ihp-sg13g2": {
+          "codes_hit": 256,
+          "codes_total": 256,
+          "elapsed_ms": 8712.484,
+          "gate_pass": true,
+          "max_abs_dnl_lsb": 0.0,
+          "max_abs_inl_lsb": 0.0,
+          "missing_code_count": 0,
+          "vdd_v": 1.2
+        },
+        "sky130A": {
+          "codes_hit": 256,
+          "codes_total": 256,
+          "elapsed_ms": 7661.152,
+          "gate_pass": true,
+          "max_abs_dnl_lsb": 0.0,
+          "max_abs_inl_lsb": 0.0,
+          "missing_code_count": 0,
+          "vdd_v": 1.8
+        }
+      },
+      "samples_per_pdk": 256
+    },
+    "G8_three_tool_focus": {
+      "gate_pass": true,
+      "rustlayout_focus_ms": 1275.97,
+      "rustlayout_semantic_focus_ok": true,
+      "rustschem_focus_ms": 338.21,
+      "rustschem_live_ribbon_and_focus_ok": true,
+      "studio_focus_ms": 620.98,
+      "studio_focus_ok": true
+    }
+  },
+  "host": {
+    "arch": "arm64",
+    "cpu_count": 12,
+    "load_avg_1m": 7.976,
+    "os": "Darwin",
+    "os_release": "27.2.0",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  },
+  "ok": true,
+  "sar_view_comparison": [
+    {
+      "codes_hit": 256,
+      "codes_total": 256,
+      "elapsed_ms": 324.819,
+      "gate_pass": true,
+      "max_abs_dnl_lsb": 0.0,
+      "max_abs_inl_lsb": 0.0,
+      "midpoint_analog_steps": 1176,
+      "midpoint_digital_events": 227,
+      "midpoint_lu_factorizations": 1629,
+      "missing_code_count": 0,
+      "view": "functional_va_rtl"
+    },
+    {
+      "codes_hit": 256,
+      "codes_total": 256,
+      "elapsed_ms": 8867.024,
+      "gate_pass": true,
+      "max_abs_dnl_lsb": 0.0,
+      "max_abs_inl_lsb": 0.0,
+      "midpoint_analog_steps": 1436,
+      "midpoint_digital_events": 227,
+      "midpoint_lu_factorizations": 3000,
+      "missing_code_count": 0,
+      "view": "transistor_psp103_rtl"
+    },
+    {
+      "codes_hit": 256,
+      "codes_total": 256,
+      "elapsed_ms": 13298.79,
+      "gate_pass": true,
+      "max_abs_dnl_lsb": 0.0,
+      "max_abs_inl_lsb": 0.0,
+      "midpoint_analog_steps": 2287,
+      "midpoint_digital_events": 5314,
+      "midpoint_lu_factorizations": 4585,
+      "missing_code_count": 0,
+      "view": "timed_psp103_routed_sdf"
+    },
+    {
+      "codes_hit": 256,
+      "codes_total": 256,
+      "elapsed_ms": 167550.85,
+      "gate_pass": true,
+      "max_abs_dnl_lsb": 0.0,
+      "max_abs_inl_lsb": 0.0,
+      "midpoint_analog_steps": 4781,
+      "midpoint_digital_events": 5314,
+      "midpoint_lu_factorizations": 10249,
+      "missing_code_count": 0,
+      "view": "extracted_pex_routed_sdf"
+    }
+  ],
+  "schema": "rusteda.v1"
+}

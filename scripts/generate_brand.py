@@ -62,6 +62,7 @@ PRODUCTS = [
     ("RustRCX", "rustrcx", "RustRCX", "2.5D/3D RC extraction & field solvers", "EXTRACTION", ROOT / "modules/RustRCX/docs/assets"),
     ("RustEMS", "rustems", "RustEMS", "2.5D/3D RF EM & adjoint solver", "RF / EM SOLVER", ROOT / "modules/RustEMS/docs/assets"),
     ("RustLayout", "rustlayout", "RustLayout", "GPU-accelerated GDSII/OASIS viewer", "LAYOUT VIEWER", ROOT / "modules/RustLayout/docs/assets"),
+    ("RustSchem", "rustschem", "RustSchem", "Schematic capture, EM co-sim & plots", "SCHEMATIC", ROOT / "modules/RustSchem/docs/assets"),
     ("RustSRAM", "rustsram", "RustSRAM", "Memory compiler for open PDKs", "SRAM COMPILER", ROOT / "modules/RustSRAM/docs/assets"),
     ("RustSpice", "rustspice", "RustSpice", "Differentiable SPICE & adjoints", "SPICE + AD", ROOT / "modules/RustSpice/docs/assets"),
     ("RustDRC", "rustdrc", "RustDRC", "Hierarchical DRC & antenna", "DRC / ANTENNA", ROOT / "modules/RustDRC/docs/assets"),
@@ -242,6 +243,32 @@ def mark(slug: str, uid: str = "m") -> str:
             # Central exact-DBU snap crosshair marker
             f'<circle cx="128" cy="128" r="8" fill="{INK}" stroke="{PAPER}" stroke-width="4"/>'
             f'<circle cx="128" cy="128" r="3" fill="{COPPER}"/>'
+        )
+    elif slug == "rustschem":
+        # Symmetric Razavi differential-pair schematic topology with copper inputs, paper channels & mint outputs
+        body += (
+            f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+            # Top supply rail + tail source node
+            f'<line x1="78" y1="74" x2="178" y2="74" stroke="{PAPER}" stroke-width="7"/>'
+            f'<line x1="98" y1="74" x2="98" y2="104" stroke="{TEAL}" stroke-width="6.5"/>'
+            f'<line x1="158" y1="74" x2="158" y2="104" stroke="{TEAL}" stroke-width="6.5"/>'
+            # Left & right mirrored MOSFET gate + channel glyphs
+            f'<line x1="66" y1="122" x2="86" y2="122" stroke="{COPPER}" stroke-width="7"/>'
+            f'<line x1="86" y1="106" x2="86" y2="138" stroke="{COPPER}" stroke-width="7"/>'
+            f'<line x1="98" y1="104" x2="98" y2="140" stroke="{PAPER}" stroke-width="8"/>'
+            f'<line x1="190" y1="122" x2="170" y2="122" stroke="{COPPER}" stroke-width="7"/>'
+            f'<line x1="170" y1="106" x2="170" y2="138" stroke="{COPPER}" stroke-width="7"/>'
+            f'<line x1="158" y1="104" x2="158" y2="140" stroke="{PAPER}" stroke-width="8"/>'
+            # Differential tail bridge & tail current branch
+            f'<path d="M98 140 V158 H158 V140" stroke="{PAPER}" stroke-width="7"/>'
+            f'<line x1="128" y1="158" x2="128" y2="184" stroke="{TEAL}" stroke-width="7"/>'
+            f'</g>'
+            # Precision schematic solder junction dots
+            f'<circle cx="98" cy="96" r="6" fill="{TEAL}" stroke="{INK}" stroke-width="2.5"/>'
+            f'<circle cx="158" cy="96" r="6" fill="{TEAL}" stroke="{INK}" stroke-width="2.5"/>'
+            f'<circle cx="128" cy="158" r="6.5" fill="{COPPER}" stroke="{INK}" stroke-width="2.5"/>'
+            f'<circle cx="66" cy="122" r="5" fill="{COPPER}"/>'
+            f'<circle cx="190" cy="122" r="5" fill="{COPPER}"/>'
         )
     elif slug == "rustsram":
         # 2x2 SRAM bitcell matrix with copper wordlines, mint differential bitlines & bottom sense latch
@@ -1707,6 +1734,101 @@ def banner_rustems(frame: int) -> str:
     )
 
 
+def banner_rustschem(frame: int) -> str:
+    t = frame / FRAMES
+    stage = 0 if t < 0.25 else (1 if t < 0.55 else (2 if t < 0.80 else 3))
+    active_card = 0 if stage == 0 else (1 if stage in (1, 2) else 2)
+    cards = [
+        (28, 294, "01", "PAPER & INK · AUTO-LAYOUT"),
+        (388, 424, "02", "RUSTSPICE · RUSTEMS · ∂S/∂p"),
+        (878, 294, "03", "BODE · SMITH · CDL/LVS"),
+    ]
+    body = base_canvas(
+        "rustschem",
+        "RustSchem",
+        "SCHEMATIC IR · AUTO-LAYOUT  →  EM + SPICE CO-SIM  →  PLOTS · LVS",
+        cards,
+        active_card,
+    )
+    for i, (name, label) in enumerate([
+        ("folded_cascode.rschem", "12-rule ERC · Razavi symmetry"),
+        ("lna_28ghz_em.rschem", "Native RustEMS spirals + BPF"),
+        ("xschem / Qucs-S / SPICE", "Clean-room bidirectional I/O"),
+    ]):
+        y = 166 + 46 * i
+        color = COPPER if (i == stage or stage >= 1) else MUTED
+        body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
+        body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
+        body += text(82, y + 18, label, 11.5, MUTED)
+    body += text(46, 308, "Paper & Ink Light · 64+ Symbols", 11.5, TEAL, weight=700, mono=True)
+    body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
+
+    # Center card: crisp schematic diff-pair canvas + live Smith/Bode telemetry
+    body += f'<rect x="410" y="148" width="380" height="136" rx="9" fill="{PANEL_WELL}" stroke="{TEAL if stage >= 1 else BORDER}" stroke-width="1.6"/>'
+    # Left half: symmetric differential pair schematic with animated signal pulses
+    body += (
+        f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
+        f'<line x1="436" y1="176" x2="544" y2="176" stroke="{PAPER}" stroke-width="2.4"/>'
+        f'<line x1="458" y1="176" x2="458" y2="232" stroke="{TEAL}" stroke-width="2.4"/>'
+        f'<line x1="522" y1="176" x2="522" y2="232" stroke="{TEAL}" stroke-width="2.4"/>'
+        f'<path d="M458 232 V248 H522 V232 M490 248 V268" stroke="{PAPER}" stroke-width="2.4"/>'
+        f'<line x1="428" y1="214" x2="446" y2="214" stroke="{COPPER}" stroke-width="2.6"/>'
+        f'<line x1="446" y1="202" x2="446" y2="226" stroke="{COPPER}" stroke-width="2.6"/>'
+        f'<line x1="552" y1="214" x2="534" y2="214" stroke="{COPPER}" stroke-width="2.6"/>'
+        f'<line x1="534" y1="202" x2="534" y2="226" stroke="{COPPER}" stroke-width="2.6"/>'
+        f'</g>'
+    )
+    pulse_y = 180 + 48 * ((t * 2.0) % 1.0)
+    body += f'<circle cx="458" cy="{pulse_y:.1f}" r="3.6" fill="{COPPER}"/>'
+    body += f'<circle cx="522" cy="{pulse_y:.1f}" r="3.6" fill="{TEAL}"/>'
+    body += f'<circle cx="490" cy="248" r="3.8" fill="{COPPER}"/>'
+    body += text(490, 165, "RAZAVI SYMMETRY + OP", 8.8, MUTED, weight=700, mono=True, text_anchor="middle")
+
+    # Right half: Smith chart + Bode curve preview
+    body += f'<rect x="572" y="160" width="206" height="110" rx="5" fill="#0B1520" stroke="#1C3042" stroke-width="1.2"/>'
+    body += f'<circle cx="628" cy="215" r="42" fill="none" stroke="#294257" stroke-width="1.4"/>'
+    body += f'<circle cx="649" cy="215" r="21" fill="none" stroke="#1E3548" stroke-width="1.0"/>'
+    body += f'<circle cx="628" cy="215" r="19" fill="none" stroke="{COPPER}" stroke-width="1.0" stroke-dasharray="3 2" opacity="0.7"/>'
+    body += f'<path d="M628 215 Q644 185 662 204" fill="none" stroke="{TEAL}" stroke-width="2.2"/>'
+    body += f'<line x1="686" y1="176" x2="686" y2="254" stroke="#22374A" stroke-width="1.1"/>'
+    body += f'<line x1="686" y1="254" x2="770" y2="254" stroke="#22374A" stroke-width="1.1"/>'
+    body += f'<path d="M688 188 H716 C734 188 746 212 768 244" fill="none" stroke="{COPPER}" stroke-width="2.2"/>'
+    bx = 688 + 80 * (0.5 - 0.5 * math.cos(t * math.tau))
+    body += f'<line x1="{bx:.1f}" y1="176" x2="{bx:.1f}" y2="254" stroke="{PAPER}" stroke-width="1.0" opacity="0.5"/>'
+    body += text(628, 170, "SMITH 28G", 8.5, TEAL, weight=700, mono=True, text_anchor="middle")
+    body += text(728, 170, "BODE PM/BW", 8.5, COPPER, weight=700, mono=True, text_anchor="middle")
+
+    body += status_pill(600, 309, [
+        "12-RULE ERC · A* ROUTER",
+        "RUSTSPICE + RUSTEMS CO-SIM",
+        "CHAINED ∂S/∂p · 1.75e-6 FD",
+        "10M-PT PLOT · RUSTLVS 0 ERR",
+    ][stage], COPPER if stage == 0 else TEAL)
+
+    # Right card: verified Phase 0–6 metrics
+    body += text(896, 168, "772 FPS · 25k", 19, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "Retina", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    for i, (k, v, col) in enumerate([
+        ("25k GPU P50", "1.30 ms (Apple M6)", TEAL),
+        ("10M waveform", "14.8 ms · 5k FPS", PAPER),
+        ("tuner P50", "7.8 ms · RustSpice", PAPER),
+        ("EM adjoint", "1.75e-6 vs FD", COPPER),
+    ]):
+        y = 202 + i * 26
+        body += text(896, y, k, 12.5, MUTED, mono=True)
+        body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
+    body += text(896, 308, "Pure Rust · Apache-2.0", 11.5, TEAL, weight=700, mono=True)
+
+    body += cli_bar("rustschem sim lna_28ghz_em.rschem --with-em && rustschem plot sp.s2p --kind smith", "schematic → .pdf · .s2p")
+    return svg(
+        WIDTH,
+        HEIGHT,
+        body,
+        "RustSchem: pure-Rust light-theme schematic capture, EM+SPICE co-simulation, and scientific plotting",
+        "Paper & Ink schematic capture with Razavi auto-layout, 12-rule ERC, native RustSpice and RustEMS co-simulation, chained EM+SPICE adjoints, 10M-point scientific plotting, and RustLVS cross-probing.",
+    )
+
+
 BANNERS = {
     "rusteda": banner_rusteda,
     "rustsys": banner_rustsys,
@@ -1715,6 +1837,7 @@ BANNERS = {
     "rustrcx": banner_rustrcx,
     "rustems": banner_rustems,
     "rustlayout": banner_rustlayout,
+    "rustschem": banner_rustschem,
     "rustsram": banner_rustsram,
     "rustspice": banner_rustspice,
     "rustdrc": banner_rustdrc,

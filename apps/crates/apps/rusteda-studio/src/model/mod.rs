@@ -7,6 +7,7 @@
 pub mod budget;
 pub mod cone;
 pub mod diag;
+pub mod focus;
 pub mod hierarchy;
 pub mod layout;
 pub mod netlist;

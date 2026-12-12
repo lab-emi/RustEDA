@@ -1,0 +1,10 @@
+* SPDX-License-Identifier: Apache-2.0
+* Benchmark B: Combined analog macro CDL/SPICE netlist (`sar_analog`) for LVS (`rustlvs --cell-cdl`)
+* matching the exact external pin interface in `sar_analog_spec.json`.
+.subckt sar_analog dac_code_7 dac_code_6 dac_code_5 dac_code_4 dac_code_3 dac_code_2 dac_code_1 dac_code_0 sample_en cmp_clk comp_out vin vref VDD VSS
+Xdac vref VSS dac_code_7 dac_code_6 dac_code_5 dac_code_4 dac_code_3 dac_code_2 dac_code_1 dac_code_0 vdac sar_cdac_ihp
+Xcmp vin vdac VDD VSS comp_out sar_cmp_ihp
+* Sample/clock input load ties (represent gate cap of analog control inputs)
+C_smp sample_en VSS 6f
+C_clk cmp_clk   VSS 10f
+.ends sar_analog

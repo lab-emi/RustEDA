@@ -1,0 +1,55 @@
+{
+  "schema": "rustlayout.matching-spec.v1",
+  "cell": "sar_cmp_ihp",
+  "pdk": "ihp-sg13g2",
+  "groups": [
+    {
+      "name": "nmos_input_pair",
+      "kind": "common_centroid",
+      "pattern": "ABBA",
+      "instances": ["XM_n1", "XM_n2"],
+      "dummies": true,
+      "guard_ring": "ptap"
+    },
+    {
+      "name": "pmos_input_pair",
+      "kind": "common_centroid",
+      "pattern": "ABBA",
+      "instances": ["XM_p1", "XM_p2"],
+      "dummies": true,
+      "guard_ring": "ntap"
+    },
+    {
+      "name": "pmos_fold_load",
+      "kind": "interdigitate",
+      "pattern": "ABAB",
+      "instances": ["XM_up1", "XM_up2"],
+      "dummies": true,
+      "guard_ring": "ntap"
+    },
+    {
+      "name": "pmos_cascode_pair",
+      "kind": "interdigitate",
+      "pattern": "ABAB",
+      "instances": ["XM_cp1", "XM_cp2"],
+      "dummies": true,
+      "guard_ring": "ntap"
+    },
+    {
+      "name": "nmos_mirror_load",
+      "kind": "interdigitate",
+      "pattern": "ABAB",
+      "instances": ["XM_dn1", "XM_dn2", "XM_r2", "XM_s2n"],
+      "dummies": true,
+      "guard_ring": "ptap"
+    },
+    {
+      "name": "pmos_stage2_mirror",
+      "kind": "interdigitate",
+      "pattern": "ABAB",
+      "instances": ["XM_rp", "XM_s2p"],
+      "dummies": true,
+      "guard_ring": "ntap"
+    }
+  ]
+}

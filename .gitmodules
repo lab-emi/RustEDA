@@ -34,3 +34,6 @@
 [submodule "modules/RustEMS"]
 	path = modules/RustEMS
 	url = https://github.com/lab-emi/RustEMS.git
+[submodule "modules/RustSchem"]
+	path = modules/RustSchem
+	url = https://github.com/lab-emi/RustSchem.git

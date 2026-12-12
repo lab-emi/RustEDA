@@ -1,0 +1,40 @@
+{
+  "master": "sar_analog",
+  "size_um": [60.0, 40.0],
+  "halo_um": [5.0, 5.0, 5.0, 5.0],
+  "ports": [
+    {"name": "dac_code[7]", "direction": "INPUT",  "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 8.0, "edge": "E"},
+    {"name": "dac_code[6]", "direction": "INPUT",  "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 8.0, "edge": "E"},
+    {"name": "dac_code[5]", "direction": "INPUT",  "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 8.0, "edge": "E"},
+    {"name": "dac_code[4]", "direction": "INPUT",  "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 8.0, "edge": "E"},
+    {"name": "dac_code[3]", "direction": "INPUT",  "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 8.0, "edge": "E"},
+    {"name": "dac_code[2]", "direction": "INPUT",  "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 8.0, "edge": "E"},
+    {"name": "dac_code[1]", "direction": "INPUT",  "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 8.0, "edge": "E"},
+    {"name": "dac_code[0]", "direction": "INPUT",  "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 8.0, "edge": "E"},
+    {"name": "sample_en",   "direction": "INPUT",  "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 6.0, "edge": "E"},
+    {"name": "cmp_clk",     "direction": "INPUT",  "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 10.0, "edge": "E"},
+    {"name": "comp_out",    "direction": "OUTPUT", "use": "SIGNAL", "net_class": "digital_signal", "cap_ff": 5.0, "edge": "E"},
+    {"name": "vin",         "direction": "INPUT",  "use": "ANALOG", "net_class": "analog_shielded", "cap_ff": 40.0, "edge": "W"},
+    {"name": "vref",        "direction": "INPUT",  "use": "ANALOG", "net_class": "analog_shielded", "cap_ff": 100.0, "edge": "W"},
+    {"name": "VDD",         "direction": "INOUT",  "use": "POWER",  "net_class": "power", "cap_ff": 0.0, "edge": "N"},
+    {"name": "VSS",         "direction": "INOUT",  "use": "GROUND", "net_class": "ground", "cap_ff": 0.0, "edge": "S"}
+  ],
+  "devices": [
+    {"symbol": "ihp:sg13_lv_nmos", "params": {"w": "4u",  "l": "0.5u",  "ng": "2", "m": "3"}},
+    {"symbol": "ihp:sg13_lv_pmos", "params": {"w": "8u",  "l": "0.5u",  "ng": "4", "m": "2"}},
+    {"symbol": "ihp:sg13_lv_nmos", "params": {"w": "10u", "l": "0.25u", "ng": "4", "m": "2"}},
+    {"symbol": "ihp:sg13_lv_pmos", "params": {"w": "20u", "l": "0.25u", "ng": "4", "m": "2"}},
+    {"symbol": "ihp:sg13_lv_pmos", "params": {"w": "12u", "l": "0.5u",  "ng": "4", "m": "4"}},
+    {"symbol": "ihp:sg13_lv_pmos", "params": {"w": "16u", "l": "0.25u", "ng": "4", "m": "2"}},
+    {"symbol": "ihp:sg13_lv_nmos", "params": {"w": "6u",  "l": "0.5u",  "ng": "2", "m": "4"}},
+    {"symbol": "ihp:sg13_lv_pmos", "params": {"w": "4u",  "l": "0.13u", "ng": "2", "m": "2"}},
+    {"symbol": "ihp:sg13_lv_nmos", "params": {"w": "2u",  "l": "0.13u", "ng": "1", "m": "2"}},
+    {"symbol": "ihp:rhigh",        "params": {"r": "36k"}},
+    {"symbol": "ihp:rhigh",        "params": {"r": "45k"}},
+    {"symbol": "ihp:rhigh",        "params": {"r": "30k"}},
+    {"symbol": "ihp:cap_cmim",     "params": {"c": "10f"}},
+    {"symbol": "ihp:rhigh",        "params": {"r": "8k", "m": "9"}},
+    {"symbol": "ihp:rhigh",        "params": {"r": "4k", "m": "7"}},
+    {"symbol": "ihp:cap_cmim",     "params": {"c": "256f"}}
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "rusteda.ams-run.v1",
+  "name": "bench_b_sar_adc_transistor_ihp",
+  "stop_time_fs": 440000000,
+  "tstep_s": 5e-10,
+  "tmax_s": 2e-9,
+  "crossing_tol_fs": 1000,
+  "max_delta_cycles": 64,
+  "analog": {
+    "netlist": "spice/sar_analog_transistor.sp",
+    "pdk": "ihp-sg13g2",
+    "corner": "tt",
+    "includes": [
+      "spice/sar_cmp_ihp.sp",
+      "spice/sar_cdac_ihp.sp"
+    ],
+    "osdi": [
+      "../../../.work/osdi/psp103.osdi",
+      "../../../.work/osdi/psp103_nqs.osdi"
+    ],
+    "params": { "VDD": "1.2", "VIN": "0.60234375" }
+  },
+  "digital": {
+    "top": "sar_ctrl",
+    "sources": ["rtl/sar_ctrl.sv"],
+    "libs": [],
+    "clock": { "signal": "clk", "period_fs": 40000000, "high_fs": 20000000, "start_fs": 0 },
+    "stimulus": [
+      { "at_fs": 0, "signal": "rst_n", "value": "0" },
+      { "at_fs": 0, "signal": "start", "value": "0" },
+      { "at_fs": 15000000, "signal": "rst_n", "value": "1" },
+      { "at_fs": 25000000, "signal": "start", "value": "1" },
+      { "at_fs": 65000000, "signal": "start", "value": "0" }
+    ]
+  },
+  "power_domains": {
+    "VDD_1P2": { "supply_net": "vdd", "ground_net": "vss", "nominal_v": 1.2 }
+  },
+  "bridges": [
+    { "bridge_id": "a2d_comp", "kind": "a2d", "domain_id": "VDD_1P2", "analog_net": "comp_out", "digital_port": "comp_out", "v_hi_frac": 0.6, "v_lo_frac": 0.4, "t_delay_fs": 0 },
+    { "bridge_id": "d2a_b7", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "dac_code", "bit_index": 7, "analog_net": "b7", "r_hi_resistor": "R__d2a_hi_b7", "r_lo_resistor": "R__d2a_lo_b7", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 100000, "tf_fs": 100000 },
+    { "bridge_id": "d2a_b6", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "dac_code", "bit_index": 6, "analog_net": "b6", "r_hi_resistor": "R__d2a_hi_b6", "r_lo_resistor": "R__d2a_lo_b6", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 100000, "tf_fs": 100000 },
+    { "bridge_id": "d2a_b5", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "dac_code", "bit_index": 5, "analog_net": "b5", "r_hi_resistor": "R__d2a_hi_b5", "r_lo_resistor": "R__d2a_lo_b5", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 100000, "tf_fs": 100000 },
+    { "bridge_id": "d2a_b4", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "dac_code", "bit_index": 4, "analog_net": "b4", "r_hi_resistor": "R__d2a_hi_b4", "r_lo_resistor": "R__d2a_lo_b4", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 100000, "tf_fs": 100000 },
+    { "bridge_id": "d2a_b3", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "dac_code", "bit_index": 3, "analog_net": "b3", "r_hi_resistor": "R__d2a_hi_b3", "r_lo_resistor": "R__d2a_lo_b3", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 100000, "tf_fs": 100000 },
+    { "bridge_id": "d2a_b2", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "dac_code", "bit_index": 2, "analog_net": "b2", "r_hi_resistor": "R__d2a_hi_b2", "r_lo_resistor": "R__d2a_lo_b2", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 100000, "tf_fs": 100000 },
+    { "bridge_id": "d2a_b1", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "dac_code", "bit_index": 1, "analog_net": "b1", "r_hi_resistor": "R__d2a_hi_b1", "r_lo_resistor": "R__d2a_lo_b1", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 100000, "tf_fs": 100000 },
+    { "bridge_id": "d2a_b0", "kind": "d2a", "domain_id": "VDD_1P2", "digital_port": "dac_code", "bit_index": 0, "analog_net": "b0", "r_hi_resistor": "R__d2a_hi_b0", "r_lo_resistor": "R__d2a_lo_b0", "r_on_ohm": 10.0, "r_off_ohm": 1e9, "tr_fs": 100000, "tf_fs": 100000 }
+  ]
+}

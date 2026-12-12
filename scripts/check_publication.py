@@ -103,6 +103,20 @@ def check_apple_m6_benchmarks():
     assert ems_v2['ihp_28ghz_lna_rsi_signoff']['all_phase5_passed'] is True
     assert ems_v2['kicad_28ghz_bpf_rsi_signoff']['all_passed'] is True
 
+    ms_path = ROOT/'docs/benchmarks/mixed-signal-receipt.json'
+    assert ms_path.stat().st_size <= 65536, 'mixed-signal receipt exceeds byte cap'
+    ms = json.loads(ms_path.read_text())
+    assert ms['schema'] == 'rusteda.v1'
+    assert ms['ok'] is True
+    assert len(ms['gates']) == 20, len(ms['gates'])
+    assert all(
+        g.get('gate_pass') is True or g.get('metrics', {}).get('gate_pass') is True
+        for g in ms['gates'].values()
+    )
+    assert len(ms['sar_view_comparison']) == 4
+    assert all(v['codes_hit'] == 256 and v['missing_code_count'] == 0 and v['gate_pass'] is True
+               for v in ms['sar_view_comparison'])
+
     retired_markers = ('<!-- open-hardware-benchmark:start -->',
                        '<!-- benchmark-16-core:start -->',
                        '<!-- benchmark-full-matrix:start -->',
@@ -119,7 +133,7 @@ def main():
     products = [('RustEDA', ROOT)] + [
         (name, ROOT/'modules'/name)
         for name in (
-            'RustSys', 'RustSTA', 'RustROAD', 'RustRCX', 'RustEMS', 'RustLayout',
+            'RustSchem', 'RustSys', 'RustSTA', 'RustROAD', 'RustRCX', 'RustEMS', 'RustLayout',
             'RustSRAM', 'RustSpice', 'RustDRC', 'RustLVS', 'RustSim', 'RustEDA-Common',
         )
     ]
@@ -145,7 +159,7 @@ def main():
         assert 'AGENTS.md' in (repo/'.gitignore').read_text().splitlines(), (name, 'missing AGENTS.md in .gitignore')
         tracked = subprocess.check_output(['git', '-C', str(repo), 'ls-files', 'AGENTS.md', 'HANDOFF.md'], text=True)
         assert not tracked, (name, 'private instructions remain tracked')
-    assert len(logos) == 13
+    assert len(logos) == 14
 
     # Verify SEO & AI-retrieval root artifacts in built static site
     robots = (SITE/'robots.txt').read_text()
