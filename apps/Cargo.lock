@@ -5364,6 +5364,7 @@ dependencies = [
  "memmap2",
  "rusteda-ams-contract",
  "rusteda-compute",
+ "rusteda-rf-contract",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -5391,6 +5392,15 @@ dependencies = [
  "serde",
  "smallvec",
  "thiserror 2.0.18",
+]
+
+[[package]]
+name = "rusteda-rf-contract"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -5565,11 +5575,13 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "libloading",
+ "num-complex",
  "rayon",
  "rustc-hash 2.1.2",
  "rustspice-macros",
  "serde",
  "thiserror 2.0.18",
+ "toml 0.8.23",
 ]
 
 [[package]]
@@ -5595,6 +5607,7 @@ name = "rustspice-solver"
 version = "0.1.0"
 dependencies = [
  "faer",
+ "num-complex",
  "pulp 0.21.5",
  "rayon",
  "rustc-hash 2.1.2",

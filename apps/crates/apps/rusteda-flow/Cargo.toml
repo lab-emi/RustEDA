@@ -15,6 +15,7 @@ libc.workspace = true
 memmap2 = "=0.9.11"
 rusteda-ams-contract.workspace = true
 rusteda-compute.workspace = true
+rusteda-rf-contract.workspace = true
 serde = { version = "=1.0.228", features = ["derive"] }
 serde_json = "=1.0.149"
 sha2 = "=0.10.9"

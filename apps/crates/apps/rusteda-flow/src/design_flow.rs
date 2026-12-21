@@ -8,7 +8,7 @@
 pub(crate) mod abstracts;
 mod evidence;
 mod graph;
-mod native_process;
+pub(crate) mod native_process;
 mod profiles;
 mod runner_steps;
 mod signoff;

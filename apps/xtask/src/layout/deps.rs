@@ -59,9 +59,10 @@ const PYTHON_ML_PREFIXES: [&str; 10] = [
 const COMPUTE: &str = "rusteda-compute";
 
 /// The workspace crates each shared crate may depend on.
-const SHARED_DEPS: [(&str, &[&str]); 7] = [
+const SHARED_DEPS: [(&str, &[&str]); 8] = [
     ("rusteda-ams-contract", &[]),
     ("rusteda-focus", &[]),
+    ("rusteda-rf-contract", &[]),
     ("rusteda-core", &[]),
     ("rusteda-workspace", &["rusteda-core"]),
     ("rusteda-compute", &["rusteda-core"]),
@@ -322,8 +323,19 @@ pub(super) fn check(root: &Path, files: &[String], r: &mut Report) {
                 deny("Python and ML crates are forbidden, Rule 1.3");
                 continue;
             }
-            if matches!(me, "rusteda-ams-contract" | "rusteda-focus")
-                && (q == COMPUTE || q.starts_with("rustsim") || q.starts_with("rustspice"))
+            if matches!(
+                me,
+                "rusteda-ams-contract" | "rusteda-focus" | "rusteda-rf-contract"
+            ) && (q == COMPUTE
+                || q.starts_with("rustsim")
+                || q.starts_with("rustspice")
+                || (me == "rusteda-rf-contract"
+                    && (q.starts_with("rustems")
+                        || q.starts_with("rustschem")
+                        || q.starts_with("rustlayout")
+                        || q.starts_with("rustrcx")
+                        || q.starts_with("rustdrc")
+                        || q.starts_with("rustlvs"))))
             {
                 deny("wire contracts do not depend on simulators or GPU compute");
                 continue;
@@ -407,6 +419,7 @@ mod tests {
             ("core/rusteda-core", "rusteda-core"),
             ("core/rusteda-ams-contract", "rusteda-ams-contract"),
             ("core/rusteda-focus", "rusteda-focus"),
+            ("core/rusteda-rf-contract", "rusteda-rf-contract"),
             ("core/rusteda-workspace", "rusteda-workspace"),
             ("core/rusteda-compute", "rusteda-compute"),
             ("formats/rusteda-formats", "rusteda-formats"),
@@ -464,10 +477,15 @@ mod tests {
                     "build-dependencies",
                     "rusteda-compute.workspace = true",
                 ),
+                (
+                    "rusteda-rf-contract",
+                    "dependencies",
+                    r#"rustems = "=0.1.0""#,
+                ),
             ],
         );
         let issues = errors(&t);
-        assert_eq!(issues.len(), 3, "{issues:?}");
+        assert_eq!(issues.len(), 4, "{issues:?}");
         assert!(issues.iter().all(|e| e.contains("wire contracts")));
     }
 

@@ -7,7 +7,7 @@ use crate::{
 };
 use std::path::Path;
 
-pub(super) fn run(
+pub(crate) fn run(
     program: &Path,
     args: &[String],
     cwd: &Path,
@@ -80,7 +80,7 @@ mod macos {
     const POLL: Duration = Duration::from_millis(1);
     const READ_TIMEOUT: Duration = Duration::from_millis(25);
 
-    pub(super) fn run(
+    pub(crate) fn run(
         program: &Path,
         args: &[String],
         cwd: &Path,

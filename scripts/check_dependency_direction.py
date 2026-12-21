@@ -31,7 +31,7 @@ FORBIDDEN = {
     "RustSim": ("rustspice",),
     "RustSpice": ("rustsim",),
     "RustEDA-Common": ENGINES + UI + ("wgpu",),
-    "RustLayout": ("rustdrc",),
+    "RustLayout": ("rustdrc", "rustems"),
 }
 
 
@@ -68,9 +68,11 @@ def audit():
         if relative.parts[0] == "modules":
             banned = FORBIDDEN.get(relative.parts[1], ())
         elif relative.parts[1:3] == ("crates", "core") and relative.parts[3] in (
-            "rusteda-ams-contract", "rusteda-focus"
+            "rusteda-ams-contract", "rusteda-focus",
         ):
             banned = SIM + UI + GPU
+        elif relative.parts[1:3] == ("crates", "core") and relative.parts[3] == "rusteda-rf-contract":
+            banned = ENGINES + UI + GPU
         else:
             continue
         for key, spec in dependencies(manifest):

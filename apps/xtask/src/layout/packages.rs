@@ -10,9 +10,10 @@ use super::manifest;
 use std::path::Path;
 
 /// The crates of this repository: group and package name.
-pub(super) const TOOL: [(&str, &str); 5] = [
+pub(super) const TOOL: [(&str, &str); 6] = [
     ("core", "rusteda-ams-contract"),
     ("core", "rusteda-focus"),
+    ("core", "rusteda-rf-contract"),
     ("apps", "rusteda-studio"),
     ("apps", "rusteda-flow"),
     ("apps", "rusteda-ams"),

@@ -15,6 +15,7 @@ repository = "https://github.com/lab-emi/RustEDA"
 [workspace.dependencies]
 rusteda-ams-contract = { path = "crates/core/rusteda-ams-contract" }
 rusteda-focus = { path = "crates/core/rusteda-focus" }
+rusteda-rf-contract = { path = "crates/core/rusteda-rf-contract" }
 rusteda-core = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "ed184675a2e07c61957e2b392c5c937ff0581de7" }
 rusteda-workspace = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "ed184675a2e07c61957e2b392c5c937ff0581de7" }
 rusteda-compute = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "ed184675a2e07c61957e2b392c5c937ff0581de7", features = ["metal"] }

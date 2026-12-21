@@ -434,6 +434,48 @@ enum Action {
         #[arg(long)]
         manifest: Option<PathBuf>,
     },
+    /// Unified Layout+EM co-simulation extraction (`rusteda.rf-partition.v1`).
+    RfExtract {
+        /// Schematic `.rschem` file.
+        #[arg(long)]
+        schematic: PathBuf,
+        /// Layout `.rlayout` file.
+        #[arg(long)]
+        layout: PathBuf,
+        /// Partition contract JSON (`rusteda.rf-partition.v1`).
+        #[arg(long)]
+        partition: PathBuf,
+        /// Output directory for active PEX, stitched netlists, and `partition_receipt.json`.
+        #[arg(long)]
+        output: PathBuf,
+        /// Optional content-addressed EM cache directory.
+        #[arg(long)]
+        cache_dir: Option<PathBuf>,
+        /// Layout database units per micron [default: 1000].
+        #[arg(long, default_value_t = 1000)]
+        dbu_per_micron: i64,
+        /// Include drawn dummy metal fill instead of enforcing `noMetFiller` exclusions.
+        #[arg(long)]
+        include_dummy_fill: bool,
+        /// Skip the `rustschem lvs` EM blackbox check.
+        #[arg(long)]
+        skip_lvs: bool,
+        /// Validate partition and resolved tools without running extractions.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Bounded projected L-BFGS + augmented-Lagrangian RFIC co-optimizer (`rusteda.rf-opt.v1`).
+    RfOpt {
+        /// Optimization specification JSON (`rusteda.rf-opt.v1`).
+        #[arg(long)]
+        spec: PathBuf,
+        /// Output directory for `rf_opt_receipt.json` and reviewable edit batches.
+        #[arg(long)]
+        output: PathBuf,
+        /// Validate specification without running the oracle.
+        #[arg(long)]
+        dry_run: bool,
+    },
 }
 
 /// The document a command prints and, when it is not implied by `ok`, its exit code.
@@ -726,6 +768,45 @@ fn execute(cli: Cli) -> Result<Reply> {
             return exec::status(&directory(output, cli.workspace)?, manifest.as_deref())
                 .map(Reply::from);
         }
+        Action::RfExtract {
+            schematic,
+            layout,
+            partition,
+            output,
+            cache_dir,
+            dbu_per_micron,
+            include_dummy_fill,
+            skip_lvs,
+            dry_run,
+        } => {
+            let opts = crate::rf_extract::RfExtractOptions {
+                schematic,
+                layout,
+                partition,
+                output,
+                cache_dir,
+                dbu_per_micron,
+                include_dummy_fill,
+                skip_lvs,
+                device: device.map(|d| d.name().to_owned()),
+                threads,
+                dry_run,
+                tools: crate::rf_extract::RfToolOverrides::default(),
+            };
+            return crate::rf_extract::run_rf_extract(&opts).map(Reply::from);
+        }
+        Action::RfOpt {
+            spec,
+            output,
+            dry_run,
+        } => {
+            let opts = crate::rf_opt::RfOptOptions {
+                spec,
+                output,
+                dry_run,
+            };
+            return crate::rf_opt::run_rf_opt(&opts).map(Reply::from);
+        }
         Action::Report { rev, output } | Action::Status { rev, output } => {
             let target = output.or(cli.workspace).ok_or_else(|| {
                 Error::new(
@@ -782,7 +863,9 @@ fn execute(cli: Cli) -> Result<Reply> {
         | Action::DesignPlan { .. }
         | Action::Check { .. }
         | Action::Exec(_)
-        | Action::ExecStatus { .. } => Err(Error::new(
+        | Action::ExecStatus { .. }
+        | Action::RfExtract { .. }
+        | Action::RfOpt { .. } => Err(Error::new(
             "INTERNAL",
             "executor commands are handled above",
         )),
