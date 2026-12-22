@@ -772,5 +772,151 @@
       "role": "background",
       "scope": "Analog drawing conventions"
     }
+  ],
+  "further_reading": [
+    {
+      "module": "RustSim",
+      "title": "IEEE 1497 and Standard Delay Format",
+      "role": "background",
+      "url": "https://standards.ieee.org/ieee/1497/2235/"
+    },
+    {
+      "module": "RustSTA",
+      "title": "IEEE 1481 and library interchange",
+      "role": "background",
+      "url": "https://standards.ieee.org/ieee/1481/3339/"
+    },
+    {
+      "module": "RustSTA",
+      "title": "UI-Timer and common-path pessimism removal",
+      "role": "background",
+      "url": "https://doi.org/10.1109/TCAD.2016.2524566"
+    },
+    {
+      "module": "RustROAD",
+      "title": "Lu et al. on electrostatic placement with ePlace",
+      "role": "background",
+      "url": "https://cseweb.ucsd.edu/~jlu/papers/eplace-todaes14/paper.pdf",
+      "doi": "10.1145/2699873"
+    },
+    {
+      "module": "RustROAD",
+      "title": "Cheng et al. on RePlAce and routability",
+      "role": "background",
+      "url": "https://doi.org/10.1109/TCAD.2018.2859220"
+    },
+    {
+      "module": "RustROAD",
+      "title": "Spindler et al. on legalization with Abacus",
+      "role": "background",
+      "url": "https://dblp.org/rec/conf/ispd/SpindlerSJ08.html",
+      "doi": "10.1145/1353629.1353640"
+    },
+    {
+      "module": "RustROAD",
+      "title": "Boese and Kahng on zero-skew clock trees",
+      "role": "background",
+      "url": "https://doi.org/10.1109/ASIC.1992.270316"
+    },
+    {
+      "module": "RustROAD",
+      "title": "Hart et al. on heuristic shortest-path search",
+      "role": "background",
+      "url": "https://doi.org/10.1109/TSSC.1968.300136"
+    },
+    {
+      "module": "RustLayout",
+      "title": "Kamel and Faloutsos on Hilbert ordering in spatial indexes",
+      "role": "background",
+      "url": "https://dblp.org/rec/conf/vldb/KamelF94.html"
+    },
+    {
+      "module": "RustDRC",
+      "title": "He et al. on parallel design rule checking with X-Check",
+      "role": "background",
+      "url": "https://www.cse.cuhk.edu.hk/~byu/papers/C149-ICCAD2022-GPU-DRC.pdf",
+      "doi": "10.1145/3508352.3549383"
+    },
+    {
+      "module": "RustLVS",
+      "title": "Kiefer and Neuen on Weisfeiler–Leman refinement and graph structure",
+      "role": "background",
+      "url": "https://arxiv.org/abs/1908.05268",
+      "doi": "10.1137/20M1314987"
+    },
+    {
+      "module": "RustRCX",
+      "title": "Sheehan on realizable RC network reduction with TICER",
+      "role": "background",
+      "url": "https://doi.org/10.1109/ICCAD.1999.810649"
+    },
+    {
+      "module": "RustSchem",
+      "title": "IEEE 315 and circuit drawing conventions",
+      "role": "background",
+      "url": "https://standards.ieee.org/ieee/315/515/"
+    },
+    {
+      "module": "RustSpice",
+      "title": "Nagel on circuit simulation with SPICE2",
+      "role": "background",
+      "url": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/1975/9602.html"
+    },
+    {
+      "module": "RustSpice",
+      "title": "Davis and Palamadai Natarajan on sparse direct solves with KLU",
+      "role": "background",
+      "url": "https://dblp.org/rec/journals/toms/DavisN10.html",
+      "doi": "10.1145/1824801.1824814"
+    },
+    {
+      "module": "RustSpice",
+      "title": "Ozaki Scheme II for matrix products",
+      "role": "background",
+      "url": "https://arxiv.org/abs/2504.08009"
+    },
+    {
+      "module": "RustEMS",
+      "title": "Ruehli on equivalent circuits for multiconductor systems",
+      "role": "background",
+      "url": "https://doi.org/10.1109/TMTT.1974.1128204"
+    },
+    {
+      "module": "RustEMS",
+      "title": "Rao, Wilton and Glisson on scattering from arbitrary surfaces",
+      "role": "background",
+      "url": "https://doi.org/10.1109/TAP.1982.1142818"
+    },
+    {
+      "module": "RustEMS",
+      "title": "Nakatsukasa et al. on adaptive rational approximation with AAA",
+      "role": "background",
+      "url": "https://arxiv.org/abs/1612.00337",
+      "doi": "10.1137/16M1106122"
+    },
+    {
+      "module": "RustEMS",
+      "title": "Gustavsen and Semlyen on vector fitting",
+      "role": "background",
+      "url": "https://doi.org/10.1109/61.772353"
+    },
+    {
+      "module": "RustSRAM",
+      "title": "Seevinck et al. on static noise margin",
+      "role": "background",
+      "url": "https://doi.org/10.1109/JSSC.1987.1052809"
+    },
+    {
+      "module": "RustSRAM",
+      "title": "Verma and Chandrakasan on eight-transistor SRAM",
+      "role": "background",
+      "url": "https://doi.org/10.1109/JSSC.2007.908005"
+    },
+    {
+      "module": "RustSRAM",
+      "title": "Dual-port write assist under simultaneous access",
+      "role": "background",
+      "url": "https://scholars.nthu.edu.tw/esploro/outputs/journalArticle/A-45-nm-dual-port-SRAM-utilizing-write-assist/9957773602406774"
+    }
   ]
 }

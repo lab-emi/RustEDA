@@ -235,6 +235,10 @@ def render_blocks(config, data):
     for row in manifest('sources')['credits']:
         credits.append(f"| {row['name']} | {row['role']} | {row['scope']} |")
     result['credits'] = '\n'.join(credits)
+    reading = ['| Tool | Background reading |', '| --- | --- |']
+    for r in manifest('sources')['further_reading']:
+        reading.append(f"| {r['module']} | [{r['title']}]({r['url']}) |")
+    result['reading'] = '\n'.join(reading)
     notices = ['| Repository | Notices | License texts |', '| --- | --- | --- |']
     for name in ['RustEDA'] + [m['name'] for m in config['modules']]:
         base = '..' if name == 'RustEDA' else '../modules/' + name
@@ -348,6 +352,7 @@ def outputs():
         'docs/verification.md': ['rules', 'suites', 'profiles'],
         'docs/how-we-test.md': ['ems_replay'],
         'docs/acknowledgements.md': ['credits'], 'docs/licenses.md': ['notice_links'],
+        'docs/lineage.md': ['reading'],
     }
     for m in config['modules']:
         name = m['name']

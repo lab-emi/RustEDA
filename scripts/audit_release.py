@@ -68,6 +68,12 @@ def source_credits():
     roles = {source['role'] for source in doc['credits']}
     require(roles == {'redistributed', 'consulted', 'background', 'black-box reference', 'not measured'},
             'credit roles')
+    reading = doc['further_reading']
+    require(len({r['url'] for r in reading}) == len(reading) and all(
+        r['role'] == 'background' and r['url'].startswith('https://') and r['title'].strip()
+        for r in reading), 'invalid background reading')
+    require({r['module'] for r in reading} == {m['name'] for m in manifest('claims')['modules']}
+            - {'RustSys', 'RustEDA-Common'}, 'missing reading for an engine')
 
 
 def rule_inventory():

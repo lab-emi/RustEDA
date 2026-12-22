@@ -716,8 +716,8 @@ The amplifier took 106 iterations. Gain rose and the noise figure fell, while th
 The amplifier experiment couples passive geometry to a circuit model.
 The board experiment adjusts resonator dimensions in a KiCad band-pass
 filter. Compare the initial and final parameters in the
-[amplifier summary](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/examples/ihp_28ghz_lna_rsi/evolved/rsi_summary.json)
-and [filter summary](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/examples/kicad_28ghz_bpf_rsi/evolved/bpf_rsi_summary.json).
+[amplifier summary](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/examples/ihp_28ghz_lna_rsi/evolved/rsi_summary.json)
+and [filter summary](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/examples/kicad_28ghz_bpf_rsi/evolved/bpf_rsi_summary.json).
 
 ## Verify a proposed change
 
@@ -728,8 +728,8 @@ and [filter summary](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550
    the proposed gradient.
 3. Re-evaluate the adjusted geometry, including frequencies outside the
    target band. Keep the original and updated responses together.
-4. Review the [amplifier checks](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/examples/ihp_28ghz_lna_rsi/evolved/signoff_receipt.json)
-   and [filter checks](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/examples/kicad_28ghz_bpf_rsi/evolved/bpf_signoff_receipt.json)
+4. Review the [amplifier checks](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/examples/ihp_28ghz_lna_rsi/evolved/signoff_receipt.json)
+   and [filter checks](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/examples/kicad_28ghz_bpf_rsi/evolved/bpf_signoff_receipt.json)
    for the external comparisons actually recorded. Repeat on the same
    inputs before drawing a conclusion about a new design.
 
@@ -1064,7 +1064,7 @@ base=modules/RustEMS/fixtures/v02/kicad_28ghz_branchline_coupler
   --out "$job/coupler.s4p" --format json
 ```
 
-Use the [port map](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/fixtures/v02/kicad_28ghz_branchline_coupler.ports.json)
+Use the [port map](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/fixtures/v02/kicad_28ghz_branchline_coupler.ports.json)
 to identify the driven port and the order of the four terminals. Inspect
 the frequency units and reference impedance in the Touchstone file.
 
@@ -1377,9 +1377,41 @@ tests to establish its implemented subset.
 [Download the merged BibTeX file](https://lab-emi.github.io/RustEDA/references.bib). The [source register](https://github.com/lab-emi/RustEDA/blob/main/facts/sources.json)
 preserves each citation key, the originating bibliographies and the role of
 each entry. It primarily covers logic, languages, numerical methods and
-timing. Other topics above are reading directions. See the
+timing. See the
 [tool acknowledgements](https://lab-emi.github.io/RustEDA/acknowledgements/) for executable references
 and [provenance](https://lab-emi.github.io/RustEDA/provenance/) for revision history.
+
+## Further reading
+
+These articles and standards complement the merged bibliography. We list
+them as background to the engineering problems. A citation alone establishes
+neither implementation fidelity nor measured agreement with the authors.
+
+| Tool | Background reading |
+| --- | --- |
+| RustSim | [IEEE 1497 and Standard Delay Format](https://standards.ieee.org/ieee/1497/2235/) |
+| RustSTA | [IEEE 1481 and library interchange](https://standards.ieee.org/ieee/1481/3339/) |
+| RustSTA | [UI-Timer and common-path pessimism removal](https://doi.org/10.1109/TCAD.2016.2524566) |
+| RustROAD | [Lu et al. on electrostatic placement with ePlace](https://cseweb.ucsd.edu/~jlu/papers/eplace-todaes14/paper.pdf) |
+| RustROAD | [Cheng et al. on RePlAce and routability](https://doi.org/10.1109/TCAD.2018.2859220) |
+| RustROAD | [Spindler et al. on legalization with Abacus](https://dblp.org/rec/conf/ispd/SpindlerSJ08.html) |
+| RustROAD | [Boese and Kahng on zero-skew clock trees](https://doi.org/10.1109/ASIC.1992.270316) |
+| RustROAD | [Hart et al. on heuristic shortest-path search](https://doi.org/10.1109/TSSC.1968.300136) |
+| RustLayout | [Kamel and Faloutsos on Hilbert ordering in spatial indexes](https://dblp.org/rec/conf/vldb/KamelF94.html) |
+| RustDRC | [He et al. on parallel design rule checking with X-Check](https://www.cse.cuhk.edu.hk/~byu/papers/C149-ICCAD2022-GPU-DRC.pdf) |
+| RustLVS | [Kiefer and Neuen on Weisfeiler–Leman refinement and graph structure](https://arxiv.org/abs/1908.05268) |
+| RustRCX | [Sheehan on realizable RC network reduction with TICER](https://doi.org/10.1109/ICCAD.1999.810649) |
+| RustSchem | [IEEE 315 and circuit drawing conventions](https://standards.ieee.org/ieee/315/515/) |
+| RustSpice | [Nagel on circuit simulation with SPICE2](https://www2.eecs.berkeley.edu/Pubs/TechRpts/1975/9602.html) |
+| RustSpice | [Davis and Palamadai Natarajan on sparse direct solves with KLU](https://dblp.org/rec/journals/toms/DavisN10.html) |
+| RustSpice | [Ozaki Scheme II for matrix products](https://arxiv.org/abs/2504.08009) |
+| RustEMS | [Ruehli on equivalent circuits for multiconductor systems](https://doi.org/10.1109/TMTT.1974.1128204) |
+| RustEMS | [Rao, Wilton and Glisson on scattering from arbitrary surfaces](https://doi.org/10.1109/TAP.1982.1142818) |
+| RustEMS | [Nakatsukasa et al. on adaptive rational approximation with AAA](https://arxiv.org/abs/1612.00337) |
+| RustEMS | [Gustavsen and Semlyen on vector fitting](https://doi.org/10.1109/61.772353) |
+| RustSRAM | [Seevinck et al. on static noise margin](https://doi.org/10.1109/JSSC.1987.1052809) |
+| RustSRAM | [Verma and Chandrakasan on eight-transistor SRAM](https://doi.org/10.1109/JSSC.2007.908005) |
+| RustSRAM | [Dual-port write assist under simultaneous access](https://scholars.nthu.edu.tw/esploro/outputs/journalArticle/A-45-nm-dual-port-SRAM-utilizing-write-assist/9957773602406774) |
 
 ---
 
@@ -1406,7 +1438,7 @@ external installations retain their own terms.
 | RustLayout | [Project](https://github.com/lab-emi/RustLayout/blob/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/NOTICE) · [Third parties](https://github.com/lab-emi/RustLayout/blob/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLayout/tree/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/LICENSES) |
 | RustSchem | [Project](https://github.com/lab-emi/RustSchem/blob/284e8cb981aff556ff14237dff3eabe8b4f5fd99/NOTICE) · [Third parties](https://github.com/lab-emi/RustSchem/blob/284e8cb981aff556ff14237dff3eabe8b4f5fd99/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSchem/tree/284e8cb981aff556ff14237dff3eabe8b4f5fd99/LICENSES) |
 | RustSpice | [Project](https://github.com/lab-emi/RustSpice/blob/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/NOTICE) · [Third parties](https://github.com/lab-emi/RustSpice/blob/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSpice/tree/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/LICENSES) |
-| RustEMS | [Project](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/NOTICE) · [Third parties](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEMS/tree/2219557047f60cf9550f0d65ad3bdc272bcadb90/LICENSES) |
+| RustEMS | [Project](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/NOTICE) · [Third parties](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEMS/tree/275278ac1808eded1a0fd834faf965056ee746e2/LICENSES) |
 | RustSRAM | [Project](https://github.com/lab-emi/RustSRAM/blob/525b4a21e2dd615f71c95ef10574c991cb52da0b/NOTICE) · [Third parties](https://github.com/lab-emi/RustSRAM/blob/525b4a21e2dd615f71c95ef10574c991cb52da0b/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSRAM/tree/525b4a21e2dd615f71c95ef10574c991cb52da0b/LICENSES) |
 
 [Studio](https://github.com/lab-emi/RustEDA/blob/main/apps/NOTICE) has a separate [dependency and source guide](https://github.com/lab-emi/RustEDA/blob/main/apps/THIRD_PARTY_NOTICES.md),
