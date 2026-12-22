@@ -2091,6 +2091,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
 
 [[package]]
+name = "foldhash"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+
+[[package]]
 name = "font-types"
 version = "0.12.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2929,7 +2935,7 @@ version = "0.15.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1"
 dependencies = [
- "foldhash",
+ "foldhash 0.1.5",
 ]
 
 [[package]]
@@ -5320,7 +5326,7 @@ dependencies = [
 [[package]]
 name = "rusteda-cli-common"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=dffaf80568224453190cf0b348cde9786b86f989#dffaf80568224453190cf0b348cde9786b86f989"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=9ec6d02b3e89e9ff059f77204241bd647f704902#9ec6d02b3e89e9ff059f77204241bd647f704902"
 dependencies = [
  "clap",
  "clap_complete",
@@ -5338,7 +5344,7 @@ dependencies = [
 [[package]]
 name = "rusteda-compute"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=dffaf80568224453190cf0b348cde9786b86f989#dffaf80568224453190cf0b348cde9786b86f989"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=9ec6d02b3e89e9ff059f77204241bd647f704902#9ec6d02b3e89e9ff059f77204241bd647f704902"
 dependencies = [
  "bytemuck",
  "rayon",
@@ -5348,7 +5354,7 @@ dependencies = [
 [[package]]
 name = "rusteda-core"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=dffaf80568224453190cf0b348cde9786b86f989#dffaf80568224453190cf0b348cde9786b86f989"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=9ec6d02b3e89e9ff059f77204241bd647f704902#9ec6d02b3e89e9ff059f77204241bd647f704902"
 dependencies = [
  "bytemuck",
  "rustc-hash 2.1.2",
@@ -5383,7 +5389,7 @@ dependencies = [
 [[package]]
 name = "rusteda-formats"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=dffaf80568224453190cf0b348cde9786b86f989#dffaf80568224453190cf0b348cde9786b86f989"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=9ec6d02b3e89e9ff059f77204241bd647f704902#9ec6d02b3e89e9ff059f77204241bd647f704902"
 dependencies = [
  "flate2",
  "rayon",
@@ -5420,7 +5426,7 @@ dependencies = [
 [[package]]
 name = "rusteda-workspace"
 version = "0.1.0"
-source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=dffaf80568224453190cf0b348cde9786b86f989#dffaf80568224453190cf0b348cde9786b86f989"
+source = "git+https://github.com/lab-emi/RustEDA-Common.git?rev=9ec6d02b3e89e9ff059f77204241bd647f704902#9ec6d02b3e89e9ff059f77204241bd647f704902"
 dependencies = [
  "bytemuck",
  "memmap2",
@@ -5843,10 +5849,11 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.149"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83fc039473c5595ace860d8c4fafa220ff474b3fc6bfdb4293327f1a37e94d86"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
+ "foldhash 0.2.0",
  "indexmap",
  "itoa",
  "memchr",

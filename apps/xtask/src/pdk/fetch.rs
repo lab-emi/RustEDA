@@ -249,10 +249,15 @@ fn download(url: &str, dest: &Path) -> Result<(), String> {
     let part = part_path(dest);
     let mut last = String::new();
     for attempt in 1..=ATTEMPTS {
-        let out = Command::new("curl")
+        let mut curl = Command::new("curl");
+        // Local files cannot recover through network retries. Some curl builds
+        // also return success for a missing file:// source when --retry is set.
+        if !url.starts_with("file://") {
+            curl.args(["--retry", "3", "--retry-delay", "2"]);
+        }
+        let out = curl
             .args(["--fail", "--silent", "--show-error", "--location"])
-            .args(["--connect-timeout", "30", "--max-time", "900"])
-            .args(["--retry", "3", "--retry-delay", "2", "--output"])
+            .args(["--connect-timeout", "30", "--max-time", "900", "--output"])
             .arg(&part)
             .arg(url)
             .stdout(Stdio::null())

@@ -534,7 +534,7 @@ mod tests {
                 (
                     "demo-check",
                     "dependencies",
-                    "rusteda-core.workspace = true\nrusteda-formats.workspace = true\nserde_json = \"=1.0.149\"",
+                    "rusteda-core.workspace = true\nrusteda-formats.workspace = true\nserde_json = \"=1.0.157\"",
                 ),
                 (
                     "demo-check",

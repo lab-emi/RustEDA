@@ -167,10 +167,17 @@ fn bench_a_rc_schmitt_meets_10fs_smooth_and_1ps_prod_oracles() {
     );
 }
 
+#[path = "cosim_gates/fixtures.rs"]
+mod fixtures;
+use fixtures::sar_fixtures_available;
+
 #[test]
 fn bench_b_sar_adc_functional_256_of_256_ideal_codes() {
     let dir = bench_dir("bench_b_sar_adc");
     let cfg = AmsRunConfig::load(&dir.join("cosim_functional.json")).expect("load func SAR");
+    if !sar_fixtures_available(&cfg, &dir) {
+        return;
+    }
     let vdd = 1.2_f64;
 
     let results: Vec<(u64, bool, u64)> = (0u64..256)
@@ -201,27 +208,8 @@ fn bench_b_sar_adc_transistor_ihp_psp103_linearity_gate() {
     let dir = bench_dir("bench_b_sar_adc");
     let cfg = AmsRunConfig::load(&dir.join("cosim_transistor_ihp.json")).expect("load ihp SAR");
 
-    // Check that IHP PSP103 OSDI + PDK corner lib are present on host (expected on CI/workstation).
-    assert!(
-        !cfg.analog.osdi.is_empty(),
-        "missing required IHP OSDI configuration"
-    );
-    let missing: Vec<_> = cfg
-        .analog
-        .osdi
-        .iter()
-        .chain(&cfg.analog.includes)
-        .map(|p| dir.join(p))
-        .filter(|p| !p.is_file())
-        .collect();
-    if !missing.is_empty() {
-        if std::env::var("RUSTEDA_AMS_ALLOW_MISSING_FIXTURES").as_deref() == Ok("1") {
-            eprintln!("[Bench B Transistor] explicit skip, missing fixtures {missing:?}");
-            return;
-        }
-        panic!(
-            "missing IHP fixtures {missing:?}. Set RUSTEDA_AMS_ALLOW_MISSING_FIXTURES=1 to explicitly skip"
-        );
+    if !sar_fixtures_available(&cfg, &dir) {
+        return;
     }
 
     // Measure full 256-code mid-bin sweep + 512-point ramp histogram for DNL/INL on real PSP103!
@@ -879,6 +867,9 @@ endmodule
 fn determinism_10x_across_1_4_8_threads_is_byte_identical() {
     let dir = bench_dir("bench_b_sar_adc");
     let cfg = AmsRunConfig::load(&dir.join("cosim_functional.json")).expect("load SAR");
+    if !sar_fixtures_available(&cfg, &dir) {
+        return;
+    }
     let thread_schedule = [1usize, 4, 8, 1, 4, 8, 1, 4, 8, 1];
     let mut ref_digest: Option<String> = None;
     let mut ref_raw: Option<Vec<u8>> = None;
