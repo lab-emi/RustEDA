@@ -318,6 +318,9 @@ enum Action {
         /// Optional core utilization fraction (0..1) or percent (1..100).
         #[arg(long)]
         utilization: Option<f64>,
+        /// Enable RustROAD timing repair (gate sizing and buffering) in this config.
+        #[arg(long)]
+        resize: bool,
         /// Enable RTL lint stage in the generated config.
         #[arg(long)]
         lint: bool,
@@ -653,6 +656,7 @@ fn execute(cli: Cli) -> Result<Reply> {
             clock_period_ns,
             reset_port,
             utilization,
+            resize,
             lint,
             lec,
             infer_sram,
@@ -670,6 +674,7 @@ fn execute(cli: Cli) -> Result<Reply> {
                     clock_period_ns,
                     reset_port,
                     utilization,
+                    resize,
                     lint,
                     lec,
                     infer_sram,
@@ -1027,6 +1032,35 @@ mod tests {
     }
 
     #[test]
+    fn init_config_resizing_is_explicit_and_preserves_legacy_defaults() {
+        let generate = |flags: &[&str]| {
+            let args = [
+                "rusteda flow",
+                "init-config",
+                "--name",
+                "counter",
+                "--rtl",
+                "counter.sv",
+            ];
+            let cli = Cli::try_parse_from(args.into_iter().chain(flags.iter().copied())).unwrap();
+            execute(cli).unwrap().value
+        };
+        let mut original = generate(&[]);
+        let mut enabled = generate(&["--resize"]);
+        assert_eq!(enabled["resize"], true);
+        assert_eq!(original["resize"], false);
+        enabled["resize"] = false.into();
+        assert_eq!(enabled, original);
+        original.as_object_mut().unwrap().remove("resize");
+        let legacy: crate::design::Design = serde_json::from_value(original).unwrap();
+        assert!(!legacy.resize);
+        let checked = generate(&["--resize", "--lec", "--lint"]);
+        for field in ["resize", "lec", "lint"] {
+            assert_eq!(checked[field], true);
+        }
+    }
+
+    #[test]
     fn schema_steps_init_config_and_global_device_flags_parse() {
         let cli = Cli::try_parse_from([
             "rusteda flow",
@@ -1065,6 +1099,7 @@ mod tests {
             clock_period_ns: 10.0,
             reset_port: Some("rst_n".into()),
             utilization: Some(0.4),
+            resize: false,
             lint: true,
             lec: true,
             infer_sram: false,

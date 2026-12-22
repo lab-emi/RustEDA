@@ -15,9 +15,19 @@ cli=.work/target/RustEDA/release/rusteda
 
 `init-config` creates a starting configuration. Provide your own RTL,
 top module, clock, constraints and [installed library](pdks.md). Check that
-every path resolves relative to the configuration. Select `resize`, `lint`
-and `lec` explicitly for a checked digital run. Choose a clock period for
-the design and review the electrical limits.
+every path resolves relative to the configuration. Choose a clock period
+for the design and review the electrical limits.
+
+```sh
+"$cli" flow init-config --name counter --rtl examples/first-chip/counter.sv \
+  --clock-port clk --clock-period-ns 10 --resize --lint --lec
+```
+
+The command prints the starter configuration. `--resize` enables gate
+sizing and buffering for this design. Omitting it leaves repair off, as
+does loading an older design without a `resize` field. Lint and equivalence
+checking have their own flags. Use the [first chip](first-chip.md) fixture
+for the complete physical run with its constraints.
 
 ## Plan, execute and inspect
 
