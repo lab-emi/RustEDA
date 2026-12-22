@@ -179,6 +179,11 @@ def exercise(pdk, run_dir):
                               error=receipt['error']['code'] if negative else None,
                               slow_transition_violations=steps['sta']['evidence']['metrics']['ss']['metrics']
                               ['max_transition_violating'])
+        if label == 'cold':
+            results[label]['stages_s'] = {key: numeric(s['elapsed_seconds'], key) for key, s in steps.items()}
+            results[label]['coverage_by_corner'] = {
+                name: corner['metrics'] for name, corner in steps['sta']['evidence']['metrics'].items()
+            }
         print(pdk, label, line, flush=True)
 
     run('cold')
