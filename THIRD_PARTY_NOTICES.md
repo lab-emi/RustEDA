@@ -63,8 +63,10 @@ at the recorded revision.
 
 For registry crates the collector verifies the archive checksum before
 reading license and notice files. [Supplementary records](third-party/cargo/supplements.json)
-cover cases without a standalone license file on the initial Apple Silicon
-target. The shared MIT terms preserve the permission and warranty text.
+cover cases without a standalone license file in the Apple Silicon,
+Linux x86-64 and Windows MSVC x86-64 graphs. These are dependency
+inventories. They make no claim about build or runtime support on those
+platforms. The shared MIT terms preserve the permission and warranty text.
 They cannot supply a missing copyright notice. Review all flagged cases.
 
 This directory is for review only. The dependency list can include

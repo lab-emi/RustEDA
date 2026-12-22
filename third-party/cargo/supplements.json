@@ -64,6 +64,24 @@
       "third-party/cargo/mit-terms.txt"
     ]
   },
+  "clipboard-win-5.4.3": {
+    "archive_sha256": "052af7878466feccda12ba7a6a67d019d712f296809559b47c12c8cc196d3a9a",
+    "license": "BSL-1.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/DoumanAsh/clipboard-win/ed27008ae5d1f10cfbb266de039f0fb35fd05a56/LICENSE",
+    "texts": [
+      "third-party/cargo/clipboard-win.txt"
+    ]
+  },
+  "clipboard-win-5.5.0": {
+    "archive_sha256": "9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f",
+    "license": "BSL-1.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/DoumanAsh/clipboard-win/a71229f8eab05000491982a0e6b4b3e66b3e0c6c/LICENSE",
+    "texts": [
+      "third-party/cargo/clipboard-win.txt"
+    ]
+  },
   "convert_case-0.4.0": {
     "archive_sha256": "6245d59a3e82a7fc217c5828a6692dbc6dfb63a0c8c90495621f7b9d79704a0e",
     "license": "MIT",
@@ -260,6 +278,36 @@
       "third-party/cargo/faer.txt"
     ]
   },
+  "gpu-alloc-0.6.2": {
+    "archive_sha256": "45cf04b2726f02df5508c6de726acdc90cdf97ac771a9a0ffd8ba10a6e696bf9",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/zakarumych/gpu-alloc/61020bdcb4eb04fca6bbf748aeb9570e859236e0/COPYING",
+    "texts": [
+      "third-party/cargo/gpu-alloc.txt",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "gpu-alloc-ash-0.7.1": {
+    "archive_sha256": "643756f08ef6def813c776199e4766596395a4c6530373c9a4374a64de2f53a1",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/zakarumych/gpu-alloc/7ddd1fe576fcfc503347eb97e476a47581479f22/COPYING",
+    "texts": [
+      "third-party/cargo/gpu-alloc.txt",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "gpu-alloc-types-0.3.1": {
+    "archive_sha256": "b2bbed164dd10ed526c2e4fe3e721ca4a71c61730e5aafac6844b417b3227058",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/zakarumych/gpu-alloc/7ddd1fe576fcfc503347eb97e476a47581479f22/COPYING",
+    "texts": [
+      "third-party/cargo/gpu-alloc.txt",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
   "hexf-parse-0.2.1": {
     "archive_sha256": "dfa686283ad6dd069f105e5ab091b04c62850d3e4cf5d67debad1933f55023df",
     "license": "CC0-1.0",
@@ -332,6 +380,14 @@
     "source": "https://raw.githubusercontent.com/nical/lyon/b456b143215a1942a617c4672776b68b9a30feee/LICENSE-APACHE",
     "texts": [
       "third-party/cargo/lyon.txt",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "mac-0.1.1": {
+    "archive_sha256": "c41e0c4fef86961ac6d6f8a82609f55f31b05e4fce149ac5710e439df7619ba4",
+    "license": "MIT/Apache-2.0",
+    "basis": "registry manifest",
+    "texts": [
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -625,6 +681,24 @@
       "third-party/cargo/mit-terms.txt"
     ]
   },
+  "spirv-0.3.0+sdk-1.3.268.0": {
+    "archive_sha256": "eda41003dc44290527a59b13432d4a0379379fa074b70174882adfbdfd917844",
+    "license": "Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/gfx-rs/rspirv/e91a5debc10c395b36db7721dfff6326d697a1e2/LICENSE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "spirv-0.4.0+sdk-1.4.341.0": {
+    "archive_sha256": "d9571ea910ebd84c86af4b3ed27f9dbdc6ad06f17c5f96146b2b671e2976744f",
+    "license": "Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/gfx-rs/rspirv/8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4/LICENSE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
   "stacksafe-0.1.4": {
     "archive_sha256": "1d9c1172965d317e87ddb6d364a040d958b40a1db82b6ef97da26253a8b3d090",
     "license": "Apache-2.0",
@@ -669,6 +743,24 @@
     "source": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/1bdf2c2b5d2126934bdc7d85b51540c70ada7be9/LICENSE",
     "texts": [
       "third-party/cargo/wasmtime.txt"
+    ]
+  },
+  "xim-ctext-0.3.0": {
+    "archive_sha256": "2ac61a7062c40f3c37b6e82eeeef835d5cc7824b632a72784a89b3963c33284c",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/Riey/xim-rs/65f77e44524ba487285a63aac4080faf2c05b4ed/LICENSE",
+    "texts": [
+      "third-party/cargo/xim-rs.txt"
+    ]
+  },
+  "xim-parser-0.2.2": {
+    "archive_sha256": "5dcee45f89572d5a65180af3a84e7ddb24f5ea690a6d3aa9de231281544dd7b7",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/Riey/xim-rs/7300de35a111de2df1a694bf70454532a8419685/LICENSE",
+    "texts": [
+      "third-party/cargo/xim-rs.txt"
     ]
   },
   "zune-inflate-0.2.54": {

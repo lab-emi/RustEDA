@@ -23,6 +23,11 @@ shasum -a 256 option-ext-0.2.0.crate
 tar -xf option-ext-0.2.0.crate
 ```
 
+In the locked normal dependency graph, `option-ext` appears with Studio
+on Apple Silicon and Linux x86-64. The all-platform graph also lists
+`dwrote` via `zed-font-kit`. Neither appeared in the Windows MSVC x86-64
+normal graph for this configuration. Recheck the target before shipping.
+
 Keep these instructions, the license and upstream notices with Studio.
 Provide the corresponding covered source for each shipped version, including
 any local changes. The links above cover unmodified registry sources only.
