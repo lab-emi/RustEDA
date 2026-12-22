@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from audit_receipts import check_drc, check_ems, check_pilot, check_loop, DESIGNS, check_comparison, read_inputs
 from audit_release import IDENTITY, check_notices, fingerprints, validate_commit
-from build_docs import redirects, repository_url, reviewed
+from build_docs import omit_unused_assets, redirects, repository_url, reviewed
 import publish_facts as facts
 from release_data import DOMAIN, ROOT, manifest, read
 import score_candidate as scorer
@@ -25,6 +25,16 @@ class PublicationTests(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
+
+    def test_theme_exclusions_require_the_reviewed_language_and_asset(self):
+        publication = manifest('publication')
+        with self.assertRaisesRegex(ValueError, 'search assets'):
+            omit_unused_assets(publication, self.root, ['en', 'fr'])
+        with self.assertRaisesRegex(ValueError, 'changed unused theme asset'):
+            omit_unused_assets(publication, self.root, ['en'])
+        publication['unused_theme_assets'] = {'site-notices.txt': 'a' * 64}
+        with self.assertRaisesRegex(ValueError, 'unexpected theme exclusion'):
+            omit_unused_assets(publication, self.root, ['en'])
 
     def test_reject_incomplete_native_evidence(self):
         def run(modify, code=0):

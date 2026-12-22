@@ -7,9 +7,10 @@
       "LICENSES/ISC.txt": "041ebc727233e5bf096dd41260cbb81014d3d29ca007a15f3b1807d4e9ff288e",
       "LICENSES/MPL-2.0.txt": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
       "NOTICE": "1ecea6163f4922abf4f3a175c8376b317aaba0a7f79ac31d6df8c00fc2059dd9",
-      "THIRD_PARTY_NOTICES.md": "ab0764cd5ef2f1b303ab4b88cf02e5cd4392f4c141c9b8b1e4c4a748b63774c9",
+      "THIRD_PARTY_NOTICES.md": "3a75d90bd9724cf944e0e05b325b13de706cf3a9d469356677218f35dbcd0210",
       "third-party/secworks/aes/LICENSE": "81899e14798bc6a06e02f48959e1825b9e631f0415bccf5b74e589dabd7c7f80",
-      "third-party/secworks/sha256/LICENSE": "943866e8c0449b472dfebe4d10f0641240abb37778165eb4e68200ce1180890d"
+      "third-party/secworks/sha256/LICENSE": "943866e8c0449b472dfebe4d10f0641240abb37778165eb4e68200ce1180890d",
+      "docs/site-notices.txt": "cdd8818b0b021b858c192ca089b8ec9979a16817ab5107a8be0b53b7aedecb05"
     },
     "modules/RustDRC": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",

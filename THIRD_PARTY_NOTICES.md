@@ -4,6 +4,13 @@ Project code is covered by the [Apache License 2.0](LICENSES/Apache-2.0.txt).
 Retain [NOTICE](NOTICE) and all applicable upstream notices with copies.
 Dependencies and external inputs keep their own terms.
 
+## Documentation
+
+The [site notices](docs/site-notices.txt) accompany the exported documentation.
+They cover Material for MkDocs, the bundled search and interface components,
+and icons supplied with the theme. Keep these notices, the theme source maps
+and the project license with a copy of the site.
+
 ## Evaluation designs
 
 The December implementation campaigns used [secworks AES](https://github.com/secworks/aes/tree/422caf0c7099b00fff748d903e5494812d4a1dde),

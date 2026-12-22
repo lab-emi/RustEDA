@@ -100,6 +100,11 @@ def rule_inventory():
 def check_notices(repo, entries):
     require({'LICENSE', 'LICENSES/Apache-2.0.txt', 'NOTICE', 'THIRD_PARTY_NOTICES.md'} <= entries.keys(),
             f'{repo.name} incomplete project notices')
+    if repo == ROOT:
+        require('docs/site-notices.txt' in entries, 'website notices missing')
+        require(any(f['source'] == 'docs/site-notices.txt' and f['destination'] == 'site-notices.txt'
+                    and f['sha256'] == entries['docs/site-notices.txt'] and f['kind'] == 'download'
+                    for f in manifest('publication')['files']), 'website notices not delivered')
     if repo.name in ('RustROAD', 'RustLayout', 'RustSchem'):
         require({'LICENSES/Ubuntu-font-1.0.txt', 'LICENSES/OFL-1.1.txt', 'LICENSES/MIT.txt',
                  'LICENSES/LicenseRef-Hack.txt', 'third-party/epaint_default_fonts/SHA256SUMS',

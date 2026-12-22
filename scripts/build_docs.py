@@ -141,6 +141,17 @@ def redirects(publication, site):
         )
 
 
+def omit_unused_assets(publication, site, languages):
+    """Only the English worker is bundled. Require another review for any other setup."""
+    require(languages == ['en'], 'review search assets before enabling another language')
+    for name, fingerprint in publication['unused_theme_assets'].items():
+        require(name.startswith('assets/javascripts/lunr/') or name == 'assets/images/favicon.png',
+                'unexpected theme exclusion')
+        path = local(name, site)
+        require(path.is_file() and digest(path) == fingerprint, f'changed unused theme asset {name}')
+        path.unlink()
+
+
 def prepare(publication, stage, site):
     files = reviewed(publication)
     materialize(files, stage)
@@ -155,6 +166,7 @@ def prepare(publication, stage, site):
     archive = {f['url'].removesuffix('index.html') for f in publication['files'] if f.get('archive')}
     search = site / 'search/search_index.json'
     data = json.loads(search.read_text())
+    omit_unused_assets(publication, site, data['config']['lang'])
     data['docs'] = [d for d in data['docs'] if d['location'].split('#')[0] not in archive]
     search.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
 

@@ -1422,6 +1422,10 @@ Start with the [suite license](https://lab-emi.github.io/RustEDA/license.txt), [
 Apache-2.0 for its own code. Designs, test data, fonts, libraries and
 external installations retain their own terms.
 
+The [website notices](https://lab-emi.github.io/RustEDA/site-notices.txt) identify the theme, icons, search
+engine and other browser components. Keep that file and the project
+license with an offline copy.
+
 ## Find the applicable record
 
 | Repository | Notices | License texts |

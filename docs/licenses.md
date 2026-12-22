@@ -5,6 +5,10 @@ Start with the [suite license](../LICENSE), [NOTICE](../NOTICE) and
 Apache-2.0 for its own code. Designs, test data, fonts, libraries and
 external installations retain their own terms.
 
+The [website notices](site-notices.txt) identify the theme, icons, search
+engine and other browser components. Keep that file and the project
+license with an offline copy.
+
 ## Find the applicable record
 
 <!-- facts:notice_links -->

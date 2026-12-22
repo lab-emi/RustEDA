@@ -33,7 +33,7 @@ const server = http.createServer((req, res) => {
 });
 
 const problems = [];
-let visited = 0, audits = 0, tallest = 0, minLabel = Infinity;
+let visited = 0, audits = 0, searches = 0, tallest = 0, minLabel = Infinity;
 function issue(where, problem, detail) {
   problems.push({ where, problem, detail });
   if (problems.length < 12) console.error(where, problem, JSON.stringify(detail).slice(0, 330));
@@ -101,6 +101,19 @@ async function checkKeys(page, where) {
     issue(where, 'keyboard', reached);
 }
 
+async function checkSearch(page, origin, where) {
+  await page.goto(origin + prefix);
+  const query = page.locator('input[name="query"]');
+  if (!await query.isVisible()) await page.locator('.md-header label[for="__search"]').click();
+  await query.fill('your first chip');
+  const link = page.locator('.md-search-result a[href*="/first-chip/"]').first();
+  await link.click({timeout: 6500});
+  await page.waitForURL(url => url.pathname === prefix + 'first-chip/', {timeout: 6500});
+  const title = await page.locator('article h1').first().textContent();
+  if (!title.includes('Your first chip')) issue(where, 'wrong search result', title);
+  searches++;
+}
+
 async function run(browser, origin, width, color, scale) {
   const context = await browser.newContext({ viewport: {width, height: scale === 2 ? 450 : 860},
     colorScheme: color, reducedMotion: 'reduce', deviceScaleFactor: scale });
@@ -148,7 +161,10 @@ async function run(browser, origin, width, color, scale) {
       });
       for (const v of violations) issue(where, v.id, v.nodes);
     }
-    if (home) await checkKeys(page, where);
+    if (home) {
+      await checkKeys(page, where);
+      await checkSearch(page, origin, where);
+    }
   }
   await context.close();
 }
@@ -164,7 +180,7 @@ async function main() {
       for (const width of [390, 320, 1440, 720]) await run(browser, origin, width, color, width === 720 ? 2 : 1);
     }
     if (!Number.isFinite(minLabel)) issue('charts', 'missing diagrams', []);
-    const summary = { browser:browser.version(), visited, audits, tallest, minLabel, failures:problems.length };
+    const summary = { browser:browser.version(), visited, audits, searches, tallest, minLabel, failures:problems.length };
     console.log(JSON.stringify(summary));
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({summary, problems}, null, 2));
     if (problems.length) process.exitCode = 1;

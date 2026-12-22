@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "bb5b97fafe869ed3fd0d9b99bcf6e912dfd7415cfe8834c3d1c0c07f89306dca"
+      "sha256": "46733e508838cb7cabe439f955be3fe0167303f6a563bfa47dcb7cc0bedb47b8"
     },
     {
       "source": "docs/llms.txt",
@@ -1107,7 +1107,7 @@
       "destination": "licenses.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "13c84179d8380d0ee28f6227091a5a121ef00fa1bf4a9adb1a670b9e45c40062",
+      "sha256": "709ade7c776b4837a0cd87ae9745cf75d73779a71a52a2983a93bb12383a32ca",
       "url": "licenses/index.html",
       "archive": false
     },
@@ -1160,6 +1160,13 @@
       "kind": "asset",
       "status": "approved",
       "sha256": "512ca89fd7c19c069f8c0ae7ab8b73eb9c6779293ffbcadf870f5c516b638e9c"
+    },
+    {
+      "source": "docs/site-notices.txt",
+      "destination": "site-notices.txt",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "cdd8818b0b021b858c192ca089b8ec9979a16817ab5107a8be0b53b7aedecb05"
     }
   ],
   "configuration": {
@@ -2200,9 +2207,17 @@
     }
   ],
   "theme_assets": {
-    "assets/images/favicon.png": "023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe",
     "assets/javascripts/bundle.a5f9d56c.min.js": "b9a1ef14b5e91ad61fa8d7dd42e1f55e6af0ebd224bc8970dff0e7d7311b172f",
     "assets/javascripts/bundle.a5f9d56c.min.js.map": "62a31dbb1fa1c1a02c3df1a7e13589f83d0df903677be858b45eb3b3f04c4b17",
+    "assets/javascripts/workers/search.a7633da7.min.js": "da1b3df5e5f00cc73083c9e21ff0ec28bde85cd247057bdd05b7a167e5903bd4",
+    "assets/javascripts/workers/search.a7633da7.min.js.map": "bcb8d79f2873cf66f17dcb6691f4ed3032dbf436a7b50339864da8910a55f694",
+    "assets/stylesheets/main.57a0d79d.min.css": "57a0d79d880c51fe0fa86e34640429eefc664e85f1906c885beed544fd00a9ed",
+    "assets/stylesheets/main.57a0d79d.min.css.map": "ca7866617d22173ceee1fb2e108f9b377ca7db4ab9abc5b5e5dedb20a41336b7",
+    "assets/stylesheets/palette.fb2fffe2.min.css": "fb2fffe2c525a359e29ee030c77ffdead459d9d73888c34213d4773262a832ab",
+    "assets/stylesheets/palette.fb2fffe2.min.css.map": "d88cac0538fcf659b76857c156825e274506a62df6109f1fdb4c830fa087f3ab"
+  },
+  "unused_theme_assets": {
+    "assets/images/favicon.png": "023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe",
     "assets/javascripts/lunr/min/lunr.ar.min.js": "89a1dcb094a8491d968c151ab254a03195c87ff2adaa2408c769928284847125",
     "assets/javascripts/lunr/min/lunr.da.min.js": "2a12734048eae74e0a05e5c108fdf24c2b71dfcd8da712336ca9e3d27ab92956",
     "assets/javascripts/lunr/min/lunr.de.min.js": "bcaa7c5c19bc730c05bb91e22ae0e386e1ac4a0580c42b7d94f9b8757aadadab",
@@ -2236,12 +2251,6 @@
     "assets/javascripts/lunr/min/lunr.vi.min.js": "2e39c3fd7305f6e66fc0424796a7696cb8e36dc0f5c3a83ea1bc44dfe3fecb56",
     "assets/javascripts/lunr/min/lunr.zh.min.js": "d8c5b72c36ec9c3197602546e9ba5b57ada3f725d564a551bf16eabafb548e88",
     "assets/javascripts/lunr/tinyseg.js": "1b044c239610ef65fceff6039567442bb1692d413f5ee8686fee81b1a3067761",
-    "assets/javascripts/lunr/wordcut.js": "3d38fde68af348915288e45eeb338af8256c8611fa2cfef307e6ab95808b3567",
-    "assets/javascripts/workers/search.a7633da7.min.js": "da1b3df5e5f00cc73083c9e21ff0ec28bde85cd247057bdd05b7a167e5903bd4",
-    "assets/javascripts/workers/search.a7633da7.min.js.map": "bcb8d79f2873cf66f17dcb6691f4ed3032dbf436a7b50339864da8910a55f694",
-    "assets/stylesheets/main.57a0d79d.min.css": "57a0d79d880c51fe0fa86e34640429eefc664e85f1906c885beed544fd00a9ed",
-    "assets/stylesheets/main.57a0d79d.min.css.map": "ca7866617d22173ceee1fb2e108f9b377ca7db4ab9abc5b5e5dedb20a41336b7",
-    "assets/stylesheets/palette.fb2fffe2.min.css": "fb2fffe2c525a359e29ee030c77ffdead459d9d73888c34213d4773262a832ab",
-    "assets/stylesheets/palette.fb2fffe2.min.css.map": "d88cac0538fcf659b76857c156825e274506a62df6109f1fdb4c830fa087f3ab"
+    "assets/javascripts/lunr/wordcut.js": "3d38fde68af348915288e45eeb338af8256c8611fa2cfef307e6ab95808b3567"
   }
 }
