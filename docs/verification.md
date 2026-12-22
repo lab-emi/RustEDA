@@ -15,8 +15,8 @@ claim of foundry approval or measured silicon performance.
 <!-- /facts:rules -->
 
 Counts describe entries in [RustDRC decks](../modules/RustDRC/fixtures/pdk).
-The IHP identifier audit used revision `cc9afba5`. The installation guide
-selects `5cccb161`. A shared identifier does not establish identical geometry,
+The IHP identifier audit and [counter](first-chip.md) use revision `cc9afba5`.
+The separate library selector uses `5cccb161`. A shared identifier does not establish identical geometry,
 connectivity, exceptions or thresholds. Planted faults test the selected
 rules and input shapes. They cannot bound the number of missed defects
 in an unrelated layout.

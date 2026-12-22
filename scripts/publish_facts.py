@@ -42,6 +42,10 @@ def resolve(data, spec):
     require(value is not None, f'unknown value {ref}')
     if op == 'value':
         return value
+    if op == 'decrease':
+        other = spec['subtrahend']
+        require(other == ref.replace('/baseline/', '/evolved/'), 'wrong comparison endpoint')
+        return numeric(value, ref) - numeric(pointer(doc, other), other)
     if op == 'strict_count':
         return sum(row['rusteda']['flow_ok'] is True for row in value.values())
     if op == 'count':
@@ -101,12 +105,19 @@ def render_blocks(config, data):
                 'RustEMS': {'ems_binary', 'ems_version', 'ems_date'},
                 'RustLVS': {'lvs_old', 'lvs_recheck'},
                 'RustDRC': {'standard', 'maximal', 'matched', 'audited', 'sky', 'gf'}}
+    required.update(matrix={'standard', 'maximal', 'gf', 'sky'},
+                    terminal={'ihp_time', 'counter_date', 'counter_host'},
+                    rf={'baseline_rej_22ghz_db', 'evolved_rej_22ghz_db', 'rejection_loss',
+                        'baseline_rej_34ghz_db', 'evolved_rej_34ghz_db'})
+    require(required.keys() <= config['templates'].keys(), 'missing result or coverage block')
     for name in ('bridge', 'RustSim'):
         required[name] = {'idle', 'active', 'events', 'stress_ms'}
     for key, text in config['templates'].items():
         fields = re.findall(r'\{(\w+)\}', text)
         require(required.get(key, set()).issubset(fields), f'missing disclosure in {key}')
         result[key] = text.format(**{k: display(k, key) for k in fields})
+    cold = data['counter']['results']['ihp']['runs']['cold']
+    require(cold['terminal'] in result['terminal'].splitlines(), 'changed terminal output')
     result['intro'] = f"# {config['headline']}\n\n**{config['thesis']}**"
     d = {k: display(k, 'summary') for k in ('period', 'strict', 'submitted', 'partial', *COSTS)}
     table = [
@@ -211,7 +222,9 @@ def outputs():
     blocks = render_blocks(config, data)
     files = diagrams()
     locations = {
-        'README.md': ['summary'], 'docs/index.md': ['intro'], 'docs/benchmarks.md': ['summary'],
+        'README.md': ['intro', 'terminal', 'matrix', 'summary'],
+        'docs/index.md': ['intro', 'terminal'], 'docs/benchmarks.md': ['summary'],
+        'docs/agents/rf.md': ['rf'], 'docs/first-chip.md': ['first', 'counter_limits'],
         'docs/benchmarks/multi-design.md': ['comparison'], 'docs/mixed-signal.md': ['bridge'],
         'docs/verification.md': ['rules'],
     }

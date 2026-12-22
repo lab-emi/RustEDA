@@ -13,7 +13,15 @@ RustEDA helps engineers and automated design loops decide whether to keep
 an edit. Run a small design, inspect a failing step and compare candidates
 under the same conditions.
 
-[Run a design](flows.md){ .md-button .md-button--primary }
+<!-- facts:terminal -->
+```text
+RustEDA Flow [PASS] design=counter pdk=ihp-sg13g2 device=auto elapsed=1.92s
+```
+
+2026-12-22 · Apple M6 · Fresh output directory, installed tools and IHP process data.
+<!-- /facts:terminal -->
+
+[Run your first chip](first-chip.md){ .md-button .md-button--primary }
 [Understand the checks](verification.md){ .md-button }
 
 ## Choose a starting point
@@ -21,6 +29,7 @@ under the same conditions.
 | Task | Start here |
 | --- | --- |
 | Inspect the inputs without a PDK | [Native CLI and flow](flows.md) |
+| Decide whether an automated edit is eligible | [AI and agents](agents/index.md) |
 | Prepare a process library | [Technology data](pdks.md) |
 | Work on one part of a design | [Tools and formats](modules.md) |
 | Connect a digital controller to an analog circuit | [Mixed-signal simulation](mixed-signal.md) |

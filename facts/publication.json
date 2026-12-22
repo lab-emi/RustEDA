@@ -114,7 +114,7 @@
       "destination": "index.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "f0f7a4d0ae00764c004fdfd8f92cebae45cad36a653e76f6f1cde58144d3445d",
+      "sha256": "e7ec2a236ddb23826aa641a7f6f5899b233ce040ab5cc3134f9139d17e383696",
       "url": "index.html",
       "archive": false
     },
@@ -141,7 +141,7 @@
       "destination": "pdks.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "85e0ed98bdb83dd0bc843121f248e3ea41cd521c5aa0ebc97384bb7795d7b85a",
+      "sha256": "b7ccbdbf152ba414b8c08378456c681ca45ad2fe15f582388038a5c2625d1c86",
       "url": "pdks/index.html",
       "archive": false
     },
@@ -168,7 +168,7 @@
       "destination": "verification.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "0f139e20e0c97c2f4ff40e3973735271f76ef8d250a61a538d7e037d07073f75",
+      "sha256": "f2be05daa6a89919fc5778888d25a3bfe842e42fd694e0d9c205456a8e60a0e5",
       "url": "verification/index.html",
       "archive": false
     },
@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "6b3f3de7b2ed1bef3fe244c9540c8838e0731f65aa8e4afe00e544b7dd8843b1"
+      "sha256": "1cc602f52239a70213f81a5f25efa2476fe3e0391d90e67233a417b61957d432"
     },
     {
       "source": "docs/llms.txt",
@@ -701,6 +701,33 @@
       "kind": "asset",
       "status": "approved",
       "sha256": "74a78c46cfe7b149dd7e6401d5fd0e090c5b2d6e6e7257c8dcc3970adb791e12"
+    },
+    {
+      "source": "docs/first-chip.md",
+      "destination": "first-chip.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "ce63c1cae8eeb13e2edbcd40367b44962dfa92977ccfcf0d9c222ad0b60b9055",
+      "url": "first-chip/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/agents/index.md",
+      "destination": "agents/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "7000532956423fc5c424a6956c0204c48dd8658924599545927a8307832ec8c1",
+      "url": "agents/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/agents/rf.md",
+      "destination": "agents/rf.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "1910335a458f7c39ccf7b2f08bfacb7e10de4b1ef5e8d190ed30c4d668a14499",
+      "url": "agents/rf/index.html",
+      "archive": false
     }
   ],
   "configuration": {
@@ -709,7 +736,7 @@
     "docs/overrides/main.html": "40f55f5ca5050cfdecb7d76db695c366e98c33714775d1bf00f252be8f54703d"
   },
   "readmes": {
-    "README.md": "8cd7ef89a7157a49defda9f30262576bc512aee8c6ae21dda5cbb628379561ce",
+    "README.md": "9b03bb844543ad60f29cb716c9980f0cb13bc57424b36d23f92d28c750a80c16",
     "modules/RustDRC/README.md": "b316f97393b5737d57523398ea480bdb3d1803f04fd82299be581b25bfee93b0",
     "modules/RustEDA-Common/README.md": "d58a00986b39ef749f13aca708cacad0f21240e8bba81898e8f42cbd92299c2b",
     "modules/RustEMS/README.md": "e06a0629fb2a01a026986f57a7fbc4c85c7fb0b630fab6ff072ca38204b3c793",
@@ -1477,6 +1504,9 @@
           "Overview": "index.md"
         },
         {
+          "Your first chip": "first-chip.md"
+        },
+        {
           "Technology data": "pdks.md"
         },
         {
@@ -1484,6 +1514,16 @@
         },
         {
           "FAQ": "faq.md"
+        }
+      ]
+    },
+    {
+      "AI & Agents": [
+        {
+          "The loop and chip RSI": "agents/index.md"
+        },
+        {
+          "RF gradient co-design": "agents/rf.md"
         }
       ]
     },

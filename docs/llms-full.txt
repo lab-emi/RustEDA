@@ -92,6 +92,13 @@ is complete.
 
 # PDK and SRAM setup
 
+For the [first chip](https://lab-emi.github.io/RustEDA/first-chip/), use the [example's process pins](https://lab-emi.github.io/RustEDA/benchmarks/).
+Its native flow discovers data through `PDK_ROOT` or `~/pdks` and verifies
+the selected views in the live test. The separate library selector below
+uses a different catalog and process revisions.
+
+## Select a library for direct engine calls
+
 Install PDKs separately. The repository includes selected rule definitions,
 RC profiles and synthetic test inputs. See [sources and licensing](https://lab-emi.github.io/RustEDA/independence-and-sources/).
 The table uses example installations under `~/pdks`:
@@ -180,8 +187,8 @@ claim of foundry approval or measured silicon performance.
 | GF180MCU D | 103 | Preview for the complete flow. Standalone component results remain useful. |
 
 Counts describe entries in [RustDRC decks](https://lab-emi.github.io/RustEDA/modules/rustdrc/).
-The IHP identifier audit used revision `cc9afba5`. The installation guide
-selects `5cccb161`. A shared identifier does not establish identical geometry,
+The IHP identifier audit and [counter](https://lab-emi.github.io/RustEDA/first-chip/) use revision `cc9afba5`.
+The separate library selector uses `5cccb161`. A shared identifier does not establish identical geometry,
 connectivity, exceptions or thresholds. Planted faults test the selected
 rules and input shapes. They cannot bound the number of missed defects
 in an unrelated layout.

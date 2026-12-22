@@ -1,5 +1,12 @@
 # PDK and SRAM setup
 
+For the [first chip](first-chip.md), use the [example's process pins](../examples/first-chip/README.md#prepare-a-physical-run).
+Its native flow discovers data through `PDK_ROOT` or `~/pdks` and verifies
+the selected views in the live test. The separate library selector below
+uses a different catalog and process revisions.
+
+## Select a library for direct engine calls
+
 Install PDKs separately. The repository includes selected rule definitions,
 RC profiles and synthetic test inputs. See [sources and licensing](independence-and-sources.md).
 The table uses example installations under `~/pdks`:

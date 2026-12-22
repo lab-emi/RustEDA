@@ -132,6 +132,52 @@ def read_inputs():
     return data
 
 
+def counter_receipt(doc):
+    meta = manifest('catalog')['inputs']['counter']
+    fixture = read(local(meta['input_manifest']))
+    require(doc['clean'] is True and doc['commit'] == meta['source_commit']
+            and re.fullmatch('[a-f0-9]{40}', doc['commit']) and doc['host'] and doc['date']
+            and doc['inputs_sha256'] == digest(local(meta['input_manifest']))
+            and doc['runner_sha256'] == digest(local(meta['runner'])), 'counter provenance')
+    for name, sha in fixture['files'].items():
+        require(sha == digest(local('examples/first-chip/' + name)), f'counter fixture {name}')
+    require(set(doc['results']) == {'ihp', 'sky130'}, 'counter process set')
+    states = {'cold', 'warm', 'skip-lec', 'recovered', 'rtl', 'rtl-restored',
+              'constraint', 'launcher-a', 'launcher-b'}
+    for pdk, result in doc['results'].items():
+        process = fixture['processes'][pdk]
+        runs = result['runs']
+        require(set(runs) == states and set(result['tools']) >= {
+            'rustdrc', 'rusteda', 'rustlayout', 'rustlvs', 'rustrcx', 'rustroad', 'ruststa', 'rustsys'
+        } and all(re.fullmatch('[a-f0-9]{64}', v) for v in result['tools'].values()), 'counter identity')
+        cold = runs['cold']
+        require(not cold['cached'] and runs['warm']['cached'] == fixture['steps']
+                and runs['warm']['gds_sha256'] == cold['gds_sha256']
+                and set(cold['stages_s']) == set(fixture['steps'])
+                and all(numeric(v, k) >= 0 for k, v in cold['stages_s'].items()), 'counter reuse')
+        for variant in ('rtl', 'rtl-restored', 'launcher-a', 'launcher-b'):
+            require('synth' not in runs[variant]['cached'], f'{variant} stale synthesis')
+        require('prepare_inputs' not in runs['constraint']['cached'], 'stale constraints')
+        require(set(cold['coverage_by_corner']) == {'ff', 'ss', 'tt'} and all(
+            c['drv_status'] == 'met' and c['unconstrained_endpoints'] == process['disabled_endpoints']
+            for c in cold['coverage_by_corner'].values()), 'counter timing limits')
+        for label, run in runs.items():
+            skipped = label == 'skip-lec'
+            failed = label == 'rtl' and pdk == 'sky130'
+            flag = 'PARTIAL' if skipped else 'FAIL' if failed else 'PASS'
+            code = int(skipped or failed)
+            seconds = numeric(run['elapsed_seconds'], label)
+            require(seconds > 0 and run['terminal'] ==
+                    f'RustEDA Flow [{flag}] design=counter pdk={process["name"]} device=auto elapsed={seconds:.2f}s'
+                    and all(re.fullmatch('[a-f0-9]{64}', run[k]) for k in ('raw_sha256', 'gds_sha256'))
+                    and numeric(run['exit_code'], label) == code and run['slow_transition_violations'] ==
+                    (4 if failed else 0) and run['error'] == ('DESIGN_FLOW_FAILED' if code else None),
+                    f'{pdk} {label} result')
+            require(run['coverage'] == dict(total=17, passed=17-code, missing=0, partial=0,
+                    failed_or_blocked=int(failed), skipped=int(skipped), skipped_checks=['lec'] if skipped else []),
+                    f'{pdk} {label} coverage')
+
+
 def check():
     from plan_tracker import BASELINE_RECEIPTS, load_baselines
 
@@ -200,4 +246,8 @@ def check():
                 require(set(v['corners']) == {'tt', 'ss', 'ff'} and all(
                     report['metrics']['drv_status'] == 'partial' for report in v['corners'].values()),
                     'historical coverage is incomplete')
-    return {**result, 'root_receipts': 8, 'locked_baselines': 5}
+    counter_receipt(data['counter'])
+    for key, count in [('lna', 106), ('filter', 52)]:
+        require(data[key] == data[key + '_report']['rsi'] and data[key]['total_iterations'] == count,
+                f'{key} simulation record')
+    return {**result, 'root_receipts': 8, 'locked_baselines': 5, 'counter_runs': 18}

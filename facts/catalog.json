@@ -248,6 +248,85 @@
       "timing_boundary": null,
       "projections": [],
       "class": "limited"
+    },
+    "counter": {
+      "path": "benchmarks/first-chip.json",
+      "sha256": "ae0870817f9f5fc6f89ac50e0f1947c735ab003920d63c4e2fe1eac29b7e0ad4",
+      "format": "rusteda.first-chip.v1",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "date": "2026-12-22",
+      "host": "/host",
+      "tool_identity": {
+        "ihp": "/results/ihp/tools",
+        "sky130": "/results/sky130/tools"
+      },
+      "command": "python3 scripts/audit_release.py first-chip --live --pdk ihp,sky130",
+      "seed": null,
+      "timing_boundary": "Elapsed seconds reported by the native flow. Excludes compilation, setup, CLI preview, and independent reference checks.",
+      "projections": [
+        "/results/ihp/runs",
+        "/results/sky130/runs"
+      ],
+      "class": "fixture",
+      "source_commit": "1905726a3b1ff13267a91806283b1ba405a194d1",
+      "input_manifest": "examples/first-chip/expected.json",
+      "runner": "examples/first-chip/check.py"
+    },
+    "lna": {
+      "path": "modules/RustEMS/examples/ihp_28ghz_lna_rsi/evolved/rsi_summary.json",
+      "sha256": "9c67d033a9393e1ce122602105daea046fae9c1a19621cb57d04bc20aa0facc9",
+      "format": "rustems.rsi_summary.v1",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "date": null,
+      "host": null,
+      "tool_identity": null,
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "lna_report": {
+      "path": "modules/RustEMS/examples/ihp_28ghz_lna_rsi/evolved/signoff_receipt.json",
+      "sha256": "d756fb122379eef2e827f83f1d5a7fe028056bb199c4e0cfe2682dabfaffff09",
+      "format": "rustems.phase5_signoff.v1",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "date": null,
+      "host": null,
+      "tool_identity": null,
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "filter": {
+      "path": "modules/RustEMS/examples/kicad_28ghz_bpf_rsi/evolved/bpf_rsi_summary.json",
+      "sha256": "e3e67b5c69a23613b7449ca992eafc1e6ea489fe9b79cfb40a77e71f8ef8817b",
+      "format": "rustems.bpf_rsi_summary.v1",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "date": null,
+      "host": null,
+      "tool_identity": null,
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "filter_report": {
+      "path": "modules/RustEMS/examples/kicad_28ghz_bpf_rsi/evolved/bpf_signoff_receipt.json",
+      "sha256": "3505d1a2cf17c1467235a8e5a8ba07a14db0741e6b16138dbcdbb01f04f469eb",
+      "format": "rustems.phase5_bpf_signoff.v1",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "date": null,
+      "host": null,
+      "tool_identity": null,
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
     }
   }
 }

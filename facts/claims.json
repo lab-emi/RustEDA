@@ -302,7 +302,8 @@
       "decimal_places": 0,
       "surfaces": [
         "RustDRC",
-        "rules"
+        "rules",
+        "matrix"
       ],
       "tier": "fixture",
       "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
@@ -316,7 +317,8 @@
       "decimal_places": 0,
       "surfaces": [
         "RustDRC",
-        "rules"
+        "rules",
+        "matrix"
       ],
       "tier": "fixture",
       "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
@@ -330,7 +332,8 @@
       "decimal_places": 0,
       "surfaces": [
         "RustDRC",
-        "rules"
+        "rules",
+        "matrix"
       ],
       "tier": "fixture",
       "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
@@ -344,7 +347,8 @@
       "decimal_places": 0,
       "surfaces": [
         "RustDRC",
-        "rules"
+        "rules",
+        "matrix"
       ],
       "tier": "fixture",
       "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
@@ -593,6 +597,347 @@
       "tier": "historical",
       "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
       "exclude": []
+    },
+    "counter_date": {
+      "source": "counter",
+      "pointer": "/date",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "terminal"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "counter_host": {
+      "source": "counter",
+      "pointer": "/host",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "terminal"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "ihp_time": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/elapsed_seconds",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 2,
+      "surfaces": [
+        "terminal",
+        "first"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "sky130_time": {
+      "source": "counter",
+      "pointer": "/results/sky130/runs/cold/elapsed_seconds",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 2,
+      "surfaces": [
+        "terminal",
+        "first"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "synth_time": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/stages_s/synth",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 2,
+      "surfaces": [
+        "stages"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "place_time": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/stages_s/place",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 2,
+      "surfaces": [
+        "stages"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "route_time": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/stages_s/route",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 2,
+      "surfaces": [
+        "stages"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "sta_time": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/stages_s/sta",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 2,
+      "surfaces": [
+        "stages"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "disabled_endpoints": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/coverage_by_corner/tt/unconstrained_endpoints",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "counter_limits"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "checker_count": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/coverage/total",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "counter_limits"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "slow_violations": {
+      "source": "counter",
+      "pointer": "/results/sky130/runs/rtl/slow_transition_violations",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "counter_limits"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "lna_steps": {
+      "source": "lna",
+      "pointer": "/total_iterations",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "baseline_s21_db": {
+      "source": "lna",
+      "pointer": "/baseline/s21_db",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "baseline_nf_db": {
+      "source": "lna",
+      "pointer": "/baseline/nf_db",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "baseline_k_min_1_61ghz": {
+      "source": "lna",
+      "pointer": "/baseline/k_min_1_61ghz",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "evolved_s21_db": {
+      "source": "lna",
+      "pointer": "/evolved/s21_db",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "evolved_nf_db": {
+      "source": "lna",
+      "pointer": "/evolved/nf_db",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "evolved_k_min_1_61ghz": {
+      "source": "lna",
+      "pointer": "/evolved/k_min_1_61ghz",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "filter_steps": {
+      "source": "filter",
+      "pointer": "/total_iterations",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "baseline_f0_ghz": {
+      "source": "filter",
+      "pointer": "/baseline/metrics/f0_ghz",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "baseline_rej_22ghz_db": {
+      "source": "filter",
+      "pointer": "/baseline/metrics/rej_22ghz_db",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "baseline_rej_34ghz_db": {
+      "source": "filter",
+      "pointer": "/baseline/metrics/rej_34ghz_db",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "evolved_f0_ghz": {
+      "source": "filter",
+      "pointer": "/evolved/metrics/f0_ghz",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "evolved_rej_22ghz_db": {
+      "source": "filter",
+      "pointer": "/evolved/metrics/rej_22ghz_db",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "evolved_rej_34ghz_db": {
+      "source": "filter",
+      "pointer": "/evolved/metrics/rej_34ghz_db",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": []
+    },
+    "rejection_loss": {
+      "source": "filter",
+      "pointer": "/baseline/metrics/rej_22ghz_db",
+      "formula": "decrease",
+      "denominator": null,
+      "decimal_places": 2,
+      "surfaces": [
+        "rf"
+      ],
+      "tier": "historical",
+      "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
+      "exclude": [],
+      "subtrahend": "/evolved/metrics/rej_22ghz_db"
     }
   },
   "templates": {
@@ -610,7 +955,13 @@
     "RustSRAM": "In the IHP macro scoreboards, {sram1_better} of {sram1_total} single-port comparisons and {sram2_better} of {sram2_total} two-port comparisons favored RustSRAM. The remaining {sram1_unmeasured} and {sram2_unmeasured} entries were unmeasured. These are metric comparisons on specific macro configurations.",
     "RustEDA-Common": "The shared manifest checks canonical source and specification hashes. A matching revision does not establish support for every language feature in each consumer.",
     "bridge": "The recorded `G2_ams_overhead_and_scale` case measured **{idle}% idle** and **{active}% active** overhead. A separate stress workload processed **{events} events in {stress_ms} ms**. These measurements depend on the stimulus and crossing density.",
-    "rules": "| Process | Available native checks | Boundary |\n| --- | --- | --- |\n| IHP SG13G2 | {standard} standard, {maximal} maximal | The standard flow does not run the maximal profile. The maximal audit matched {matched} of {audited} literal IDs. |\n| SKY130A | {sky} | Limited native rule set. Equivalent reference coverage is unmeasured. |\n| GF180MCU D | {gf} | Preview for the complete flow. Standalone component results remain useful. |"
+    "rules": "| Process | Available native checks | Boundary |\n| --- | --- | --- |\n| IHP SG13G2 | {standard} standard, {maximal} maximal | The standard flow does not run the maximal profile. The maximal audit matched {matched} of {audited} literal IDs. |\n| SKY130A | {sky} | Limited native rule set. Equivalent reference coverage is unmeasured. |\n| GF180MCU D | {gf} | Preview for the complete flow. Standalone component results remain useful. |",
+    "matrix": "| Process | Native screening | Independent checks to run | Scope |\n| --- | --- | --- | --- |\n| IHP SG13G2 | {standard} standard rules, {maximal} in the optional maximal profile | KLayout DRC and LVS, OpenSTA | Small designs end to end. Review timing exclusions. |\n| SKY130A | {sky} rules | Magic, Netgen, OpenSTA | Small designs end to end. Rule equivalence is unmeasured. |\n| GF180MCU D | {gf} rules | KLayout, Magic, Netgen | Preview. Routing and verification gaps remain. |",
+    "terminal": "```text\nRustEDA Flow [PASS] design=counter pdk=ihp-sg13g2 device=auto elapsed={ihp_time}s\n```\n\n{counter_date} · {counter_host} · Fresh output directory, installed tools and IHP process data.",
+    "stages": "The counter spent {synth_time} s in synthesis, {place_time} s in placement, {route_time} s in routing and {sta_time} s in timing analysis. These selected stages exclude other work and can overlap.",
+    "counter_limits": "The counter passed {checker_count} native checks. IHP still reported {disabled_endpoints} disabled endpoints and the same number of pins without pulse-width checks. Changing the increment to three exposed {slow_violations} transition violations at the SKY130A slow corner.",
+    "first": "The recorded runs took {ihp_time} s on IHP and {sky130_time} s on SKY130A. Both used fresh output directories after installation. These times exclude setup and independent verification.",
+    "rf": "| Simulated quantity | Initial | Final |\n| --- | ---: | ---: |\n| Amplifier forward gain at 28 GHz | {baseline_s21_db} dB | {evolved_s21_db} dB |\n| Amplifier noise figure | {baseline_nf_db} dB | {evolved_nf_db} dB |\n| Minimum stability factor K across the sweep | {baseline_k_min_1_61ghz} | {evolved_k_min_1_61ghz} |\n| Filter center frequency | {baseline_f0_ghz} GHz | {evolved_f0_ghz} GHz |\n| Filter rejection at 22 GHz | {baseline_rej_22ghz_db} dB | {evolved_rej_22ghz_db} dB |\n| Filter rejection at 34 GHz | {baseline_rej_34ghz_db} dB | {evolved_rej_34ghz_db} dB |\n\nThe amplifier took {lna_steps} iterations. Gain rose and the noise figure fell, while the minimum stability factor decreased. The filter took {filter_steps} iterations. Its center moved closer to the target, but rejection fell by {rejection_loss} dB at 22 GHz and also weakened at 34 GHz."
   },
   "headline": "Chip design with the checks inside the loop.",
   "description": "Open-source chip design tools in Rust, built for engineers and automated design loops.",
