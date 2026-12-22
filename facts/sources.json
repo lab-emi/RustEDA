@@ -771,6 +771,16 @@
       "name": "Behzad Razavi",
       "role": "background",
       "scope": "Analog drawing conventions"
+    },
+    {
+      "name": "[Deng et al.](https://arxiv.org/abs/2607.17528)",
+      "role": "background",
+      "scope": "How tool interfaces affect completion of RTL-to-GDS tasks"
+    },
+    {
+      "name": "[DAC session on AI-assisted debugging](https://dac.com/2026/towards-a-fully-ai-native-eda-stack)",
+      "role": "background",
+      "scope": "Design context and waveform access for verification agents"
     }
   ],
   "further_reading": [

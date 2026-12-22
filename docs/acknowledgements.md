@@ -47,6 +47,8 @@ no comparison result.
 | OpenRAM | not measured | Context for the IHP prebuilt macro comparison |
 | analog-canvas | background | Connectivity-aware editing inspiration |
 | Behzad Razavi | background | Analog drawing conventions |
+| [Deng et al.](https://arxiv.org/abs/2607.17528) | background | How tool interfaces affect completion of RTL-to-GDS tasks |
+| [DAC session on AI-assisted debugging](https://dac.com/2026/towards-a-fully-ai-native-eda-stack) | background | Design context and waveform access for verification agents |
 <!-- /facts:credits -->
 
 We also thank Qucs-S, xschem and KiCad for schematic and board workflows,
