@@ -1,0 +1,686 @@
+{
+  "runs": [
+    {
+      "corners": {
+        "ff": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 517,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "3f0c341197085ced2bffe4da9dc095cb06229eec8a015e45b482620bcbca94f8"
+        },
+        "ss": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 517,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "69c304bb1b68fbecadf02850d3c57c9c448541073cab4c8dc67d3a56186cb57e"
+        },
+        "tt": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 517,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "a05b39659617127bf9219d69fee61b39802530cfbce984340807c7f8b5e863fb"
+        }
+      },
+      "design": "ihp_sha256_core",
+      "flow_ok": true,
+      "flow_sha256": "53c6ad6202a64b2af44c266776368eb5b9e0c3c3ffb7fe7bd8331f9f8b1b2ed0",
+      "receipt": "apple-m6-same-host-20261207.json",
+      "receipt_sha256": "4550c48dade941d214fc0c1f1c5e9a93e32a88d9958e70a176c330a4a9da2c67",
+      "sta_step_sha256": "1da3a11349b843a54ea667ad627baa14275d642b5571e030a743e6572f733d8b"
+    },
+    {
+      "corners": {
+        "ff": {
+          "completeness": {
+            "constrained_endpoints": 2281,
+            "drv_unlimited": {
+              "max_capacitance": 35,
+              "max_fanout": 35,
+              "max_transition": 176
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 2146,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "e31eeccca24d2b2d2baeacd70c4f2135d85d9f56695bc528fea0a22ae85fdc0a"
+        },
+        "ss": {
+          "completeness": {
+            "constrained_endpoints": 2281,
+            "drv_unlimited": {
+              "max_capacitance": 35,
+              "max_fanout": 35,
+              "max_transition": 176
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 2146,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "52f33f11c4d7c4d9588b816d28543b1a2f2eb52d57079d9a3a0590c404e6c334"
+        },
+        "tt": {
+          "completeness": {
+            "constrained_endpoints": 2281,
+            "drv_unlimited": {
+              "max_capacitance": 35,
+              "max_fanout": 35,
+              "max_transition": 176
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 2146,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "a2a9b5a19e3a37938653a5a601cfb8fbbd3d1204e38e99ec9f18f46f46c6c0d5"
+        }
+      },
+      "design": "ihp_picorv32_top",
+      "flow_ok": false,
+      "flow_sha256": "73f0a9deed56fe46c0fb5e575b33c42f8533bbe0a6616ef100b3706571aa8253",
+      "receipt": "apple-m6-same-host-20261207.json",
+      "receipt_sha256": "4550c48dade941d214fc0c1f1c5e9a93e32a88d9958e70a176c330a4a9da2c67",
+      "sta_step_sha256": "12d77f6ebd66f290617c8b77b914df6a45c65dc6079bc1805a039a54c936ccbc"
+    },
+    {
+      "corners": {
+        "ff": {
+          "completeness": {
+            "constrained_endpoints": 5070,
+            "drv_unlimited": {
+              "max_capacitance": 390,
+              "max_fanout": 390,
+              "max_transition": 520
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "75ec550740ef4b7727e02f6ce813235a11582835a992581626f18a7e3f4ac463"
+        },
+        "ss": {
+          "completeness": {
+            "constrained_endpoints": 5070,
+            "drv_unlimited": {
+              "max_capacitance": 390,
+              "max_fanout": 390,
+              "max_transition": 520
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "2540f49e846705187a332b09349abbdf2f721b6e4a6ed22d5ef79580013db908"
+        },
+        "tt": {
+          "completeness": {
+            "constrained_endpoints": 5070,
+            "drv_unlimited": {
+              "max_capacitance": 390,
+              "max_fanout": 390,
+              "max_transition": 520
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "f5b21fd8f7033c812d0f81afc49ff8fad63953212366f99dae3c985d278971c3"
+        }
+      },
+      "design": "ihp_aes_core",
+      "flow_ok": true,
+      "flow_sha256": "651db23bebbb1d71d7e17a31f85b373c4e359804214025c361c930d2cb01baf4",
+      "receipt": "apple-m6-same-host-20261207.json",
+      "receipt_sha256": "4550c48dade941d214fc0c1f1c5e9a93e32a88d9958e70a176c330a4a9da2c67",
+      "sta_step_sha256": "fe57e030c09359d66e15bdc5e06fae6a3efc53cb7092c004dc9c225e2f170435"
+    },
+    {
+      "corners": {
+        "ff": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 10403,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "unconstrained",
+            "max_fanout_violating": null,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "29e3e4216fd6b32e73f6b336eda10e7470bbc0fbfb8a6aafc7ccc4ff633be3cd"
+        },
+        "ss": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 10403,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "unconstrained",
+            "max_fanout_violating": null,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "d430646e188fbe162adfdf2b2255cdedcec133cd6cf8056c3fcad5d8d0cc99a3"
+        },
+        "tt": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 10403,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "unconstrained",
+            "max_fanout_violating": null,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "55ec9f29843e6ba43e65b19346118755c8717a48a9e36f956edd7b50ee535034"
+        }
+      },
+      "design": "sky130_sha256_core",
+      "flow_ok": true,
+      "flow_sha256": "ace057083d85462fcfa875fc787a8b2171bd07131e9c759135039d3ddac9d437",
+      "receipt": "apple-m6-same-host-20261207.json",
+      "receipt_sha256": "4550c48dade941d214fc0c1f1c5e9a93e32a88d9958e70a176c330a4a9da2c67",
+      "sta_step_sha256": "178a8457020925c1d008adc977dc95a6b701d80d32b7af9627587a0f4899041c"
+    },
+    {
+      "corners": {
+        "ff": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 517,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "8af4ff21f9722997047b5b0182f2803c46f8324a64afa5d3ef6540b317e3165a"
+        },
+        "ss": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 517,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "83a6611834c2a7089561a8fb1c7f4bac3c5ad2c5b8d3e13bebaa5e3861def269"
+        },
+        "tt": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 517,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "d2d6d3c3a1784e24215da4b345799ed4dfe4f9cd837057f45403d6b821a1077b"
+        }
+      },
+      "design": "ihp_sha256_core",
+      "flow_ok": true,
+      "flow_sha256": "5f9a1e5389b8740691d94eb53f056ed295ec45792b6101aa2018c94bbbdcc38d",
+      "receipt": "apple-m6-same-host-20261222.json",
+      "receipt_sha256": "191d0a19e53229af5d8132c31a2d86825ea9108eb14f5a959dae4189d736b594",
+      "sta_step_sha256": "3bde320ec9b40ab60e58842980429a852776f60de097256b8958dfd7ab2a6357"
+    },
+    {
+      "corners": {
+        "ff": {
+          "completeness": {
+            "constrained_endpoints": 2281,
+            "drv_unlimited": {
+              "max_capacitance": 35,
+              "max_fanout": 35,
+              "max_transition": 176
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 2146,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "ece2044c31c6f34da1c807548bbd0e8f1c2e1e09a68814772dc6a232968eec51"
+        },
+        "ss": {
+          "completeness": {
+            "constrained_endpoints": 2281,
+            "drv_unlimited": {
+              "max_capacitance": 35,
+              "max_fanout": 35,
+              "max_transition": 176
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 2146,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "2bb939f2cf76cdca14c7618dd3189035cc7e7986df460acc1e33f3552857ce6a"
+        },
+        "tt": {
+          "completeness": {
+            "constrained_endpoints": 2281,
+            "drv_unlimited": {
+              "max_capacitance": 35,
+              "max_fanout": 35,
+              "max_transition": 176
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 2146,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "7f9c942052c26ac01b9fcd93177be601fa38c52309af3bcbc9e9f23f7566428e"
+        }
+      },
+      "design": "ihp_picorv32_top",
+      "flow_ok": false,
+      "flow_sha256": "f075364dfff7263045c17dcb83992ad2aea9334a8d500364c4c7973c623450b9",
+      "receipt": "apple-m6-same-host-20261222.json",
+      "receipt_sha256": "191d0a19e53229af5d8132c31a2d86825ea9108eb14f5a959dae4189d736b594",
+      "sta_step_sha256": "42c05348be2c5d27c64f4fc335b1cd0881499d83f9d4952b1174f0147751658e"
+    },
+    {
+      "corners": {
+        "ff": {
+          "completeness": {
+            "constrained_endpoints": 5070,
+            "drv_unlimited": {
+              "max_capacitance": 390,
+              "max_fanout": 390,
+              "max_transition": 520
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "6798aab3bdddff4c8a2bedfc900c110a6998e0b2698ac6a5e098a509943df125"
+        },
+        "ss": {
+          "completeness": {
+            "constrained_endpoints": 5070,
+            "drv_unlimited": {
+              "max_capacitance": 390,
+              "max_fanout": 390,
+              "max_transition": 520
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "632b237a4e1816e0518c56494e063b554de19265e58356b0e8128c3724248e18"
+        },
+        "tt": {
+          "completeness": {
+            "constrained_endpoints": 5070,
+            "drv_unlimited": {
+              "max_capacitance": 390,
+              "max_fanout": 390,
+              "max_transition": 520
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "partial",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "bfabfe632379286a1880a01d455f5eefd610a0590f01aff3a9bd3ce8a798a971"
+        }
+      },
+      "design": "ihp_aes_core",
+      "flow_ok": true,
+      "flow_sha256": "fdc243d13ba51073a8e07a2bf02733da31e13e5dbd7c72946b5f3f98d4bce0af",
+      "receipt": "apple-m6-same-host-20261222.json",
+      "receipt_sha256": "191d0a19e53229af5d8132c31a2d86825ea9108eb14f5a959dae4189d736b594",
+      "sta_step_sha256": "763f50ff2731ee97b991c4294633386bed625bcad27289c87d854cd20bf163d9"
+    },
+    {
+      "corners": {
+        "ff": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 0,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "met",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "fe6842ef17d15ff5045dd2b21977bea300c9c0f2338e42a9be126408c5aac983"
+        },
+        "ss": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 0,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "met",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "aeb1fa89f66fc2322f42107ed870a8e3a6b0cc97f61a0e7a8280749c2c49296f"
+        },
+        "tt": {
+          "completeness": {
+            "constrained_endpoints": 2324,
+            "drv_unlimited": {
+              "max_capacitance": 517,
+              "max_fanout": 0,
+              "max_transition": 775
+            },
+            "drv_untimed_pins": 0,
+            "unconstrained_endpoints": 0,
+            "unevaluated_limit_checks": 0
+          },
+          "metrics": {
+            "drv_status": "partial",
+            "hold_violating_endpoints": 0,
+            "max_capacitance_status": "partial",
+            "max_capacitance_violating": 0,
+            "max_fanout_status": "met",
+            "max_fanout_violating": 0,
+            "max_transition_status": "partial",
+            "max_transition_violating": 0,
+            "violating_endpoints": 0
+          },
+          "raw_sha256": "ed09094b43883e9462b6aee62e7ad3c2510d1377ee62575848d29f3f8f23e142"
+        }
+      },
+      "design": "sky130_sha256_core",
+      "flow_ok": true,
+      "flow_sha256": "fa058f7b5df0ea8816cdf4094d7bbc4629a697c3d5b8a00b0205b8a5075e3fcc",
+      "receipt": "apple-m6-same-host-20261222.json",
+      "receipt_sha256": "191d0a19e53229af5d8132c31a2d86825ea9108eb14f5a959dae4189d736b594",
+      "sta_step_sha256": "b89ab982fa4d985a1fa3c4204f821cabc5936cc5928f700e91db4cad719c527e"
+    }
+  ],
+  "schema": "rusteda.history.sta-coverage.v1",
+  "status": "historical"
+}

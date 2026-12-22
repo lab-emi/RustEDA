@@ -26,7 +26,12 @@ allow = [
 ]
 # Weak-copyleft or data licenses are approved per crate, never globally.
 exceptions = [
-    { allow = ["MPL-2.0"], crate = "option-ext" },
+    { allow = ["MPL-2.0"], crate = "option-ext@0.2.0" },
+    # macOS build helper and Windows font library. See the Studio notices.
+    { allow = ["MPL-2.0"], crate = "cbindgen@0.28.0" },
+    { allow = ["MPL-2.0"], crate = "dwrote@0.11.5" },
+    # rav1e's fuzzing backend carries an additional LLVM license.
+    { allow = ["NCSA"], crate = "libfuzzer-sys@0.4.13" },
 ]
 
 [licenses.private]

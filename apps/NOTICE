@@ -9,5 +9,6 @@ Copyright 2026 RustEDA contributors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
-Third-party assets bundled in this repository are listed below together with their licenses.
-(none yet)
+Studio builds can include MPL-2.0 components. Keep THIRD_PARTY_NOTICES.md
+and the license texts with the corresponding binaries. See the suite NOTICE
+for other applications and each engine's own NOTICE for its distribution.

@@ -1,6 +1,6 @@
 # RustEDA Mixed-Signal Benchmark Suite
 
-Clean-room mixed-signal verification benchmarks qualifying `rusteda-ams`, `RustSchem`, `RustSys`, `RustSim`, `RustSpice`, `RustROAD`, `RustLayout`, `RustDRC`, `RustLVS`, and `RustRCX` across all three PDKs (`ihp-sg13g2`, `sky130A`, `gf180mcuD`).
+Rust mixed-signal verification benchmarks qualifying `rusteda-ams`, `RustSchem`, `RustSys`, `RustSim`, `RustSpice`, `RustROAD`, `RustLayout`, `RustDRC`, `RustLVS`, and `RustRCX` across all three PDKs (`ihp-sg13g2`, `sky130A`, `gf180mcuD`).
 
 ## Benchmark A — RC + Schmitt Trigger FSM (`bench_a_rc_schmitt/`)
 - **RTL**: `rc_schmitt_fsm.sv` (async reset, Schmitt-edge cycle counter, inverted digital feedback).

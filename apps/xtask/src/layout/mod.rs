@@ -88,7 +88,7 @@ fn check_copyright(f: &str, text: &str, r: &mut Report) {
 
 /// Top-level entries of the layout rules.
 fn top_ok(p: &str) -> bool {
-    const DIRS: [&str; 8] = [
+    const DIRS: [&str; 9] = [
         "crates",
         "docs",
         "verification",
@@ -97,13 +97,15 @@ fn top_ok(p: &str) -> bool {
         ".github",
         ".cargo",
         ".config",
+        "LICENSES",
     ];
-    const TOPS: [&str; 18] = [
+    const TOPS: [&str; 19] = [
         "Cargo.toml",
         "Cargo.lock",
         "README.md",
         "LICENSE",
         "NOTICE",
+        "THIRD_PARTY_NOTICES.md",
         "CHANGELOG.md",
         "CONTRIBUTING.md",
         "SECURITY.md",

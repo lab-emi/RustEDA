@@ -99,7 +99,7 @@ def main(argv=None, root=None):
                 "legacy containerized sky130/gf180 workspace flow requires "
                 + ", ".join(missing_legacy)
                 + "; configure them with ./rusteda tools configure --strict-pins "
-                "or run the zero-Python native flow via ./rusteda flow run --config design.json --output <dir> --verify native"
+                "or run the native flow via ./rusteda flow run --config design.json --output <dir> --verify native"
             )
         config=dict(schema_version=1,design_name=a.design,pdk=canonical_pdk,flow="rusteda",
                     road=dict(project=str(project),manifest=str(manifest),driver=str(root/"integration/road_worker.py")),

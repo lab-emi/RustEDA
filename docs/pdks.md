@@ -1,7 +1,8 @@
 # PDK and SRAM setup
 
-RustEDA uses external PDK data, which is not distributed or relicensed by this
-repository. The local installations below are under `~/pdks`:
+Install PDKs separately. The repository includes selected rule definitions,
+RC profiles and synthetic test inputs. See [sources and licensing](independence-and-sources.md).
+The table uses example installations under `~/pdks`:
 
 | Process | Root | Library selection |
 | --- | --- | --- |
@@ -66,9 +67,6 @@ default `PDK_ROOT`. OpenRAM's public
 documentation does not support GF180 SRAM generation, and the installed IHP and
 GF180 macro libraries are prebuilt IP rather than open SRAM compilers.
 
-None of these selectors proves macro pin consistency, timing accuracy, DRC,
-LVS, or RustEDA RTL-to-GDS integration. End-to-end RTL-to-GDS benchmarks and
-independent external-referee parity receipts across `IHP SG13G2`, `SKY130A`, and
-`GF180MCU D` are recorded in [Apple M6 Benchmarks](benchmarks.md),
-[Same-Host Multi-Design Report](benchmarks/multi-design.md), and
-[Phase 10 Pure-Rust Campaign](benchmarks/phase10-pure-rust-campaign.md).
+Inspect macro pin consistency, timing, layout and connectivity separately.
+The selector identifies the chosen library. See [check coverage](verification.md).
+GF180MCU D remains a preview.

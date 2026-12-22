@@ -15,7 +15,7 @@ reduced with the minimum; 1 late, reduced with the maximum). For analysis `an`, 
 pF, the units in which COMPUTE-REQ-0019 states the single-precision bound.
 
 **COMPUTE-REQ-0010** Task and backends. `TimingPropagationBackend` is the task's trait; its
-backends are `cpu` (pure Rust, `f64`, always compiled, authoritative) and `cuda` (feature `cuda`,
+backends are `cpu` (Rust, `f64`, always compiled, authoritative) and `cuda` (feature `cuda`,
 `f64` by default, `f32` on request). `timing_backend(kind, precision)` selects one:
 - `Cpu` is the CPU backend; it computes in `f64` only, and `F32` with `Cpu` is unavailable;
 - `Cuda` is the CUDA backend in the requested precision. It is unavailable when the build lacks the

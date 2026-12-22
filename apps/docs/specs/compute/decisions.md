@@ -9,7 +9,7 @@
 ## Context
 
 The RustEDA development plan (section 1.3, section 5.2 and its rules 5 and 6) puts every
-compute-heavy task behind a coarse-grained trait of `rusteda-compute`: a pure Rust CPU
+compute-heavy task behind a coarse-grained trait of `rusteda-compute`: a Rust CPU
 implementation that is always built and authoritative, and native GPU implementations (CUDA on
 Linux, later Metal on Apple Silicon) that are checked for consistency with it. Upper crates never
 import a GPU binding. The first tool versions offloaded the arrival propagation of a timing engine
@@ -21,7 +21,7 @@ These measurements motivated the decisions below; they are not current benchmark
 
 ## Decisions
 
-**CD-1 Native backends behind task traits.** `cpu` is pure Rust (`rayon`), always compiled.
+**CD-1 Native backends behind task traits.** `cpu` is Rust (`rayon`), always compiled.
 `cuda` runs CUDA C kernels compiled at run time by NVRTC and launched through the driver API with
 `cudarc` (pinned to an exact version, with the driver and NVRTC libraries loaded at run time, so
 that building needs no CUDA toolkit). `gpu` is the first compiled GPU backend whose device passes

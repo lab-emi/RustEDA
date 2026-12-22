@@ -11,7 +11,7 @@ reference it. New consumers use the current exact HTTPS revision.
 
 Benchmark and verification receipts retain their original tool versions, source
 hashes, scope, failures and limitations. Updating a README, visual identity or
-publication snapshot does not create a new equivalence proof or signoff result.
+publication snapshot does not create a new equivalence proof or layout verification result.
 
 The modules' LICENSE, NOTICE and per-fixture provenance files remain authoritative.
 Reference executables, design inputs, PDKs and rule decks keep their own licenses.

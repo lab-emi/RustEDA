@@ -1,6 +1,6 @@
 ---
 title: Signal Forge v2 Visual Identity
-description: Unified Signal Forge v2 icon marks, color tokens, wordmarks, and 1200x400 animated banners across RustEDA, all 13 engine submodules, and RustEDA Studio.
+description: Unified Signal Forge v2 icon marks, color tokens, wordmarks, and 1200x400 animated banners across RustEDA, the engines and shared foundation, and RustEDA Studio.
 ---
 
 # Signal Forge v2 visual identity
@@ -47,11 +47,12 @@ Each `256 × 256` emblem places a distinct hardware glyph inside a chamfered Pin
 - **Banners** use a `1200 × 400` (3:1) Signal Forge v2 canvas with an 8.4-second loop (`84` frames × `100 ms`, `< 750 KB` GIF) paired with a matching `1200 × 400` SVG poster via `<picture>` + `prefers-reduced-motion: reduce`.
 - **Technical Diagrams** (`rusteda-ecosystem.svg`, `rusteda-amdahl-breakdown.svg`, `rusteda-rtl2gds-flow.svg`) are generated reproducibly by [`scripts/generate_diagrams.py`](../scripts/generate_diagrams.py) from receipt-backed metrics.
 
-Regenerate brand assets and diagrams offline via:
+To regenerate the assets offline, run these commands.
 
 ```sh
 python3 scripts/generate_brand.py
 python3 scripts/generate_diagrams.py
+rsvg-convert docs/assets/rusteda-preview.svg -o docs/assets/rusteda-og-card.png
 ```
 
 All marks, wordmarks, banners, and diagrams are original vector artwork licensed under Apache-2.0. Product names and marks do not imply affiliation with any external tool, foundry, or benchmark design.

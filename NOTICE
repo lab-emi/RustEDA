@@ -1,0 +1,9 @@
+RustEDA
+Copyright 2026 RustEDA contributors
+
+RustEDA project code is licensed under the Apache License, Version 2.0.
+
+RustEDA Studio uses option-ext under MPL-2.0. Supply the covered source
+and license information described in apps/THIRD_PARTY_NOTICES.md.
+
+See THIRD_PARTY_NOTICES.md for sources, credits and distribution limits.

@@ -10,7 +10,7 @@ engines behind task traits, so that no engine depends on a GPU binding. Its spec
 
 The backends and policies are:
 
-- `cpu`: pure Rust, always available, the authoritative implementation of every task;
+- `cpu`: Rust, always available, the authoritative implementation of every task;
 - `metal`: kernels written in Metal Shading Language (MSL) on Apple Silicon GPUs via zero-dependency macOS Objective-C FFI (Cargo feature `metal`);
 - `cuda`: kernels written in CUDA C on NVIDIA GPUs (Cargo feature `cuda`, COMPUTE-REQ-0002);
 - `gpu`: the first GPU runtime of the build whose preparation succeeds (COMPUTE-REQ-0001);

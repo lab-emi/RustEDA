@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">RustEDA. Chip design with the checks inside the loop.</title>
+  <rect width="1200" height="630" fill="#09141e"/>
+  <g fill="none" stroke="#284151" stroke-width="2">
+    <path d="M820 50h240l75 75v325l-75 75H820l-75-75V125Z"/>
+    <path d="M845 106h170l66 66v245l-56 54H855l-56-54V172Z"/>
+    <path d="M760 189h360M760 389h360M880 67v441M999 67v441"/>
+  </g>
+  <g stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M880 389h-40V189h159v46m0-46h43v46" stroke="#ff9d63"/>
+    <path d="M1042 295v94H880v-42m162-83-99 100-44-44" stroke="#53e0bf"/>
+    <circle cx="840" cy="189" r="13" stroke="#ff9d63" fill="#09141e"/>
+    <circle cx="1042" cy="389" r="13" stroke="#53e0bf" fill="#09141e"/>
+  </g>
+  <g font-family="sans-serif" font-weight="700" fill="#f3f6fb">
+    <text x="66" y="130" font-size="80"><tspan fill="#ff9d63">Rust</tspan>EDA</text>
+    <text x="66" y="263" font-size="58">Chip design with the</text>
+    <text x="66" y="341" font-size="58">checks inside the loop.</text>
+    <text x="68" y="435" font-size="29" fill="#53e0bf">Digital · Analog · RF · Mixed signal</text>
+    <text x="68" y="567" font-size="23" font-weight="400" fill="#c6d6e4">Open-source tools for engineers and automated design loops</text>
+  </g>
+</svg>

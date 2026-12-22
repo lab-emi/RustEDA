@@ -55,7 +55,7 @@ MAX_GIF_BYTES = 750_000
 
 # (name, slug, display, subtitle, badge, default_dest)
 PRODUCTS = [
-    ("RustEDA", "rusteda", "RustEDA", "AI-native RTL-to-GDS in Rust", "RTL → GDS", ROOT / "docs/assets"),
+    ("RustEDA", "rusteda", "RustEDA", "Chip design tools in Rust", "RTL → GDS", ROOT / "docs/assets"),
     ("RustSys", "rustsys", "RustSys", "Bounded synthesis & formal LEC", "SYNTHESIS", ROOT / "modules/RustSys/docs/assets"),
     ("RustSTA", "ruststa", "RustSTA", "Multi-corner static timing", "TIMING", ROOT / "modules/RustSTA/docs/assets"),
     ("RustROAD", "rustroad", "RustROAD", "Place, CTS, route & GDSII", "PHYSICAL", ROOT / "modules/RustROAD/docs/assets"),
@@ -542,9 +542,9 @@ def banner_rusteda(frame: int) -> str:
     cards = [
         (28, 304, "01", "RTL & WORKSPACE"),
         (398, 412, "02", "NATIVE ENGINE LOOP"),
-        (876, 296, "03", "VERIFIED RECEIPT"),
+        (876, 296, "03", "RUN RECEIPT"),
     ]
-    body = base_canvas("rusteda", "RustEDA", "RTL  →  SYNTH · P&R · STA  →  VERIFIED GDS", cards, active_card)
+    body = base_canvas("rusteda", "RustEDA", "RTL  →  SYNTH · P&R · STA  →  GDS + CHECKS", cards, active_card)
 
     code = [
         ("module ibex_core (", PAPER),
@@ -563,7 +563,7 @@ def banner_rusteda(frame: int) -> str:
     body += stage_arrows(t, [(340, 390, COPPER, 0.05), (818, 868, TEAL, 0.30)])
 
     boxes = [
-        (416, "RustSys", "RTL → cells", "ABC CEC", stage >= 0, stage == 0),
+        (416, "RustSys", "RTL → cells", "RustSys LEC", stage >= 0, stage == 0),
         (548, "RustROAD", "Place · CTS", "Route · GDS", stage >= 1, stage == 1),
         (680, "RustSTA", "RC Timing", "path1 · slack", stage >= 2, stage == 2),
     ]
@@ -590,32 +590,32 @@ def banner_rusteda(frame: int) -> str:
         body += text(rx, 279, rlabel, 11, COPPER if fb_active else MUTED, weight=700, mono=True, text_anchor="middle")
 
     body += status_pill(604, 309, [
-        "SYNTHESIZE & PROVE CEC",
+        "SYNTHESIS & EQUIVALENCE",
         "PLACE, CTS & ROUTE GDS",
         "EXTRACT RC & TIME PATHS",
         "COMMIT REVISION RECEIPT",
     ][stage], COPPER if stage == 0 else TEAL)
 
-    body += text(894, 168, "rusteda.v1", 22, TEAL, weight=700, mono=True)
+    body += text(894, 168, "example", 22, TEAL, weight=700, mono=True)
     body += text(1154, 167, "rev3", 14, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, c) in enumerate([
-        ("equivalence", "ABC CEC", TEAL),
-        ("signoff", "DRC · LVS", TEAL),
+        ("equivalence", "RustSys LEC", TEAL),
+        ("checks", "DRC · LVS", TEAL),
         ("timing", "TT + SS RC", PAPER),
         ("outputs", "DEF · SPEF · GDS", COPPER),
     ]):
         y = 202 + i * 26
         body += text(894, y, k, 13, MUTED, mono=True)
         body += text(1154, y, v, 13.5, c, weight=700, mono=True, text_anchor="end")
-    body += text(894, 308, "3 PDKs · 0 daemon · JSON", 12, TEAL, weight=700, mono=True)
+    body += text(894, 308, "GF180MCU D is preview", 12, TEAL, weight=700, mono=True)
 
-    body += cli_bar("./rusteda flow exec --manifest compose/be/prefix-manifest.json --output run/out", "RTL → GDS")
+    body += cli_bar("rusteda flow run --help", "RTL → GDS")
     return svg(WIDTH, HEIGHT, body, "RustEDA: native RTL-to-GDS pipeline",
-               "RTL flows through RustSys, RustROAD and RustSTA in a revisioned daemonless workspace to emit verified GDS and receipts.")
+               "RTL flows through RustSys, RustROAD and RustSTA in a revisioned daemonless workspace to emit GDS and receipts.")
 
 
 def banner_rustsys(frame: int) -> str:
-    """RustSys: Verilog/SV -> AIG optimization & tech mapping -> mapped gates + ABC CEC."""
+    """RustSys: Verilog/SV -> AIG optimization & tech mapping -> mapped gates + RustSys LEC."""
     t = frame / FRAMES
     stage = min(3, int(t * 4))
     active_card = 0 if stage == 0 else (1 if stage in (1, 2) else 2)
@@ -692,10 +692,10 @@ def banner_rustsys(frame: int) -> str:
     if active:
         body += pulse((1076, 197), (1140, 197), ((t - 0.50) * 6) % 1, TEAL)
         body += pulse((828, 263), (980, 263), ((t - 0.50) * 6) % 1, COPPER)
-    body += status_pill(976, 308, "ABC CEC · EQUIVALENT" if stage == 3 else "SKY130 · GF180 · IHP",
+    body += status_pill(976, 308, "RustSys LEC · EQUIVALENT" if stage == 3 else "SKY130 · GF180 · IHP",
                         TEAL if stage == 3 else COPPER)
 
-    body += cli_bar("rustsys synth --top core --lib sky130_hd.lib --out mapped.v rtl.v", "RTL → gates")
+    body += cli_bar("rustsys synth --help", "RTL → gates")
     return svg(WIDTH, HEIGHT, body, "RustSys: bounded synthesis and equivalence",
                "Verilog RTL is elaborated, optimized on an AIG, technology-mapped to standard cells and formally proved equivalent.")
 
@@ -768,9 +768,9 @@ def banner_ruststa(frame: int) -> str:
         y = 202 + i * 26
         body += text(896, y, key, 13, MUTED, mono=True)
         body += text(1154, y, value, 13.5, col, weight=700, mono=True, text_anchor="end")
-    body += text(896, 308, "Deterministic · 1/2/4 threads", 12, TEAL, weight=700, mono=True)
+    body += text(896, 308, "Report paths by corner", 12, TEAL, weight=700, mono=True)
 
-    body += cli_bar("ruststa run --workspace ./ws --base-rev rev1 --max-paths 5 --format json", "netlist → slack")
+    body += cli_bar("ruststa run --help", "netlist → slack")
     return svg(WIDTH, HEIGHT, body, "RustSTA: static timing analysis",
                "Mapped netlist, Liberty, SDC and SPEF inputs feed a timing graph to propagate arrivals and report bounded paths.")
 
@@ -783,7 +783,7 @@ def banner_rustroad(frame: int) -> str:
     cards = [
         (28, 294, "01", "PHYSICAL INPUTS"),
         (388, 424, "02", "PLACE · CTS · ROUTE"),
-        (878, 294, "03", "SIGNOFF OUTPUTS"),
+        (878, 294, "03", "CHECK REPORTS"),
     ]
     body = base_canvas("rustroad", "RustROAD", "NETLIST + LEF  →  PLACE · CTS · ROUTE  →  GDSII", cards, active_card)
 
@@ -862,7 +862,7 @@ def banner_rustroad(frame: int) -> str:
         body += text(1154, y, v, 13, col, weight=700, mono=True, text_anchor="end")
     body += text(896, 308, "Single binary · no PGO", 12, TEAL, weight=700, mono=True)
 
-    body += cli_bar("rustroad route --workspace ./ws --base-rev rev3 --config sky130-routing.json", "netlist → GDS")
+    body += cli_bar("rustroad route --help", "netlist → GDS")
     return svg(WIDTH, HEIGHT, body, "RustROAD: physical implementation to GDSII",
                "Standard cells are placed into rows with well taps, clock-tree buffered, routed on metal tracks, extracted and streamed to GDSII.")
 
@@ -951,7 +951,7 @@ def banner_rustspice(frame: int) -> str:
         body += text(1154, y, v, 13, col, weight=700, mono=True, text_anchor="end")
     body += text(896, 308, "CPU · CUDA · Metal", 12, TEAL, weight=700, mono=True)
 
-    body += cli_bar("rustspice run ring_osc.sp --backend cpu && rustspice adjoint net.sp --target out", "netlist → ∂V/∂θ")
+    body += cli_bar("rustspice run --help", "netlist → ∂V/∂θ")
     return svg(WIDTH, HEIGHT, body, "RustSpice: differentiable SPICE simulation",
                "SPICE decks compile into SoA SIMD/GPU device stamps and sparse LU solvers to emit transient waveforms and adjoint gradients.")
 
@@ -978,7 +978,7 @@ def banner_common(frame: int) -> str:
         body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
         body += text(82, y, name, 14.5, PAPER, weight=700, mono=True)
         body += text(82, y + 18, label, 12, MUTED)
-    body += text(46, 308, "Explicit diagnostics · 0 silent skips", 11.5, TEAL, weight=700, mono=True)
+    body += text(46, 308, "Read diagnostics before scoring", 11.5, TEAL, weight=700, mono=True)
     body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
 
     c1_stroke = COPPER if stage == 1 else (TEAL if stage >= 2 else BORDER)
@@ -1006,7 +1006,7 @@ def banner_common(frame: int) -> str:
     ][stage], COPPER if stage == 0 else TEAL)
 
     body += text(896, 168, "SoA / CSR", 22, TEAL, weight=700, mono=True)
-    body += text(1154, 167, "rusteda.v1", 13, COPPER, weight=700, mono=True, text_anchor="end")
+    body += text(1154, 167, "example", 13, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
         ("cpu_ref", "Rayon det. f64", PAPER),
         ("gpu", "CUDA / Metal", TEAL),
@@ -1018,7 +1018,7 @@ def banner_common(frame: int) -> str:
         body += text(1154, y, v, 13, col, weight=700, mono=True, text_anchor="end")
     body += text(896, 308, "Pinned foundation · 5 crates", 12, TEAL, weight=700, mono=True)
 
-    body += cli_bar("rusteda -w ./ws --format json import --base-rev rev0 --lib sky130.lib --rtl top.v", "core · mmap")
+    body += cli_bar("rusteda import --help", "core · mmap")
     return svg(WIDTH, HEIGHT, body, "RustEDA Common: shared EDA foundation",
                "Standard EDA formats parse into generational arena IRs, memory-mapped workspace revisions and contiguous SoA/CSR compute views.")
 
@@ -1091,7 +1091,7 @@ def banner_studio(frame: int) -> str:
         body += text(1154, y, v, 13, col, weight=700, mono=True, text_anchor="end")
     body += text(896, 308, "Zero-daemon · shared rev", 12, TEAL, weight=700, mono=True)
 
-    body += cli_bar("./rusteda studio --workspace ./ws --select path1", "inspect → act")
+    body += cli_bar("rusteda studio --help", "inspect → act")
     return svg(WIDTH, HEIGHT, body, "RustEDA Studio: interactive layout and timing workbench",
                "Engineers and agents cross-probe hierarchy, timing cones and RTL through shared revision-bound selections.")
 
@@ -1124,7 +1124,7 @@ def banner_rustlayout(frame: int) -> str:
         body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
         body += text(82, y, name, 14, PAPER, weight=700, mono=True)
         body += text(82, y + 18, label, 11.5, MUTED)
-    body += text(46, 308, "100% pure Rust · zero C/C++ FFI", 12, TEAL, weight=700, mono=True)
+    body += text(46, 308, "GDSII · OASIS · RLAY", 12, TEAL, weight=700, mono=True)
     body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
 
     # Center card: live GPU multi-layer layout viewport with SRAM banks, metal tracks & optical zoom box
@@ -1182,9 +1182,9 @@ def banner_rustlayout(frame: int) -> str:
         y = 202 + i * 26
         body += text(896, y, k, 13, MUTED, mono=True)
         body += text(1154, y, v, 12.5, col, weight=700, mono=True, text_anchor="end")
-    body += text(896, 308, "Bounded VRAM · 0% idle GPU", 12, TEAL, weight=700, mono=True)
+    body += text(896, 308, "Layer visibility · XOR", 12, TEAL, weight=700, mono=True)
 
-    body += cli_bar("rustlayout view chip.oas --lyp sky130A.lyp --diff ref.oas", "gds · oas → gpu")
+    body += cli_bar("rustlayout view --help", "gds · oas → gpu")
     return svg(
         WIDTH,
         HEIGHT,
@@ -1202,7 +1202,7 @@ def banner_rustrcx(frame: int) -> str:
     cards = [
         (28, 294, "01", "LAYOUT & PDK STACK"),
         (388, 424, "02", "2.5D / 3D FIELD & FVM"),
-        (878, 294, "03", "VERIFIED PARASITICS"),
+        (878, 294, "03", "EXTRACTED NETWORK"),
     ]
     body = base_canvas(
         "rustrcx",
@@ -1286,20 +1286,20 @@ def banner_rustrcx(frame: int) -> str:
     for i, (k, v, col) in enumerate([
         ("2.5D + FVM", "shielded C & L-bend R", PAPER),
         ("3D native", "FD Laplace & BEM", TEAL),
-        ("reduction", "TICER + Y(jw) ≤ 1%", PAPER),
+        ("reduction", "TICER · Y(jw) check", PAPER),
         ("shared by", "RustROAD · RustLayout", COPPER),
     ]):
         y = 202 + i * 26
         body += text(896, y, k, 12.5, MUTED, mono=True)
         body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
-    body += text(896, 308, "Pure Rust · #![deny(unsafe)]", 11.5, TEAL, weight=700, mono=True)
+    body += text(896, 308, "Implemented in Rust", 11.5, TEAL, weight=700, mono=True)
 
-    body += cli_bar("rustrcx extract-gds chip.gds --pdk ihp-sg13g2 --engine hybrid --mode rcc --reduce ticer", "2.5d · 3d → rc")
+    body += cli_bar("rustrcx extract-gds --help", "2.5d · 3d → rc")
     return svg(
         WIDTH,
         HEIGHT,
         body,
-        "RustRCX: pure-Rust 2.5D and 3D parasitic extraction engine",
+        "RustRCX: 2.5D and 3D parasitic extraction engine",
         "GDSII layouts and multi-corner PDK stacks feed polygon booleans, device recognition, 2.5D shielded capacitance, 3D FD/BEM field solvers, 2D FVM sheet resistance, and TICER reduction to emit SPICE, IEEE 1481 SPEF, and RustLayout overlays.",
     )
 
@@ -1312,7 +1312,7 @@ def banner_rustsram(frame: int) -> str:
     cards = [
         (28, 294, "01", "SPEC & PDK KIT"),
         (388, 424, "02", "ARRAY & DRAWN PERIPHERY"),
-        (878, 294, "03", "VERIFIED VIEWS"),
+        (878, 294, "03", "OUTPUT VIEWS"),
     ]
     body = base_canvas(
         "rustsram",
@@ -1388,7 +1388,7 @@ def banner_rustsram(frame: int) -> str:
 
     # Right card: verified views & release bundle
     body += text(896, 168, "GDS · LEF · LIB", 18.5, TEAL, weight=700, mono=True)
-    body += text(1154, 167, "rusteda.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    body += text(1154, 167, "example", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
         ("products", "1rw · 2rw · 1r1w · RF", PAPER),
         ("periphery", "Drawn SA & replica BL", TEAL),
@@ -1398,14 +1398,14 @@ def banner_rustsram(frame: int) -> str:
         y = 202 + i * 26
         body += text(896, y, k, 12.5, MUTED, mono=True)
         body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
-    body += text(896, 308, "Pure Rust · #![deny(unsafe)]", 11.5, TEAL, weight=700, mono=True)
+    body += text(896, 308, "Implemented in Rust", 11.5, TEAL, weight=700, mono=True)
 
-    body += cli_bar("rustsram compile -w ws --base-rev rev0 --spec sram_1024x32.toml && rustsram verify", "spec → gds · lib")
+    body += cli_bar("rustsram compile --help", "spec → gds · lib")
     return svg(
         WIDTH,
         HEIGHT,
         body,
-        "RustSRAM: clean-room memory compiler for open PDKs",
+        "RustSRAM: memory compiler for open PDKs",
         "TOML memory specifications and pinned PDK descriptions drive bitcell array tiling, drawn sense-amplifier periphery placement, track routing, DRC/LVS with defect controls, and 5-corner post-layout SPICE characterization into GDS, LEF, Verilog, and Liberty.",
     )
 
@@ -1418,7 +1418,7 @@ def banner_rustdrc(frame: int) -> str:
     cards = [
         (28, 294, "01", "GDSII / OASIS & DECK"),
         (388, 424, "02", "HIERARCHICAL + TILED DRC"),
-        (878, 294, "03", "VERIFIED SIGNOFF"),
+        (878, 294, "03", "RULE FINDINGS"),
     ]
     body = base_canvas(
         "rustdrc",
@@ -1437,10 +1437,10 @@ def banner_rustdrc(frame: int) -> str:
         body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
         body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
         body += text(82, y + 18, label, 11.5, MUTED)
-    body += text(46, 308, "Zero C++ · bit-exact 1T–8T", 11.5, TEAL, weight=700, mono=True)
+    body += text(46, 308, "Screening profiles", 11.5, TEAL, weight=700, mono=True)
     body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
 
-    # Center card: Hilbert halo-tile grid + spacing/enclosure & process-order antenna layers
+    # Center card: Weighted halo-tile grid + spacing/enclosure & process-order antenna layers
     body += f'<rect x="410" y="148" width="380" height="136" rx="9" fill="{PANEL_WELL}" stroke="{TEAL if stage >= 1 else BORDER}" stroke-width="1.6"/>'
     active_tile = int((t * 8) % 8)
     for idx in range(8):
@@ -1461,30 +1461,30 @@ def banner_rustdrc(frame: int) -> str:
         body += pulse((424, 240), (776, 240), (p + 0.45) % 1.0, TEAL)
     body += status_pill(600, 309, [
         "HIERARCHICAL MASTER CACHE",
-        "HILBERT HALO-TILE SCANLINE",
+        "WEIGHTED HALO TILES",
         "PROCESS-ORDER ANTENNA",
-        "0 FALSE NEGATIVES",
+        "REVIEW VIOLATIONS",
     ][stage], COPPER if stage == 0 else TEAL)
 
-    body += text(896, 168, "0 MISSED DRC", 18.5, TEAL, weight=700, mono=True)
-    body += text(1154, 167, "rusteda.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    body += text(896, 168, "RULE HITS", 18.5, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "example", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
-        ("mutants", "108 / 108 caught (3 PDK)", TEAL),
-        ("referees", "0 FN vs KLayout & Magic", PAPER),
+        ("mutants", "planted faults", TEAL),
+        ("referees", "KLayout · Magic", PAPER),
         ("outputs", "JSON · .lyrdb · overlay", PAPER),
-        ("scale", "503k shapes · 0.40 s", COPPER),
+        ("method", "weighted halo tiles", COPPER),
     ]):
         y = 202 + i * 26
         body += text(896, y, k, 12.5, MUTED, mono=True)
         body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
     body += text(896, 308, "Exact DBU · rational antenna", 11.5, TEAL, weight=700, mono=True)
-    body += cli_bar("rustdrc check --gds chip.gds --pdk ihp-sg13g2 --suite all --out-rdb drc.lyrdb --json", "gds → drc · lyrdb")
+    body += cli_bar("rustdrc check --help", "gds → drc · lyrdb")
     return svg(
         WIDTH,
         HEIGHT,
         body,
-        "RustDRC: hierarchical pure-Rust DRC and process-order antenna engine",
-        "GDSII and OASIS layouts with strict PDK rule decks feed hierarchical master caching, Hilbert halo-tiled scanline booleans, and process-order antenna checking to emit deterministic JSON, KLayout RDB, and RustLayout overlays.",
+        "RustDRC: hierarchical DRC and process-order antenna engine",
+        "GDSII and OASIS layouts with strict PDK rule decks feed hierarchical master caching, Weighted halo-tiled scanline booleans, and process-order antenna checking to emit deterministic JSON, KLayout RDB, and RustLayout overlays.",
     )
 
 
@@ -1515,7 +1515,7 @@ def banner_rustlvs(frame: int) -> str:
         body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
         body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
         body += text(82, y + 18, label, 11.5, MUTED)
-    body += text(46, 308, "Pure Rust · bit-exact 1T–4T", 11.5, TEAL, weight=700, mono=True)
+    body += text(46, 308, "Device properties · topology", 11.5, TEAL, weight=700, mono=True)
     body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
 
     # Center card: Bipartite layout vs schematic net/device graph matching
@@ -1544,24 +1544,24 @@ def banner_rustlvs(frame: int) -> str:
         "EXACT WITNESS + DBU XY",
     ][stage], COPPER if stage == 0 else TEAL)
 
-    body += text(896, 168, "8.6–10.7× KL LVS", 16.5, TEAL, weight=700, mono=True)
-    body += text(1154, 167, "rusteda.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    body += text(896, 168, "LVS + ERC", 16.5, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "example", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
-        ("parity", "30 / 30 vs Netgen 1.5", TEAL),
-        ("mutants", "60 / 60 caught (0 FP)", PAPER),
-        ("full-chip", "2.55–6.38 s (0% GPU)", COPPER),
+        ("reference", "Netgen", TEAL),
+        ("mutants", "planted edits", PAPER),
+        ("matching", "graph refinement", COPPER),
         ("checks", "LVS · ERC · overlay XY", PAPER),
     ]):
         y = 202 + i * 26
         body += text(896, y, k, 12.5, MUTED, mono=True)
         body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
     body += text(896, 308, "Zero Netgen/Magic required", 11.5, TEAL, weight=700, mono=True)
-    body += cli_bar("rustlvs compare --layout chip.gds --schematic powered.v --pdk ihp-sg13g2 --erc --json", "gds + v → lvs · erc")
+    body += cli_bar("rustlvs compare --help", "gds + v → lvs · erc")
     return svg(
         WIDTH,
         HEIGHT,
         body,
-        "RustLVS: clean-room hierarchical device-level LVS and ERC verifier",
+        "RustLVS: hierarchical device-level LVS and ERC verifier",
         "Extracted layouts and powered Verilog schematics undergo parallel finger reduction, hierarchical graph isomorphism, property comparison, and electrical rule checks to emit deterministic JSON reports and RustLayout overlays.",
     )
 
@@ -1622,24 +1622,24 @@ def banner_rustsim(frame: int) -> str:
         "STREAM VCD → RUSTSTA",
     ][stage], COPPER if stage == 0 else TEAL)
 
-    body += text(896, 168, "1.5–2.5× FASTER", 17.5, TEAL, weight=700, mono=True)
-    body += text(1154, 167, "rusteda.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
+    body += text(896, 168, "TRACE", 17.5, TEAL, weight=700, mono=True)
+    body += text(1154, 167, "example", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
-        ("vs iverilog", "8,257 / 8,257 cycles", TEAL),
-        ("sdf checks", "14 / 14 mutants caught", PAPER),
-        ("speedup", "2.32× IHP · 2.46× SKY", COPPER),
+        ("vs iverilog", "cycle comparison", TEAL),
+        ("sdf checks", "timing violations", PAPER),
+        ("output", "VCD waveform", COPPER),
         ("power flow", "VCD → RustSTA power", PAPER),
     ]):
         y = 202 + i * 26
         body += text(896, y, k, 12.5, MUTED, mono=True)
         body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
     body += text(896, 308, "Zero iverilog/vvp required", 11.5, TEAL, weight=700, mono=True)
-    body += cli_bar("rustsim run --top tb --lib cells.lib --sdf routed.sdf --vcd act.vcd --json tb.v routed.v", "v + sdf → vcd")
+    body += cli_bar("rustsim run --help", "v + sdf → vcd")
     return svg(
         WIDTH,
         HEIGHT,
         body,
-        "RustSim: pure-Rust 4-state Verilog and IEEE 1497 SDF gate-level simulator",
+        "RustSim: 4-state Verilog and IEEE 1497 SDF gate-level simulator",
         "Gate-level Verilog netlists, Liberty libraries, and IEEE 1497 SDF timing files drive a 4-state event simulator with setup/hold timing monitors and streaming VCD output for RustSTA power analysis.",
     )
 
@@ -1670,7 +1670,7 @@ def banner_rustems(frame: int) -> str:
         body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
         body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
         body += text(82, y + 18, label, 11.5, MUTED)
-    body += text(46, 308, "Pure Rust · Zero External FEM", 11.5, TEAL, weight=700, mono=True)
+    body += text(46, 308, "Geometry · stack · ports", 11.5, TEAL, weight=700, mono=True)
     body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
 
     # Center card: octagonal TopMetal2 spiral + propagating EM wavefronts + S-parameter trace
@@ -1710,26 +1710,26 @@ def banner_rustems(frame: int) -> str:
         "PASSIVE VF + RUSTSPICE",
     ][stage], COPPER if stage == 0 else TEAL)
 
-    # Right card: verified RF EM outputs & closed-loop RSI
+    # Right card: RF EM outputs and gradient co-design
     body += text(896, 168, ".sNp · dS/dp", 20, TEAL, weight=700, mono=True)
     body += text(1154, 167, "passive", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
-        ("vs Palace", "806×–7,767× faster", TEAL),
-        ("adjoint", "< 1e-5 FD · 0 extra LU", PAPER),
+        ("vs Palace", "stored reference", TEAL),
+        ("adjoint", "finite differences", PAPER),
         ("invariants", "Recip · Pass · Hamil. VF", PAPER),
-        ("co-sim", "28G LNA & KiCad BPF RSI", COPPER),
+        ("co-sim", "LNA · KiCad filter", COPPER),
     ]):
         y = 202 + i * 26
         body += text(896, y, k, 12.5, MUTED, mono=True)
         body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
-    body += text(896, 308, "Pure Rust · #![deny(unsafe)]", 11.5, TEAL, weight=700, mono=True)
+    body += text(896, 308, "Implemented in Rust", 11.5, TEAL, weight=700, mono=True)
 
-    body += cli_bar("rustems solve ind.gds --stackup ihp-sg13g2 --tier full-wave --afs --out ind.s2p", "em · adjoint → .sNp")
+    body += cli_bar("rustems solve --help", "em · adjoint → .sNp")
     return svg(
         WIDTH,
         HEIGHT,
         body,
-        "RustEMS: pure-Rust 2.5D/3D layered-medium RF EM extraction and adjoint solver",
+        "RustEMS: 2.5D/3D layered-medium RF EM extraction and adjoint solver",
         "GDSII RFIC layouts, native KiCad RF PCBs, and 3D bondwires feed 3D thick-metal PEEC, conformal RWG-MPIE, stratified 2D pFFT, Apple Metal batched LU, and zero-factorization reciprocal adjoint sensitivities to emit strictly passive Touchstone .sNp networks and Hamiltonian Vector-Fitted SPICE macromodels.",
     )
 
@@ -1753,7 +1753,7 @@ def banner_rustschem(frame: int) -> str:
     for i, (name, label) in enumerate([
         ("folded_cascode.rschem", "12-rule ERC · Razavi symmetry"),
         ("lna_28ghz_em.rschem", "Native RustEMS spirals + BPF"),
-        ("xschem / Qucs-S / SPICE", "Clean-room bidirectional I/O"),
+        ("xschem / Qucs-S / SPICE", "Schematic interchange"),
     ]):
         y = 166 + 46 * i
         color = COPPER if (i == stage or stage >= 1) else MUTED
@@ -1806,25 +1806,25 @@ def banner_rustschem(frame: int) -> str:
     ][stage], COPPER if stage == 0 else TEAL)
 
     # Right card: verified Phase 0–6 metrics
-    body += text(896, 168, "767 FPS · 25k", 19, TEAL, weight=700, mono=True)
+    body += text(896, 168, "WAVEFORMS", 19, TEAL, weight=700, mono=True)
     body += text(1154, 167, "Retina", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
-        ("25k GPU P50", "1.30 ms (Apple M6)", TEAL),
-        ("10M waveform", "18.9 ms · 5.8k FPS", PAPER),
-        ("tuner P50", "7.9 ms · RustSpice", PAPER),
-        ("EM adjoint", "1.75e-6 vs FD", COPPER),
+        ("canvas", "wgpu", TEAL),
+        ("plot", "time · frequency", PAPER),
+        ("tuner", "RustSpice", PAPER),
+        ("EM adjoint", "finite differences", COPPER),
     ]):
         y = 202 + i * 26
         body += text(896, y, k, 12.5, MUTED, mono=True)
         body += text(1154, y, v, 12.0, col, weight=700, mono=True, text_anchor="end")
-    body += text(896, 308, "Pure Rust · Apache-2.0", 11.5, TEAL, weight=700, mono=True)
+    body += text(896, 308, "Implemented in Rust", 11.5, TEAL, weight=700, mono=True)
 
-    body += cli_bar("rustschem sim lna_28ghz_em.rschem --with-em && rustschem plot sp.s2p --kind smith", "schematic → .pdf · .s2p")
+    body += cli_bar("rustschem sim --help", "schematic → .pdf · .s2p")
     return svg(
         WIDTH,
         HEIGHT,
         body,
-        "RustSchem: pure-Rust light-theme schematic capture, EM+SPICE co-simulation, and scientific plotting",
+        "RustSchem: light-theme schematic capture, EM+SPICE co-simulation, and scientific plotting",
         "Paper & Ink schematic capture with Razavi auto-layout, 12-rule ERC, native RustSpice and RustEMS co-simulation, chained EM+SPICE adjoints, 10M-point scientific plotting, and RustLVS cross-probing.",
     )
 
@@ -1889,7 +1889,7 @@ def main() -> None:
     qa.mkdir(parents=True, exist_ok=True)
     suite_logo_svg = svg(256, 256, mark("rusteda", uid="suite"), "RustEDA Signal Forge mark",
                          "A chamfered IC die frame surrounding a closed-loop copper and mint silicon forge core.")
-    suite_wordmark_svg = wordmark("rusteda", "RustEDA", "AI-native RTL-to-GDS in Rust", "RTL → GDS")
+    suite_wordmark_svg = wordmark("rusteda", "RustEDA", "Chip design tools in Rust", "RTL → GDS")
 
     selected = [
         p for p in PRODUCTS

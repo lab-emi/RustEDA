@@ -1,40 +1,38 @@
-# Scope, Verification & Known Limits
+# What the checks cover
 
-All benchmark and verification receipts published in this repository are measured on a **single Apple M6 Mac** (`12` logical cores, `32 GiB` UMA, pinned LLVM `rustc 1.100.0`; current 2026-12-22 audits on `macOS 27.3 arm64`, historical 2026-12-06/07 archives on `macOS 27.2.1 arm64`). Every receipt binds SHA-256 identities and explicitly separates **CPU-only (`0% GPU`)** execution from **Apple M6 Metal GPU** acceleration.
+Use native checks to find problems as you edit. Confirm the final layout
+with independent tools and the applicable process data. RustEDA makes no
+claim of foundry approval or measured silicon performance.
 
-## 1. Independent Black-Box External Referee Matrix
+## Native layout screening
 
-RustEDA never grades its own homework in isolation. Every engine is audited against independent black-box external tools installed on the exact same Apple M6 host (internal RustEDA cross-checks are noted separately from external referees):
+| Process | Available native checks | Boundary |
+| --- | --- | --- |
+| IHP SG13G2 | 148 standard, 668 maximal | The standard flow does not run the maximal profile. The maximal audit matched 666 of 903 literal IDs. |
+| SKY130A | 97 | Limited native rule set. Equivalent reference coverage is unmeasured. |
+| GF180MCU D | 103 | Preview for the complete flow. Standalone component results remain useful. |
 
-| Verification Domain | RustEDA Engine | Independent External Referee(s) on Same Apple M6 Host | Verified Parity &amp; Coverage |
-| --- | --- | --- | --- |
-| **Full RTL-to-GDS Closure** | `rusteda flow run --verify native` | Native `arm64` `OpenROAD 26Q4` + `Yosys 0.71` + `OpenSTA 3.2.0` + `KLayout 0.30.13` (deep DRC + official `sg13g2.lvs`) + `Magic 8.3.703` + `Netgen 1.5.330` | `4/4` multi-design chips **`14/14` mfg PASS** (`3/4` strict `flow_ok=true`, `21.1×–28.9×` E2E, `0% GPU` audited), `0` ext. DRC/Ant, KL LVS / Netgen &amp; CEC PASS |
-| **3-PDK Pure-Rust Flow (Phase 10)** | `rusteda flow` + `--infer-sram` + `macro_place` + `pdn` | All `9` local external referees (`KLayout`, `Magic`, `Netgen`, `OpenSTA`, `Yosys`, `ABC`, `Verilator`, `iverilog`, `ngspice-47`) | `16/16` integrated SoC PASS; `15+6` SV-2017 runs (`3/15` primary native `ok: true`, `15/15` external LVS match, **`0` false negatives**) |
-| **Physical DRC &amp; Antenna** | `RustDRC` | `KLayout 0.30.13` (`ihp-sg13g2.drc`, `antenna.drc`), `Magic 8.3.703` (`drc(full)`, `antennacheck`) | **`108/108`** 3-PDK geometric mutants caught, **`0` false negatives** |
-| **Device-Level LVS &amp; ERC** | `RustLVS` + `RustRCX` | `KLayout 0.30.13` official LVS (`net_only=false`), `Netgen 1.5.330`, `Magic 8.3.703` extraction | **`30/30`** Netgen parity (`15` verdicts × 2 directions), **`60/60`** SPICE mutants caught, `87.8k–190.0k` full-chip devices matched |
-| **Static Timing &amp; Power** | `RustSTA` | `OpenSTA 3.2.0` | **`≤ 0.2978 ps`** across `20/20` Phase 10 3-PDK TT/SS corners; CPPR/SI/CCS/power PASS |
-| **Synthesis, Lint &amp; LEC** | `RustSys` | `Yosys 0.71`, `SBY v0.71`, `ABC 1.01`, `Verilator 5.054` | `12/12` SV-2017 (`0` `sv2v`), `33/33` lint mutants, `24/24` LEC proofs + `44/44` mutants; **`86` Yosys+SBY proofs** (`0` silent miscompilations, `32` monolithic `abc pdr` proofs) |
-| **Post-PnR &amp; Powered Formal** | `RustROAD` | `Yosys 0.71` + `SBY v0.71` (`scripts/verify_yosys_sby.py`) | **`74/74` PnR (`mapped.v == routed.v`)** &amp; **`74/74` LEF-checked powered (`mapped.v == powered.v`)** strict proofs across 3 PDKs; **`7/7` hostile mutants caught** |
-| **Gate &amp; SDF Simulation** | `RustSim` | `Icarus Verilog 13.0` (`iverilog` / `vvp`) | `8,257/8,257` records × 3 PDKs (`1.48×–2.46×` wall without SDF), `14/14` SDF gate suite (`6` functional + `8` timing-check mutants) |
-| **Transistor SPICE, OSDI &amp; RF** | `RustSpice` | `ngspice-47` (SPARSE 1.3 &amp; KLU) + OpenVAF OSDI v0.3/v0.4 | `69/69` perf wins (`1.85×–10.52×`, `0` losses), `22/22` live 3-PDK OSDI fixtures (`≤ 0.089%` error), `.hb`/`.pss`/load-pull/SOA verified on 4 flagship PAs |
-| **RF/mmWave EM &amp; KiCad PCB** | `RustEMS v0.2` | `AWS Palace v0.20.0` (3D-extruded &amp; 3D-solid O2 FEM), `KiCad 10.0.8 kicad-cli pcb drc`, `KLayout 0.30.13` IHP DRC, `ngspice-47` OSDI | `0.11%–0.67%` `L`, `1.23%` Q / `-0.46%` SRF on 3T solid (`806×–7,767×` IC), `0.16°–1.69°` tline/CPW &amp; `3.15°` coupler phase, `12k`-unk `pFFT` (`9.52 s`), `2.52×–3.28×` live Metal LU vs `8T` CPU, `11/11` Hamiltonian VF, 28 GHz LNA (`\|ΔS21\| = 0.106 dB`) &amp; KiCad BPF (`0.034 dB`) RSI, `0` DRC |
-| **Schematic Capture &amp; Plotter** | `RustSchem` | `ngspice-47`, `qucs-s s26.1.1`, NumPy/SciPy oracle *(internal: `RustLVS`)* | `6.42e-15` AC parity vs `ngspice-47` (`RustSpice` `2.71×` faster direct), `6.1×–27.7×` vs `qucs-s`, 78 symbols, 13 plot modes, 93 expr fns, 4 flagship 28 GHz PA flows |
-| **Mixed-Signal Co-Sim &amp; Signoff** | `rusteda-ams` + `RustSchem` + `RustLayout` + `RustROAD` | Analytic RC+Schmitt oracle, 3-PDK foundry OSDI *(internal: `rustsys lec`, `RustDRC`/`RustLVS`/`RustRCX`)* | `20/20` G1–G8 gates PASS (`4 fs` crossing, `256/256` exact SAR ADC codes across all 4 views + 3 PDKs with genuine Liberty SDF, `29/29` full-chip signoff with `0` P&amp;R re-runs) |
-| **Layout Viewer, Editor &amp; XOR** | `RustLayout` | `KLayout 0.30.13` XOR &amp; rendering *(internal: `RustDRC`/`RustLVS`/`RustRCX`)* | `20/20` exact-DBU XOR mutants (`DBU²` parity), 12/12 pixel parity (`boundary_1px_iou = 1.0`), `800+` fuzz cases (`0` panics), 3-PDK + RF PCells `0` DRC |
+Counts describe entries in [RustDRC decks](../modules/RustDRC/fixtures/pdk).
+The IHP identifier audit used revision `cc9afba5`. The installation guide
+selects `5cccb161`. A shared identifier does not establish identical geometry,
+connectivity, exceptions or thresholds. Planted faults test the selected
+rules and input shapes. They cannot bound the number of missed defects
+in an unrelated layout.
 
-## 2. Honest Scope &amp; Known Limits
+## How to evaluate a candidate
 
-- **Foundry tapeout signoff boundary:** Embedded `RustDRC` / `RustLVS` rule decks target fast, zero-FN in-flow verification (`--verify native`) covering core rules (e.g., 103 IHP DRC checks vs. 306 total checks in KLayout's full foundry deck). Official MPW or commercial foundry tapeout signoff still requires running the foundry's official rule decks (`--verify referee` invoking KLayout / Magic / Netgen).
-- **Same-library area &amp; wirelength trade-offs:** In our 2026-12-22 same-host Apple M6 head-to-head on SHA-256-identical `sg13g2_stdcell` and `sky130_fd_sc_hd` libraries ([Same-Host Multi-Design Report](benchmarks/multi-design.md)), RustEDA wins decisively on speed (`21.1×–28.9×`), peak RSS (`1.07×–1.59×`), matched-corner Fmax (`+15.3%` to `+60.8%`), DRV closure (`0/0/0` vs `14–2,945` slew / `18–243` cap DRVs in OpenROAD), and external antenna closure (`0` vs `24–170`), while native OpenROAD+Yosys currently achieves `3.7%–13.9%` smaller non-filler cell area and shorter wirelength on 3 of 4 designs (`ihp_picorv32_top`, `ihp_aes_core`, `sky130_sha256_core`; RustEDA achieves `−7.0%` shorter wirelength and lower power on `ihp_sha256_core`).
-- **GPU participation boundary:** All end-to-end RTL-to-GDS runs (`8.69–18.75 s` multi-design and Phase 10) and multi-frequency / `pFFT` `RustEMS` sweeps execute **`0% GPU (100% pure-Rust CPU)`**, empirically audited per step. Apple M6 Metal GPU acceleration applies strictly to explicitly labeled large-scale or interactive kernels (`RustSpice` Ozaki-II FP64 &amp; diode DF64 batched DC, `RustEMS` batched dense complex LU, `RustROAD` `≥ 250k`-node IR-drop PCG &amp; `wgpu` GUI, `RustRCX` `3d-fd`/`3d-bem`, `RustLayout` &amp; `RustSchem` interactive `wgpu`, plus opt-in/large-graph `RustSTA`/`RustLVS`/`RustSys`/`RustDRC` kernels).
-- **Conservative native over-flagging (`0` false negatives):** In Phase 10, `3/15` primary and `0/6` larger designs exited native `ok: true` because `RustDRC` conservatively flags a small set of stock-foundry standard-cell internal patterns on IHP DFFs (`M1.e`) and GF180 contacts (`CO.6a`/`V1.3b`) where KLayout/Magic report `0`, and `RustLVS` strictly flags external CTS-suffixed clock labels (`clk` vs `clk__NNN`); external referees confirmed `15/15` LVS equivalence and `0` DRC/antenna false negatives.
-- **`picorv32` uninitialized `cpuregs` (`LEC004`) &amp; `(* parallel_case, full_case *)` semantics:** Strict native `rusteda flow run` exits `flow_ok = false` on `ihp_picorv32_top` (while closing `14/14` physical manufacturability) strictly because `rustsys lec` honestly reports `LEC004` (`2,143/2,143` state bits matched, `0` counterexamples) on `picorv32`'s uninitialized register file; `--assume-full-case --uninitialized-dont-care` proves equivalence and live Yosys CEC passes. Under independent `Yosys 0.71 + SBY v0.71` ([audit receipt](benchmarks/yosys-sby-audit-20261209.json)), `RustROAD` post-PnR (`mapped.v == routed.v`) and powered (`mapped.v == powered.v`) proofs pass strict unmodified equivalence (`--no-ignore-gold-x`), while modeling IEEE priority-case + `full_case` `X` don't-cares proves all `2,141` state bits for both `mapped.v` and `routed.v`.
-- **Simultaneous multi-async-control flip-flops (`S0304`):** `RustSys` intentionally fails closed with diagnostic `error[S0304]` (`SYNTH-REQ-0304`) when a single state bit has more than one asynchronous control (e.g., simultaneous async set and async reset on the same bit).
-- **Large-SoC detailed routing &amp; OpenROAD PSM parity:** `106k–526k` cell scale is verified through `macro-place`, `pdn`, `import-pdk`, `place`, and `export-lef` (`≤ 540.5 MiB` RSS); full 100k+ detailed routing and cell-by-cell OpenROAD PSM vs. `rustroad ir-drop` parity remain open engineering tracks (analytical and `RustSpice` IR-drop oracles pass).
-- **Cross-PDK `--infer-sram` flow:** Standalone 3-PDK `RustSRAM` is certified on IHP SG13G2, SKY130A, and GF180MCU D (`0` legacy tool calls); full `rusteda flow --infer-sram` closure is certified on IHP SG13G2 (`15/15–16/16 PASS`), with SKY130A and GF180MCU D flow-profile wiring ongoing.
-- **`RustEMS` v0.2 electromagnetic qualification scope:** Inductance `L` matches 3D Palace O2 within `0.11%–0.67%` across all IC passives; peak Q error depends on Palace metal model (`+1.23%` on 3-turn solid and `+0.70%` on 1-turn `3d-si`, vs `+15.9%–19.2%` against `3d-solid` on 1T/2T/balun and `-14.6%–15.3%` against `3d-si` on 2T/balun). Coupler phase error is `3.15°` (not `0.0°`), 4L differential via pairs track Palace to `ΔSdd21 = 0.0071` through `20.5 GHz` (rising to `0.361` by `40 GHz`), and arbitrary non-planar 3D packages/connectors remain external Touchstone blocks. See [RustEMS v0.2 Benchmarks &amp; Limits](../modules/RustEMS/docs/benchmarks.md).
-- **Block-level physical closeout &amp; MPW policy:** See [Qualification closeout](../modules/RustROAD/docs/closeout-2026-10-25.md) and [minimum-pulse-width policy](../modules/RustROAD/docs/mpw-deviations.md). A source build or unit-test pass is never substituted for an equivalence or signoff receipt.
+1. Freeze the design, constraints, corners, switch settings and required checks.
+   Record the input and tool hashes before running the design.
+2. Require the run to succeed. Verify each required stage, including equivalence
+   before and after routing. A skipped check remains visible in the summary.
+3. Inspect the timing coverage at every corner. Account for unconstrained
+   endpoints, unavailable models, pins without limits and any declared
+   top-level I/O exceptions. Treat partial coverage as incomplete.
+4. Check DRC, antenna, LVS and power evidence against the same layout.
+   Investigate differences with [reference tools](comparisons.md).
+5. Only then compare timing, area, routing cost, memory and elapsed time.
+   Keep the results for failed or timed-out candidates as well.
 
-Public benchmark and oracle records retain their original identities and scope; publication is not a legal or foundry certification.
-
-[Apple M6 Benchmarks](benchmarks.md) · [Same-Host Multi-Design Receipt (2026-12-22)](benchmarks/apple-m6-same-host-20261222.json) · [2026-12-07 Archive](benchmarks/apple-m6-same-host-20261207.json) · [Mixed-Signal Receipt](benchmarks/mixed-signal-receipt.json) · [Yosys+SBY Formal Audit Receipt](benchmarks/yosys-sby-audit-20261209.json) · [RustEMS v0.2 Apple M6 Receipt](benchmarks/rustems-v02-apple-m6-20261208.json) · [Phase 10 Campaign Receipt](benchmarks/phase10-pure-rust-campaign.json)
+A successful read-only query can retrieve a failed run. Reused evidence must
+match the same inputs and settings. The [historical corrections](errata.md)
+show why a physical-check count alone can be misleading.
