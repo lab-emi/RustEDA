@@ -12,6 +12,7 @@ import unittest
 from unittest import mock
 
 from scripts import plan_tracker as tracker
+from scripts import project_historical_baselines as historical
 
 
 class BaselineTests(unittest.TestCase):
@@ -21,10 +22,19 @@ class BaselineTests(unittest.TestCase):
 
     def test_receipt_pins_are_verified(self):
         sources = self.baseline["sources"]
-        self.assertEqual(set(tracker.BASELINE_RECEIPTS), {"ihp", "sky130", "tight_clock", "multi_design"})
+        self.assertEqual(set(tracker.BASELINE_RECEIPTS), {"ihp", "sky130", "tight_clock", "multi_design", "paired_qor"})
+        campaign = json.loads((tracker.ROOT / "docs/benchmarks/phase10-pure-rust-campaign.json").read_bytes())
+        locked = campaign["librelane_openroad_live_comparison"]["locked_baseline_receipts"]
+        self.assertEqual(len(locked), 5)
         for name, (_, pinned, _) in tracker.BASELINE_RECEIPTS.items():
             with self.subTest(receipt=name):
-                self.assertEqual(sources[name]["sha256"], pinned)
+                source = sources[name]
+                original = source["original"]
+                self.assertEqual(original["sha256"], pinned)
+                self.assertEqual({k: original[k] for k in ("bytes", "sha256")}, locked[original["path"]])
+                self.assertEqual(tracker.fingerprint(tracker.ROOT / source["path"])["sha256"], source["sha256"])
+                self.assertNotEqual(source["sha256"], pinned)
+                self.assertEqual(source["live_comparison"], "unverified")
                 self.assertEqual(sources[name]["status"], "verified")
 
     def test_ihp_keeps_foundry_schedule_and_source_comparison_verdict(self):
@@ -76,10 +86,21 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(pico["flows"]["librelane"]["verdicts"]["logic"], "unverified")
         self.assertAlmostEqual(pico["producer_speedup"], 1447.544 / 172.589, places=6)
 
+    def test_paired_qor_keeps_both_arms_for_all_three_processes(self):
+        pairs = self.baseline["paired_qor"]["pairs"]
+        self.assertEqual(set(pairs), {"IHP SG13G2", "SKY130A", "GF180MCU D"})
+        for pair in pairs.values():
+            self.assertEqual(set(pair["flows"]), {"RustEDA", "LibreLane"})
+        self.assertEqual(pairs["IHP SG13G2"]["flows"]["RustEDA"]["standard_cell_area_um2"], 187585.1712)
+
+    def test_tampered_historical_blob_rejected_before_extraction(self):
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            historical.project("paired_qor", b"modified bytes", {})
+
     def test_hash_mismatch_is_rejected_before_parsing(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            path = root / "docs/benchmarks" / tracker.BASELINE_RECEIPTS["ihp"][0]
+            path = root / tracker.PROJECTION_DIR / "ihp.json"
             path.parent.mkdir(parents=True)
             path.write_bytes(b"modified bytes")
             with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
@@ -88,8 +109,8 @@ class BaselineTests(unittest.TestCase):
     def test_missing_supplement_does_not_invalidate_required_receipts(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for relative, _, _ in tracker.BASELINE_RECEIPTS.values():
-                path = Path("docs/benchmarks") / relative
+            for name in tracker.BASELINE_RECEIPTS:
+                path = tracker.PROJECTION_DIR / f"{name}.json"
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).symlink_to(tracker.ROOT / path)
             baseline = tracker.load_baselines(root)

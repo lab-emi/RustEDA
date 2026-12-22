@@ -1,0 +1,959 @@
+{
+  "live_comparison": "unverified",
+  "measurements": {
+    "original_clocks": {
+      "gf180": {
+        "librelane_area0_ss_fmax_mhz": 10.75,
+        "rusteda_area0_ss_fmax_mhz": 10.91,
+        "rusteda_delay_ss_fmax_mhz": 15.04
+      },
+      "ihp": {
+        "librelane_ss_fmax_mhz": 24.86,
+        "librelane_ss_period_ns": 40.22,
+        "note": "Original 100 ns constraints.sdc had fixed output_delay=5.0 ns, making r227->observe_valid_o cap Fmax at ~43.4 MHz even when internal reg2reg logic ran at 45.0 MHz.",
+        "rusteda_ss_fmax_mhz": 43.42,
+        "rusteda_ss_period_ns": 23.03
+      }
+    },
+    "runs": {
+      "gf180-librelane-65ns-delay0": {
+        "gates": {
+          "antenna": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 1,
+            "status": "failed",
+            "violations": 3
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "logic": {
+            "exit_code": 1
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 1,
+            "status": "failed"
+          }
+        },
+        "pdk": "gf180",
+        "peak_rss_kib": 1566436,
+        "qor": {
+          "standard_cell_area_um2": 575162.1568,
+          "timing": {
+            "ss": {
+              "cap_violations": 26,
+              "fanout_violations": 0,
+              "hold_tns_ns": -1.0216539015070056,
+              "hold_violating_endpoints": 5,
+              "hold_wns_ns": -0.4606448686211996,
+              "setup_tns_ns": -1231.396630184367,
+              "setup_violating_endpoints": 668,
+              "setup_wns_ns": -4.965564100448986,
+              "slew_violations": 98
+            },
+            "tt": {
+              "cap_violations": 22,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.6230753866990171,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 25.823816704837984,
+              "slew_violations": 76
+            }
+          }
+        },
+        "ss_fmax_mhz": 14.292226232335057,
+        "target_period_ns": 65.0,
+        "wall_seconds": 803.67
+      },
+      "gf180-librelane-65ns-delay4-d60": {
+        "gates": {
+          "antenna": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 1,
+            "status": "failed",
+            "violations": 3
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "logic": {
+            "exit_code": 1
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 1,
+            "status": "failed"
+          },
+          "timing": {
+            "exit_code": 1,
+            "status": "failed"
+          }
+        },
+        "pdk": "gf180",
+        "peak_rss_kib": 1437064,
+        "qor": {
+          "standard_cell_area_um2": 531477.6768,
+          "timing": {
+            "ss": {
+              "cap_violations": 27,
+              "fanout_violations": 3,
+              "hold_tns_ns": -0.7587157783457432,
+              "hold_violating_endpoints": 6,
+              "hold_wns_ns": -0.22822899771616015,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 4.673893404597811,
+              "slew_violations": 77
+            },
+            "tt": {
+              "cap_violations": 18,
+              "fanout_violations": 3,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.6804463851636896,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 27.706143941085347,
+              "slew_violations": 62
+            }
+          }
+        },
+        "ss_fmax_mhz": 16.576533423827943,
+        "target_period_ns": 65.0,
+        "wall_seconds": 741.502
+      },
+      "gf180-rusteda-65ns-delay": {
+        "gates": {
+          "antenna": {
+            "exit_code": 1,
+            "status": "failed",
+            "violations": 6
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 1,
+            "status": "failed",
+            "violations": 7
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "logic": {
+            "exit_code": 0
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 1,
+            "status": "failed"
+          }
+        },
+        "pdk": "gf180",
+        "peak_rss_kib": 649032,
+        "qor": {
+          "standard_cell_area_um2": 572505.9648,
+          "timing": {
+            "ss": {
+              "cap_violations": 11,
+              "fanout_violations": 0,
+              "hold_tns_ns": -1.0831083003717359,
+              "hold_violating_endpoints": 3,
+              "hold_wns_ns": -0.18555868478091803,
+              "setup_tns_ns": -157.44864346840788,
+              "setup_violating_endpoints": 286,
+              "setup_wns_ns": -3.2383980857978156,
+              "slew_violations": 50
+            },
+            "tt": {
+              "cap_violations": 12,
+              "fanout_violations": 0,
+              "hold_tns_ns": -0.43511417922486223,
+              "hold_violating_endpoints": 7,
+              "hold_wns_ns": -0.12203260969364615,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 27.22491109611323,
+              "slew_violations": 44
+            }
+          }
+        },
+        "ss_fmax_mhz": 14.653921057363638,
+        "target_period_ns": 65.0,
+        "wall_seconds": 632.76
+      },
+      "gf180-rusteda-65ns-delay-buf3": {
+        "gates": {
+          "antenna": {
+            "exit_code": 1,
+            "status": "failed",
+            "violations": 12
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 1,
+            "status": "failed",
+            "violations": 13
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "logic": {
+            "exit_code": 0
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 1,
+            "status": "failed"
+          }
+        },
+        "pdk": "gf180",
+        "peak_rss_kib": 658788,
+        "qor": {
+          "standard_cell_area_um2": 585848.3904,
+          "timing": {
+            "ss": {
+              "cap_violations": 15,
+              "fanout_violations": 0,
+              "hold_tns_ns": -0.1732132264425378,
+              "hold_violating_endpoints": 4,
+              "hold_wns_ns": -0.08437695225785508,
+              "setup_tns_ns": -29.39516091517463,
+              "setup_violating_endpoints": 85,
+              "setup_wns_ns": -2.301007449707728,
+              "slew_violations": 61
+            },
+            "tt": {
+              "cap_violations": 15,
+              "fanout_violations": 0,
+              "hold_tns_ns": -0.9065908280698584,
+              "hold_violating_endpoints": 5,
+              "hold_wns_ns": -0.19428947889349396,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 27.80971620589264,
+              "slew_violations": 56
+            }
+          }
+        },
+        "ss_fmax_mhz": 14.857985958698098,
+        "target_period_ns": 65.0,
+        "wall_seconds": 610.137
+      },
+      "gf180-rusteda-65ns-delay-hi": {
+        "gates": {
+          "antenna": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 1,
+            "status": "failed",
+            "violations": 1
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "logic": {
+            "exit_code": 0
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 1,
+            "status": "failed"
+          }
+        },
+        "pdk": "gf180",
+        "peak_rss_kib": 678212,
+        "qor": {
+          "standard_cell_area_um2": 611738.5792,
+          "timing": {
+            "ss": {
+              "cap_violations": 2,
+              "fanout_violations": 0,
+              "hold_tns_ns": -0.05246514482471188,
+              "hold_violating_endpoints": 1,
+              "hold_wns_ns": -0.05246514482471188,
+              "setup_tns_ns": -313.3775780905918,
+              "setup_violating_endpoints": 309,
+              "setup_wns_ns": -8.095803367950458,
+              "slew_violations": 13
+            },
+            "tt": {
+              "cap_violations": 7,
+              "fanout_violations": 0,
+              "hold_tns_ns": -0.36983928077974076,
+              "hold_violating_endpoints": 8,
+              "hold_wns_ns": -0.09064149687377841,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 24.185539588944355,
+              "slew_violations": 11
+            }
+          }
+        },
+        "ss_fmax_mhz": 13.68033989734738,
+        "target_period_ns": 65.0,
+        "wall_seconds": 599.543
+      },
+      "ihp-librelane-20ns-delay4": {
+        "gates": {
+          "antenna": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "latchup": {
+            "exit_code": 0
+          },
+          "logic": {
+            "exit_code": 1
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 1,
+            "status": "failed"
+          }
+        },
+        "pdk": "ihp",
+        "peak_rss_kib": 2300636,
+        "qor": {
+          "standard_cell_area_um2": 211702.5792,
+          "timing": {
+            "ss": {
+              "cap_violations": 18,
+              "fanout_violations": 89,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.27990366372498265,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 0.19985080822573145,
+              "slew_violations": 0
+            },
+            "tt": {
+              "cap_violations": 20,
+              "fanout_violations": 89,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.17074286912057787,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 7.466149687599885,
+              "slew_violations": 0
+            }
+          }
+        },
+        "ss_fmax_mhz": 50.50004385928809,
+        "target_period_ns": 20.0,
+        "wall_seconds": 3039.482
+      },
+      "ihp-librelane-25ns-delay4": {
+        "gates": {
+          "antenna": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "latchup": {
+            "exit_code": 0
+          },
+          "logic": {
+            "exit_code": 1
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 1,
+            "status": "failed"
+          }
+        },
+        "pdk": "ihp",
+        "peak_rss_kib": 1630004,
+        "qor": {
+          "standard_cell_area_um2": 209625.2928,
+          "timing": {
+            "ss": {
+              "cap_violations": 21,
+              "fanout_violations": 83,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.2865751050909389,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 0.8093597132693526,
+              "slew_violations": 3
+            },
+            "tt": {
+              "cap_violations": 26,
+              "fanout_violations": 83,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.16956703188194244,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 9.865345264382412,
+              "slew_violations": 1
+            }
+          }
+        },
+        "ss_fmax_mhz": 41.338285659955396,
+        "target_period_ns": 25.0,
+        "wall_seconds": 2160.998
+      },
+      "ihp-rusteda-20ns-base": {
+        "gates": {
+          "antenna": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "latchup": {
+            "exit_code": 0
+          },
+          "logic": {
+            "exit_code": 0
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 1,
+            "status": "failed"
+          }
+        },
+        "pdk": "ihp",
+        "peak_rss_kib": 701888,
+        "qor": {
+          "standard_cell_area_um2": 186324.9696,
+          "timing": {
+            "ss": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.1705519107549417,
+              "setup_tns_ns": -343.87242471272145,
+              "setup_violating_endpoints": 390,
+              "setup_wns_ns": -2.1944473526120607,
+              "slew_violations": 0
+            },
+            "tt": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.11319778768072072,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 6.270517615964741,
+              "slew_violations": 0
+            }
+          }
+        },
+        "ss_fmax_mhz": 45.054380637429375,
+        "target_period_ns": 20.0,
+        "wall_seconds": 224.882
+      },
+      "ihp-rusteda-20ns-base-buf4": {
+        "gates": {
+          "antenna": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "latchup": {
+            "exit_code": 0
+          },
+          "logic": {
+            "exit_code": 0
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 1,
+            "status": "failed"
+          }
+        },
+        "pdk": "ihp",
+        "peak_rss_kib": 658836,
+        "qor": {
+          "standard_cell_area_um2": 188714.1312,
+          "timing": {
+            "ss": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.014181212161516582,
+              "setup_tns_ns": -22.503660016837642,
+              "setup_violating_endpoints": 112,
+              "setup_wns_ns": -0.390754106798351,
+              "slew_violations": 0
+            },
+            "tt": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.1127509229006709,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 7.365001261768503,
+              "slew_violations": 0
+            }
+          }
+        },
+        "ss_fmax_mhz": 49.03869928184787,
+        "target_period_ns": 20.0,
+        "wall_seconds": 221.452
+      },
+      "ihp-rusteda-25ns-base": {
+        "gates": {
+          "antenna": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "latchup": {
+            "exit_code": 0
+          },
+          "logic": {
+            "exit_code": 0
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 0,
+            "status": "passed"
+          }
+        },
+        "pdk": "ihp",
+        "peak_rss_kib": 698304,
+        "qor": {
+          "standard_cell_area_um2": 186295.3344,
+          "timing": {
+            "ss": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.21573576868902308,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 2.7787639642468207,
+              "slew_violations": 0
+            },
+            "tt": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.11327017422397351,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 11.254030026426639,
+              "slew_violations": 0
+            }
+          }
+        },
+        "ss_fmax_mhz": 44.99626058576402,
+        "target_period_ns": 25.0,
+        "wall_seconds": 227.84
+      },
+      "ihp-rusteda-25ns-base-buf3": {
+        "gates": {
+          "antenna": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "latchup": {
+            "exit_code": 0
+          },
+          "logic": {
+            "exit_code": 0
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 0,
+            "status": "passed"
+          }
+        },
+        "pdk": "ihp",
+        "peak_rss_kib": 677132,
+        "qor": {
+          "standard_cell_area_um2": 186267.1104,
+          "timing": {
+            "ss": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.2020779156761164,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 4.782752107508672,
+              "slew_violations": 0
+            },
+            "tt": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.11335210868550812,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 11.894834787151922,
+              "slew_violations": 0
+            }
+          }
+        },
+        "ss_fmax_mhz": 49.46255961227685,
+        "target_period_ns": 25.0,
+        "wall_seconds": 227.896
+      },
+      "ihp-rusteda-25ns-hi": {
+        "gates": {
+          "antenna": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "density": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "drc": {
+            "exit_code": 0,
+            "status": "passed",
+            "violations": 0
+          },
+          "extraction": {
+            "exit_code": 0,
+            "status": "extracted_not_qualified"
+          },
+          "latchup": {
+            "exit_code": 0
+          },
+          "logic": {
+            "exit_code": 0
+          },
+          "lvs": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "simulation": {
+            "exit_code": 0,
+            "status": "passed"
+          },
+          "timing": {
+            "exit_code": 0,
+            "status": "passed"
+          }
+        },
+        "pdk": "ihp",
+        "peak_rss_kib": 682816,
+        "qor": {
+          "standard_cell_area_um2": 191851.2288,
+          "timing": {
+            "ss": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.20557411910184287,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 2.2995668242702307,
+              "slew_violations": 0
+            },
+            "tt": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_tns_ns": 0.0,
+              "hold_violating_endpoints": 0,
+              "hold_wns_ns": 0.10789003329447923,
+              "setup_tns_ns": 0.0,
+              "setup_violating_endpoints": 0,
+              "setup_wns_ns": 10.886774456742879,
+              "slew_violations": 0
+            }
+          }
+        },
+        "ss_fmax_mhz": 44.05193776324612,
+        "target_period_ns": 25.0,
+        "wall_seconds": 260.799
+      },
+      "sky130-librelane-40ns-delay4": {
+        "gates": {
+          "antenna_checked": false,
+          "density_passed": true,
+          "drc_klayout": 0,
+          "drc_magic": 0,
+          "logic_passed": false,
+          "lvs_passed": true,
+          "simulation_passed": true,
+          "timing_passed": false
+        },
+        "pdk": "sky130A",
+        "peak_rss_kib": 1929216,
+        "qor": {
+          "standard_cell_area_um2": 194560.3488,
+          "timing": {
+            "ss": {
+              "cap_violations": 526,
+              "fanout_violations": 140,
+              "hold_violations": 2,
+              "hold_ws_ns": -0.14474868693939413,
+              "setup_violations": 0,
+              "setup_ws_ns": 1.6312230659012386,
+              "slew_violations": 4326
+            },
+            "tt": {
+              "cap_violations": 111,
+              "fanout_violations": 140,
+              "hold_violations": 2,
+              "hold_ws_ns": -0.1011835249814923,
+              "setup_violations": 0,
+              "setup_ws_ns": 12.716952250999276,
+              "slew_violations": 659
+            }
+          }
+        },
+        "ss_fmax_mhz": 26.064,
+        "target_period_ns": 40.0,
+        "wall_seconds": 2542.18
+      },
+      "sky130-rusteda-40ns-delay": {
+        "gates": {
+          "antenna_checked": false,
+          "density_passed": true,
+          "drc_klayout": 0,
+          "drc_magic": 0,
+          "logic_passed": true,
+          "lvs_passed": true,
+          "simulation_passed": true,
+          "timing_passed": false
+        },
+        "pdk": "sky130A",
+        "peak_rss_kib": 700160,
+        "qor": {
+          "standard_cell_area_um2": 194507.7984,
+          "timing": {
+            "ss": {
+              "cap_violations": 5,
+              "fanout_violations": 0,
+              "hold_violations": 0,
+              "hold_ws_ns": 0.28593911685145823,
+              "setup_violations": 0,
+              "setup_ws_ns": 8.682740162835792,
+              "slew_violations": 28
+            },
+            "tt": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_violations": 0,
+              "hold_ws_ns": 0.218465253711,
+              "setup_violations": 0,
+              "setup_ws_ns": 15.538114829774134,
+              "slew_violations": 0
+            }
+          }
+        },
+        "ss_fmax_mhz": 31.927,
+        "target_period_ns": 40.0,
+        "wall_seconds": 612.22
+      }
+    },
+    "scope": "Symmetric tight-clock Fmax comparison across IHP SG13G2 (25 ns / 20 ns), SKY130A (40 ns), and GF180MCU D (65 ns). All tight-clock SDCs scale I/O delays proportionally (10% in_max, 5% in_min, 5% out_max, 0% out_min). Runtime numbers are single-run isolated-CPU observations (4 E-cores on IHP, 2 E-cores on GF180/SKY130, 4 GiB / 0 swap), not 3-block quiet-host confirmations."
+  },
+  "original": {
+    "bytes": 339005,
+    "commit": "7ab61b556e0d1edbdcc53c7c652e2d76e6c6544b",
+    "path": "docs/benchmarks/evidence/tight-clock-fmax/results.json",
+    "schema": "rusteda.tight-clock-fmax-evidence.v1",
+    "sha256": "9374a9e0aed619040180b8556084e81237b0b7a3f47712c6d20113986f3297e1"
+  },
+  "schema": "rusteda.historical-baseline.v1"
+}

@@ -43,8 +43,6 @@ HISTORICAL_SHA256 = {
         "035f8210f8aacc9fc0cfd83c3607d1f31aab4ee0c73d81355a8f3fa42aa3b289",
     "apps/docs/flow/verification/flow-results.json":
         "b923049da31679f9cc9bacb32e075d94c8a56faf7185413042b650e6ffbce4fc",
-    "integration/ibex_sg13g2_ez130/campaigns/early-20261101/r20_recipe.py":
-        "8aea0d55bacc310679e52007c7f52015cbedf3e2d0a5a6ae31ffbdca183c68bc",
 }
 
 

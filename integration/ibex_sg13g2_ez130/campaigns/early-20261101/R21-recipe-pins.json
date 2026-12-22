@@ -1,0 +1,36 @@
+{
+  "schema": "rusteda.recipe-input-pins.v1",
+  "source": {
+    "revision": "7ab61b556e0d1edbdcc53c7c652e2d76e6c6544b",
+    "path": "docs/benchmarks/evidence/ibex-20261101/R21-early-sta/gates/inputs_frozen.json",
+    "sha256": "da8ccb0c3e831816a6058b9b2dc884246028dec1e726096ed9aedc09ae88b2e0",
+    "bytes": 33141
+  },
+  "files": {
+    "physical": {
+      "sha256": "0c7a4e6a02b8e0905100d819d5dbc6387377cfca6d594b18eb0102864fc86f8b",
+      "bytes": 2622,
+      "path": "integration/ibex_sg13g2_ez130/native-physical-r20.json"
+    },
+    "routing": {
+      "sha256": "fe59328ab6e39aeff34e7d430d2f0ec2f952c1a0350bd3fb12b3e36262d7e521",
+      "bytes": 3175,
+      "path": "integration/ibex_sg13g2_ez130/native-routing-r20.json"
+    },
+    "prepare": {
+      "sha256": "ed7e7c08c8101a47d3d10fd154f873da910d36b734c27f4ae155a3a3483b2fd8",
+      "bytes": 28480,
+      "path": "integration/ibex_sg13g2_ez130/native_frontend_inputs_r20.py"
+    },
+    "rc_policy": {
+      "sha256": "611de51ac771d20d2b33c78eeb253c28bb92c1a917cbacffb7e7be7c09917d25",
+      "bytes": 904,
+      "path": "integration/ibex_sg13g2_ez130/rc-estimate-policy-r20.json"
+    },
+    "contract": {
+      "sha256": "96d227ad2aa23b9b41d853c836a3e9c6fbfe39ec07c02fc64f343418ddc64282",
+      "bytes": 5666,
+      "path": "integration/ibex_sg13g2_ez130/contract-r20.json"
+    }
+  }
+}

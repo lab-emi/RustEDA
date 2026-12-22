@@ -41,7 +41,8 @@ their original identities; composing a manifest does not reproduce the measured
 R20/R21 run or transfer its timing. The
 [2026-11-02 host reproduction](../../../ibex_host_benchmark/README.md) composed
 the repository recipe instead and reproduced run16-class QoR, not R20/R21's.
-Record: [R20 frozen inputs](../../../../docs/benchmarks/evidence/ibex-20261101/R20-early-sta/gates/inputs_frozen.json).
 
-[Native results and scope](https://lab-emi.github.io/RustEDA/benchmarks/) ·
-[Portable evidence inventory](https://lab-emi.github.io/RustEDA/benchmarks/ibex-sg13g2-ez130-development.json)
+The [R20 pins](R20-recipe-pins.json) and [R21 pins](R21-recipe-pins.json)
+record the original manifest digests and the five file hashes and sizes.
+The import command takes a checkout as `--source-root` and uses repository-relative
+names in place of the original workstation paths.

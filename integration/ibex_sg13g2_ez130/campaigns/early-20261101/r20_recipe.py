@@ -30,9 +30,12 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 RECIPE_DIR = HERE.parents[1]
 REPO = HERE.parents[3]
-EVIDENCE = REPO / 'docs/benchmarks/evidence/ibex-20261101'
-FROZEN = [EVIDENCE / f'{run}-early-sta/gates/inputs_frozen.json' for run in ('R20', 'R21')]
-RECORDED_ROOT = Path('/home/cgao/git/RustEDA')
+PROJECTED_SHA256 = {
+    'R20-recipe-pins.json': '412c48914052dad29459dc9eada3cb9f05c107b7219cd8b425546f6993172019',
+    'R21-recipe-pins.json': 'a79d7b799d798566382059edb6a5ff8e119d9c1b5455b0ba7cd53b956cae486e',
+}
+FROZEN = [HERE / name for name in PROJECTED_SHA256]
+RECORDED_ROOT = Path('.')
 
 # Role -> filename in RECIPE_DIR (kept beside run16 inputs pinned by older receipts).
 RECIPE: dict[str, str] = {
@@ -49,36 +52,29 @@ _HAS_FILE_DIGEST = hasattr(hashlib, 'file_digest')
 
 PinRecord = tuple[str, int, list[str]]
 _FileKey = tuple[int, int, int, int]
-_PINS_CACHE: tuple[tuple[tuple[str, int, int], ...], dict[str, tuple[str, int, tuple[str, ...]]]] | None = None
 
 
 def fail(text: str) -> None:
     raise SystemExit(f'r20_recipe: {text}')
 
 
-def _frozen_signature() -> tuple[tuple[str, int, int], ...]:
-    sig: list[tuple[str, int, int]] = []
-    for path in FROZEN:
-        st = os.stat(path)
-        sig.append((os.fspath(path), st.st_mtime_ns, st.st_size))
-    return tuple(sig)
-
-
 def pins() -> dict[str, PinRecord]:
-    """Return role -> (sha256, bytes, recorded_paths) after checking R20/R21 agreement."""
-    global _PINS_CACHE
-    sig = _frozen_signature()
-    cached = _PINS_CACHE
-    if cached is not None and cached[0] == sig:
-        return {role: (sha, size, list(paths)) for role, (sha, size, paths) in cached[1].items()}
-
+    """Verify both small source projections on every read, including same-size updates."""
     merged: dict[str, tuple[str, int, list[str]]] = {}
     for path in FROZEN:
-        with open(path, 'rb') as fh:
-            files = json.load(fh)['files']
+        with path.open('rb') as fh:
+            payload = fh.read(CAP + 1)
+        if len(payload) > CAP or digest(payload) != PROJECTED_SHA256.get(path.name):
+            fail(f'{path.name}: recipe projection SHA-256 mismatch')
+        projection = json.loads(payload)
+        files = projection['files']
+        if projection['schema'] != 'rusteda.recipe-input-pins.v1' or set(files) != set(RECIPE):
+            fail(f'{path.name}: unexpected recipe inventory')
         for role in RECIPE:
             rec = files[role]
             sha, size, rec_path = rec['sha256'], rec['bytes'], rec['path']
+            if rec_path != (RECIPE_DIR / RECIPE[role]).relative_to(REPO).as_posix():
+                fail(f'{role}: invalid repository-relative source path')
             prev = merged.get(role)
             if prev is None:
                 merged[role] = (sha, size, [rec_path])
@@ -88,9 +84,7 @@ def pins() -> dict[str, PinRecord]:
                 if rec_path not in prev[2]:
                     prev[2].append(rec_path)
 
-    frozen_map = {role: (sha, size, tuple(paths)) for role, (sha, size, paths) in merged.items()}
-    _PINS_CACHE = (sig, frozen_map)
-    return {role: (sha, size, list(paths)) for role, (sha, size, paths) in frozen_map.items()}
+    return merged
 
 
 def digest(data: bytes | bytearray | memoryview) -> str:
@@ -274,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('command', choices=['import', 'verify', 'overlay'])
     parser.add_argument('--recipe-dir', type=Path, default=RECIPE_DIR)
-    parser.add_argument('--source-root', type=Path, default=RECORDED_ROOT)
+    parser.add_argument('--source-root', type=Path, default=REPO)
     parser.add_argument('--role', action='append', choices=sorted(RECIPE))
     parser.add_argument('--manifest', type=Path)
     parser.add_argument('--config', type=Path)

@@ -1,0 +1,231 @@
+{
+  "live_comparison": "unverified",
+  "measurements": {
+    "comparison_eligibility": {
+      "eligibility": "not eligible: a flow failed or left a gate unverified; see gates",
+      "end_to_end_convention": "end_to_end_speedup charges LibreLane's shared main/antenna DRC and LVS on the native producer's check schedule (foundry_check_schedule); end_to_end_speedup_serial_checks charges both flows those checks one after another",
+      "end_to_end_speedup": null,
+      "end_to_end_speedup_serial_checks": null,
+      "standard_cell_area_ratio": null,
+      "wirelength_ratio": null
+    },
+    "design": "ibex_sram_bench",
+    "external_tool_scope": "Separate shared gate measurements with mixed native and external steps",
+    "flows": {
+      "librelane": {
+        "cgroup_peak_bytes": 3981176832,
+        "end_to_end_scope": "sv2v preparation + LibreLane flow through Checker.XOR + every shared gate (foundry main and antenna DRC, OpenRCX, RustSTA/OpenSTA timing, latch-up, LVS, vendor simulation, equivalence, density), one gate at a time; end_to_end_seconds_native_check_schedule charges the shared gates the native producer covered under the producer's schedule (RustEDA foundry_check_schedule: lanes side by side) instead of their serial sum",
+        "end_to_end_seconds": 3675.96,
+        "external_tool_seconds": {
+          "antenna": 224.397,
+          "density": 0.202,
+          "drc": 458.884,
+          "extraction": 3.681,
+          "latchup": 7.754,
+          "logic": 15.39,
+          "lvs": 168.507,
+          "simulation": 5.695,
+          "sv2v_preparation": 4.13,
+          "timing": 20.929
+        },
+        "peak_rss_kib": 2331372,
+        "producer_stage_seconds": {
+          "CTS": 23.33,
+          "STA (OpenSTA, pre/mid/post)": 138.93,
+          "detailed routing": 2007.72,
+          "fill, RCX, IR drop, reports": 38.97,
+          "floorplan, PDN, taps, IO": 16.13,
+          "global routing and antenna repair": 75.68,
+          "lint and checks": 4.44,
+          "other": 0.0,
+          "placement (global + detailed)": 17.88,
+          "resizer repair (design/timing)": 48.36,
+          "streamout, render, LEF, XOR": 266.29,
+          "synthesis (Yosys + ABC)": 124.93
+        },
+        "qor": {
+          "components": {
+            "antenna": 504,
+            "filler": 44672,
+            "macro": 2,
+            "standard": 15191,
+            "tap": 6900
+          },
+          "final_nonfiller_utilization_percent": 28.1350868583515,
+          "macro_inclusive_core_utilization_percent": 47.13361551586722,
+          "routed_nets": 15227,
+          "routed_signal_wirelength_um": 969571.6,
+          "standard_cell_area_um2": 197913.7,
+          "timing_openrcx": {
+            "ss": {
+              "active_unconstrained_endpoints": 0,
+              "cap_violations": 24,
+              "fanout_violations": 30,
+              "hold_violations": 0,
+              "hold_ws_ns": 0.312215387821,
+              "setup_violations": 0,
+              "setup_ws_ns": 47.843684408958296,
+              "slew_violations": 0,
+              "unconstrained_endpoints": 156
+            },
+            "tt": {
+              "active_unconstrained_endpoints": 0,
+              "cap_violations": 28,
+              "fanout_violations": 30,
+              "hold_violations": 0,
+              "hold_ws_ns": 0.171842768788,
+              "setup_violations": 0,
+              "setup_ws_ns": 48.602638244629,
+              "slew_violations": 0,
+              "unconstrained_endpoints": 156
+            }
+          },
+          "vias": 122194
+        },
+        "shared_gate_peak_rss_kib": 2298484,
+        "verdicts": {
+          "antenna": true,
+          "density": true,
+          "drc": true,
+          "final_equivalence": false,
+          "latchup": true,
+          "lvs": true,
+          "simulation": true,
+          "synthesis_equivalence": false,
+          "timing": false
+        },
+        "wall_seconds": 2766.392
+      },
+      "rusteda": {
+        "cgroup_peak_bytes": 4930203648,
+        "end_to_end_scope": "sv2v preparation + producer (synthesis through extraction, OpenRCX and RustSTA/OpenSTA signoff timing, and the foundry main/antenna DRC and LVS when it reaches them, on the producer's own schedule: see foundry_check_schedule) + shared gates the producer did not run as the identical check (see completion_gates: of foundry main and antenna DRC, latch-up, LVS, vendor simulation, synthesis/final equivalence, density); end_to_end_seconds_serial_checks charges the producer's covered checks their serial sum instead of their elapsed span",
+        "end_to_end_seconds": 751.54,
+        "external_tool_seconds": {
+          "antenna": 171.365,
+          "density": 0.222,
+          "drc": 386.803,
+          "extraction": 4.236,
+          "latchup": 5.944,
+          "logic": 19.406,
+          "lvs": 120.418,
+          "simulation": 4.542,
+          "sv2v_preparation": 4.13,
+          "timing": 21.464
+        },
+        "peak_rss_kib": 2254980,
+        "producer_stage_seconds": {
+          "GDS/DEF/netlist export": 1.67,
+          "OpenRCX extraction": 4.24,
+          "antenna repair and verification": 8.93,
+          "foundry DRC, LVS, macro contract": 362.78,
+          "frontend STA, ECO rounds and planning helpers (RustSTA)": 13.85,
+          "native extraction (RustROAD)": 5.27,
+          "other (renders, profiles, physical inputs)": 0.03,
+          "placement and CTS (RustROAD)": 19.56,
+          "post-route repair": 4.74,
+          "routing (RustROAD)": 266.71,
+          "signoff timing (RustSTA + OpenSTA)": 26.96,
+          "synthesis (RustSys)": 3.1
+        },
+        "qor": {
+          "components": {
+            "antenna": 52,
+            "filler": 34322,
+            "macro": 2,
+            "standard": 14058,
+            "tap": 5934
+          },
+          "final_nonfiller_utilization_percent": 26.666794222490864,
+          "macro_inclusive_core_utilization_percent": 46.1157517919518,
+          "routed_nets": 14178,
+          "routed_signal_wirelength_um": 895279.2,
+          "standard_cell_area_um2": 187585.2,
+          "timing_openrcx": {
+            "ss": {
+              "active_unconstrained_endpoints": 0,
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_violations": 0,
+              "hold_ws_ns": 0.2060097754,
+              "setup_violations": 0,
+              "setup_ws_ns": 49.428783416748,
+              "slew_violations": 0,
+              "unconstrained_endpoints": 156
+            },
+            "tt": {
+              "active_unconstrained_endpoints": 0,
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_violations": 0,
+              "hold_ws_ns": 0.1083902066268545,
+              "setup_violations": 0,
+              "setup_ws_ns": 49.62784652162024,
+              "slew_violations": 0,
+              "unconstrained_endpoints": 156
+            }
+          },
+          "vias": 120585
+        },
+        "shared_gate_peak_rss_kib": 2259344,
+        "verdicts": {
+          "antenna": true,
+          "density": true,
+          "drc": true,
+          "final_equivalence": true,
+          "latchup": true,
+          "lvs": true,
+          "simulation": true,
+          "synthesis_equivalence": true,
+          "timing": true,
+          "timing_accuracy": true
+        },
+        "wall_seconds": 717.301
+      }
+    },
+    "foundry_check_schedule": {
+      "lanes": [
+        [
+          "antenna",
+          "lvs"
+        ],
+        [
+          "drc"
+        ]
+      ],
+      "mode": "concurrent",
+      "serial_gates": [],
+      "serial_sum_seconds": 663.34,
+      "span_seconds": 362.42
+    },
+    "matched_schedule_end_to_end_seconds": {
+      "librelane": 3283.05,
+      "rusteda": 751.54
+    },
+    "producer_scope": "IHP host campaign producer with flow-specific signoff steps",
+    "status": "comparison_incomplete",
+    "two_thread_def_extraction": {
+      "flows": {
+        "openrcx": {
+          "median_wall_seconds": 3.625,
+          "worst_peak_rss_kib": 202832
+        },
+        "rusteda": {
+          "median_wall_seconds": 7.951,
+          "worst_peak_rss_kib": 287428
+        }
+      },
+      "total_cap_pf": {
+        "openrcx": 153.557,
+        "rustroad": 162.713
+      }
+    }
+  },
+  "original": {
+    "bytes": 54407,
+    "commit": "7ab61b556e0d1edbdcc53c7c652e2d76e6c6544b",
+    "path": "docs/benchmarks/ibex-sg13g2-ez130-host-20261113.json",
+    "schema": "rusteda.ibex-host-benchmark.v1",
+    "sha256": "3e5d56cb2a6ab1ffae82a120ea5983bdf04e7844cd10ed3e2eed38a8d0127b84"
+  },
+  "schema": "rusteda.historical-baseline.v1"
+}

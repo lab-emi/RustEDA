@@ -1,0 +1,114 @@
+{
+  "live_comparison": "unverified",
+  "measurements": {
+    "external_tool_scope": "Per-tool timings are absent from the clean single-binary receipt",
+    "flows": {
+      "librelane": {
+        "end_to_end_seconds": null,
+        "external_tool_seconds": null,
+        "median_cgroup_peak_bytes": 2295521280,
+        "peak_rss_kib": null,
+        "qor": {
+          "antenna_violations": 13,
+          "density_util_pct": 28.7192,
+          "drc": {
+            "klayout": 0,
+            "magic": 0
+          },
+          "modeled_power_10mhz_tt_mw": 9.501223,
+          "standard_cell_area_um2": 176426.7072,
+          "timing": {
+            "ss": {
+              "cap_violations": 381,
+              "fanout_violations": 64,
+              "hold_violations": 0,
+              "hold_ws_ns": 0.6948248487497866,
+              "setup_violations": 0,
+              "setup_ws_ns": 35.63648759103096,
+              "slew_violations": 3035
+            },
+            "tt": {
+              "cap_violations": 51,
+              "fanout_violations": 64,
+              "hold_violations": 0,
+              "hold_ws_ns": 0.249952286482,
+              "setup_violations": 0,
+              "setup_ws_ns": 40.249354908840324,
+              "slew_violations": 205
+            }
+          }
+        },
+        "ss_fmax_mhz": 17.209,
+        "verdicts": {
+          "antenna": "failed",
+          "density": "passed",
+          "drc": "passed",
+          "extraction": "completed",
+          "logic": "unverified",
+          "lvs": "passed",
+          "simulation": "passed",
+          "timing": "failed"
+        },
+        "wall_seconds": 1771.75
+      },
+      "rusteda": {
+        "end_to_end_seconds": null,
+        "external_tool_seconds": null,
+        "median_cgroup_peak_bytes": 4294967296,
+        "peak_rss_kib": 642000,
+        "qor": {
+          "antenna_violations": 14,
+          "density_util_pct": 28.3048,
+          "drc": {
+            "klayout": 0,
+            "magic": 0
+          },
+          "modeled_power_10mhz_tt_mw": 6.150989,
+          "standard_cell_area_um2": 173880.5152,
+          "timing": {
+            "ss": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_violations": 0,
+              "hold_ws_ns": 0.52074611187,
+              "setup_violations": 0,
+              "setup_ws_ns": 41.065194707765016,
+              "slew_violations": 0
+            },
+            "tt": {
+              "cap_violations": 0,
+              "fanout_violations": 0,
+              "hold_violations": 0,
+              "hold_ws_ns": 0.233448818326,
+              "setup_violations": 0,
+              "setup_ws_ns": 42.59379738017622,
+              "slew_violations": 0
+            }
+          }
+        },
+        "ss_fmax_mhz": 23.819,
+        "verdicts": {
+          "antenna": "failed",
+          "density": "passed",
+          "drc": "passed",
+          "extraction": "completed",
+          "logic": "passed",
+          "lvs": "passed",
+          "simulation": "passed",
+          "timing": "passed"
+        },
+        "wall_seconds": 499.64
+      }
+    },
+    "producer_scope": "Median through GDS in three confirm blocks",
+    "producer_speedup": 3.5461
+  },
+  "original": {
+    "bytes": 17180,
+    "commit": "7ab61b556e0d1edbdcc53c7c652e2d76e6c6544b",
+    "path": "docs/benchmarks/evidence/ibex-three-pdk/sky130-clean-single-binary.json",
+    "schema": "rusteda.paired-bench-report.v1",
+    "sha256": "2062212709cbadd955b21629f1044611f382d473ab779d90d2c0465ced25606a"
+  },
+  "schema": "rusteda.historical-baseline.v1"
+}

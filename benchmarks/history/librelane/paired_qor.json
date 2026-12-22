@@ -1,0 +1,73 @@
+{
+  "live_comparison": "unverified",
+  "measurements": {
+    "pairs": {
+      "GF180MCU D": {
+        "flows": {
+          "LibreLane": {
+            "modeled_power_mw": 139.09415900710002,
+            "setup_fmax_mhz": 10.748065348237317,
+            "standard_cell_area_um2": 490811.5968
+          },
+          "RustEDA": {
+            "modeled_power_mw": 155.89065849780002,
+            "setup_fmax_mhz": 12.006783832865569,
+            "standard_cell_area_um2": 478020.1664
+          }
+        },
+        "source_run_ids": {
+          "LibreLane": "ll-ref-05",
+          "RustEDA": "run-13-area-notch-repair",
+          "paired_layout": "GF180MCU D two-core layout pair"
+        }
+      },
+      "IHP SG13G2": {
+        "flows": {
+          "LibreLane": {
+            "modeled_power_mw": 5.572701338679,
+            "setup_fmax_mhz": 24.86132044688223,
+            "standard_cell_area_um2": 204848.3808
+          },
+          "RustEDA": {
+            "modeled_power_mw": 8.633356541395,
+            "setup_fmax_mhz": 42.02232435981615,
+            "standard_cell_area_um2": 187585.1712
+          }
+        },
+        "source_run_ids": {
+          "LibreLane": "ll-final",
+          "RustEDA": "native-final",
+          "paired_layout": "10 November retained IHP SG13G2 / EZ130 pair"
+        }
+      },
+      "SKY130A": {
+        "flows": {
+          "LibreLane": {
+            "modeled_power_mw": 9.501222521067,
+            "setup_fmax_mhz": 17.214666896195556,
+            "standard_cell_area_um2": 176426.7072
+          },
+          "RustEDA": {
+            "modeled_power_mw": 28.994498774409998,
+            "setup_fmax_mhz": 23.747328425552126,
+            "standard_cell_area_um2": 176088.8832
+          }
+        },
+        "source_run_ids": {
+          "LibreLane": "ll-ref-03",
+          "RustEDA": "native-12-macro-obs-spacing",
+          "paired_layout": "SKY130A two-core layout pair"
+        }
+      }
+    },
+    "scope": "Fixed routed Ibex layouts shown in the three-PDK figures. Area is the standard-cell footprint."
+  },
+  "original": {
+    "bytes": 86027,
+    "commit": "7ab61b556e0d1edbdcc53c7c652e2d76e6c6544b",
+    "path": "docs/benchmarks/evidence/ibex-three-pdk/paired-qor.json",
+    "schema": "rusteda.ibex-three-pdk-paired-qor.v1",
+    "sha256": "439fdfddb042a88d9f2bf2a487085eb052fe67de1f2785fd6d6bcbddd18f4d79"
+  },
+  "schema": "rusteda.historical-baseline.v1"
+}

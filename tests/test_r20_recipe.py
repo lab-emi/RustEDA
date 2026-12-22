@@ -8,6 +8,7 @@ import shutil
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / 'integration/ibex_sg13g2_ez130/campaigns/early-20261101/r20_recipe.py'
@@ -40,6 +41,17 @@ class R20RecipeTests(unittest.TestCase):
         verdict = r20.verify(r20.RECIPE_DIR)
         self.assertEqual(verdict['recipe'], {role: 'match' for role in r20.RECIPE})
         self.assertTrue(verdict['ok'])
+
+    def test_projection_tampering_is_rejected_even_when_both_records_agree(self) -> None:
+        altered = []
+        for original in r20.FROZEN:
+            copy = self.root / original.name
+            raw = original.read_bytes()
+            copy.write_bytes(raw.replace(self.contract_pin[0].encode(), b'0' * 64))
+            altered.append(copy)
+        with mock.patch.object(r20, 'FROZEN', altered):
+            with self.assertRaisesRegex(SystemExit, 'SHA-256 mismatch'):
+                r20.pins()
 
     def test_contract_matches_frozen_pin(self) -> None:
         self.assertEqual(r20.check('contract', CONTRACT, self.contract_pin), 'match')

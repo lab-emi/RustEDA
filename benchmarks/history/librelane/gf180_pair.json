@@ -1,0 +1,48 @@
+{
+  "live_comparison": "unverified",
+  "measurements": {
+    "flows": {
+      "librelane": {
+        "cgroup_peak_bytes": 2332647424,
+        "end_to_end_seconds": null,
+        "external_tool_seconds": null,
+        "peak_rss_kib": null,
+        "verdicts": {
+          "antenna": "passed",
+          "density": "passed",
+          "drc": "failed",
+          "logic": "unverified",
+          "lvs": "passed",
+          "simulation": "passed",
+          "timing": "failed"
+        },
+        "wall_seconds": 851.48
+      },
+      "rusteda": {
+        "cgroup_peak_bytes": 2237145088,
+        "end_to_end_seconds": null,
+        "external_tool_seconds": null,
+        "peak_rss_kib": null,
+        "verdicts": {
+          "antenna": "passed",
+          "density": "passed",
+          "drc": "failed",
+          "logic": "passed",
+          "lvs": "passed",
+          "simulation": "passed",
+          "timing": "failed"
+        },
+        "wall_seconds": 474.42
+      }
+    },
+    "producer_scope": "One sequential paired sample per flow through GDS"
+  },
+  "original": {
+    "bytes": 9712,
+    "commit": "7ab61b556e0d1edbdcc53c7c652e2d76e6c6544b",
+    "path": "docs/benchmarks/evidence/ibex-three-pdk/gf180-gds-producer-pair.json",
+    "schema": "rusteda.ibex-gds-producer-pair.v1",
+    "sha256": "9c089d2763f134dd05aec62615d9169551f5b05e538a9e0aa62f93cfdab67ee4"
+  },
+  "schema": "rusteda.historical-baseline.v1"
+}

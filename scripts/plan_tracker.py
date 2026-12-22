@@ -35,8 +35,21 @@ TAIL_BYTES = 4096
 MAX_HASH_BYTES = 512 * MIB
 PROBE_TIMEOUT = 5
 
-# These digests bind the checked-in bytes, including formatting. Update them only
-# when the plan explicitly adopts a new benchmark baseline.
+# Pin the original receipts independently of their smaller, path-free projections.
+HISTORICAL_COMMIT = "7ab61b556e0d1edbdcc53c7c652e2d76e6c6544b"
+PROJECTION_DIR = Path("benchmarks/history/librelane")
+PROJECTION_SCHEMA = "rusteda.historical-baseline.v1"
+PROJECTION_SHA256 = {
+    "ihp": "47b6b1436b5e40c2c921233cd9b1c55d7fb03b04bc5737d3cb418ec1c47f73b1",
+    "sky130": "bd1c54e02e29b8f0b9b0b325caede4b95c7d5fb90580c0612f84c73b67dd22c5",
+    "tight_clock": "039c4194d788658ca477bdfdf3ddb7baf21cdd1f4e22311d12686ca939ba1d93",
+    "multi_design": "545bd7920d2e33dc8830c1160811b0a5349921a1c97abbdffd0cbf774306c6e9",
+    "paired_qor": "0529a07242aa7a67426615532795fb1b5da1e39f3b47db4c7b88cc147197c3fb",
+    "gf180_pair": "03624b0c68e86f2df603f40aaa1835ad9c5261b8999d0d62d46c26ccfa77d853",
+    "gf180_layout": "c581a171d4a989b52cd4c408a555cc7e11b24f7cfb9cfca7b98651802036a5bf",
+    "gf180_fill": "3540e0763696b07aa153517ea609a77927cf25bd1fab1c9fc135d3ecb53d49c4",
+}
+
 BASELINE_RECEIPTS = {
     "ihp": ("ibex-sg13g2-ez130-host-20261113.json",
             "3e5d56cb2a6ab1ffae82a120ea5983bdf04e7844cd10ed3e2eed38a8d0127b84",
@@ -50,6 +63,9 @@ BASELINE_RECEIPTS = {
     "multi_design": ("evidence/multi-design/results.json",
                      "74cdbb411df1207ce7a6a269ba8af73578cfccae4b3bf80b7d95e336074d87ac",
                      "rusteda.multi-design-evidence.v1"),
+    "paired_qor": ("evidence/ibex-three-pdk/paired-qor.json",
+                   "439fdfddb042a88d9f2bf2a487085eb052fe67de1f2785fd6d6bcbddd18f4d79",
+                   "rusteda.ibex-three-pdk-paired-qor.v1"),
 }
 SUPPLEMENTAL_RECEIPTS = {
     "gf180_pair": ("evidence/ibex-three-pdk/gf180-gds-producer-pair.json",
@@ -152,7 +168,7 @@ def write_receipt(path: Path, receipt: dict) -> None:
 def load_baselines(root: Path) -> dict:
     receipts, sources = {}, {}
     for name, (relative, pinned, schema) in (BASELINE_RECEIPTS | SUPPLEMENTAL_RECEIPTS).items():
-        path = Path("docs/benchmarks") / relative
+        path = PROJECTION_DIR / f"{name}.json"
         try:
             data = read_bytes(root / path)
         except FileNotFoundError:
@@ -161,24 +177,28 @@ def load_baselines(root: Path) -> dict:
             sources[name] = {"path": path.as_posix(), "status": "unverified", "reason": "missing receipt"}
             continue
         actual = hashlib.sha256(data).hexdigest()
-        if actual != pinned:
-            raise ValueError(f"{path}: SHA-256 mismatch (expected {pinned}, got {actual})")
+        if actual != PROJECTION_SHA256[name]:
+            raise ValueError(f"{path}: SHA-256 mismatch for historical projection")
         receipt = json_object(data)
-        if receipt.get("schema") != schema:
-            raise ValueError(f"{path}: expected schema {schema}")
-        receipts[name] = receipt
+        source = receipt["original"]
+        if (receipt.get("schema") != PROJECTION_SCHEMA or source["schema"] != schema
+                or source["path"] != f"docs/benchmarks/{relative}" or source["sha256"] != pinned
+                or source["commit"] != HISTORICAL_COMMIT):
+            raise ValueError(f"{path}: historical source identity mismatch")
+        receipts[name] = receipt["measurements"]
         sources[name] = {"path": path.as_posix(), "sha256": actual, "bytes": len(data),
-                         "schema": schema, "status": "verified"}
+                         "schema": PROJECTION_SCHEMA, "status": "verified", "original": source,
+                         "live_comparison": "unverified"}
 
+    gf180 = {"flows": {}}
+    for name in SUPPLEMENTAL_RECEIPTS:
+        gf180.update(receipts.get(name, {}))
     return {
         "sources": sources,
-        "ibex": {
-            "ihp-sg13g2": ihp_baseline(receipts["ihp"]),
-            "sky130A": sky130_baseline(receipts["sky130"]),
-            "gf180mcuD": gf180_baseline(receipts),
-        },
-        "tight_clock": tight_clock_baseline(receipts["tight_clock"]),
-        "multi_design": multi_design_baseline(receipts["multi_design"]),
+        "ibex": {"ihp-sg13g2": receipts["ihp"], "sky130A": receipts["sky130"], "gf180mcuD": gf180},
+        "paired_qor": receipts["paired_qor"],
+        "tight_clock": receipts["tight_clock"],
+        "multi_design": receipts["multi_design"],
     }
 
 
@@ -250,17 +270,13 @@ def sky130_baseline(receipt: dict) -> dict:
         "flows": flows,
         "producer_speedup": confirm["comparisons"]["gds"]["ratio_of_medians"],
         "external_tool_scope": "Per-tool timings are absent from the clean single-binary receipt",
-        "related_antenna_measurement": {
-            "scope": "Repeated SKY130A comparison on a different producer",
-            "source": "docs/benchmarks/ibex-three-pdk.md",
-            "tool": "magic", "min_seconds": 1354, "max_seconds": 1967,
-        },
     }
 
 
 def gf180_baseline(receipts: dict) -> dict:
-    baseline = {"producer_scope": "One sequential paired sample per flow through GDS", "flows": {}}
+    baseline = {}
     if pair := receipts.get("gf180_pair"):
+        baseline = {"producer_scope": "One sequential paired sample per flow through GDS", "flows": {}}
         for name, flow in pair["flows"].items():
             baseline["flows"][name.lower()] = {
                 "wall_seconds": flow["wall_seconds"],

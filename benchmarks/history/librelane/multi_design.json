@@ -1,0 +1,394 @@
+{
+  "live_comparison": "unverified",
+  "measurements": {
+    "scope": "Non-Ibex permissive-license open-source generalization benchmark (picorv32 ISC, aes_core BSD-2-Clause, sha256_core BSD-2-Clause) across IHP SG13G2/EZ130 (all 3) and SKY130A (sha256_core dual-PDK check) at 50 ns / 20 MHz. Identical RTL, SDC, die/core area, and independent signoff gates for RustEDA and LibreLane 3.0.17. Runtime numbers are single-run isolated-CPU observations (4 E-cores, 4 GiB / 0 swap), not 3-block quiet-host confirmations.",
+    "targets": {
+      "ihp_aes_core": {
+        "clock_period_ns": 50.0,
+        "design": "aes_core",
+        "flows": {
+          "librelane": {
+            "external_tool_seconds": null,
+            "peak_rss_kib": 2527912,
+            "qor": {
+              "routed_wirelength_um": 1334759.0,
+              "standard_cell_area_um2": 217735.4592,
+              "timing": {
+                "power_scope": {
+                  "activity": 0.1,
+                  "clock_period_ns": 50.0,
+                  "corner": "tt"
+                },
+                "ss_cap_violations": 6,
+                "ss_fanout_violations": 61,
+                "ss_fmax_mhz": 37.6275,
+                "ss_hold_wns_ns": 0.37829562775286746,
+                "ss_setup_wns_ns": 23.423702751543516,
+                "ss_slew_violations": 0,
+                "status": "failed",
+                "tt_cap_violations": 17,
+                "tt_fanout_violations": 61,
+                "tt_hold_wns_ns": 0.2186746401406253,
+                "tt_setup_wns_ns": 31.761445927862813,
+                "tt_slew_violations": 0,
+                "tt_vectorless_power_mw": 12.136642
+              },
+              "utilization_pct": 35.813,
+              "via_count": 164201
+            },
+            "signoff_wall_seconds": 644.04,
+            "ss_fmax_mhz": 37.6275,
+            "verdicts": {
+              "antenna": "passed",
+              "density": "passed",
+              "drc": "passed",
+              "extraction": "passed",
+              "latchup": "passed",
+              "logic": "unverified",
+              "lvs": "passed",
+              "timing": "failed"
+            },
+            "wall_seconds": 1931.327
+          },
+          "rusteda": {
+            "external_tool_seconds": null,
+            "peak_rss_kib": 637824,
+            "qor": {
+              "routed_wirelength_um": 1177205.59,
+              "standard_cell_area_um2": 211300.3872,
+              "timing": {
+                "power_scope": {
+                  "activity": 0.1,
+                  "clock_period_ns": 50.0,
+                  "corner": "tt"
+                },
+                "ss_cap_violations": 0,
+                "ss_fanout_violations": 0,
+                "ss_fmax_mhz": 64.117,
+                "ss_hold_wns_ns": 0.3141071935903714,
+                "ss_setup_wns_ns": 34.40351745309502,
+                "ss_slew_violations": 0,
+                "status": "passed",
+                "tt_cap_violations": 0,
+                "tt_fanout_violations": 0,
+                "tt_hold_wns_ns": 0.17549029393044385,
+                "tt_setup_wns_ns": 38.46550919991886,
+                "tt_slew_violations": 0,
+                "tt_vectorless_power_mw": 14.404061
+              },
+              "utilization_pct": 34.755,
+              "via_count": 151440
+            },
+            "signoff_wall_seconds": 426.818,
+            "ss_fmax_mhz": 64.117,
+            "verdicts": {
+              "antenna": "passed",
+              "density": "passed",
+              "drc": "passed",
+              "extraction": "passed",
+              "latchup": "passed",
+              "logic": "passed",
+              "lvs": "passed",
+              "timing": "passed"
+            },
+            "wall_seconds": 291.636
+          }
+        },
+        "pdk": "ihp-sg13g2",
+        "producer_rss_ratio": 3.963338,
+        "producer_speedup": 6.622389
+      },
+      "ihp_picorv32_top": {
+        "clock_period_ns": 50.0,
+        "design": "picorv32_top",
+        "flows": {
+          "librelane": {
+            "external_tool_seconds": null,
+            "peak_rss_kib": 2429764,
+            "qor": {
+              "routed_wirelength_um": 620864.48,
+              "standard_cell_area_um2": 141966.72,
+              "timing": {
+                "power_scope": {
+                  "activity": 0.1,
+                  "clock_period_ns": 50.0,
+                  "corner": "tt"
+                },
+                "ss_cap_violations": 0,
+                "ss_fanout_violations": 19,
+                "ss_fmax_mhz": 38.7744,
+                "ss_hold_wns_ns": 0.3282842979265807,
+                "ss_setup_wns_ns": 24.20977620234659,
+                "ss_slew_violations": 0,
+                "status": "passed",
+                "tt_cap_violations": 0,
+                "tt_fanout_violations": 19,
+                "tt_hold_wns_ns": 0.18427604408429302,
+                "tt_setup_wns_ns": 30.3810567524932,
+                "tt_slew_violations": 0,
+                "tt_vectorless_power_mw": 3.307605
+              },
+              "utilization_pct": 29.579,
+              "via_count": 89693
+            },
+            "signoff_wall_seconds": 423.249,
+            "ss_fmax_mhz": 38.7744,
+            "verdicts": {
+              "antenna": "passed",
+              "density": "passed",
+              "drc": "passed",
+              "extraction": "passed",
+              "latchup": "passed",
+              "logic": "unverified",
+              "lvs": "passed",
+              "timing": "passed"
+            },
+            "wall_seconds": 1447.544
+          },
+          "rusteda": {
+            "external_tool_seconds": null,
+            "peak_rss_kib": 504296,
+            "qor": {
+              "routed_wirelength_um": 752662.41,
+              "standard_cell_area_um2": 152162.64,
+              "timing": {
+                "power_scope": {
+                  "activity": 0.1,
+                  "clock_period_ns": 50.0,
+                  "corner": "tt"
+                },
+                "ss_cap_violations": 0,
+                "ss_fanout_violations": 0,
+                "ss_fmax_mhz": 46.0336,
+                "ss_hold_wns_ns": 0.3443108118295155,
+                "ss_setup_wns_ns": 28.276743524818315,
+                "ss_slew_violations": 0,
+                "status": "passed",
+                "tt_cap_violations": 0,
+                "tt_fanout_violations": 0,
+                "tt_hold_wns_ns": 0.1970781371656161,
+                "tt_setup_wns_ns": 32.64771301266909,
+                "tt_slew_violations": 0,
+                "tt_vectorless_power_mw": 2.594136
+              },
+              "utilization_pct": 31.703,
+              "via_count": 120642
+            },
+            "signoff_wall_seconds": 344.128,
+            "ss_fmax_mhz": 46.0336,
+            "verdicts": {
+              "antenna": "passed",
+              "density": "passed",
+              "drc": "passed",
+              "extraction": "passed",
+              "latchup": "passed",
+              "logic": "passed",
+              "lvs": "passed",
+              "timing": "passed"
+            },
+            "wall_seconds": 172.589
+          }
+        },
+        "pdk": "ihp-sg13g2",
+        "producer_rss_ratio": 4.818131,
+        "producer_speedup": 8.387232
+      },
+      "ihp_sha256_core": {
+        "clock_period_ns": 50.0,
+        "design": "sha256_core",
+        "flows": {
+          "librelane": {
+            "external_tool_seconds": null,
+            "peak_rss_kib": 1340392,
+            "qor": {
+              "routed_wirelength_um": 460634.49,
+              "standard_cell_area_um2": 96057.5616,
+              "timing": {
+                "power_scope": {
+                  "activity": 0.1,
+                  "clock_period_ns": 50.0,
+                  "corner": "tt"
+                },
+                "ss_cap_violations": 1,
+                "ss_fanout_violations": 16,
+                "ss_fmax_mhz": 46.785,
+                "ss_hold_wns_ns": 0.40446780403097565,
+                "ss_setup_wns_ns": 28.625623570657204,
+                "ss_slew_violations": 0,
+                "status": "failed",
+                "tt_cap_violations": 1,
+                "tt_fanout_violations": 16,
+                "tt_hold_wns_ns": 0.23509972412067281,
+                "tt_setup_wns_ns": 36.9500458466611,
+                "tt_slew_violations": 0,
+                "tt_vectorless_power_mw": 13.524872
+              },
+              "utilization_pct": 30.191,
+              "via_count": 66412
+            },
+            "signoff_wall_seconds": 291.995,
+            "ss_fmax_mhz": 46.785,
+            "verdicts": {
+              "antenna": "passed",
+              "density": "passed",
+              "drc": "passed",
+              "extraction": "passed",
+              "latchup": "passed",
+              "logic": "unverified",
+              "lvs": "passed",
+              "timing": "failed"
+            },
+            "wall_seconds": 615.739
+          },
+          "rusteda": {
+            "external_tool_seconds": null,
+            "peak_rss_kib": 367516,
+            "qor": {
+              "routed_wirelength_um": 545431.7,
+              "standard_cell_area_um2": 96432.9408,
+              "timing": {
+                "power_scope": {
+                  "activity": 0.1,
+                  "clock_period_ns": 50.0,
+                  "corner": "tt"
+                },
+                "ss_cap_violations": 0,
+                "ss_fanout_violations": 0,
+                "ss_fmax_mhz": 65.0699,
+                "ss_hold_wns_ns": 0.2523146207827761,
+                "ss_setup_wns_ns": 34.63190721110969,
+                "ss_slew_violations": 0,
+                "status": "passed",
+                "tt_cap_violations": 0,
+                "tt_fanout_violations": 0,
+                "tt_hold_wns_ns": 0.13601464783891196,
+                "tt_setup_wns_ns": 40.443109561585125,
+                "tt_slew_violations": 0,
+                "tt_vectorless_power_mw": 17.057432
+              },
+              "utilization_pct": 30.309,
+              "via_count": 73248
+            },
+            "signoff_wall_seconds": 226.285,
+            "ss_fmax_mhz": 65.0699,
+            "verdicts": {
+              "antenna": "passed",
+              "density": "passed",
+              "drc": "passed",
+              "extraction": "passed",
+              "latchup": "passed",
+              "logic": "passed",
+              "lvs": "passed",
+              "timing": "passed"
+            },
+            "wall_seconds": 114.006
+          }
+        },
+        "pdk": "ihp-sg13g2",
+        "producer_rss_ratio": 3.647166,
+        "producer_speedup": 5.400935
+      },
+      "sky130_sha256_core": {
+        "clock_period_ns": 50.0,
+        "design": "sha256_core",
+        "flows": {
+          "librelane": {
+            "external_tool_seconds": null,
+            "peak_rss_kib": 1202488,
+            "qor": {
+              "routed_wirelength_um": 454214.76,
+              "standard_cell_area_um2": 92255.9808,
+              "timing": {
+                "power_scope": {
+                  "activity": 0.1,
+                  "clock_period_ns": 50.0,
+                  "corner": "tt"
+                },
+                "ss_cap_violations": 68,
+                "ss_fanout_violations": 1,
+                "ss_fmax_mhz": 33.0132,
+                "ss_hold_wns_ns": 0.5406935052728379,
+                "ss_setup_wns_ns": 19.70911667434016,
+                "ss_slew_violations": 605,
+                "status": "failed",
+                "tt_cap_violations": 0,
+                "tt_fanout_violations": 1,
+                "tt_hold_wns_ns": 0.4423890268217678,
+                "tt_setup_wns_ns": 34.50910765932894,
+                "tt_slew_violations": 0,
+                "tt_vectorless_power_mw": 1.702213
+              },
+              "utilization_pct": 25.761,
+              "via_count": 68491
+            },
+            "signoff_wall_seconds": 978.528,
+            "ss_fmax_mhz": 33.0132,
+            "verdicts": {
+              "antenna": "passed",
+              "density": "passed",
+              "drc": "passed",
+              "extraction": "passed",
+              "logic": "unverified",
+              "lvs": "passed",
+              "timing": "failed"
+            },
+            "wall_seconds": 397.028
+          },
+          "rusteda": {
+            "external_tool_seconds": null,
+            "peak_rss_kib": 450780,
+            "qor": {
+              "routed_wirelength_um": 707104.64,
+              "standard_cell_area_um2": 105451.136,
+              "timing": {
+                "power_scope": {
+                  "activity": 0.1,
+                  "clock_period_ns": 50.0,
+                  "corner": "tt"
+                },
+                "ss_cap_violations": 3,
+                "ss_fanout_violations": 0,
+                "ss_fmax_mhz": 37.0283,
+                "ss_hold_wns_ns": -0.024952485228759796,
+                "ss_setup_wns_ns": 22.993612997780996,
+                "ss_slew_violations": 3,
+                "status": "failed",
+                "tt_cap_violations": 0,
+                "tt_fanout_violations": 0,
+                "tt_hold_wns_ns": 0.3809814793700017,
+                "tt_setup_wns_ns": 36.38679505138057,
+                "tt_slew_violations": 0,
+                "tt_vectorless_power_mw": 1.414413
+              },
+              "utilization_pct": 29.446,
+              "via_count": 106940
+            },
+            "signoff_wall_seconds": 419.827,
+            "ss_fmax_mhz": 37.0283,
+            "verdicts": {
+              "antenna": "failed",
+              "density": "passed",
+              "drc": "passed",
+              "extraction": "passed",
+              "logic": "passed",
+              "lvs": "passed",
+              "timing": "failed"
+            },
+            "wall_seconds": 249.478
+          }
+        },
+        "pdk": "sky130A",
+        "producer_rss_ratio": 2.667572,
+        "producer_speedup": 1.591435
+      }
+    }
+  },
+  "original": {
+    "bytes": 42636,
+    "commit": "7ab61b556e0d1edbdcc53c7c652e2d76e6c6544b",
+    "path": "docs/benchmarks/evidence/multi-design/results.json",
+    "schema": "rusteda.multi-design-evidence.v1",
+    "sha256": "74cdbb411df1207ce7a6a269ba8af73578cfccae4b3bf80b7d95e336074d87ac"
+  },
+  "schema": "rusteda.historical-baseline.v1"
+}
