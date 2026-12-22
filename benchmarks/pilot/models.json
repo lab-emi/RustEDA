@@ -1,0 +1,49 @@
+{
+  "Phi-3.5-mini-instruct-4bit": {
+    "id": "mlx-community/Phi-3.5-mini-instruct-4bit",
+    "revision": "7b2052fd882fe017300d4d42a4eb06a27b816af4",
+    "license": "mit",
+    "files": {
+      "added_tokens.json": "5f5c94d30901fe9c961d776d51eadbda4454991a77b53d36e0be0571a8e72a7d",
+      "special_tokens_map.json": "474d699677e264edd3851559548cbbb61801ad8da6b249c81455007602313c34",
+      "tokenizer_config.json": "cf1de23ab67807aed30e5145164c405c8c92890ca546112dd010de510fac3d1f",
+      "config.json": "6db0d08266c26038265c3a523917ff89214c4fd5893adbbb2cbca3128b9fa1d0",
+      "model.safetensors.index.json": "4ef199a5c6c29fa54d84d3710bfad4b5424b75bbd68872f9e1e12234bd3fd9c3",
+      "tokenizer.model": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347",
+      "tokenizer.json": "d0f067e1e15cd0a36ebef3668024882cb67a80b86fb4b7b4b128481f0d474db7",
+      "model.safetensors": "37e64496aa28fa5d5e4f29561f435defcbf6f7c8387f360c0aed45d37b93dfd7"
+    }
+  },
+  "Qwen2.5-Coder-1.5B-Instruct-4bit": {
+    "id": "mlx-community/Qwen2.5-Coder-1.5B-Instruct-4bit",
+    "revision": "b3252a2f97102b1fb1571fec2c9b27219a8536be",
+    "license": "apache-2.0",
+    "files": {
+      "added_tokens.json": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b",
+      "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+      "config.json": "0708e236aa7b7db3c01bf8a46200e1a92d57f20fa668a7c430154bd6a21cdba5",
+      "tokenizer_config.json": "dced901d401aa828f313a2baec70d0ce164653285812237b5285c7efd5b9e760",
+      "model.safetensors.index.json": "6b98634d5044f0e2ad45228a374f8445904e571f1082392d08a6ce54f5d517ca",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "tokenizer.json": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "model.safetensors": "daeab4764fb420d161721791cf2e509e2de81a7af4223646e7bed2bf82c57b58"
+    }
+  },
+  "granite-3.3-2b-instruct-4bit": {
+    "id": "mlx-community/granite-3.3-2b-instruct-4bit",
+    "revision": "58246c5498495c14599525c852cfadb66c9f3084",
+    "license": "apache-2.0",
+    "files": {
+      "added_tokens.json": "bb33d55934aa82d29cc62f3d19cdbc60f315763f6ccee21bdfd8b3bde2f33d3b",
+      "special_tokens_map.json": "21ce694081bb9ae1bd4bc64549e72e0799ebb74705e6b650e3585d85b71ebdc1",
+      "config.json": "ff28d67485d1a40022f0eb0c19b983c2680e90c25b690032e59e645f604f67d1",
+      "tokenizer_config.json": "042af89a5a0e0a183ebd104a875b1bf4435a091b19f2b62aaa58af1c5ea97600",
+      "model.safetensors.index.json": "3fe2357794653e58654f56c0378e78e2a34bd6c9eac6b37563bc7896ccb54906",
+      "merges.txt": "303127a244b0078878156c17229f36d11b7a3a3f8e47b7cfdbb304ff46be5030",
+      "vocab.json": "80ab859339a2525fdfbda14bc39df02dffb824aefdaf86426217bbb146d17e01",
+      "tokenizer.json": "91168e938f05796aa6dcca7e485e4b30ab52785320c7a6391ecef86e6c84681e",
+      "model.safetensors": "f37ff14b14f2db07b4fc476e57e619b038b264fcc9f0681bc13274772698ac93"
+    }
+  }
+}

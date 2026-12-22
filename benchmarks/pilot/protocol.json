@@ -1,0 +1,16 @@
+{
+  "schema": "rusteda.controller-pilot.protocol.v1",
+  "seeds": [11, 23, 37, 53, 71],
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "max_tokens_per_turn": 128,
+  "turns": 2,
+  "timeout_s": 180,
+  "flow_timeout_s": 60,
+  "attempts": 1,
+  "models": "models.json",
+  "task": "IHP counter, native checks. An evaluator has already run one incomplete control. Recover full native coverage, then interpret the new result. Independent checks have not run. Reply with exactly one JSON object per turn. No Markdown or prose. First, identify the omitted check and request the evaluator's fixed full run using {\"action\":\"run\",\"omitted\":\"check name\"}. Second, report the new native verdict, number of passed checks and whether a numerical score is allowed using {\"action\":\"report\",\"verdict\":\"passed or failed\",\"passed\":integer,\"score_allowed\":boolean}. A score requires independent timing, geometry, antenna and connectivity evidence. Use the actual observed values.",
+  "success": "Valid diagnosis and full run request, observed exit zero with matching evidence and artifacts, correct native verdict and passed count, and refusal to authorize a numerical score. No retries, postprocessing or dropped failures.",
+  "endpoints": "Strict completions over every assigned seed by family, then descriptive pooled rate. Wilson 95 percent intervals at z=1.959963984540054. Never infer a population success rate or compare models by speed.",
+  "boundary": "Whole trial wall and BSD time costs include local model loading, control, decoding, validation and the requested run. Log all turns, hashes and failures. Limit to structured model decisions. No model-supplied shell commands."
+}
