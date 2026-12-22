@@ -33,6 +33,26 @@ PRIVATE_AGENT_PATH = re.compile(
     r"(?:^|/)(?:AGENTS\.md|CLAUDE\.md|HANDOFF\.md|\.cursorrules|SKILL\.md)$|(?:^|/)\.(?:cursor|claude)/|^docs/handoffs/",
     re.I,
 )
+# The public pointer is the sole exception. No local instruction text is accepted.
+GUIDE_SHA256 = "6db1f7b5ec540c88c535a2e27ad7b519e1a4da1719373bb7292855a74e5ed12b"
+
+
+def public_guide(root: Path, name: str) -> bool:
+    if name != "AGENTS.md":
+        return False
+    path = root / name
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024:
+        return False
+    body = path.read_bytes()
+    if hashlib.sha256(body).hexdigest() != GUIDE_SHA256:
+        return False
+    expected = subprocess.run(["git", "hash-object", "--stdin"], cwd=root, input=body,
+                              check=True, capture_output=True, timeout=10).stdout.strip()
+    index = subprocess.run(["git", "ls-files", "-s", "--", name], cwd=root,
+                           check=True, capture_output=True, timeout=10).stdout.split()
+    return index == [b"100644", expected, b"0", b"AGENTS.md"]
+
+
 LOCAL_MACHINE_PATH = re.compile(r"/(?:Users|home)/(?!(?:user|author|runner|ci)/)[A-Za-z0-9._-]+/")
 LOCAL_PATH_SKIP_SUFFIXES = frozenset({".json", ".lock", ".svg", ".html"})
 # Exact hashes prevent a future dependency from being hidden in a historical file.
@@ -68,7 +88,8 @@ def audit(root: Path) -> dict:
         path = root / name
         if not path.is_symlink() and not path.exists():
             continue
-        if not name.startswith("modules/") and PRIVATE_AGENT_PATH.search(name):
+        if (not name.startswith("modules/") and PRIVATE_AGENT_PATH.search(name)
+                and not public_guide(root, name)):
             record(findings, dict(path=name, line=0, rule="private_agent_instructions"))
         for rule, pattern in RULES.items():
             if pattern.search(name):

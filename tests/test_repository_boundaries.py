@@ -67,6 +67,24 @@ class RepositoryBoundaries(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "FILE_BUDGET"):
                 boundaries.audit(self.root)
 
+    def test_only_exact_root_pointer_can_be_tracked(self):
+        body = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text()
+        self.file("AGENTS.md", body)
+        self.assertTrue(boundaries.audit(self.root)["ok"])
+        for sibling in ("apps/AGENTS.md", "notes/agents.md"):
+            self.file(sibling, body)
+        findings = boundaries.audit(self.root)["active_dependencies"]
+        self.assertEqual({r["path"] for r in findings}, {"apps/AGENTS.md", "notes/agents.md"})
+        path = self.root / "AGENTS.md"
+        path.write_text(body + "# extra instructions\n")
+        self.assertFalse(boundaries.public_guide(self.root, "AGENTS.md"))
+        self.file("AGENTS.md", "# private\n")
+        path.write_text(body)
+        self.assertFalse(boundaries.public_guide(self.root, "AGENTS.md"))
+        path.unlink()
+        path.symlink_to("apps/AGENTS.md")
+        self.assertFalse(boundaries.public_guide(self.root, "AGENTS.md"))
+
     def test_private_agent_files_and_local_machine_paths_are_rejected(self):
         self.file("AGENTS.md", "# local notes\n")
         self.file(".cursor/rules/foo.mdc", "rule\n")
