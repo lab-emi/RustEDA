@@ -50,6 +50,8 @@ markdown_extensions:
   - pymdownx.superfences
 extra_css:
   - stylesheets/rusteda.css
+extra_javascript:
+  - javascripts/navigation.js
 extra:
   social:
     - icon: fontawesome/brands/github

@@ -1,0 +1,89 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rusteda.ams-run.v1",
+      "name": "trial",
+      "stop_time_fs": 100000000,
+      "tstep_s": 1e-10,
+      "analog": {
+        "netlist": "analog.sp"
+      },
+      "digital": {
+        "top": "driver",
+        "sources": [
+          "driver.sv"
+        ],
+        "clock": {
+          "signal": "clk",
+          "period_fs": 10000000,
+          "high_fs": 5000000
+        }
+      },
+      "power_domains": {
+        "core": {
+          "supply_net": "VDD",
+          "ground_net": "VSS",
+          "nominal_v": 1.5
+        }
+      },
+      "bridges": [
+        {
+          "bridge_id": "b1",
+          "kind": "d2a",
+          "domain_id": "core",
+          "analog_net": "vin",
+          "digital_port": "out",
+          "r_hi_resistor": "Rhi",
+          "r_lo_resistor": "Rlo"
+        }
+      ]
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rusteda.ams-run.v1",
+      "name": "trial",
+      "stop_time_fs": -1,
+      "tstep_s": 1e-10,
+      "analog": {
+        "netlist": "analog.sp"
+      },
+      "digital": {
+        "top": "driver",
+        "sources": [
+          "driver.sv"
+        ],
+        "clock": {
+          "signal": "clk",
+          "period_fs": 10000000,
+          "high_fs": 5000000
+        }
+      },
+      "power_domains": {
+        "core": {
+          "supply_net": "VDD",
+          "ground_net": "VSS",
+          "nominal_v": 1.5
+        }
+      },
+      "bridges": [
+        {
+          "bridge_id": "b1",
+          "kind": "d2a",
+          "domain_id": "core",
+          "analog_net": "vin",
+          "digital_port": "out",
+          "r_hi_resistor": "Rhi",
+          "r_lo_resistor": "Rlo"
+        }
+      ]
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

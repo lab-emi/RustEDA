@@ -1,0 +1,74 @@
+{
+  "pass": {
+    "payload": {
+      "format": "rustsram.infer.v1",
+      "macros": [
+        {
+          "cell_name": "rustsram_1p_16x8",
+          "instance_path": "top.mem",
+          "kind": "1p",
+          "depth": 16,
+          "width": 8,
+          "bits": 128,
+          "read_policy": "no_change",
+          "has_write_mask": false,
+          "mask_granularity": 8,
+          "pins": [
+            {
+              "name": "clk",
+              "width": 1,
+              "direction": "input"
+            },
+            {
+              "name": "en",
+              "width": 1,
+              "direction": "input"
+            },
+            {
+              "name": "we",
+              "width": 1,
+              "direction": "input"
+            },
+            {
+              "name": "wmask",
+              "width": 8,
+              "direction": "input"
+            },
+            {
+              "name": "addr",
+              "width": 4,
+              "direction": "input"
+            },
+            {
+              "name": "din",
+              "width": 8,
+              "direction": "input"
+            },
+            {
+              "name": "dout",
+              "width": 8,
+              "direction": "output"
+            }
+          ]
+        }
+      ]
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "format": "rustsram.infer.v1",
+      "macros": [
+        {
+          "width": -1
+        }
+      ]
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

@@ -7,11 +7,11 @@ import argparse
 import json
 import re
 import sys
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 from audit_receipts import DESIGNS, read_inputs
 from generate_diagrams import outputs as diagrams
-from release_data import DOMAIN, ROOT, local, manifest, numeric, pointer, require
+from release_data import DOMAIN, ROOT, git, local, manifest, numeric, pointer, require
 
 LABELS = ('IHP SHA-256', 'IHP PicoRV32', 'IHP AES', 'SKY130A SHA-256')
 COSTS = ('area', 'wire', 'vias')
@@ -46,6 +46,8 @@ def resolve(data, spec):
         other = spec['subtrahend']
         require(other == ref.replace('/baseline/', '/evolved/'), 'wrong comparison endpoint')
         return numeric(value, ref) - numeric(pointer(doc, other), other)
+    if op == 'native_count':
+        return sum(r['native'] == 'passed' for r in value)
     if op == 'strict_count':
         return sum(row['rusteda']['flow_ok'] is True for row in value.values())
     if op == 'count':
@@ -148,6 +150,97 @@ def render_blocks(config, data):
         cells = [display(k, 'comparison', i) for k in ('native', 'reference', *COSTS)]
         lines.append('| ' + ' | '.join([label, *cells, outcome]) + ' |')
     result['comparison'] = '\n'.join(lines)
+    rows = values['measured_grid']
+    require(rows == data['loop']['attempts'] and 'grid' in metrics['measured_grid']['surfaces'],
+            'unexpected counter population')
+    def grid(k):
+        return display(k, 'grid')
+    table = [f"{grid('loop_date')} · {grid('loop_host')} · IHP SG13G2.",
+             f"{grid('successful')} of {grid('all_attempts')} designs passed native checks in "
+             f"{grid('elapsed')} s of wall time. The table shows increment by column and width by row.",
+             '']
+    cells = {}
+    for row in rows:
+        label = row['label']
+        key = (int(label[1:3]), int(label[-2:]))
+        require(key not in cells and row['score'] is None, 'duplicate or promoted counter')
+        outcome = 'Pass' if row['native'] == 'passed' else 'Reject'
+        if label in data['loop']['external']:
+            outcome += ' †'
+        cells[key] = outcome
+    widths = sorted({w for w, i in cells})
+    increments = sorted({i for w, i in cells})
+    table.extend(['| Bits | ' + ' | '.join(f'+{i}' for i in increments) + ' |',
+                  '| ---: |' + ' --- |' * len(increments)])
+    for width in widths:
+        table.append(f'| {width} | ' + ' | '.join(cells[width, i] for i in increments) + ' |')
+    table.extend(['', f"† KLayout found no geometry or antenna markers in the {grid('sampled')} layouts "
+                  'selected before the run. Independent timing and connectivity checks are missing. '
+                  'Every candidate remains unverified and unscored.'])
+    result['grid'] = '\n'.join(table)
+    cohort = values['pilot_combined']
+    def completion(row):
+        return f"{row['completed']}/{row['assigned']}"
+    def interval(row):
+        return '–'.join(f'{100*v:.1f}%' for v in row['wilson95'])
+    require(all('pilot' in metrics['pilot_'+k]['surfaces'] for k in ('combined','trials','families')),
+            'pilot placement')
+    pilot = [f"**Strict completion was {completion(cohort)}** across all assigned trials. "
+             f"The descriptive 95% Wilson interval was {interval(cohort)}.",
+             '', '| Local model | Completed | 95% Wilson interval |', '| --- | ---: | ---: |']
+    for name,row in values['pilot_families'].items():
+        pilot.append(f'| {name} | {completion(row)} | {interval(row)} |')
+    from collections import Counter
+    causes = Counter(r['reason'] for r in values['pilot_trials'])
+    pilot.extend(['', f"{causes['invalid request or diagnosis']} attempts failed at the first response. "
+                  f"{causes['incorrect final report']} more failed at the final decision. "
+                  "All assigned trials are included."])
+    result['pilot'] = '\n'.join(pilot)
+    def evidence(key, surface):
+        require(surface in metrics[key]['surfaces'], f'unapproved placement of {key}')
+        return values[key]
+
+    decks = evidence('process_suites', 'profiles')
+    suites = ('main', 'antenna', 'density', 'latchup')
+    rows = ['| Native deck | Main | Antenna | Density | Latch-up |',
+            '| --- | ---: | ---: | ---: | ---: |']
+    for label, slug, key in [
+            ('IHP standard', 'ihp-sg13g2', 'standard'), ('IHP maximal', 'ihp-sg13g2-maximal', 'maximal'),
+            ('SKY130A', 'sky130A', 'sky'), ('GF180MCU D', 'gf180mcuD', 'gf')]:
+        counts = decks[f'{slug}-drc-deck.json']
+        require(set(counts) == set(suites) and sum(counts.values()) == values[key], 'suite count')
+        rows.append(f'| {label} | ' + ' | '.join(str(counts[k]) for k in suites) + ' |')
+    result['suites'] = '\n'.join(rows)
+    rows = ['| Profile | Threads | Rules | Markers | Exit | Wall (s) | Peak RSS (GiB) |',
+            '| --- | ---: | ---: | ---: | ---: | ---: | ---: |']
+    for profile in ('standard', 'maximal'):
+        for r in evidence('replay_' + profile, 'profiles'):
+            rows.append(f"| {profile} | {r['flags'][-1]} | {r['rules_evaluated']} | {r['total_violations']} "
+                        f"| {r['exit_code']} | {r['wall_s']:.2f} | {r['peak_rss_bytes']/1024**3:.2f} |")
+    result['profiles'] = '\n'.join(rows)
+    def rerun(k):
+        return evidence('rerun_' + k, 'ems_replay')
+    live = rerun('live')
+    sweep = live['afs_201pt_aaa']
+    missed = sum(not r['under_budget'] for r in sweep.values())
+    rows = [f"On {rerun('date')} the {rerun('host')} completed {len(live)} live sections of "
+            f"campaign {rerun('campaign')} with `{rerun('executable')}` at revision "
+            f"`{rerun('module')[:12]}`. **{missed} of {len(sweep)} adaptive sweeps missed their budgets.**",
+            '', '| Sweep | Wall (s) | Budget (s) | Result |', '| --- | ---: | ---: | --- |']
+    for name, r in sweep.items():
+        outcome = 'Within budget' if r['under_budget'] else 'Over budget'
+        rows.append(f"| `{name}` | {r['rustems_wall_s']:.3f} | {r['budget_s']:.1f} | {outcome} |")
+    result['ems_replay'] = '\n'.join(rows)
+    credits = ['| Project or author | Role | Scope |', '| --- | --- | --- |']
+    for row in manifest('sources')['credits']:
+        credits.append(f"| {row['name']} | {row['role']} | {row['scope']} |")
+    result['credits'] = '\n'.join(credits)
+    notices = ['| Repository | Notices | License texts |', '| --- | --- | --- |']
+    for name in ['RustEDA'] + [m['name'] for m in config['modules']]:
+        base = '..' if name == 'RustEDA' else '../modules/' + name
+        notices.append(f'| {name} | [Project]({base}/NOTICE) · [Third parties]({base}/THIRD_PARTY_NOTICES.md) '
+                       f'| [License directory]({base}/LICENSES) |')
+    result['notice_links'] = '\n'.join(notices)
     return result
 
 
@@ -171,41 +264,60 @@ def metadata(config):
 
 
 def digest_text(config, files):
+    from build_docs import repository_url
+    modules = [ROOT / 'modules' / m['name'] for m in config['modules']]
+    # Pages publishes only from main. Do not feed the suite commit back into its own digest.
+    revisions = {repo: git('rev-parse', 'HEAD', repo=repo) for repo in modules}
+    revisions[ROOT] = 'main'
+    destinations = {ROOT / f['source']: f.get('url', f['destination']).removesuffix('index.html')
+                    for f in manifest('publication')['files']}
     routes = [
-        ('Run a design', 'flows'), ('Technology data', 'pdks'),
-        ('Coverage and limits', 'verification'), ('Mixed-signal simulation', 'mixed-signal'),
-        ('What Changed in Our Numbers', 'errata'), ('Sources and independence', 'independence-and-sources'),
+        ('Your first chip', 'first-chip'), ('Install process data', 'pdks'),
+        ('Coverage and limits', 'verification'), ('Use with other tools', 'interoperate'), ('FAQ', 'faq'),
+        ('The loop and chip RSI', 'agents/index'), ('Agent quick start', 'agents/quickstart'),
+        ('Schemas and examples', 'agents/contracts'), ('Concurrent edits', 'agents/concurrency'),
+        ('Scoring', 'agents/scoring'), ('Negative controls', 'agents/controls'),
+        ('RF co-design', 'agents/rf'), ('Controller pilot', 'agents/pilot'),
+        ('Digital flow', 'flows'), ('Diagnosis', 'diagnose'), ('Layout checks', 'check-layout'),
+        ('Analog and RF', 'analog'), ('Mixed-signal simulation', 'mixed-signal'),
+        ('Memory macros', 'sram'), ('PCB RF', 'pcb-rf'), ('Test methods', 'how-we-test'),
+        ('Receipts', 'receipts'), ('Comparisons', 'comparisons'), ('Corrections', 'errata'),
+        ('Sources and independence', 'independence-and-sources'), ('Lineage', 'lineage'),
+        ('Licenses', 'licenses'), ('Reporting', 'security'), ('Citation', 'cite'),
     ]
     lines = ['# RustEDA', '', '> ' + config['description'], '',
              'GF180MCU D is a preview. Confirm final candidates with independent reference tools.',
              'Reject missing, skipped or partial required checks. Keep unavailable metrics unknown.',
              '', '## Start here']
-    lines.extend(f'- [{title}]({DOMAIN}{slug}/)' for title, slug in routes)
+    for title, slug in routes:
+        page = ROOT / f'docs/{slug}.md'
+        lines.append(f'- [{title}]({DOMAIN}{destinations[page]})')
     lines.extend(['', '## Engines and foundation'])
     lines.extend(f"- [{m['name']}]({DOMAIN}modules/{m['name'].lower()}/) — {m['title']}"
                  for m in config['modules'])
     short = '\n'.join(lines) + '\n'
     full = [short]
-    for title, slug in routes + [('FAQ', 'faq')]:
+    for title, slug in routes:
         path = ROOT / f'docs/{slug}.md'
         body = files.get(path, path.read_text())
         body = re.sub(r'^---\n.*?\n---\n', '', body, count=1, flags=re.S)
         body = re.sub(r'<!-- /?facts:[\w-]+ -->\n?', '', body)
 
         def absolute(match):
-            href = match[1]
-            if urlsplit(href).scheme:
+            url = urlsplit(match[1])
+            if url.scheme:
                 return match[0]
-            if href.startswith('../'):
-                parts = href[3:].split('/')
-                if parts[0] == 'modules':
-                    return f']({DOMAIN}modules/{parts[1].lower()}/)'
-                path = 'independence-and-sources' if 'NOTICES' in href else 'benchmarks'
-                return f']({DOMAIN}{path}/)'
-            route = href.removesuffix('.md') + '/' if href.endswith('.md') else href
-            return '](' + urljoin(DOMAIN, route) + ')'
+            target = (path.parent / unquote(url.path)).resolve() if url.path else path
+            if target in destinations:
+                href = urlsplit(urljoin(DOMAIN, destinations[target]))._replace(fragment=url.fragment)
+            else:
+                href = urlsplit(repository_url(target, revisions, url.fragment))
+            return '](' + href._replace(query=url.query).geturl() + ')'
 
-        full.append(re.sub(r'\]\(([^ )]+)\)', absolute, body).strip())
+        parts = re.split(r'(```.*?```|~~~.*?~~~)', body, flags=re.S)
+        for i in range(0, len(parts), 2):
+            parts[i] = re.sub(r'\]\(([^\s)]+)\)', absolute, parts[i])
+        full.append(''.join(parts).strip())
     return short, '\n\n---\n\n'.join(full) + '\n'
 
 
@@ -220,13 +332,22 @@ def outputs():
     config = manifest('claims')
     data = read_inputs()
     blocks = render_blocks(config, data)
-    files = diagrams()
+    from contract_schemas import outputs as contract_files
+    files = {**diagrams(), **contract_files()}
+    records = []
+    for key, entry in sorted(manifest('sources')['entries'].items()):
+        fields = ',\n'.join(f'  {k} = {{{v}}}' for k, v in entry['fields'].items())
+        records.append(f"@{entry['kind']}{{{key},\n{fields}\n}}")
+    files[ROOT / 'docs/references.bib'] = '\n\n'.join(records) + '\n'
     locations = {
-        'README.md': ['intro', 'terminal', 'matrix', 'summary'],
-        'docs/index.md': ['intro', 'terminal'], 'docs/benchmarks.md': ['summary'],
+        'README.md': ['intro', 'terminal', 'rsi', 'matrix', 'summary'],
+        'docs/index.md': ['intro', 'terminal', 'rsi', 'durations', 'grid', 'counter_limits', 'rules', 'summary'],
+        'docs/receipts.md': ['grid'], 'docs/agents/pilot.md': ['pilot'], 'docs/benchmarks.md': ['summary'],
         'docs/agents/rf.md': ['rf'], 'docs/first-chip.md': ['first', 'counter_limits'],
         'docs/benchmarks/multi-design.md': ['comparison'], 'docs/mixed-signal.md': ['bridge'],
-        'docs/verification.md': ['rules'],
+        'docs/verification.md': ['rules', 'suites', 'profiles'],
+        'docs/how-we-test.md': ['ems_replay'],
+        'docs/acknowledgements.md': ['credits'], 'docs/licenses.md': ['notice_links'],
     }
     for m in config['modules']:
         name = m['name']

@@ -51,3 +51,20 @@ python -m http.server 8000 --directory .work/docs-site
 5. Repeat the checks above. The publication check builds a second copy and
    compares the HTML and search index. Inspect the site at narrow widths,
    in both color schemes and with reduced motion enabled.
+
+## Check the rendered site
+
+With Chrome, Node.js and npm installed, build the documentation, then run
+
+```sh
+npm ci --prefix scripts/site-tests --ignore-scripts --no-audit --no-fund
+npm test --prefix scripts/site-tests -- --full --capture
+```
+
+The test serves the export on loopback. It checks narrow and wide
+layouts, reduced motion, keyboard focus, light and dark colors, chart
+label sizes and the effective viewport at double zoom. It runs axe on
+the rendered pages and saves a report and optional screenshots under
+`.work/site-checks/`. Omit `--full` for a shorter sample. Inspect the
+screenshots and use the site with a keyboard. Automated tests cover
+only some accessibility requirements.

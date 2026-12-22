@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+// Local-only Chromium checks for the exact publication tree. No remote browser or analytics.
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright-core');
+const root = path.resolve(__dirname, '../..');
+const site = path.resolve(root, process.env.SITE_DIR || '.work/docs-site');
+const publication = require('../../facts/publication.json');
+const pages = publication.files.filter(f => f.kind === 'page').map(f => f.url.replace(/index\.html$/, ''));
+const prefix = '/RustEDA/';
+const all = process.argv.includes('--full');
+const capture = process.argv.includes('--capture');
+const out = path.join(root, '.work/site-checks');
+const types = {
+  '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.woff2': 'font/woff2', '.gif': 'image/gif'
+};
+const files = new Set(publication.files.map(f => f.url || f.destination)
+  .concat(Object.keys(publication.redirects), Object.keys(publication.theme_assets), Object.keys(publication.generated)));
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const rel = decodeURIComponent(url.pathname.slice(prefix.length)) + (url.pathname.endsWith('/') ? 'index.html' : '');
+  if (!url.pathname.startsWith(prefix) || !files.has(rel) || !fs.existsSync(path.join(site, rel))) {
+    res.writeHead(404).end();
+    return;
+  }
+  res.setHeader('Content-Type', types[path.extname(rel)] || 'application/octet-stream');
+  fs.createReadStream(path.join(site, rel)).pipe(res);
+});
+
+const problems = [];
+let visited = 0, audits = 0, tallest = 0, minLabel = Infinity;
+function issue(where, problem, detail) {
+  problems.push({ where, problem, detail });
+  if (problems.length < 12) console.error(where, problem, JSON.stringify(detail).slice(0, 330));
+}
+
+async function checkCharts(page, where, width) {
+  const stats = await page.evaluate(async () => {
+    const charts = [];
+    for (const img of document.querySelectorAll('article img[src$=".svg"]')) {
+      if (!/rusteda-(ecosystem|rtl2gds-flow|amdahl-breakdown)\.svg$/.test(img.src)) continue;
+      const source = await (await fetch(img.src)).text();
+      const svg = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement;
+      const w = img.getBoundingClientRect().width;
+      svg.style.cssText = 'position:fixed;left:0;top:0;width:' + w + 'px;height:auto;visibility:hidden';
+      document.body.appendChild(svg);
+      const scale = svg.getScreenCTM().a;
+      const labels = [...svg.querySelectorAll('text')];
+      const box = svg.viewBox.baseVal;
+      const bad = labels.filter((node, i) => {
+        const a = node.getBBox();
+        return a.x < 0 || a.y < 0 || a.x + a.width > box.width || a.y + a.height > box.height ||
+          labels.slice(0, i).some(other => {
+            const b = other.getBBox();
+            return Math.min(a.x+a.width, b.x+b.width) > Math.max(a.x, b.x) &&
+              Math.min(a.y+a.height, b.y+b.height) > Math.max(a.y, b.y);
+          });
+      }).map(node => node.textContent);
+      charts.push({ name: img.getAttribute('src'), width: w, bad,
+        font: Math.min(...labels.map(n => parseFloat(getComputedStyle(n).fontSize) * scale)) });
+      svg.remove();
+    }
+    return charts;
+  });
+  for (const chart of stats) {
+    if (width === 390) minLabel = Math.min(minLabel, chart.font);
+    if (chart.bad.length || !chart.font || (width === 390 && chart.font < 11)) issue(where, 'chart', chart);
+  }
+}
+
+async function checkKeys(page, where) {
+  await page.evaluate(() => document.activeElement.blur());
+  const reached = [];
+  let drawer = false;
+  for (let i=0; i<70 && reached.length < 2; i++) {
+    await page.keyboard.press('Tab');
+    if (await page.locator('.eda-menu:focus').count()) {
+      drawer = true;
+      await page.keyboard.press('Enter');
+      if (!await page.locator('.md-sidebar--primary a:focus').count()) issue(where, 'open drawer', []);
+      await page.keyboard.press('Escape');
+      if (!await page.locator('.eda-menu:focus[aria-expanded="false"]').count()) issue(where, 'close drawer', []);
+    }
+    const active = await page.evaluate(() => {
+      const a = document.activeElement;
+      if (!a.matches('a.md-button')) return null;
+      const style = getComputedStyle(a);
+      const box = a.getBoundingClientRect();
+      return { title: a.textContent, focused: a.matches(':focus-visible') && style.outlineStyle !== 'none'
+        && parseFloat(style.outlineWidth) >= 2 && box.left >= 0 && box.right <= innerWidth };
+    });
+    if (active) reached.push(active);
+  }
+  if (page.viewportSize().width < 1000 && !drawer) issue(where, 'unreachable navigation menu', []);
+  if (reached.length !== 2 || !reached.every(r => r.focused) || reached[0].title === reached[1].title)
+    issue(where, 'keyboard', reached);
+}
+
+async function run(browser, origin, width, color, scale) {
+  const context = await browser.newContext({ viewport: {width, height: scale === 2 ? 450 : 860},
+    colorScheme: color, reducedMotion: 'reduce', deviceScaleFactor: scale });
+  await context.route('**/*', route => {
+    if (new URL(route.request().url()).origin === origin) return route.continue();
+    return route.abort();
+  });
+  const page = await context.newPage();
+  let where;
+  page.on('pageerror', e => issue(where, 'page error', e.message));
+  page.on('response', r => { if (!r.ok()) issue(where, 'resource', [r.url(), r.status()]); });
+  const sample = ['', 'flows/', 'benchmarks/', 'verification/', 'agents/contracts/', 'first-chip/', 'modules/'];
+  const routes = all && scale === 1 ? pages : sample;
+  for (const route of routes) {
+    where = [color, width, scale, route || '/'].join(' ');
+    await page.goto(origin + prefix + route);
+    await page.evaluate(() => document.fonts.ready);
+    const home = route === '';
+    const layout = await page.evaluate(() => {
+      const box = document.documentElement;
+      const actions = [...document.querySelectorAll('a.md-button')].map(a => a.getBoundingClientRect());
+      const overlap = actions.some((a,i) => actions.slice(i+1).some(b =>
+        Math.min(a.right,b.right)>Math.max(a.left,b.left) && Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)));
+      const moving = document.getAnimations().filter(a => a.playState === 'running').length;
+      const clipped = [...document.querySelectorAll('.eda-home table, .eda-home code, .eda-home .md-typeset__table')]
+        .some(el => el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0);
+      return { w: box.scrollWidth, h: box.scrollHeight, overlap, moving, clipped,
+        article: !!document.querySelector('article h1'), theme: document.body.dataset.mdColorScheme,
+        images: [...document.querySelectorAll('article img')].filter(i => i.loading !== 'lazy' && !i.naturalWidth)
+          .map(i => i.getAttribute('src')) };
+    });
+    visited++;
+    if (home) tallest = Math.max(layout.h, tallest);
+    if (layout.w > width || layout.images.length || !layout.article || layout.overlap || layout.moving || layout.clipped ||
+        layout.theme !== (color === 'dark' ? 'slate' : 'default') || (home && layout.h >= 6000))
+      issue(where, 'layout', layout);
+    if (sample.includes(route)) await checkCharts(page, where, width);
+    if (home && capture) await page.screenshot({path: path.join(out, color + '-' + width + '.png'), fullPage:true});
+    if (home || (all && width === 1440) || (width === 390 && sample.includes(route))) {
+      audits++;
+      await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+      const violations = await page.evaluate(async () => {
+        const result = await axe.run({runOnly: {type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});
+        return result.violations.map(v => ({id:v.id, nodes:v.nodes.map(n => [n.target, n.failureSummary])}));
+      });
+      for (const v of violations) issue(where, v.id, v.nodes);
+    }
+    if (home) await checkKeys(page, where);
+  }
+  await context.close();
+}
+
+async function main() {
+  fs.mkdirSync(out, {recursive:true});
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch({channel:'chrome', headless:true});
+  try {
+    for (const color of ['light', 'dark']) {
+      // A 1440-pixel screen at 200% page zoom has a 720 CSS-pixel viewport.
+      for (const width of [390, 320, 1440, 720]) await run(browser, origin, width, color, width === 720 ? 2 : 1);
+    }
+    if (!Number.isFinite(minLabel)) issue('charts', 'missing diagrams', []);
+    const summary = { browser:browser.version(), visited, audits, tallest, minLabel, failures:problems.length };
+    console.log(JSON.stringify(summary));
+    fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({summary, problems}, null, 2));
+    if (problems.length) process.exitCode = 1;
+  } finally { await browser.close(); }
+}
+
+main().catch(e => { console.error(e); process.exitCode=1; }).finally(() => server.close());

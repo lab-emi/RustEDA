@@ -327,6 +327,138 @@
       "timing_boundary": null,
       "projections": [],
       "class": "historical"
+    },
+    "loop": {
+      "path": "benchmarks/loop/results.json",
+      "sha256": "97f874dc2720a7d69a2401433f029488f3a5c688c2a48df61fe77a05681cbe6b",
+      "format": "rusteda.counter-throughput.v1",
+      "date": "2026-12-22",
+      "host": "/host",
+      "tool_identity": {
+        "native": "/tool_sha256",
+        "klayout": "/reference_sha256"
+      },
+      "command": "python3 benchmarks/loop/run.py",
+      "seed": 20261222,
+      "timing_boundary": "Monotonic wall time from dispatch through joined subprocesses, local evidence capture and validation. Preflight, builds and subsequent independent checks are separate.",
+      "projections": [
+        "/attempts",
+        "/external"
+      ],
+      "scope": "Measure throughput on different small circuits. No design is ranked or promoted.",
+      "source_commit": "82014ca31cef7cbea64816dd2a62f0e655e842de",
+      "input_manifest": "benchmarks/loop/protocol.json",
+      "runner": "benchmarks/loop/run.py",
+      "class": "fixture"
+    },
+    "pilot": {
+      "path": "benchmarks/pilot/results.json",
+      "sha256": "39c3ab17fc6ee7942ca1842cc4955c47c94cea18ada403cbefb87a0de3e5cbe6",
+      "format": "rusteda.controller-pilot.v1",
+      "date": "2026-12-22",
+      "host": "/host",
+      "tool_identity": {
+        "native": "/tools",
+        "inference": "/dependencies"
+      },
+      "command": "python3 benchmarks/pilot/pilot.py",
+      "seed": [
+        11,
+        23,
+        37,
+        53,
+        71
+      ],
+      "timing_boundary": "Whole process, including model loading, native control, any requested run and validation.",
+      "projections": [
+        "/trials",
+        "/families",
+        "/combined"
+      ],
+      "scope": "Strict controller completion on one two-turn recovery task. Descriptive only.",
+      "source_commit": "d3e2c07e5717c897d2758153f5841c23f76be409",
+      "input_manifest": "benchmarks/pilot/protocol.json",
+      "runner": "benchmarks/pilot/pilot.py",
+      "class": "fixture"
+    },
+    "drc_standard": {
+      "path": "benchmarks/drc/standard.json",
+      "sha256": "2464df3ea4d180ea9c61f824a758563a04b7d192b19dd140d72114508712a8a9",
+      "format": "rustdrc.ihp.p21.replay.v1",
+      "date": "2026-12-22",
+      "host": "/host",
+      "class": "limited",
+      "raw_sha256": "94338826d3dc6114e6043ddf7663d9f618c4be9c49d490fcf01f209e3f3caf09",
+      "seed": null,
+      "tool_identity": {
+        "native": "/rows/0/binary_sha256",
+        "deck": "/deck_sha256"
+      },
+      "command": "python3 benchmarks/bench_ihp_tapeouts.py --phase p21 --design-dir \"$DESIGNS\" --output-dir \"$OUTPUT\" --deck-profile standard --design ocdcpro_poc --suite all",
+      "timing_boundary": "Individual processes, including layout load and reporting. No build time. Host shared.",
+      "projections": [
+        "/rows"
+      ],
+      "scope": "IHP P2.1 replay of one layout in the all suite. Compare marker identity only.",
+      "source_commit": "2414d8d7c1d42bf1d50fac24f31f0e6ce18c6828",
+      "module_commit": "32ca9744fe5e806e6301f9d3a7e79f469846d4d1",
+      "input_manifest": "modules/RustDRC/benchmarks/ihp_tapeouts.json",
+      "runner": "modules/RustDRC/benchmarks/bench_ihp_tapeouts.py",
+      "projection": "modules/RustDRC/benchmarks/project_p21.py",
+      "projection_sha256": "d09d3bd25193c7be2c19728951709c37a07f815f487a9a4ad36b01e1685e78d9"
+    },
+    "drc_maximal": {
+      "path": "benchmarks/drc/maximal.json",
+      "sha256": "c59991b1faaec77cf7e33367dd9f999934d4c2ed5f5a3d029b5bb3126d56780f",
+      "format": "rustdrc.ihp.p21.replay.v1",
+      "date": "2026-12-22",
+      "host": "/host",
+      "class": "limited",
+      "raw_sha256": "e91703327d565d16d35d7219ee60a034695ec76b848026057173ce3aa664db46",
+      "seed": null,
+      "tool_identity": {
+        "native": "/rows/0/binary_sha256",
+        "deck": "/deck_sha256"
+      },
+      "command": "python3 benchmarks/bench_ihp_tapeouts.py --phase p21 --design-dir \"$DESIGNS\" --output-dir \"$OUTPUT\" --deck-profile maximal --design ocdcpro_poc --suite all",
+      "timing_boundary": "Individual processes, including layout load and reporting. No build time. Host shared.",
+      "projections": [
+        "/rows"
+      ],
+      "scope": "IHP P2.1 replay of one layout in the all suite. Compare marker identity only.",
+      "source_commit": "2414d8d7c1d42bf1d50fac24f31f0e6ce18c6828",
+      "module_commit": "32ca9744fe5e806e6301f9d3a7e79f469846d4d1",
+      "input_manifest": "modules/RustDRC/benchmarks/ihp_tapeouts.json",
+      "runner": "modules/RustDRC/benchmarks/bench_ihp_tapeouts.py",
+      "projection": "modules/RustDRC/benchmarks/project_p21.py",
+      "projection_sha256": "d09d3bd25193c7be2c19728951709c37a07f815f487a9a4ad36b01e1685e78d9"
+    },
+    "ems_live": {
+      "path": "benchmarks/ems/results.json",
+      "sha256": "cbce99991866c348dc9be8ea4acc6142c90eb04a5284e653a45cceddd1403988",
+      "format": "rusteda.ems-rerun.v1",
+      "date": "2026-12-22",
+      "host": "/host",
+      "class": "limited",
+      "raw_sha256": "686a4f09b2c65514806c4637a3ece2ee5c67f66746406524965f4e70d7e528c0",
+      "seed": null,
+      "tool_identity": {
+        "native": "/binary_sha256",
+        "reference": "/referee_tree_sha256"
+      },
+      "command": "python3 benchmarks/ems/measure.py",
+      "timing_boundary": "All live sections in one process on a shared host. Reference runs and cached sections excluded.",
+      "projections": [
+        "/live",
+        "/sources",
+        "/cost"
+      ],
+      "scope": "One solver campaign. Stored reference data. No contemporaneous Palace timing.",
+      "source_commit": "3d2d80635c18bd21599e93273a6e00a2494f62df",
+      "module_commit": "2219557047f60cf9550f0d65ad3bdc272bcadb90",
+      "runner": "benchmarks/ems/measure.py",
+      "projection": "benchmarks/ems/project.py",
+      "projection_sha256": "26d4b9775025b7625f3fa74a2707e20cf57ef54940e2862b344c8e2e857fc7b5"
     }
   }
 }

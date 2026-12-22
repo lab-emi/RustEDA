@@ -1,0 +1,52 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rusteda.rf-sweep.v1",
+      "kind": "power_sweep",
+      "design": "pa",
+      "axes": {
+        "freq_hz": [
+          2400000000.0
+        ],
+        "pin_dbm": [
+          -10
+        ]
+      },
+      "points": [
+        {
+          "freq_hz": 2400000000.0,
+          "pin_dbm": -10,
+          "converged": true,
+          "pout_dbm": -2
+        }
+      ]
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rusteda.rf-sweep.v1",
+      "kind": "power_sweep",
+      "design": "pa",
+      "axes": {
+        "freq_hz": [
+          2400000000.0
+        ],
+        "pin_dbm": [
+          -10
+        ]
+      },
+      "points": [
+        {
+          "converged": "yes"
+        }
+      ]
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

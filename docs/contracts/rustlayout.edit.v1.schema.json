@@ -1,0 +1,2389 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rustlayout.edit.v1"
+    },
+    "base_rev": {
+      "type": "string"
+    },
+    "ops": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LayoutOp"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "ops"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "PathEndType": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "custom": {
+              "type": "object",
+              "properties": {
+                "bgn_ext": {
+                  "type": "integer",
+                  "minimum": -9223372036854775808,
+                  "maximum": 9223372036854775807
+                },
+                "end_ext": {
+                  "type": "integer",
+                  "minimum": -9223372036854775808,
+                  "maximum": 9223372036854775807
+                }
+              },
+              "required": [
+                "bgn_ext",
+                "end_ext"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "custom"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "enum": [
+            "flush",
+            "round",
+            "square"
+          ]
+        }
+      ]
+    },
+    "PinDirection": {
+      "enum": [
+        "input",
+        "output",
+        "inout"
+      ]
+    },
+    "PinUse": {
+      "enum": [
+        "signal",
+        "analog",
+        "power",
+        "ground",
+        "clock"
+      ]
+    },
+    "PcellRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "ArraySpec": {
+      "type": "object",
+      "properties": {
+        "cols": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "col_pitch": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "row_pitch": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "cols",
+        "rows",
+        "col_pitch",
+        "row_pitch"
+      ],
+      "additionalProperties": false
+    },
+    "MirrorAxis": {
+      "enum": [
+        "x",
+        "y"
+      ]
+    },
+    "Edge": {
+      "enum": [
+        "left",
+        "right",
+        "bottom",
+        "top"
+      ]
+    },
+    "SymmetryAxis": {
+      "enum": [
+        "vertical",
+        "horizontal"
+      ]
+    },
+    "Constraint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/SymmetryAxis"
+            },
+            "coord": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "kind": {
+              "const": "symmetry"
+            }
+          },
+          "required": [
+            "axis",
+            "coord",
+            "members",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "kind": {
+              "const": "match_group"
+            }
+          },
+          "required": [
+            "members",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "rect": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "kind": {
+              "const": "keepout"
+            }
+          },
+          "required": [
+            "rect",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "kind": {
+              "const": "custom"
+            }
+          },
+          "required": [
+            "name",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ContractPinSlot": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "layer": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "purpose": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "rect": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PinDirection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "layer",
+        "purpose",
+        "rect"
+      ],
+      "additionalProperties": false
+    },
+    "ContractMeta": {
+      "type": "object",
+      "properties": {
+        "size_dbu": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContractPinSlot"
+          }
+        },
+        "interface_rev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Side": {
+      "enum": [
+        "left",
+        "right",
+        "above",
+        "below"
+      ]
+    },
+    "CrossAlign": {
+      "enum": [
+        "start",
+        "center",
+        "end"
+      ]
+    },
+    "AlignEdge": {
+      "enum": [
+        "left",
+        "right",
+        "bottom",
+        "top",
+        "center_x",
+        "center_y"
+      ]
+    },
+    "MatchedDevice": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "conns": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "schem_uid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "RouteEnd": {
+      "enum": [
+        "start",
+        "end"
+      ]
+    },
+    "TermRef": {
+      "type": "object",
+      "properties": {
+        "inst": {
+          "type": "string"
+        },
+        "terminal": {
+          "type": "string"
+        },
+        "end": {
+          "$ref": "#/$defs/RouteEnd"
+        }
+      },
+      "required": [
+        "inst",
+        "terminal"
+      ],
+      "additionalProperties": false
+    },
+    "RouteOptions": {
+      "type": "object",
+      "properties": {
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pair": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shield": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "EmRegionGeometry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "cell_bounds"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "rect": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "kind": {
+              "const": "bbox_dbu"
+            }
+          },
+          "required": [
+            "rect",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9223372036854775808,
+                  "maximum": 9223372036854775807
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "kind": {
+              "const": "polygon_dbu"
+            }
+          },
+          "required": [
+            "points",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "EmSolverTier": {
+      "enum": [
+        "peec",
+        "full_wave",
+        "auto"
+      ]
+    },
+    "EmFillPolicy": {
+      "enum": [
+        "exclude",
+        "include",
+        "include_dummy",
+        "ignore"
+      ]
+    },
+    "EmRegion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "cell_name": {
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/EmRegionGeometry"
+        },
+        "halo_nm": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "tier": {
+          "$ref": "#/$defs/EmSolverTier"
+        },
+        "f_start_ghz": {
+          "type": "number"
+        },
+        "f_stop_ghz": {
+          "type": "number"
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "afs": {
+          "type": "boolean"
+        },
+        "include_dc": {
+          "type": "boolean"
+        },
+        "keep_layers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fill_policy": {
+          "$ref": "#/$defs/EmFillPolicy"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "EmPortKind": {
+      "enum": [
+        "edge",
+        "differential",
+        "co_calibrated_internal",
+        "lumped_gap"
+      ]
+    },
+    "EmTerminal": {
+      "type": "object",
+      "properties": {
+        "layer": {
+          "type": "string"
+        },
+        "edge_dbu": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "dir_deg": {
+          "type": "number"
+        },
+        "net": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "layer",
+        "edge_dbu"
+      ],
+      "additionalProperties": false
+    },
+    "EmPort": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "region_id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/EmPortKind"
+        },
+        "z0_ohm": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "positive": {
+          "$ref": "#/$defs/EmTerminal"
+        },
+        "negative": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EmTerminal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pair_port": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schematic_pin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference_net": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "region_id",
+        "positive"
+      ],
+      "additionalProperties": false
+    },
+    "LayoutOp": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "op": {
+              "const": "create_cell"
+            }
+          },
+          "required": [
+            "name",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "op": {
+              "const": "set_top_cell"
+            }
+          },
+          "required": [
+            "cell",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "purpose": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "rect": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "net": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "add_rect"
+            }
+          },
+          "required": [
+            "cell",
+            "layer",
+            "rect",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "purpose": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "pts": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9223372036854775808,
+                  "maximum": 9223372036854775807
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "net": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "add_polygon"
+            }
+          },
+          "required": [
+            "cell",
+            "layer",
+            "pts",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "purpose": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "pts": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9223372036854775808,
+                  "maximum": 9223372036854775807
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "width": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "end_type": {
+              "$ref": "#/$defs/PathEndType"
+            },
+            "net": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "add_path"
+            }
+          },
+          "required": [
+            "cell",
+            "layer",
+            "pts",
+            "width",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "purpose": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "rect": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "direction": {
+              "$ref": "#/$defs/PinDirection"
+            },
+            "pin_use": {
+              "$ref": "#/$defs/PinUse"
+            },
+            "net": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "add_pin"
+            }
+          },
+          "required": [
+            "cell",
+            "name",
+            "layer",
+            "rect",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "purpose": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "pos": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "op": {
+              "const": "add_text"
+            }
+          },
+          "required": [
+            "cell",
+            "text",
+            "layer",
+            "pos",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "master": {
+              "type": "string"
+            },
+            "origin": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "mirror_x": {
+              "type": "boolean"
+            },
+            "angle_deg": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767
+            },
+            "schem_uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pcell": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PcellRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "array": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ArraySpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "conns": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "op": {
+              "const": "place_instance"
+            }
+          },
+          "required": [
+            "cell",
+            "master",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "type": "string"
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "schem_uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "conns": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "op": {
+              "const": "set_instance_params"
+            }
+          },
+          "required": [
+            "cell",
+            "uid",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "dx": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "dy": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "op": {
+              "const": "move"
+            }
+          },
+          "required": [
+            "cell",
+            "uids",
+            "dx",
+            "dy",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "axis": {
+              "$ref": "#/$defs/MirrorAxis"
+            },
+            "about": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "op": {
+              "const": "mirror"
+            }
+          },
+          "required": [
+            "cell",
+            "uids",
+            "axis",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "angle_deg": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767
+            },
+            "center": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "op": {
+              "const": "rotate"
+            }
+          },
+          "required": [
+            "cell",
+            "uids",
+            "angle_deg",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "type": "string"
+            },
+            "edge": {
+              "$ref": "#/$defs/Edge"
+            },
+            "delta": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "op": {
+              "const": "stretch_edge"
+            }
+          },
+          "required": [
+            "cell",
+            "uid",
+            "edge",
+            "delta",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "net": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "set_net"
+            }
+          },
+          "required": [
+            "cell",
+            "uids",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rule": {
+              "$ref": "#/$defs/Constraint"
+            },
+            "op": {
+              "const": "set_constraint"
+            }
+          },
+          "required": [
+            "cell",
+            "rule",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "locked": {
+              "type": "boolean"
+            },
+            "op": {
+              "const": "set_lock"
+            }
+          },
+          "required": [
+            "cell",
+            "uids",
+            "locked",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "op": {
+              "const": "delete"
+            }
+          },
+          "required": [
+            "cell",
+            "uids",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "source_cell": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "prefix": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "as_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "import_cell"
+            }
+          },
+          "required": [
+            "path",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "contract": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ContractMeta"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "set_contract"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "origin": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "mirror_x": {
+              "type": "boolean"
+            },
+            "angle_deg": {
+              "type": "integer",
+              "minimum": -32768,
+              "maximum": 32767
+            },
+            "schem_uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "conns": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "op": {
+              "const": "place_pcell"
+            }
+          },
+          "required": [
+            "cell",
+            "kind",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "type": "string"
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "op": {
+              "const": "set_pcell_params"
+            }
+          },
+          "required": [
+            "cell",
+            "uid",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "type": "string"
+            },
+            "reference": {
+              "type": "string"
+            },
+            "side": {
+              "$ref": "#/$defs/Side"
+            },
+            "gap": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "align": {
+              "$ref": "#/$defs/CrossAlign"
+            },
+            "op": {
+              "const": "place_relative"
+            }
+          },
+          "required": [
+            "cell",
+            "uid",
+            "reference",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "direction": {
+              "$ref": "#/$defs/Side"
+            },
+            "overlap": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "op": {
+              "const": "abut"
+            }
+          },
+          "required": [
+            "cell",
+            "uids",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "edge": {
+              "$ref": "#/$defs/AlignEdge"
+            },
+            "to": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9223372036854775808,
+                  "maximum": 9223372036854775807
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "align"
+            }
+          },
+          "required": [
+            "cell",
+            "uids",
+            "edge",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "type": "string"
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "col_pitch": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "row_pitch": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "op": {
+              "const": "array"
+            }
+          },
+          "required": [
+            "cell",
+            "uid",
+            "cols",
+            "rows",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "device": {
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            },
+            "devices": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/MatchedDevice"
+              }
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "origin": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "op": {
+              "const": "common_centroid"
+            }
+          },
+          "required": [
+            "cell",
+            "device",
+            "pattern",
+            "devices",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "device": {
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            },
+            "devices": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/MatchedDevice"
+              }
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "origin": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "op": {
+              "const": "interdigitate"
+            }
+          },
+          "required": [
+            "cell",
+            "device",
+            "devices",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tap": {
+              "type": "string"
+            },
+            "around": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rect": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9223372036854775808,
+                    "maximum": 9223372036854775807
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "margin": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "net": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "op": {
+              "const": "guard_ring"
+            }
+          },
+          "required": [
+            "cell",
+            "tap",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "net": {
+              "type": "string"
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "purpose": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "width": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "pts": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9223372036854775808,
+                  "maximum": 9223372036854775807
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "attach": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TermRef"
+              }
+            },
+            "op": {
+              "const": "add_route"
+            }
+          },
+          "required": [
+            "cell",
+            "net",
+            "layer",
+            "width",
+            "pts",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "net": {
+              "type": "string"
+            },
+            "options": {
+              "$ref": "#/$defs/RouteOptions"
+            },
+            "op": {
+              "const": "route_net"
+            }
+          },
+          "required": [
+            "cell",
+            "net",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "at": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "bottom": {
+              "type": "string"
+            },
+            "top": {
+              "type": "string"
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "net": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "attach": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TermRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "add_via_stack"
+            }
+          },
+          "required": [
+            "cell",
+            "at",
+            "bottom",
+            "top",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "region": {
+              "$ref": "#/$defs/EmRegion"
+            },
+            "op": {
+              "const": "add_em_region"
+            }
+          },
+          "required": [
+            "cell",
+            "region",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "region": {
+              "$ref": "#/$defs/EmRegion"
+            },
+            "op": {
+              "const": "update_em_region"
+            }
+          },
+          "required": [
+            "cell",
+            "id",
+            "region",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "cascade": {
+              "type": "boolean"
+            },
+            "op": {
+              "const": "delete_em_region"
+            }
+          },
+          "required": [
+            "cell",
+            "id",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "port": {
+              "$ref": "#/$defs/EmPort"
+            },
+            "op": {
+              "const": "add_em_port"
+            }
+          },
+          "required": [
+            "cell",
+            "port",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "port": {
+              "$ref": "#/$defs/EmPort"
+            },
+            "op": {
+              "const": "update_em_port"
+            }
+          },
+          "required": [
+            "cell",
+            "name",
+            "port",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "op": {
+              "const": "delete_em_port"
+            }
+          },
+          "required": [
+            "cell",
+            "name",
+            "op"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rustlayout.edit.v1.schema.json",
+  "title": "rustlayout.edit.v1"
+}

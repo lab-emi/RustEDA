@@ -1,0 +1,537 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rusteda.v1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "command": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "ok"
+  ],
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "command",
+          "steps",
+          "manufacturability"
+        ],
+        "properties": {
+          "command": {
+            "const": "rusteda flow run"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "const": "rusteda flow run"
+          },
+          "design_name": {
+            "type": "string"
+          },
+          "top_module": {
+            "type": "string"
+          },
+          "verify_mode": {
+            "enum": [
+              "native",
+              "referee"
+            ]
+          },
+          "scl": {
+            "type": "string"
+          },
+          "pdk": {
+            "type": "string"
+          },
+          "lec": {
+            "type": "boolean"
+          },
+          "lint": {
+            "type": "boolean"
+          },
+          "python_subprocesses": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "cache_hit": {
+                  "type": "boolean"
+                },
+                "evidence": {
+                  "type": "object",
+                  "properties": {
+                    "verdict": {
+                      "enum": [
+                        "passed",
+                        "failed",
+                        "partial",
+                        "missing",
+                        "skipped",
+                        "blocked",
+                        "unverified",
+                        "error"
+                      ]
+                    },
+                    "error": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "message"
+                          ],
+                          "additionalProperties": true
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "metrics": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "verdict",
+                    "error",
+                    "metrics"
+                  ],
+                  "additionalProperties": true
+                },
+                "elapsed_seconds": {
+                  "type": "number"
+                },
+                "cache_key": {
+                  "type": "string"
+                },
+                "receipt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "step",
+                "status",
+                "cache_hit",
+                "evidence"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "manufacturability": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "passed",
+                      "failed",
+                      "partial",
+                      "missing",
+                      "skipped",
+                      "blocked",
+                      "unverified",
+                      "error"
+                    ]
+                  },
+                  "metrics": {
+                    "type": "object",
+                    "properties": {
+                      "passed": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "missing": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "failed_or_blocked": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "partial": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "skipped": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "total": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "skipped_checks": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "passed",
+                      "missing",
+                      "failed_or_blocked",
+                      "partial",
+                      "skipped",
+                      "total",
+                      "skipped_checks"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "ok",
+                  "verdict",
+                  "metrics"
+                ],
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "command",
+          "design_name",
+          "top_module",
+          "verify_mode",
+          "scl",
+          "pdk",
+          "lec",
+          "lint",
+          "python_subprocesses",
+          "steps",
+          "manufacturability"
+        ],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "$defs": {
+    "receipt": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "rusteda.v1"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "command": {
+          "const": "rusteda flow run"
+        },
+        "design_name": {
+          "type": "string"
+        },
+        "top_module": {
+          "type": "string"
+        },
+        "verify_mode": {
+          "enum": [
+            "native",
+            "referee"
+          ]
+        },
+        "scl": {
+          "type": "string"
+        },
+        "pdk": {
+          "type": "string"
+        },
+        "lec": {
+          "type": "boolean"
+        },
+        "lint": {
+          "type": "boolean"
+        },
+        "python_subprocesses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "cache_hit": {
+                "type": "boolean"
+              },
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "verdict": {
+                    "enum": [
+                      "passed",
+                      "failed",
+                      "partial",
+                      "missing",
+                      "skipped",
+                      "blocked",
+                      "unverified",
+                      "error"
+                    ]
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "metrics": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "error",
+                  "metrics"
+                ],
+                "additionalProperties": true
+              },
+              "elapsed_seconds": {
+                "type": "number"
+              },
+              "cache_key": {
+                "type": "string"
+              },
+              "receipt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "status",
+              "cache_hit",
+              "evidence"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "manufacturability": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "verdict": {
+                  "enum": [
+                    "passed",
+                    "failed",
+                    "partial",
+                    "missing",
+                    "skipped",
+                    "blocked",
+                    "unverified",
+                    "error"
+                  ]
+                },
+                "metrics": {
+                  "type": "object",
+                  "properties": {
+                    "passed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "missing": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "failed_or_blocked": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "partial": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "skipped": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "skipped_checks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "passed",
+                    "missing",
+                    "failed_or_blocked",
+                    "partial",
+                    "skipped",
+                    "total",
+                    "skipped_checks"
+                  ],
+                  "additionalProperties": true
+                }
+              },
+              "required": [
+                "ok",
+                "verdict",
+                "metrics"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "ok",
+        "error",
+        "command",
+        "design_name",
+        "top_module",
+        "verify_mode",
+        "scl",
+        "pdk",
+        "lec",
+        "lint",
+        "python_subprocesses",
+        "steps",
+        "manufacturability"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.v1.schema.json",
+  "title": "rusteda.v1"
+}

@@ -1,0 +1,466 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rusteda.ams-run.v1"
+    },
+    "name": {
+      "type": "string"
+    },
+    "stop_time_fs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "tstep_s": {
+      "type": "number"
+    },
+    "tmax_s": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "crossing_tol_fs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "max_delta_cycles": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "threads": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "analog": {
+      "$ref": "#/$defs/AnalogConfig"
+    },
+    "digital": {
+      "$ref": "#/$defs/DigitalConfig"
+    },
+    "power_domains": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/PowerDomainConfig"
+      }
+    },
+    "bridges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BridgeSpec"
+      }
+    },
+    "record_signals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "stop_time_fs",
+    "tstep_s",
+    "analog",
+    "digital",
+    "power_domains",
+    "bridges"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "AnalogConfig": {
+      "type": "object",
+      "properties": {
+        "netlist": {
+          "type": "string"
+        },
+        "pdk": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "corner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extracted_view": {
+          "type": "boolean"
+        },
+        "includes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "osdi": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "uic": {
+          "type": "boolean"
+        },
+        "reltol": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vntol": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trtol": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "netlist"
+      ],
+      "additionalProperties": false
+    },
+    "ClockSpec": {
+      "type": "object",
+      "properties": {
+        "signal": {
+          "type": "string"
+        },
+        "period_fs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "high_fs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "start_fs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "initial_high": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "signal",
+        "period_fs",
+        "high_fs"
+      ],
+      "additionalProperties": false
+    },
+    "StimulusEvent": {
+      "type": "object",
+      "properties": {
+        "at_fs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "signal": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "at_fs",
+        "signal",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "DigitalConfig": {
+      "type": "object",
+      "properties": {
+        "top": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "libs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "includes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "defines": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "sdf": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sdf_scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sdf_corner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clock": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClockSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClockSpec"
+          }
+        },
+        "stimulus": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StimulusEvent"
+          }
+        },
+        "vcd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "top",
+        "sources"
+      ],
+      "additionalProperties": false
+    },
+    "PowerDomainConfig": {
+      "type": "object",
+      "properties": {
+        "supply_net": {
+          "type": "string"
+        },
+        "ground_net": {
+          "type": "string"
+        },
+        "nominal_v": {
+          "type": "number"
+        },
+        "collapsed_min_frac": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "supply_net",
+        "ground_net",
+        "nominal_v"
+      ],
+      "additionalProperties": false
+    },
+    "BridgeKindSpec": {
+      "enum": [
+        "a2d",
+        "d2a",
+        "bidir"
+      ]
+    },
+    "UnknownDriveMode": {
+      "enum": [
+        "high_z",
+        "mid_rail"
+      ]
+    },
+    "BridgeSpec": {
+      "type": "object",
+      "properties": {
+        "bridge_id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/BridgeKindSpec"
+        },
+        "domain_id": {
+          "type": "string"
+        },
+        "analog_net": {
+          "type": "string"
+        },
+        "digital_port": {
+          "type": "string"
+        },
+        "bit_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "v_hi_frac": {
+          "type": "number"
+        },
+        "v_lo_frac": {
+          "type": "number"
+        },
+        "t_delay_fs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "r_hi_resistor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "r_lo_resistor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "r_on_ohm": {
+          "type": "number"
+        },
+        "r_off_ohm": {
+          "type": "number"
+        },
+        "tr_fs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "tf_fs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "x_mode": {
+          "$ref": "#/$defs/UnknownDriveMode"
+        }
+      },
+      "required": [
+        "bridge_id",
+        "kind",
+        "domain_id",
+        "analog_net",
+        "digital_port"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.ams-run.v1.schema.json",
+  "title": "rusteda.ams-run.v1"
+}

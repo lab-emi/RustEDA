@@ -1,0 +1,1801 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rusteda.v1",
+      "command": "rusteda flow run",
+      "design_name": "counter",
+      "device": "auto",
+      "elapsed_seconds": 1.922340584,
+      "error": null,
+      "infer_sram": false,
+      "lec": true,
+      "lint": true,
+      "macro_place": false,
+      "manufacturability": {
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 17,
+          "skipped": 0,
+          "skipped_checks": [],
+          "total": 17
+        },
+        "ok": true,
+        "verdict": "passed"
+      },
+      "ok": true,
+      "pdk": "ihp-sg13g2",
+      "pdn": false,
+      "python_subprocesses": 0,
+      "scl": "sg13g2_stdcell",
+      "steps": [
+        {
+          "cache_hit": false,
+          "cache_key": "2090a40ed7f9c0807e10ea12902d3ef18e6442596a7789425c42cc807197ee39",
+          "elapsed_seconds": 0.119018209,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "prepare_inputs"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "fce96c61d8a97e868997f5489fba2d46818607da738d5aa6d422613119bccc27",
+          "elapsed_seconds": 0.049346292,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "errors": 0,
+              "modules": 1,
+              "warnings": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "lint"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "9349d5ca8f30c23e75bf04b8fe6f1c78627c7c8532cbdda12636fdb7b9ab9964",
+          "elapsed_seconds": 0.164649458,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "synth"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "5e40b92bdb1da168ae8cba503d8a4703fe2190bc1b85a27cda7bc6086ad37983",
+          "elapsed_seconds": 0.075566917,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "code": null,
+              "matched_state_bits": 24,
+              "proof_outputs": 1,
+              "status": "equivalent"
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "lec"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "c3e13bc7668eec2997c3431297d1f03a42178f8a44b2fe9617f8ca214bfa218f",
+          "elapsed_seconds": 0.011641084,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "assign_statements": 0,
+              "constant_assign_statements": 0,
+              "forbidden_assign_statements": 0,
+              "signal_assign_statements": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "check_netlist_assigns"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "8ce52e831977ae04446fd74ed15af1c323e3c91f88d78fcc3d0c6d1e10de9757",
+          "elapsed_seconds": 0.009817,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "floorplan"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "eda8948e18eec22d3c966bce694016148c1daf292f9f36e2cafffbc7004e7d0a",
+          "elapsed_seconds": 0.099783709,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "import_pdk"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "ca41887164182da906e4b9fdbde4905551528f02bafdf962b8368fd0ced59f3c",
+          "elapsed_seconds": 0.3288355,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "place"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "7e88c11fbe422de8edd73066561b1764562755deb778f38c523744df7fad12bc",
+          "elapsed_seconds": 0.081217,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "cts"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "621ff7500dc3169e55697b0ef4fc960e2714bf5eff4a7719362501394e45ee4d",
+          "elapsed_seconds": 0.12897175,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "resize"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "d305a7032b12b6def794c2b08d4d13b35e9ea7f4c64af4fd1b588a950921a2c4",
+          "elapsed_seconds": 0.1252275,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "route"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "f7dace3419f3754af034c737b0339ec8bebe48a569c0151e419f4683608b10be",
+          "elapsed_seconds": 0.053338208,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "base_rev": "rev5",
+              "diodes_inserted": 0,
+              "engine": "rustroad",
+              "metal_jumpers_applied": 0,
+              "new_rev": "rev5",
+              "partial_model_nets": 3,
+              "rounds": 0,
+              "status": "partial",
+              "via_offsets_applied": 0,
+              "violations_after": 0,
+              "violations_before": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "close_antenna"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "7dab2667d9a43de322ce9619091f4c9a9d4ab0eccaf7dab3b7e1bd4e13687d95",
+          "elapsed_seconds": 0.053932334,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "code": null,
+              "matched_state_bits": 24,
+              "proof_outputs": 1,
+              "status": "equivalent"
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "lec_routed"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "b52d6506ee9e596f428860ada5fe948bebd8485e7e896c6343250059a60c519b",
+          "elapsed_seconds": 0.005885375,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "disconnected_output_ports": 0,
+              "floating_input_pins": 0,
+              "multi_driven_nets": 0,
+              "undriven_nets": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "check_disconnected_pins"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "a5d8e2b291c102b0cb90fcc99490e7142cccc757c8d47d55bfb4d00601050eb6",
+          "elapsed_seconds": 0.005073417,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "routed_nets": 113,
+              "total_hpwl_um": 1896.5275,
+              "total_routed_wirelength_um": 2324.215,
+              "total_vias": 724
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "report_wirelength"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "f069d3951fb85477c37e7afceca56c8c30b0b9fc2691c16eda944188fde0bf12",
+          "elapsed_seconds": 0.005185833,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "instances_without_area": 0,
+              "known_cell_area_um2": 6439.3056,
+              "total_cell_area_um2": 6439.3056,
+              "total_instances": 556,
+              "unique_masters": 24
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "report_cell_frequency"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "34d596f65459b62e664fcb857848cda592441d72cb2c2c858e8bfb4cd373273e",
+          "elapsed_seconds": 0.052270458,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "extract"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "985e8176dd8406eb4c9c3f73789e413801740b5a553fab65400c80718fe4ee20",
+          "elapsed_seconds": 0.361456208,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "ff": {
+                "error": null,
+                "metrics": {
+                  "constrained_endpoints": 25,
+                  "drv_status": "met",
+                  "drv_unlimited": {
+                    "max_capacitance": 0,
+                    "max_fanout": 0,
+                    "max_transition": 0
+                  },
+                  "drv_untimed_pins": 0,
+                  "hold_violating_endpoints": 0,
+                  "max_capacitance_status": "met",
+                  "max_capacitance_violating": 0,
+                  "max_fanout_status": "met",
+                  "max_fanout_violating": 0,
+                  "max_transition_status": "met",
+                  "max_transition_violating": 0,
+                  "unconstrained_endpoints": 24,
+                  "unevaluated_limit_checks": 0,
+                  "violating_endpoints": 0,
+                  "whs_ns": 0.0,
+                  "wns_ns": 0.0,
+                  "worst_hold_slack_ns": 0.12972883965137055,
+                  "worst_setup_slack_ns": 8.744421118828743
+                },
+                "verdict": "passed"
+              },
+              "ss": {
+                "error": null,
+                "metrics": {
+                  "constrained_endpoints": 25,
+                  "drv_status": "met",
+                  "drv_unlimited": {
+                    "max_capacitance": 0,
+                    "max_fanout": 0,
+                    "max_transition": 0
+                  },
+                  "drv_untimed_pins": 0,
+                  "hold_violating_endpoints": 0,
+                  "max_capacitance_status": "met",
+                  "max_capacitance_violating": 0,
+                  "max_fanout_status": "met",
+                  "max_fanout_violating": 0,
+                  "max_transition_status": "met",
+                  "max_transition_violating": 0,
+                  "unconstrained_endpoints": 24,
+                  "unevaluated_limit_checks": 0,
+                  "violating_endpoints": 0,
+                  "whs_ns": 0.0,
+                  "wns_ns": 0.0,
+                  "worst_hold_slack_ns": 0.282006045691077,
+                  "worst_setup_slack_ns": 7.299872601556091
+                },
+                "verdict": "passed"
+              },
+              "tt": {
+                "error": null,
+                "metrics": {
+                  "constrained_endpoints": 25,
+                  "drv_status": "met",
+                  "drv_unlimited": {
+                    "max_capacitance": 0,
+                    "max_fanout": 0,
+                    "max_transition": 0
+                  },
+                  "drv_untimed_pins": 0,
+                  "hold_violating_endpoints": 0,
+                  "max_capacitance_status": "met",
+                  "max_capacitance_violating": 0,
+                  "max_fanout_status": "met",
+                  "max_fanout_violating": 0,
+                  "max_transition_status": "met",
+                  "max_transition_violating": 0,
+                  "unconstrained_endpoints": 24,
+                  "unevaluated_limit_checks": 0,
+                  "violating_endpoints": 0,
+                  "whs_ns": 0.0,
+                  "wns_ns": 0.0,
+                  "worst_hold_slack_ns": 0.18725283986428326,
+                  "worst_setup_slack_ns": 8.218756961104424
+                },
+                "verdict": "passed"
+              }
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "sta"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "7bdeda795293403ba820a21937ace07b0e90d3fe6a0bc38f77e1985acf9c0e77",
+          "elapsed_seconds": 0.058393875,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "activity_source": "vectorless",
+              "annotated_nets": 0,
+              "ff_total_power_w": 0.0009499156471203014,
+              "ss_total_power_w": 0.0006212338336741447,
+              "tt_total_power_w": 0.00028064631432069616
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "power"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "fe4bdf111f8b67ce3547f037d3e21763e4fe6ce23a106e16759b8af6e931cfe8",
+          "elapsed_seconds": 0.045110458,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "em_violations": 0,
+              "floating_islands": 0,
+              "open_nodes": 0,
+              "unconnected_instances": 0,
+              "worst_ir_drop_percent": 0.07422045283691686,
+              "worst_ir_drop_v": 0.001113306792553753
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "ir_drop"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "051c317e911306d10fe1f813bb784534c5f94299fc2f8e6fe137c70c95f881bf",
+          "elapsed_seconds": 0.003985958,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "em_violations": 0,
+              "floating_islands": 0,
+              "open_nodes": 0,
+              "unconnected_instances": 0,
+              "worst_ir_drop_percent": 0.07422045283691686,
+              "worst_ir_drop_v": 0.001113306792553753
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "check_power_grid"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "bdab9d8c911016a16bd12de1d4434ba89a685dc4325b1c361070ecbfb850d703",
+          "elapsed_seconds": 0.0432135,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "revision": "rev5",
+              "scope": "native_route_geometry"
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "drc"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "9e644e3c97fe779bc4efe033c247041819c5fad317393f53b10551741aa82fbe",
+          "elapsed_seconds": 0.039931542,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "limit_percent": 85,
+              "scope": "core_utilization",
+              "utilization_percent": 21.212678117841648
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "check_density"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "ef3cc02ed0242dccea8c6e2fbd30777bdcfe4b84b8776f058fc538752274fc03",
+          "elapsed_seconds": 0.085947583,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "export_gds"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "77e59b3fe8cb7059499dc61dc6b3c2a2a76f95cf7d28254ed483f37c9046fa9e",
+          "elapsed_seconds": 0.084610041,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "deck": "IHP SG13G2 core geometric checks",
+              "engine": "rustdrc",
+              "pdk": "ihp-sg13g2",
+              "rule_counts": {},
+              "rules_evaluated": 103,
+              "scope": "gds_main",
+              "status": "clean",
+              "suite": "main",
+              "top": "counter",
+              "total_violations": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "drc_main"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "280f70a8e13ab30e1354de96444c31ce5baacf2c2edf7004fb290a75fb515e3e",
+          "elapsed_seconds": 0.084610041,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "deck": "IHP SG13G2 core geometric checks",
+              "engine": "rustdrc",
+              "pdk": "ihp-sg13g2",
+              "rule_counts": {},
+              "rules_evaluated": 28,
+              "scope": "gds_process_order",
+              "status": "clean",
+              "suite": "antenna",
+              "top": "counter",
+              "total_violations": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "drc_antenna"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "2056c553faf305e07d5f1582deba65711d7cd9fdc1fb4275cea059c231062cee",
+          "elapsed_seconds": 0.099304541,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "devices_layout": 1271,
+              "devices_schematic": 1224,
+              "engine": "rustlvs",
+              "mismatches": 0,
+              "nets_layout": 622,
+              "nets_schematic": 622,
+              "scope": "gds_vs_powered_verilog",
+              "status": "pass",
+              "subcircuits_matched": 1
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "lvs"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "6a54b8af69d9a007d71b381c23041b2a516448962e2cebc55c1a79f30b44a132",
+          "elapsed_seconds": 0.084610041,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "deck": "IHP SG13G2 core geometric checks",
+              "engine": "rustdrc",
+              "pdk": "ihp-sg13g2",
+              "rule_counts": {},
+              "rules_evaluated": 2,
+              "scope": "gds_latchup",
+              "status": "clean",
+              "suite": "latchup",
+              "top": "counter",
+              "total_violations": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "check_latchup"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "a8ea35e2228c346532c062aa3830f3e6011263ce9d74557e328cf27b5e85d881",
+          "elapsed_seconds": 0.008517458,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "failed_or_blocked": 0,
+              "missing": 0,
+              "partial": 0,
+              "passed": 17,
+              "skipped": 0,
+              "skipped_checks": [],
+              "total": 17
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "report_manufacturability"
+        }
+      ],
+      "threads": 2,
+      "top_module": "counter",
+      "verify_mode": "native"
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rusteda.v1",
+      "command": "rusteda flow run",
+      "design_name": "counter",
+      "device": "auto",
+      "elapsed_seconds": 1.922340584,
+      "error": null,
+      "infer_sram": false,
+      "lec": true,
+      "lint": true,
+      "macro_place": false,
+      "manufacturability": {
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 17,
+          "skipped": 0,
+          "skipped_checks": [],
+          "total": 17
+        },
+        "ok": true,
+        "verdict": "passed"
+      },
+      "ok": "yes",
+      "pdk": "ihp-sg13g2",
+      "pdn": false,
+      "python_subprocesses": 0,
+      "scl": "sg13g2_stdcell",
+      "steps": [
+        {
+          "cache_hit": false,
+          "cache_key": "2090a40ed7f9c0807e10ea12902d3ef18e6442596a7789425c42cc807197ee39",
+          "elapsed_seconds": 0.119018209,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "prepare_inputs"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "fce96c61d8a97e868997f5489fba2d46818607da738d5aa6d422613119bccc27",
+          "elapsed_seconds": 0.049346292,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "errors": 0,
+              "modules": 1,
+              "warnings": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "lint"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "9349d5ca8f30c23e75bf04b8fe6f1c78627c7c8532cbdda12636fdb7b9ab9964",
+          "elapsed_seconds": 0.164649458,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "synth"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "5e40b92bdb1da168ae8cba503d8a4703fe2190bc1b85a27cda7bc6086ad37983",
+          "elapsed_seconds": 0.075566917,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "code": null,
+              "matched_state_bits": 24,
+              "proof_outputs": 1,
+              "status": "equivalent"
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "lec"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "c3e13bc7668eec2997c3431297d1f03a42178f8a44b2fe9617f8ca214bfa218f",
+          "elapsed_seconds": 0.011641084,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "assign_statements": 0,
+              "constant_assign_statements": 0,
+              "forbidden_assign_statements": 0,
+              "signal_assign_statements": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "check_netlist_assigns"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "8ce52e831977ae04446fd74ed15af1c323e3c91f88d78fcc3d0c6d1e10de9757",
+          "elapsed_seconds": 0.009817,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "floorplan"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "eda8948e18eec22d3c966bce694016148c1daf292f9f36e2cafffbc7004e7d0a",
+          "elapsed_seconds": 0.099783709,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "import_pdk"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "ca41887164182da906e4b9fdbde4905551528f02bafdf962b8368fd0ced59f3c",
+          "elapsed_seconds": 0.3288355,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "place"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "7e88c11fbe422de8edd73066561b1764562755deb778f38c523744df7fad12bc",
+          "elapsed_seconds": 0.081217,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "cts"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "621ff7500dc3169e55697b0ef4fc960e2714bf5eff4a7719362501394e45ee4d",
+          "elapsed_seconds": 0.12897175,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "resize"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "d305a7032b12b6def794c2b08d4d13b35e9ea7f4c64af4fd1b588a950921a2c4",
+          "elapsed_seconds": 0.1252275,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "route"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "f7dace3419f3754af034c737b0339ec8bebe48a569c0151e419f4683608b10be",
+          "elapsed_seconds": 0.053338208,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "base_rev": "rev5",
+              "diodes_inserted": 0,
+              "engine": "rustroad",
+              "metal_jumpers_applied": 0,
+              "new_rev": "rev5",
+              "partial_model_nets": 3,
+              "rounds": 0,
+              "status": "partial",
+              "via_offsets_applied": 0,
+              "violations_after": 0,
+              "violations_before": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "close_antenna"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "7dab2667d9a43de322ce9619091f4c9a9d4ab0eccaf7dab3b7e1bd4e13687d95",
+          "elapsed_seconds": 0.053932334,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "code": null,
+              "matched_state_bits": 24,
+              "proof_outputs": 1,
+              "status": "equivalent"
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "lec_routed"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "b52d6506ee9e596f428860ada5fe948bebd8485e7e896c6343250059a60c519b",
+          "elapsed_seconds": 0.005885375,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "disconnected_output_ports": 0,
+              "floating_input_pins": 0,
+              "multi_driven_nets": 0,
+              "undriven_nets": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "check_disconnected_pins"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "a5d8e2b291c102b0cb90fcc99490e7142cccc757c8d47d55bfb4d00601050eb6",
+          "elapsed_seconds": 0.005073417,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "routed_nets": 113,
+              "total_hpwl_um": 1896.5275,
+              "total_routed_wirelength_um": 2324.215,
+              "total_vias": 724
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "report_wirelength"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "f069d3951fb85477c37e7afceca56c8c30b0b9fc2691c16eda944188fde0bf12",
+          "elapsed_seconds": 0.005185833,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "instances_without_area": 0,
+              "known_cell_area_um2": 6439.3056,
+              "total_cell_area_um2": 6439.3056,
+              "total_instances": 556,
+              "unique_masters": 24
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "report_cell_frequency"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "34d596f65459b62e664fcb857848cda592441d72cb2c2c858e8bfb4cd373273e",
+          "elapsed_seconds": 0.052270458,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "extract"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "985e8176dd8406eb4c9c3f73789e413801740b5a553fab65400c80718fe4ee20",
+          "elapsed_seconds": 0.361456208,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "ff": {
+                "error": null,
+                "metrics": {
+                  "constrained_endpoints": 25,
+                  "drv_status": "met",
+                  "drv_unlimited": {
+                    "max_capacitance": 0,
+                    "max_fanout": 0,
+                    "max_transition": 0
+                  },
+                  "drv_untimed_pins": 0,
+                  "hold_violating_endpoints": 0,
+                  "max_capacitance_status": "met",
+                  "max_capacitance_violating": 0,
+                  "max_fanout_status": "met",
+                  "max_fanout_violating": 0,
+                  "max_transition_status": "met",
+                  "max_transition_violating": 0,
+                  "unconstrained_endpoints": 24,
+                  "unevaluated_limit_checks": 0,
+                  "violating_endpoints": 0,
+                  "whs_ns": 0.0,
+                  "wns_ns": 0.0,
+                  "worst_hold_slack_ns": 0.12972883965137055,
+                  "worst_setup_slack_ns": 8.744421118828743
+                },
+                "verdict": "passed"
+              },
+              "ss": {
+                "error": null,
+                "metrics": {
+                  "constrained_endpoints": 25,
+                  "drv_status": "met",
+                  "drv_unlimited": {
+                    "max_capacitance": 0,
+                    "max_fanout": 0,
+                    "max_transition": 0
+                  },
+                  "drv_untimed_pins": 0,
+                  "hold_violating_endpoints": 0,
+                  "max_capacitance_status": "met",
+                  "max_capacitance_violating": 0,
+                  "max_fanout_status": "met",
+                  "max_fanout_violating": 0,
+                  "max_transition_status": "met",
+                  "max_transition_violating": 0,
+                  "unconstrained_endpoints": 24,
+                  "unevaluated_limit_checks": 0,
+                  "violating_endpoints": 0,
+                  "whs_ns": 0.0,
+                  "wns_ns": 0.0,
+                  "worst_hold_slack_ns": 0.282006045691077,
+                  "worst_setup_slack_ns": 7.299872601556091
+                },
+                "verdict": "passed"
+              },
+              "tt": {
+                "error": null,
+                "metrics": {
+                  "constrained_endpoints": 25,
+                  "drv_status": "met",
+                  "drv_unlimited": {
+                    "max_capacitance": 0,
+                    "max_fanout": 0,
+                    "max_transition": 0
+                  },
+                  "drv_untimed_pins": 0,
+                  "hold_violating_endpoints": 0,
+                  "max_capacitance_status": "met",
+                  "max_capacitance_violating": 0,
+                  "max_fanout_status": "met",
+                  "max_fanout_violating": 0,
+                  "max_transition_status": "met",
+                  "max_transition_violating": 0,
+                  "unconstrained_endpoints": 24,
+                  "unevaluated_limit_checks": 0,
+                  "violating_endpoints": 0,
+                  "whs_ns": 0.0,
+                  "wns_ns": 0.0,
+                  "worst_hold_slack_ns": 0.18725283986428326,
+                  "worst_setup_slack_ns": 8.218756961104424
+                },
+                "verdict": "passed"
+              }
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "sta"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "7bdeda795293403ba820a21937ace07b0e90d3fe6a0bc38f77e1985acf9c0e77",
+          "elapsed_seconds": 0.058393875,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "activity_source": "vectorless",
+              "annotated_nets": 0,
+              "ff_total_power_w": 0.0009499156471203014,
+              "ss_total_power_w": 0.0006212338336741447,
+              "tt_total_power_w": 0.00028064631432069616
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "power"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "fe4bdf111f8b67ce3547f037d3e21763e4fe6ce23a106e16759b8af6e931cfe8",
+          "elapsed_seconds": 0.045110458,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "em_violations": 0,
+              "floating_islands": 0,
+              "open_nodes": 0,
+              "unconnected_instances": 0,
+              "worst_ir_drop_percent": 0.07422045283691686,
+              "worst_ir_drop_v": 0.001113306792553753
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "ir_drop"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "051c317e911306d10fe1f813bb784534c5f94299fc2f8e6fe137c70c95f881bf",
+          "elapsed_seconds": 0.003985958,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "em_violations": 0,
+              "floating_islands": 0,
+              "open_nodes": 0,
+              "unconnected_instances": 0,
+              "worst_ir_drop_percent": 0.07422045283691686,
+              "worst_ir_drop_v": 0.001113306792553753
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "check_power_grid"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "bdab9d8c911016a16bd12de1d4434ba89a685dc4325b1c361070ecbfb850d703",
+          "elapsed_seconds": 0.0432135,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "revision": "rev5",
+              "scope": "native_route_geometry"
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "drc"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "9e644e3c97fe779bc4efe033c247041819c5fad317393f53b10551741aa82fbe",
+          "elapsed_seconds": 0.039931542,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "limit_percent": 85,
+              "scope": "core_utilization",
+              "utilization_percent": 21.212678117841648
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "check_density"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "ef3cc02ed0242dccea8c6e2fbd30777bdcfe4b84b8776f058fc538752274fc03",
+          "elapsed_seconds": 0.085947583,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "export_gds"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "77e59b3fe8cb7059499dc61dc6b3c2a2a76f95cf7d28254ed483f37c9046fa9e",
+          "elapsed_seconds": 0.084610041,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "deck": "IHP SG13G2 core geometric checks",
+              "engine": "rustdrc",
+              "pdk": "ihp-sg13g2",
+              "rule_counts": {},
+              "rules_evaluated": 103,
+              "scope": "gds_main",
+              "status": "clean",
+              "suite": "main",
+              "top": "counter",
+              "total_violations": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "drc_main"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "280f70a8e13ab30e1354de96444c31ce5baacf2c2edf7004fb290a75fb515e3e",
+          "elapsed_seconds": 0.084610041,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "deck": "IHP SG13G2 core geometric checks",
+              "engine": "rustdrc",
+              "pdk": "ihp-sg13g2",
+              "rule_counts": {},
+              "rules_evaluated": 28,
+              "scope": "gds_process_order",
+              "status": "clean",
+              "suite": "antenna",
+              "top": "counter",
+              "total_violations": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "drc_antenna"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "2056c553faf305e07d5f1582deba65711d7cd9fdc1fb4275cea059c231062cee",
+          "elapsed_seconds": 0.099304541,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "devices_layout": 1271,
+              "devices_schematic": 1224,
+              "engine": "rustlvs",
+              "mismatches": 0,
+              "nets_layout": 622,
+              "nets_schematic": 622,
+              "scope": "gds_vs_powered_verilog",
+              "status": "pass",
+              "subcircuits_matched": 1
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "lvs"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "6a54b8af69d9a007d71b381c23041b2a516448962e2cebc55c1a79f30b44a132",
+          "elapsed_seconds": 0.084610041,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "deck": "IHP SG13G2 core geometric checks",
+              "engine": "rustdrc",
+              "pdk": "ihp-sg13g2",
+              "rule_counts": {},
+              "rules_evaluated": 2,
+              "scope": "gds_latchup",
+              "status": "clean",
+              "suite": "latchup",
+              "top": "counter",
+              "total_violations": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "check_latchup"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "a8ea35e2228c346532c062aa3830f3e6011263ce9d74557e328cf27b5e85d881",
+          "elapsed_seconds": 0.008517458,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "failed_or_blocked": 0,
+              "missing": 0,
+              "partial": 0,
+              "passed": 17,
+              "skipped": 0,
+              "skipped_checks": [],
+              "total": 17
+            },
+            "verdict": "passed"
+          },
+          "status": "completed",
+          "step": "report_manufacturability"
+        }
+      ],
+      "threads": 2,
+      "top_module": "counter",
+      "verify_mode": "native"
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": {
+      "command": "rusteda flow run",
+      "design_name": "counter",
+      "device": "auto",
+      "elapsed_seconds": 0.154621833,
+      "error": {
+        "code": "DESIGN_FLOW_FAILED",
+        "message": "one or more selected design stages failed or have incomplete coverage"
+      },
+      "infer_sram": false,
+      "lec": true,
+      "lint": true,
+      "macro_place": false,
+      "manufacturability": {
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": false,
+        "verdict": "partial"
+      },
+      "ok": false,
+      "pdk": "ihp-sg13g2",
+      "pdn": false,
+      "python_subprocesses": 0,
+      "schema": "rusteda.v1",
+      "scl": "sg13g2_stdcell",
+      "steps": [
+        {
+          "cache_hit": true,
+          "cache_key": "2090a40ed7f9c0807e10ea12902d3ef18e6442596a7789425c42cc807197ee39",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "prepare_inputs"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "fce96c61d8a97e868997f5489fba2d46818607da738d5aa6d422613119bccc27",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "errors": 0,
+              "modules": 1,
+              "warnings": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "lint"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "9349d5ca8f30c23e75bf04b8fe6f1c78627c7c8532cbdda12636fdb7b9ab9964",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "synth"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "5e40b92bdb1da168ae8cba503d8a4703fe2190bc1b85a27cda7bc6086ad37983",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "code": null,
+              "matched_state_bits": 24,
+              "proof_outputs": 1,
+              "status": "equivalent"
+            },
+            "verdict": "passed"
+          },
+          "status": "skipped",
+          "step": "lec"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "c3e13bc7668eec2997c3431297d1f03a42178f8a44b2fe9617f8ca214bfa218f",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "assign_statements": 0,
+              "constant_assign_statements": 0,
+              "forbidden_assign_statements": 0,
+              "signal_assign_statements": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "check_netlist_assigns"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "8ce52e831977ae04446fd74ed15af1c323e3c91f88d78fcc3d0c6d1e10de9757",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "floorplan"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "eda8948e18eec22d3c966bce694016148c1daf292f9f36e2cafffbc7004e7d0a",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "import_pdk"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "ca41887164182da906e4b9fdbde4905551528f02bafdf962b8368fd0ced59f3c",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "place"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "7e88c11fbe422de8edd73066561b1764562755deb778f38c523744df7fad12bc",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "cts"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "621ff7500dc3169e55697b0ef4fc960e2714bf5eff4a7719362501394e45ee4d",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "resize"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "d305a7032b12b6def794c2b08d4d13b35e9ea7f4c64af4fd1b588a950921a2c4",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "route"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "f7dace3419f3754af034c737b0339ec8bebe48a569c0151e419f4683608b10be",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "base_rev": "rev5",
+              "diodes_inserted": 0,
+              "engine": "rustroad",
+              "metal_jumpers_applied": 0,
+              "new_rev": "rev5",
+              "partial_model_nets": 3,
+              "rounds": 0,
+              "status": "partial",
+              "via_offsets_applied": 0,
+              "violations_after": 0,
+              "violations_before": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "close_antenna"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "7dab2667d9a43de322ce9619091f4c9a9d4ab0eccaf7dab3b7e1bd4e13687d95",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "code": null,
+              "matched_state_bits": 24,
+              "proof_outputs": 1,
+              "status": "equivalent"
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "lec_routed"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "b52d6506ee9e596f428860ada5fe948bebd8485e7e896c6343250059a60c519b",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "disconnected_output_ports": 0,
+              "floating_input_pins": 0,
+              "multi_driven_nets": 0,
+              "undriven_nets": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "check_disconnected_pins"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "a5d8e2b291c102b0cb90fcc99490e7142cccc757c8d47d55bfb4d00601050eb6",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "routed_nets": 113,
+              "total_hpwl_um": 1896.5275,
+              "total_routed_wirelength_um": 2324.215,
+              "total_vias": 724
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "report_wirelength"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "f069d3951fb85477c37e7afceca56c8c30b0b9fc2691c16eda944188fde0bf12",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "instances_without_area": 0,
+              "known_cell_area_um2": 6439.3056,
+              "total_cell_area_um2": 6439.3056,
+              "total_instances": 556,
+              "unique_masters": 24
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "report_cell_frequency"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "34d596f65459b62e664fcb857848cda592441d72cb2c2c858e8bfb4cd373273e",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "extract"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "985e8176dd8406eb4c9c3f73789e413801740b5a553fab65400c80718fe4ee20",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "ff": {
+                "error": null,
+                "metrics": {
+                  "constrained_endpoints": 25,
+                  "drv_status": "met",
+                  "drv_unlimited": {
+                    "max_capacitance": 0,
+                    "max_fanout": 0,
+                    "max_transition": 0
+                  },
+                  "drv_untimed_pins": 0,
+                  "hold_violating_endpoints": 0,
+                  "max_capacitance_status": "met",
+                  "max_capacitance_violating": 0,
+                  "max_fanout_status": "met",
+                  "max_fanout_violating": 0,
+                  "max_transition_status": "met",
+                  "max_transition_violating": 0,
+                  "unconstrained_endpoints": 24,
+                  "unevaluated_limit_checks": 0,
+                  "violating_endpoints": 0,
+                  "whs_ns": 0.0,
+                  "wns_ns": 0.0,
+                  "worst_hold_slack_ns": 0.12972883965137055,
+                  "worst_setup_slack_ns": 8.744421118828743
+                },
+                "verdict": "passed"
+              },
+              "ss": {
+                "error": null,
+                "metrics": {
+                  "constrained_endpoints": 25,
+                  "drv_status": "met",
+                  "drv_unlimited": {
+                    "max_capacitance": 0,
+                    "max_fanout": 0,
+                    "max_transition": 0
+                  },
+                  "drv_untimed_pins": 0,
+                  "hold_violating_endpoints": 0,
+                  "max_capacitance_status": "met",
+                  "max_capacitance_violating": 0,
+                  "max_fanout_status": "met",
+                  "max_fanout_violating": 0,
+                  "max_transition_status": "met",
+                  "max_transition_violating": 0,
+                  "unconstrained_endpoints": 24,
+                  "unevaluated_limit_checks": 0,
+                  "violating_endpoints": 0,
+                  "whs_ns": 0.0,
+                  "wns_ns": 0.0,
+                  "worst_hold_slack_ns": 0.282006045691077,
+                  "worst_setup_slack_ns": 7.299872601556091
+                },
+                "verdict": "passed"
+              },
+              "tt": {
+                "error": null,
+                "metrics": {
+                  "constrained_endpoints": 25,
+                  "drv_status": "met",
+                  "drv_unlimited": {
+                    "max_capacitance": 0,
+                    "max_fanout": 0,
+                    "max_transition": 0
+                  },
+                  "drv_untimed_pins": 0,
+                  "hold_violating_endpoints": 0,
+                  "max_capacitance_status": "met",
+                  "max_capacitance_violating": 0,
+                  "max_fanout_status": "met",
+                  "max_fanout_violating": 0,
+                  "max_transition_status": "met",
+                  "max_transition_violating": 0,
+                  "unconstrained_endpoints": 24,
+                  "unevaluated_limit_checks": 0,
+                  "violating_endpoints": 0,
+                  "whs_ns": 0.0,
+                  "wns_ns": 0.0,
+                  "worst_hold_slack_ns": 0.18725283986428326,
+                  "worst_setup_slack_ns": 8.218756961104424
+                },
+                "verdict": "passed"
+              }
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "sta"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "7bdeda795293403ba820a21937ace07b0e90d3fe6a0bc38f77e1985acf9c0e77",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "activity_source": "vectorless",
+              "annotated_nets": 0,
+              "ff_total_power_w": 0.0009499156471203014,
+              "ss_total_power_w": 0.0006212338336741447,
+              "tt_total_power_w": 0.00028064631432069616
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "power"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "fe4bdf111f8b67ce3547f037d3e21763e4fe6ce23a106e16759b8af6e931cfe8",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "em_violations": 0,
+              "floating_islands": 0,
+              "open_nodes": 0,
+              "unconnected_instances": 0,
+              "worst_ir_drop_percent": 0.07422045283691686,
+              "worst_ir_drop_v": 0.001113306792553753
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "ir_drop"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "051c317e911306d10fe1f813bb784534c5f94299fc2f8e6fe137c70c95f881bf",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "em_violations": 0,
+              "floating_islands": 0,
+              "open_nodes": 0,
+              "unconnected_instances": 0,
+              "worst_ir_drop_percent": 0.07422045283691686,
+              "worst_ir_drop_v": 0.001113306792553753
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "check_power_grid"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "bdab9d8c911016a16bd12de1d4434ba89a685dc4325b1c361070ecbfb850d703",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "revision": "rev5",
+              "scope": "native_route_geometry"
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "drc"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "9e644e3c97fe779bc4efe033c247041819c5fad317393f53b10551741aa82fbe",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "limit_percent": 85,
+              "scope": "core_utilization",
+              "utilization_percent": 21.212678117841648
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "check_density"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "ef3cc02ed0242dccea8c6e2fbd30777bdcfe4b84b8776f058fc538752274fc03",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": null,
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "export_gds"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "77e59b3fe8cb7059499dc61dc6b3c2a2a76f95cf7d28254ed483f37c9046fa9e",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "deck": "IHP SG13G2 core geometric checks",
+              "engine": "rustdrc",
+              "pdk": "ihp-sg13g2",
+              "rule_counts": {},
+              "rules_evaluated": 103,
+              "scope": "gds_main",
+              "status": "clean",
+              "suite": "main",
+              "top": "counter",
+              "total_violations": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "drc_main"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "280f70a8e13ab30e1354de96444c31ce5baacf2c2edf7004fb290a75fb515e3e",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "deck": "IHP SG13G2 core geometric checks",
+              "engine": "rustdrc",
+              "pdk": "ihp-sg13g2",
+              "rule_counts": {},
+              "rules_evaluated": 28,
+              "scope": "gds_process_order",
+              "status": "clean",
+              "suite": "antenna",
+              "top": "counter",
+              "total_violations": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "drc_antenna"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "2056c553faf305e07d5f1582deba65711d7cd9fdc1fb4275cea059c231062cee",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "devices_layout": 1271,
+              "devices_schematic": 1224,
+              "engine": "rustlvs",
+              "mismatches": 0,
+              "nets_layout": 622,
+              "nets_schematic": 622,
+              "scope": "gds_vs_powered_verilog",
+              "status": "pass",
+              "subcircuits_matched": 1
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "lvs"
+        },
+        {
+          "cache_hit": true,
+          "cache_key": "6a54b8af69d9a007d71b381c23041b2a516448962e2cebc55c1a79f30b44a132",
+          "elapsed_seconds": 0.0,
+          "evidence": {
+            "error": null,
+            "metrics": {
+              "deck": "IHP SG13G2 core geometric checks",
+              "engine": "rustdrc",
+              "pdk": "ihp-sg13g2",
+              "rule_counts": {},
+              "rules_evaluated": 2,
+              "scope": "gds_latchup",
+              "status": "clean",
+              "suite": "latchup",
+              "top": "counter",
+              "total_violations": 0
+            },
+            "verdict": "passed"
+          },
+          "status": "cached",
+          "step": "check_latchup"
+        },
+        {
+          "cache_hit": false,
+          "cache_key": "9c7d2c7205e419aca6f8000253179a16e6a20d873528f4aad4866cf5a96f6c0e",
+          "elapsed_seconds": 0.008520625,
+          "evidence": {
+            "error": {
+              "code": "MANUFACTURABILITY_PARTIAL",
+              "message": "0 partial and 1 skipped checks"
+            },
+            "metrics": {
+              "failed_or_blocked": 0,
+              "missing": 0,
+              "partial": 0,
+              "passed": 16,
+              "skipped": 1,
+              "skipped_checks": [
+                "lec"
+              ],
+              "total": 17
+            },
+            "verdict": "partial"
+          },
+          "status": "partial",
+          "step": "report_manufacturability"
+        }
+      ],
+      "threads": 2,
+      "top_module": "counter",
+      "verify_mode": "native"
+    },
+    "valid": true,
+    "reason": "Native proof omitted. Ineligible."
+  }
+}

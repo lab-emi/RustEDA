@@ -7,12 +7,13 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from audit_receipts import DESIGNS, check_comparison, read_inputs
+from audit_receipts import check_drc, check_ems, check_pilot, check_loop, DESIGNS, check_comparison, read_inputs
 from audit_release import IDENTITY, check_notices, fingerprints, validate_commit
-from build_docs import redirects, reviewed
+from build_docs import redirects, repository_url, reviewed
 import publish_facts as facts
 from release_data import DOMAIN, ROOT, manifest, read
-from release_site import audit_site, check_link, privacy
+import score_candidate as scorer
+from release_site import audit_site, check_link, check_nav, privacy
 
 
 class PublicationTests(unittest.TestCase):
@@ -25,6 +26,108 @@ class PublicationTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
 
+    def test_reject_incomplete_native_evidence(self):
+        def run(modify, code=0):
+            r = read(ROOT/'benchmarks/loop/native-example.json')
+            steps = {s['step']: s for s in r['steps']}
+            modify(r, steps, steps['sta']['evidence']['metrics']['ss']['metrics'])
+            m = r['manufacturability']['metrics']
+            checks = {k: v['evidence'] for k, v in steps.items() if k in scorer.CHECKS}
+            report = dict(ok=True, error=None, schema='rusteda.v1', metrics=m, details=dict(checks=checks))
+            return scorer.validate_native(code, r, report, pdk='ihp', disabled=24)
+        unchanged = lambda *args: None
+        self.assertGreater(run(unchanged), 0)
+        for code in (1, -9, False):
+            with self.subTest(code=code), self.assertRaises(ValueError):
+                run(unchanged, code)
+        mutations = [
+            lambda r,s,m: r.update(ok=False),
+            lambda r,s,m: r.update(status='failed'),
+            lambda r,s,m: r.update(lec=False),
+            lambda r,s,m: r.update(lint=False),
+            lambda r,s,m: r['steps'].pop(1),
+            lambda r,s,m: r['steps'].append(s['lvs']),
+            lambda r,s,m: r['manufacturability']['metrics'].update(skipped=1, passed=16),
+            lambda r,s,m: s['lvs']['evidence'].update(metrics={}),
+            lambda r,s,m: s['lec_routed']['evidence']['metrics'].update(status='unknown'),
+            lambda r,s,m: s['drc_main']['evidence']['metrics'].update(total_violations=1),
+            lambda r,s,m: m.update(drv_status='partial'),
+            lambda r,s,m: m.update(unconstrained_endpoints=25),
+            lambda r,s,m: m.update(unevaluated_limit_checks=1),
+        ]
+        for i, change in enumerate(mutations):
+            with self.subTest(mutation=i), self.assertRaises(ValueError):
+                run(change)
+        for status in ('skipped', 'blocked', 'failed', 'partial', 'future'):
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                run(lambda r,s,m: s['power'].update(status=status))
+
+    def test_no_score_without_trusted_references(self):
+        policy = dict(inputs={'counter.sv': '0'*64}, pdk='ihp', disabled=24)
+        args = dict(inputs=policy['inputs'], pdk='ihp', disabled=24, policy_hash=scorer.canonical_hash(policy),
+                    observed_policy=policy)
+        with patch.object(scorer,'read',return_value={}), patch.object(scorer,'validate_native',return_value=42), \
+                patch.object(scorer,'inspect_artifacts',return_value='a'*64):
+            self.assertEqual(scorer.evaluate(self.root, 0, **args)['status'], 'unverified')
+            names = ('geometry', 'antenna', 'connectivity', 'timing')
+            ids = {k:dict(binary_sha256='1'*64, pdk_sha256='2'*64, deck_sha256='3'*64) for k in names}
+            refs = {k:dict(identity=ids[k], gds_sha256='a'*64, policy_sha256=args['policy_hash'],
+                           report_sha256='b'*64, exit_code=0, status='passed', ok=True) for k in names}
+            args.update(required_references=ids, trusted_reference=refs)
+            self.assertEqual(scorer.evaluate(self.root, 0, **args)['score'], 42)
+            for bad in (dict(exit_code=1), dict(ok=False), dict(gds_sha256='f'*64),
+                        dict(status='REFEREE_UNAVAILABLE'), dict(report_sha256=None)):
+                altered = dict(args, trusted_reference={**refs,'timing':dict(refs['timing'],**bad)})
+                self.assertIsNone(scorer.evaluate(self.root, 0, **altered)['score'])
+            args['observed_policy'] = dict(policy,disabled=23)
+            self.assertEqual(scorer.evaluate(self.root, 0, **args)['status'],'ineligible')
+
+    def test_loop_eligibility_and_sampling(self):
+        for mutation in [lambda d: d['attempts'].pop(),
+                         lambda d: d['attempts'][0].update(score=0),
+                         lambda d: d['attempts'][1]['cost'].update(timed_out=True),
+                         lambda d: d['selected'].reverse(),
+                         lambda d: next(iter(d['external'].values())).update(gds_sha256='0'*64)]:
+            doc = deepcopy(self.data['loop'])
+            mutation(doc)
+            with self.assertRaises(ValueError):
+                check_loop(doc)
+
+    def test_pilot_count_and_evidence(self):
+        for mutation in [lambda d: d['trials'].pop(), lambda d: d['combined'].update(assigned=10),
+                         lambda d: d['trials'][0]['decisions'][0].update(response='{}'),
+                         lambda d: d['combined'].update(wilson95=[0,1])]:
+            doc = deepcopy(self.data['pilot'])
+            mutation(doc)
+            with self.assertRaises(ValueError):
+                check_pilot(doc)
+
+    def test_contract_files_and_receipt_scope(self):
+        import json
+        from contract_schemas import outputs
+        from jsonschema import Draft202012Validator
+        files = outputs()
+        self.assertEqual(len(files), 34)
+        for file, text in files.items():
+            self.assertEqual(file.read_text(), text)
+        defs = json.loads(files[ROOT/'docs/contracts/rusteda.v1.schema.json'])['$defs']
+        check = Draft202012Validator(defs['receipt'])
+        receipt = read(ROOT/'benchmarks/loop/native-example.json')
+        partial = read(ROOT/'benchmarks/loop/skipped-example.json')
+        self.assertTrue(check.is_valid(receipt) and check.is_valid(partial))
+        self.assertFalse(partial['ok'])
+        receipt.pop('steps')
+        self.assertFalse(check.is_valid(receipt))
+        design = Draft202012Validator(json.loads(files[ROOT/'docs/contracts/rusteda.design.v1.schema.json']))
+        conf = read(ROOT/'examples/first-chip/sky130.design.json')
+        self.assertTrue(design.is_valid(conf))
+        conf.pop('sdc',None)
+        conf.pop('clock_port',None)
+        self.assertFalse(design.is_valid(conf))
+        ports = Draft202012Validator(json.loads(files[ROOT/'docs/contracts/rustems.ports.v1.schema.json']))
+        for file in (ROOT/'modules/RustEMS/examples').rglob('*.ports.json'):
+            self.assertTrue(ports.is_valid(read(file)), file.name)
+
     def test_bad_number(self):
         with patch.object(facts, 'ROOT', self.root):
             page = self.root / 'index.md'
@@ -35,6 +138,23 @@ class PublicationTests(unittest.TestCase):
                 page.write_text(block.replace('3 of 4 designs', '4 of 4 designs'))
                 with self.assertRaisesRegex(ValueError, 'stale derived content'):
                     facts.publish(True)
+
+    def test_replay_needs_complete_measurements(self):
+        data = deepcopy(self.data)
+        data['drc_standard']['rows'].pop()
+        with self.assertRaisesRegex(ValueError, 'missing case'):
+            check_drc(data)
+        data = deepcopy(self.data)
+        data['drc_maximal']['rows'][0]['violations_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'marker mismatch'):
+            check_drc(data)
+        em = data['ems_live']
+        next(iter(em['live']['afs_201pt_aaa'].values()))['under_budget'] = True
+        with self.assertRaisesRegex(ValueError, 'budget'):
+            check_ems(em)
+        em['source_modified'] = True
+        with self.assertRaisesRegex(ValueError, 'provenance'):
+            check_ems(em)
 
     def test_removed_drawback(self):
         config = manifest('claims')
@@ -79,6 +199,23 @@ class PublicationTests(unittest.TestCase):
         publication['excluded'].pop()
         with self.assertRaisesRegex(ValueError, 'unclassified'):
             reviewed(publication)
+
+    def test_nav_identity(self):
+        publication = manifest('publication')
+        self.assertEqual(check_nav(publication), 64)
+        first = publication['nav'][0]['Start']
+        first[-1]['FAQ'] = 'index.md'
+        with self.assertRaisesRegex(ValueError, 'duplicate page'):
+            check_nav(publication)
+
+    def test_source_links_preserve_github_anchors(self):
+        repo = ROOT / 'modules/RustSchem'
+        file = repo / 'docs/simulators.md'
+        link = repository_url(file, {repo: 'main'}, 'chained-em-spice-adjoint')
+        self.assertTrue(link.endswith('#chained-em--spice-adjoint'))
+        check_link('index.html', link, set(), {})
+        with self.assertRaisesRegex(ValueError, 'missing source anchor'):
+            check_link('index.html', link.replace('--spice', '-spice'), set(), {})
 
     def test_unapproved_output(self):
         publication = manifest('publication')

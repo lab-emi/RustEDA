@@ -54,6 +54,35 @@ def markdown_links(text):
     return [a or b for a, b in LINKS.findall(text)]
 
 
+def check_nav(publication):
+    tabs = ['Start', 'AI & Agents', 'Guides', 'Tools', 'Evidence', 'Project']
+    groups = publication['nav']
+    require(len(groups) == len(tabs) and all(list(g) == [k] for g, k in zip(groups, tabs)),
+            'unexpected navigation groups')
+    pages = {f['destination'] for f in publication['files'] if f['kind'] == 'page'}
+    seen = set()
+
+    def visit(items):
+        require(isinstance(items, list) and items, 'empty navigation group')
+        labels = set()
+        for item in items:
+            require(isinstance(item, dict) and len(item) == 1, 'invalid navigation item')
+            label, route = next(iter(item.items()))
+            require(label.strip() and label not in labels, 'duplicate navigation label')
+            labels.add(label)
+            if isinstance(route, list):
+                visit(route)
+            else:
+                require(route in pages and route not in seen, f'missing or duplicate page {route}')
+                seen.add(route)
+    for group, tab, count in zip(groups, tabs, (6, 8, 8, 27, 6, 9), strict=True):
+        before = len(seen)
+        visit(group[tab])
+        require(len(seen) - before == count, f'unexpected entry count under {tab}')
+    require(len(seen) <= 70, 'too many navigation entries')
+    return len(seen)
+
+
 def check_sources(publication):
     for v in publication['files']:
         p = local(v['source'])
@@ -152,6 +181,16 @@ def check_link(name, href, allowed, anchors):
     url = urlsplit(urljoin(DOMAIN + name, href))
     require(url.scheme in ('http', 'https') and url.netloc and not re.search(r'\s', href), f'URL {href}')
     domain = urlsplit(DOMAIN)
+    if url.netloc == 'github.com' and url.path.startswith('/lab-emi/'):
+        match = re.fullmatch(r'/lab-emi/(Rust[\w-]+)/(blob|tree)/[^/]+/(.+)', url.path)
+        if match:
+            repo = ROOT if match[1] == 'RustEDA' else local('modules/' + match[1])
+            file = local(unquote(match[3]), repo)
+            require(file.is_file() if match[2] == 'blob' else file.is_dir(), f'{name} missing source {href}')
+            if url.fragment and file.suffix == '.md':
+                ids = {re.sub(r'[^\w -]', '', t.lower()).replace(' ', '-')
+                       for t in re.findall(r'(?m)^#+ (.*)', file.read_text())}
+                require(unquote(url.fragment) in ids, f'{name} missing source anchor {href}')
     if url.netloc != domain.netloc:
         return
     path = unquote(url.path)
@@ -197,6 +236,9 @@ def check_html(name, text, anchors, links, contents, publication):
         raise ValueError(f'{name} raw formula {match[0][:50]}')
     meta = [json.loads(t.string) for t in page.select('script[type="application/ld+json"]')]
     if name == 'index.html':
+        require([v.get_text(strip=True) for v in page.select('.md-tabs__link')] ==
+                [next(iter(g)) for g in publication['nav']], 'rendered navigation differs')
+        require(len(article.select('.eda-home h1, .eda-home h2')) == 8, 'home section count')
         require(any(m['@type'] == 'SoftwareApplication' for m in meta), 'missing product metadata')
         require(page.select_one('meta[property="og:image"]')['content'] ==
                 DOMAIN + 'assets/rusteda-og-card.png', 'preview image')
@@ -217,6 +259,7 @@ def audit_site(site, publication):
         if path.is_file():
             found.add(path.relative_to(site).as_posix())
     require(allowed == found, f'unapproved or missing outputs: {sorted(allowed ^ found)[:5]}')
+    nav = check_nav(publication)
     for name, fingerprint in publication['theme_assets'].items():
         require(digest(local(name, site)) == fingerprint, f'changed theme asset {name}')
     for entry in entries:
@@ -256,4 +299,5 @@ def audit_site(site, publication):
         links.append(('index.html', DOMAIN + row['location']))
     for name, href in links:
         check_link(name, href, allowed, anchors)
-    return dict(pages=len(contents), redirects=len(publication['redirects']), links=len(links), files=len(found))
+    return dict(pages=len(contents), navigation=nav, redirects=len(publication['redirects']),
+                links=len(links), files=len(found))

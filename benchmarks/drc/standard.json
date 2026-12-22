@@ -1,0 +1,165 @@
+{
+  "deck_sha256": "e2f5e22240389d6d77d7df1310cca9f0633c653a94a66b6031c075bb3b662d58",
+  "git": {
+    "RustDRC": "32ca9744fe5e806e6301f9d3a7e79f469846d4d1",
+    "RustEDA": "2414d8d7c1d42bf1d50fac24f31f0e6ce18c6828",
+    "RustEDA-Common": "66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e",
+    "RustLayout": "2e813284f5c9bef05572a83f4fdee5f2fc265ad3"
+  },
+  "host": {
+    "arch": "arm64",
+    "build": "26C62",
+    "cpu": "Apple M6",
+    "logical_cpus": 12,
+    "macos": "27.3",
+    "ram_bytes": 34359738368
+  },
+  "layouts": {
+    "ocdcpro_poc": "5618b766d2c20bce2120f5e7e0b5a1dff080c86d52e0463be600bde354e43493"
+  },
+  "profile": "standard",
+  "raw_sha256": "94338826d3dc6114e6043ddf7663d9f618c4be9c49d490fcf01f209e3f3caf09",
+  "rows": [
+    {
+      "binary_sha256": "a73a28aa0c76cd6aecf96875e7a11c3ccf31687b27273aaa5c3367856eeb132c",
+      "case": "all",
+      "dbu_pm": 1000,
+      "design": "ocdcpro_poc",
+      "exit_code": 1,
+      "expanded_shapes": 28285467,
+      "flags": [
+        "--deck-profile",
+        "standard",
+        "--full-chip",
+        "--device",
+        "auto",
+        "--threads",
+        "12"
+      ],
+      "matched": {
+        "exit_code": true,
+        "rule_counts": true,
+        "rules_evaluated": true,
+        "status": true,
+        "total_violations": true,
+        "violations_sha256": true
+      },
+      "peak_footprint_bytes": 3661663520,
+      "peak_rss_bytes": 3590914048,
+      "rule_counts": {
+        "Ant.b_Metal2": 6,
+        "Ant.b_Metal3": 2,
+        "Ant.b_Metal4": 54
+      },
+      "rules_evaluated": 148,
+      "status": "violations",
+      "stderr_sha256": "283dd22b7ff7c978a21279bb53cd5f4d53722bfa182a2e31a30a893c838e7963",
+      "stdout_sha256": "80bada1494f441d650cac044ff0f5c4c206b0294fc49b2bc73c7a862e5f84f5e",
+      "stop": null,
+      "suite": "all",
+      "sys_s": 3.36,
+      "timeout_s": 1800,
+      "total_violations": 62,
+      "user_s": 137.52,
+      "violations_sha256": "c317d95a6f90a8027c920945c27b682ba7eba493cd0e801658773d4dc243988e",
+      "wall_s": 34.67383212497225
+    },
+    {
+      "binary_sha256": "a73a28aa0c76cd6aecf96875e7a11c3ccf31687b27273aaa5c3367856eeb132c",
+      "case": "all_1",
+      "dbu_pm": 1000,
+      "design": "ocdcpro_poc",
+      "exit_code": 1,
+      "expanded_shapes": 28285467,
+      "flags": [
+        "--deck-profile",
+        "standard",
+        "--full-chip",
+        "--device",
+        "auto",
+        "--threads",
+        "1"
+      ],
+      "matched": {
+        "exit_code": true,
+        "rule_counts": true,
+        "rules_evaluated": true,
+        "status": true,
+        "total_violations": true,
+        "violations_sha256": true
+      },
+      "peak_footprint_bytes": 2038384632,
+      "peak_rss_bytes": 2179579904,
+      "rule_counts": {
+        "Ant.b_Metal2": 6,
+        "Ant.b_Metal3": 2,
+        "Ant.b_Metal4": 54
+      },
+      "rules_evaluated": 148,
+      "status": "violations",
+      "stderr_sha256": "06f26cbdf4c0af75e2fdce7b584f0f41a2190f089a12ef4cae0990a80efa1836",
+      "stdout_sha256": "30e7fa8b2245dbb92b3c402e7c690218184a7a6923f0959ac5e7cc51fad0fdb4",
+      "stop": null,
+      "suite": "all",
+      "sys_s": 2.01,
+      "timeout_s": 1800,
+      "total_violations": 62,
+      "user_s": 122.24,
+      "violations_sha256": "c317d95a6f90a8027c920945c27b682ba7eba493cd0e801658773d4dc243988e",
+      "wall_s": 148.65899624995654
+    },
+    {
+      "binary_sha256": "a73a28aa0c76cd6aecf96875e7a11c3ccf31687b27273aaa5c3367856eeb132c",
+      "case": "all_4",
+      "dbu_pm": 1000,
+      "design": "ocdcpro_poc",
+      "exit_code": 1,
+      "expanded_shapes": 28285467,
+      "flags": [
+        "--deck-profile",
+        "standard",
+        "--full-chip",
+        "--device",
+        "auto",
+        "--threads",
+        "4"
+      ],
+      "matched": {
+        "exit_code": true,
+        "rule_counts": true,
+        "rules_evaluated": true,
+        "status": true,
+        "total_violations": true,
+        "violations_sha256": true
+      },
+      "peak_footprint_bytes": 2210532328,
+      "peak_rss_bytes": 2799812608,
+      "rule_counts": {
+        "Ant.b_Metal2": 6,
+        "Ant.b_Metal3": 2,
+        "Ant.b_Metal4": 54
+      },
+      "rules_evaluated": 148,
+      "status": "violations",
+      "stderr_sha256": "facfb715bbd0b8f7ffc52ea60cfbe9fdaf6f33fc109fd67def53b9b92c74879e",
+      "stdout_sha256": "338d60aa8917f81480a8a1253385bd6019dfb512b85118f87ebe385226ba399f",
+      "stop": null,
+      "suite": "all",
+      "sys_s": 1.92,
+      "timeout_s": 1800,
+      "total_violations": 62,
+      "user_s": 129.73,
+      "violations_sha256": "c317d95a6f90a8027c920945c27b682ba7eba493cd0e801658773d4dc243988e",
+      "wall_s": 55.9879867080017
+    }
+  ],
+  "schema": "rustdrc.ihp.p21.replay.v1",
+  "source": {
+    "clean": true,
+    "commit": "32ca9744fe5e806e6301f9d3a7e79f469846d4d1",
+    "history_sha256": "c2486e7e812daa62de284d8ed58b2ef30a7496155ef7a0ca6600be682f1d5e29",
+    "manifest_sha256": "2c620ed42006a36b1dc28cc07aa8a511568cd0966aca1c07f3ab4390408aca42",
+    "phase": "p21",
+    "runner_sha256": "bc33dcc0605c61cd54d26acd369d612003d4a0b960e5e146a4fa232eefd44563"
+  }
+}

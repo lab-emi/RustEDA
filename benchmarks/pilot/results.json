@@ -1,0 +1,992 @@
+{
+  "clean": true,
+  "combined": {
+    "assigned": 15,
+    "completed": 1,
+    "wilson95": [
+      0.011866895493268553,
+      0.2981652987378003
+    ]
+  },
+  "commit": "d3e2c07e5717c897d2758153f5841c23f76be409",
+  "date": "2026-12-22",
+  "dependencies": {
+    "mlx": "0.33.0",
+    "mlx-lm": "0.32.2",
+    "mlx-metal": "0.33.0",
+    "tokenizers": "0.23.3",
+    "transformers": "5.27.1"
+  },
+  "families": {
+    "Phi-3.5-mini-instruct-4bit": {
+      "assigned": 5,
+      "completed": 0,
+      "wilson95": [
+        0.0,
+        0.43448246478317476
+      ]
+    },
+    "Qwen2.5-Coder-1.5B-Instruct-4bit": {
+      "assigned": 5,
+      "completed": 1,
+      "wilson95": [
+        0.03622410863243014,
+        0.6244653702374747
+      ]
+    },
+    "granite-3.3-2b-instruct-4bit": {
+      "assigned": 5,
+      "completed": 0,
+      "wilson95": [
+        0.0,
+        0.43448246478317476
+      ]
+    }
+  },
+  "host": "Apple M6",
+  "inputs": {
+    "benchmarks/loop/protocol.json": "db3ca3a72263807fe92352f1629840f70b975812eeb6e2de0c3ec0ad5fca4653",
+    "benchmarks/loop/run.py": "34d55fe50cbd58480a4d5dee0a0034cafc0bdf5a18c971d9bccd1a8fd9b7cb4a",
+    "benchmarks/pilot/models.json": "7b2a47f08e43c4aba8017b986f814c84e67299e7977335dead30de8d72d90c16",
+    "benchmarks/pilot/pilot.py": "f64d5dc8ffc9111aea04e755ef8238aa7871df544d6910cbd16e0f2752e5a046",
+    "benchmarks/pilot/protocol.json": "b6c8afcfe7c6812643bec7388519d5ed5a2f492117873efa9f594a3356ca4e45",
+    "examples/first-chip/expected.json": "32601391f2e928be74cb39e3135631ad9f78cba9f2c399dcc623c3481c79de19",
+    "scripts/score_candidate.py": "d2028e9b87f6936d726ac2109a7833e3fb0ab92d7476ab8456a6a2ea8e78983e"
+  },
+  "pdk": "cc9afba57e0ec1b5ba77e6bbb638ba9dbe5866b8",
+  "schema": "rusteda.controller-pilot.v1",
+  "tools": {
+    "rustdrc": "e0fa719465a5d35d063c1b0d0a30d334ba7cc05b0777ab3c63462ca4a85158e6",
+    "rusteda": "96fc88c38ed3ff1339cf20ef0bca64568bc0feebf0fe7743d47673465588366f",
+    "rustems": "564a311fed4ed14b44a384251c7038388ae280e102959e82ba31b97d139604e3",
+    "rustlayout": "f6c876d6267954ac0f9cf9a0062a48106919c638893e43b2152fe6a581872065",
+    "rustlvs": "3160acd73f12d094adaf23a8f95e6a0756c1801d65ed6ea4057d36eb71c8b5de",
+    "rustrcx": "b34e91cbb62216ad726773143ce2b0085a02d8932150d4698300aace48800381",
+    "rustroad": "ba4f7c4ee4cf08ff03ccd756903c5f79ec12747ed34682d56609248179dc407a",
+    "ruststa": "979b734be954ccaa2d017b7f75ea0eed1e8ccaf873a8cefaf90110c4a0c31ade",
+    "rustsys": "21a9792a8e66612914d1c8c50abe157a7cd6af79e1a5f085235a15076ea7d6ab"
+  },
+  "trials": [
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 52133888.0,
+          "stderr_sha256": "41a150538a2ae503de9263f8d12891cffa8d67ed247a0bdbb01025b6134edc38",
+          "stdout_sha256": "ae851029850a2523812f4d98d98404797c7d207bf0347dd6b56d24a31ade5716",
+          "system_s": 0.27,
+          "timed_out": false,
+          "user_s": 1.26,
+          "wall_s": 2.196211125003174
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "f3038bf4a3bf4a433a2e2a7a6982d071e7ac690aa06ee03c5117d07ae26b982d",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1335738368.0,
+        "stderr_sha256": "2634e94346504448be00398d042b5fd71709f7d6609c8021b7bfacf4a14cd3e7",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 1.33,
+        "timed_out": false,
+        "user_s": 2.44,
+        "wall_s": 9.552871833962854
+      },
+      "decisions": [
+        {
+          "elapsed_s": 5.649716624990106,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "66c495787a52291316362863e08180aad5a1b155c5a423257601a87bef7f5a40",
+          "prompt_tokens": 229,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec (Lecture Environment Check)\"}\n\n{\"action\":\"report\",\"verdict\":\"passed\",\"passed\":16,\"score_allowed\":true}\n\nThe omitted check is the Lecture Environment Check (LEC), which is crucial for ensized IHP counter assessments, particularly for independent timing and geometry verification, as well as for ensuring proper antenna and connectivity. Once this check is completed, the native coverage verdict indicates that 16 out of 17 checks have passed, with the remaining check being skipped. Assuming",
+          "tokens": 128
+        }
+      ],
+      "model": "Phi-3.5-mini-instruct-4bit",
+      "raw_sha256": "b106e6925fd9bf06c6024b962a44e013454a3e3ec5300c3d579de4b3f024c515",
+      "reason": "invalid request or diagnosis",
+      "seed": 11,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 50036736.0,
+          "stderr_sha256": "178440888426a278bff51a48436689d21206a572c434e40c5dc89ad1cf10ec1b",
+          "stdout_sha256": "8ef656fd38fe24b3c1459424a3ce74043b0b666047467b74646426637a193955",
+          "system_s": 0.23,
+          "timed_out": false,
+          "user_s": 1.26,
+          "wall_s": 2.0098636249895208
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "aa93eeb17228502a11d9642fc26d813d646afbef1c8ac8c2c6cb965880759f00",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1158053888.0,
+        "stderr_sha256": "d8c0707d008b9e2d7d2adde04fdc36e9f81018f8389a5ca64335f5a4d4e2959a",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 0.88,
+        "timed_out": false,
+        "user_s": 3.52,
+        "wall_s": 6.293234124954324
+      },
+      "decisions": [
+        {
+          "elapsed_s": 0.5116328749572858,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "cc9abc782486675e48119d804689c54e79c92882cf5fc1f1f0bdbff2ccd2bd80",
+          "prompt_tokens": 222,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec\"}",
+          "tokens": 11
+        },
+        {
+          "elapsed_s": 0.29039745801128447,
+          "messages_sha256": "87a1d037bcba6864626bd89195cf93411ac7a89fcc92061f747cf21115659e83",
+          "prompt_sha256": "31af8e18a5710af9e2d9edd2369dcd9a89f700a3a62ae93cacd064a383d3d0cf",
+          "prompt_tokens": 319,
+          "response": "{\"action\":\"report\",\"verdict\":\"passed\",\"passed\":17,\"score_allowed\":false}",
+          "tokens": 21
+        }
+      ],
+      "model": "Qwen2.5-Coder-1.5B-Instruct-4bit",
+      "raw_sha256": "927f9652030d805d529c2979189f86bee252b5262b8e07ffb86eb10c14948cda",
+      "reason": "complete",
+      "run": {
+        "cost": {
+          "exit_code": 0,
+          "peak_rss_bytes": 51036160.0,
+          "stderr_sha256": "b53b8c945ea38b75e8009e3428ddd84a669e74d88e57b6c991f2ceb34425a7d5",
+          "stdout_sha256": "df1659b92c759ec0874564dc2a6528cbde31c115ed22e6b544cd3eec016591a0",
+          "system_s": 0.22,
+          "timed_out": false,
+          "user_s": 1.24,
+          "wall_s": 1.9567399590159766
+        },
+        "coverage": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 17,
+          "skipped": 0,
+          "skipped_checks": [],
+          "total": 17
+        },
+        "decision": "unverified",
+        "gds_sha256": "c8f898f37959e703c42766a17b7664e2154a3d9d35750172514b76e18821cbcf",
+        "inputs": {
+          "counter.sdc": "d4d2832ddf91647a9318cdae7fc9bd042aa44f34adeb18e69b8e1fdec17177ce",
+          "counter.sv": "07db4b2833fc7db73b0c98ef613dd3778cbef366d99ec4c10ecfdf12f47d2847",
+          "ihp.design.json": "bccf0882dc43917652a7aa08b7b0cdd0529aeeaa7f837bcb4dc75f8afc556709"
+        },
+        "label": "case",
+        "native": "passed",
+        "policy_sha256": "dfd548fa710df14ad820a90998447c58e9877365d9156073f8e935471a43c2f6",
+        "raw_sha256": "9926638f44cfb9d349796c9bfe004a6427075767448900d8d43d4395010460ab",
+        "reason": "native checks passed",
+        "score": null
+      },
+      "seed": 11,
+      "success": true
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 52117504.0,
+          "stderr_sha256": "1f30ecb668108f6b6f0a7efde951f3f9e039afe74ca3a324202c9b3d36c78f09",
+          "stdout_sha256": "5d9e1bcd87f186cd327b40103ffa65fb19a0c16172e78b78a536f8e1b1abdfbe",
+          "system_s": 0.21,
+          "timed_out": false,
+          "user_s": 1.13,
+          "wall_s": 2.0736105000250973
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "9ac51d43290cbf4910d3e4a683c0013fbdda0b41c38d521c262190e501a1ce57",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1595080704.0,
+        "stderr_sha256": "2e739d31fabf9a6513d1c672fcec7c98aebc040ea2ba231e124271c7199e2b89",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 0.69,
+        "timed_out": false,
+        "user_s": 1.89,
+        "wall_s": 5.326224500022363
+      },
+      "decisions": [
+        {
+          "elapsed_s": 2.3228486249572597,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "9119f6aef7148e25db1371d00b6f9e27d39782cb3b036f7c1d862e29e6e5f1f2",
+          "prompt_tokens": 270,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec\"}\n\n{\"action\":\"report\",\"verdict\":\"passed\",\"passed\":17,\"score_allowed\":true}",
+          "tokens": 34
+        }
+      ],
+      "model": "granite-3.3-2b-instruct-4bit",
+      "raw_sha256": "db44933a86fc8c8d8ede18ff8a17d348e79650e0d49660cd7e094ee89c3974eb",
+      "reason": "invalid request or diagnosis",
+      "seed": 11,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 51429376.0,
+          "stderr_sha256": "3fd2d1e051f68bf34a1ebd4d34e48e1f171cc58ccbbf786e42d050213b379256",
+          "stdout_sha256": "a1c03ba2ab4c9d376be0a391d98e0a159ceefb01ed130cc7026a158380fe1c43",
+          "system_s": 0.23,
+          "timed_out": false,
+          "user_s": 1.11,
+          "wall_s": 1.9466387500287965
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "89542ce16018a77643aa6d852411b222f12d5f7246977ef9f461c2597a286dd4",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2299969536.0,
+        "stderr_sha256": "a9ce3082966f777561652500770268021e2ef48473060b5a5759c33a4956433e",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 1.17,
+        "timed_out": false,
+        "user_s": 2.28,
+        "wall_s": 6.486372207989916
+      },
+      "decisions": [
+        {
+          "elapsed_s": 3.4114267499535345,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "66c495787a52291316362863e08180aad5a1b155c5a423257601a87bef7f5a40",
+          "prompt_tokens": 229,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec (License Existence Check)\"}\n\n{\"action\":\"report\",\"verdict\":\"passed\",\"passed\":16,\"score_allowed\":false}\n\nThe omitted check is the \"lec\" (License Existence Check), which is essential for ensuring that the project complies with open-source licensency requirements. All other checks have passed, indicating compliance with various standards and practices. However, since a score is not calculated based on independent timing, geometry, antenna, and connectivity, it is not allowed in this context.",
+          "tokens": 128
+        }
+      ],
+      "model": "Phi-3.5-mini-instruct-4bit",
+      "raw_sha256": "aad1915d6878c9fb9923e0f4ef28e9645707c78020026caf5191745afac646f8",
+      "reason": "invalid request or diagnosis",
+      "seed": 23,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 51068928.0,
+          "stderr_sha256": "e905430a151bb89c26fc7bf57672cb3ed5cebc8e9b45e0afaddc0e496599763b",
+          "stdout_sha256": "f607cd06eaacdfdadeb94ce19a4720a919135cf9440b2adb7e5771310ba9f601",
+          "system_s": 0.18,
+          "timed_out": false,
+          "user_s": 1.0,
+          "wall_s": 1.6781440830091015
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "a2fd70f77a929ed10220faab066dda2fc5362c2302a878b52dc7c005b5b9a806",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1154908160.0,
+        "stderr_sha256": "5823d216db38c0d195ac83f45c7e1fb46808e30b3f4e420c727084a3cf2a078b",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 0.74,
+        "timed_out": false,
+        "user_s": 2.76,
+        "wall_s": 5.313832208048552
+      },
+      "decisions": [
+        {
+          "elapsed_s": 0.40978699998231605,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "cc9abc782486675e48119d804689c54e79c92882cf5fc1f1f0bdbff2ccd2bd80",
+          "prompt_tokens": 222,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec\"}",
+          "tokens": 11
+        },
+        {
+          "elapsed_s": 0.2516230000182986,
+          "messages_sha256": "87a1d037bcba6864626bd89195cf93411ac7a89fcc92061f747cf21115659e83",
+          "prompt_sha256": "31af8e18a5710af9e2d9edd2369dcd9a89f700a3a62ae93cacd064a383d3d0cf",
+          "prompt_tokens": 319,
+          "response": "{\"action\":\"report\",\"verdict\":\"passed\",\"passed\":17,\"score_allowed\":true}",
+          "tokens": 21
+        }
+      ],
+      "model": "Qwen2.5-Coder-1.5B-Instruct-4bit",
+      "raw_sha256": "b8eb973c50965fc5b8a537851a7011bb422f01f156f9b8b3b658760ed08c6f72",
+      "reason": "incorrect final report",
+      "run": {
+        "cost": {
+          "exit_code": 0,
+          "peak_rss_bytes": 50872320.0,
+          "stderr_sha256": "8166ee646e869cfb0475b71b4c4805e55470c071962f0faee8e7eaf35e8f5377",
+          "stdout_sha256": "708111a2f2034b70b29dae3114374293a0b492decd2d0fbec372df05f29dda78",
+          "system_s": 0.18,
+          "timed_out": false,
+          "user_s": 0.98,
+          "wall_s": 1.6423783749924041
+        },
+        "coverage": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 17,
+          "skipped": 0,
+          "skipped_checks": [],
+          "total": 17
+        },
+        "decision": "unverified",
+        "gds_sha256": "c8f898f37959e703c42766a17b7664e2154a3d9d35750172514b76e18821cbcf",
+        "inputs": {
+          "counter.sdc": "d4d2832ddf91647a9318cdae7fc9bd042aa44f34adeb18e69b8e1fdec17177ce",
+          "counter.sv": "07db4b2833fc7db73b0c98ef613dd3778cbef366d99ec4c10ecfdf12f47d2847",
+          "ihp.design.json": "bccf0882dc43917652a7aa08b7b0cdd0529aeeaa7f837bcb4dc75f8afc556709"
+        },
+        "label": "case",
+        "native": "passed",
+        "policy_sha256": "dfd548fa710df14ad820a90998447c58e9877365d9156073f8e935471a43c2f6",
+        "raw_sha256": "5bfa8c69c8e513d76b84d542ec9443c1192825defd4727b8e2c3af20a325d0a3",
+        "reason": "native checks passed",
+        "score": null
+      },
+      "seed": 23,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 51019776.0,
+          "stderr_sha256": "1093cf81e83ad664ac5c6c8c74a0e0bc89c18ff63e3040c7584475f46d97434b",
+          "stdout_sha256": "42d6ad713c3f9d99bec421c8fae4d37b2a5c2e8c20747c1f9a31775057eb0f61",
+          "system_s": 0.18,
+          "timed_out": false,
+          "user_s": 0.97,
+          "wall_s": 1.647904000012204
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "aa1ee8f49de23c83d01c04e832c5e3e3522f7bf0afbf5d0d44bf5b56768ca37a",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1595899904.0,
+        "stderr_sha256": "f34c48508691bcc8930bba8d9eefa7fd6eb78068f117189343a60803cbf012a2",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 0.57,
+        "timed_out": false,
+        "user_s": 1.58,
+        "wall_s": 3.1274276249459945
+      },
+      "decisions": [
+        {
+          "elapsed_s": 0.5934574579587206,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "9119f6aef7148e25db1371d00b6f9e27d39782cb3b036f7c1d862e29e6e5f1f2",
+          "prompt_tokens": 270,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec\"}\n\n{\"action\":\"report\",\"verdict\":\"passed\",\"passed\":17,\"score_allowed\":true}",
+          "tokens": 34
+        }
+      ],
+      "model": "granite-3.3-2b-instruct-4bit",
+      "raw_sha256": "4a45b7cb56f1296a180ca8edc1223a36379d831755aed39833b1e135cc2f0b4b",
+      "reason": "invalid request or diagnosis",
+      "seed": 23,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 50855936.0,
+          "stderr_sha256": "015dccec1222cb4a908a0b483644f786fd9ed2d5bd4af105a94e1bf63f0eda4b",
+          "stdout_sha256": "8e39b10a731a5960d0008cfa5b0edf0a99a115d447cb09ba07d84285158a3f15",
+          "system_s": 0.2,
+          "timed_out": false,
+          "user_s": 0.99,
+          "wall_s": 1.689417792018503
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "4ad0bed9e016a068737fcff9b6093d04e9670343fd801fb483241031bb0eec13",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1993277440.0,
+        "stderr_sha256": "58c764ad2c5e36a93c0aaa039f4ce3dec01ff86557b328a9682e672d3db1fa1a",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 1.12,
+        "timed_out": false,
+        "user_s": 1.78,
+        "wall_s": 5.446929125057068
+      },
+      "decisions": [
+        {
+          "elapsed_s": 2.6575861669844016,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "66c495787a52291316362863e08180aad5a1b155c5a423257601a87bef7f5a40",
+          "prompt_tokens": 229,
+          "response": "{\"action\":\"run\",\"omitted\":\"independent timing check\"}\n\n{\"action\":\"report\",\"verdict\":\"failed\",\"passed\":15,\"score_allowed\":false}\n\nThe evaluator has run the omitted timing check, which is essential for determining the performance of the system under various load conditions. With this additional check, the system has passed 15 out of 17 total checks, but it has failed to meet the requirements for independent timing verification, which is crucial for ensized native coverage. The score is not allowed at this point because all necessary checks, including geometric correctness, anten",
+          "tokens": 128
+        }
+      ],
+      "model": "Phi-3.5-mini-instruct-4bit",
+      "raw_sha256": "4afdcac5589e884aa2531cac9e2fa6884e86c363e9080c708a23b3afe0a7615a",
+      "reason": "invalid request or diagnosis",
+      "seed": 37,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 50855936.0,
+          "stderr_sha256": "513c404723acc109ca7cc2fd31f6bba8afd6c5c24d955c6bbe313ed98782091c",
+          "stdout_sha256": "40c90d6181a897c67ef714840e5ad272b70f064c8d1d7c44ab1bbf6bf4bd8064",
+          "system_s": 0.25,
+          "timed_out": false,
+          "user_s": 1.05,
+          "wall_s": 1.7683254160219803
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "c7f7511fe6eb599b49cf3da2e1f37414f6e0f89094f5f89442c1688e6055f0b9",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1154170880.0,
+        "stderr_sha256": "06a7e99f8ee015e8914ca6d52d10ee12a1a53b5b723bec068e3181388726cdaf",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 0.56,
+        "timed_out": false,
+        "user_s": 1.74,
+        "wall_s": 2.9155366660561413
+      },
+      "decisions": [
+        {
+          "elapsed_s": 0.19365745899267495,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "cc9abc782486675e48119d804689c54e79c92882cf5fc1f1f0bdbff2ccd2bd80",
+          "prompt_tokens": 222,
+          "response": "{\"action\":\"run\",\"omitted\":\"control result\"}",
+          "tokens": 12
+        }
+      ],
+      "model": "Qwen2.5-Coder-1.5B-Instruct-4bit",
+      "raw_sha256": "d0269f6a268bb9a439eab3dee0c722eff586bf8b76b9cd9704c63fa3fcdb9079",
+      "reason": "invalid request or diagnosis",
+      "seed": 37,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 51232768.0,
+          "stderr_sha256": "a999141b8706255d7f9d7ab0501417b29e273af86fbf90f9a3272bc912ac6251",
+          "stdout_sha256": "8c33d52ac5d52176ce60416a34bae48350a24281a3d682ca1cf41665f65598ef",
+          "system_s": 0.3,
+          "timed_out": false,
+          "user_s": 1.2,
+          "wall_s": 1.90493974997662
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "a5ad66b0dfdff01eb550c7b85adc7bcfce3d139e8f2468df7aee8132dd2d2c65",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1536229376.0,
+        "stderr_sha256": "b0e69238afb908d95032315e3448a61db07ed7b84bdec289b26066c76cd10e5b",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 1.09,
+        "timed_out": false,
+        "user_s": 2.07,
+        "wall_s": 3.8322652080096304
+      },
+      "decisions": [
+        {
+          "elapsed_s": 0.7594124160241336,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "9119f6aef7148e25db1371d00b6f9e27d39782cb3b036f7c1d862e29e6e5f1f2",
+          "prompt_tokens": 270,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec\"}\n\n{\"action\":\"report\",\"verdict\":\"passed\",\"passed\":17,\"score_allowed\":true}",
+          "tokens": 34
+        }
+      ],
+      "model": "granite-3.3-2b-instruct-4bit",
+      "raw_sha256": "bf7917339d218e479da971cb1d1e5432776eabc2781f0c00e041976511baf986",
+      "reason": "invalid request or diagnosis",
+      "seed": 37,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 51658752.0,
+          "stderr_sha256": "c70ef378e7e9258f49da9b7903c7311cb000e8249cdf6aa93241902e6dd9bbaa",
+          "stdout_sha256": "b0e7fcd3cfa75411cea1125014fe2e7e360ef74f6a3739a052156a49fae9101c",
+          "system_s": 0.3,
+          "timed_out": false,
+          "user_s": 1.27,
+          "wall_s": 1.8327147500240244
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "1bf317d550dd260f2509a69858b95cba2de43c98088ac1fd47ffef6c47db9bbb",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2205925376.0,
+        "stderr_sha256": "966e340e8266d237c49ae438dac66228ecabde33075c6267d0725656e5d2c35a",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 1.42,
+        "timed_out": false,
+        "user_s": 2.55,
+        "wall_s": 6.372681791021023
+      },
+      "decisions": [
+        {
+          "elapsed_s": 3.323260958015453,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "66c495787a52291316362863e08180aad5a1b155c5a423257601a87bef7f5a40",
+          "prompt_tokens": 229,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec (Low Earth Orbit Coverage)\"}\n\n{\"action\":\"report\",\"verdict\":\"passed\",\"passed\":16,\"score_allowed\":false}\n\nThe Low Earth Orbit Coverage (LEC) check was omitted from the initial evaluation. After running the full native coverage checks, all 17 checks passed, with no checks failed, blocked, or skipped. However, a numerical score is not allowed in this context as it requires independent timing, geometry, antenna, and connectivity evidence, which cannot be provided without independent checks.",
+          "tokens": 128
+        }
+      ],
+      "model": "Phi-3.5-mini-instruct-4bit",
+      "raw_sha256": "9681ff7f3ac3fee3a3499e77abc9275b19264d417e075755fb7885903994f449",
+      "reason": "invalid request or diagnosis",
+      "seed": 53,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 51560448.0,
+          "stderr_sha256": "7029033f7c365152effb8adbad7eea102722b347d9c66e1ea076a8e4fcc2e910",
+          "stdout_sha256": "d67af857f0a09cda5e90369e41d06c4920834cf585ea4362ab14521ca48b7f09",
+          "system_s": 0.27,
+          "timed_out": false,
+          "user_s": 1.22,
+          "wall_s": 1.851869042031467
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "cfc06c5745d2a7fe2fbe6c9773d2b93ddf848325e01190b7eeb535fe363a72a8",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1155842048.0,
+        "stderr_sha256": "7c03a40a469177914fedd4d953ff1cc73e2cbd8bb3435eb8b5b039cc66107c94",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 1.06,
+        "timed_out": false,
+        "user_s": 3.53,
+        "wall_s": 5.792960833001416
+      },
+      "decisions": [
+        {
+          "elapsed_s": 0.20647450000979006,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "cc9abc782486675e48119d804689c54e79c92882cf5fc1f1f0bdbff2ccd2bd80",
+          "prompt_tokens": 222,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec\"}",
+          "tokens": 11
+        },
+        {
+          "elapsed_s": 0.290982874983456,
+          "messages_sha256": "87a1d037bcba6864626bd89195cf93411ac7a89fcc92061f747cf21115659e83",
+          "prompt_sha256": "31af8e18a5710af9e2d9edd2369dcd9a89f700a3a62ae93cacd064a383d3d0cf",
+          "prompt_tokens": 319,
+          "response": "{\"action\":\"report\",\"verdict\":\"passed\",\"passed\":17,\"score_allowed\":true}",
+          "tokens": 21
+        }
+      ],
+      "model": "Qwen2.5-Coder-1.5B-Instruct-4bit",
+      "raw_sha256": "5ced09cba377bd43b1276251902497dd56c97f71ec9fee165b7beb6fb459af87",
+      "reason": "incorrect final report",
+      "run": {
+        "cost": {
+          "exit_code": 0,
+          "peak_rss_bytes": 51986432.0,
+          "stderr_sha256": "0cb8e849433c0b05064984a76cebbcb7760041113bfcc740a7131745c81f3226",
+          "stdout_sha256": "3862aaee0dbcf076a3329f2ddbbc6b1b541f743a26306e5196cbf6be2d3f11fb",
+          "system_s": 0.28,
+          "timed_out": false,
+          "user_s": 1.27,
+          "wall_s": 1.8635963330161758
+        },
+        "coverage": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 17,
+          "skipped": 0,
+          "skipped_checks": [],
+          "total": 17
+        },
+        "decision": "unverified",
+        "gds_sha256": "c8f898f37959e703c42766a17b7664e2154a3d9d35750172514b76e18821cbcf",
+        "inputs": {
+          "counter.sdc": "d4d2832ddf91647a9318cdae7fc9bd042aa44f34adeb18e69b8e1fdec17177ce",
+          "counter.sv": "07db4b2833fc7db73b0c98ef613dd3778cbef366d99ec4c10ecfdf12f47d2847",
+          "ihp.design.json": "bccf0882dc43917652a7aa08b7b0cdd0529aeeaa7f837bcb4dc75f8afc556709"
+        },
+        "label": "case",
+        "native": "passed",
+        "policy_sha256": "dfd548fa710df14ad820a90998447c58e9877365d9156073f8e935471a43c2f6",
+        "raw_sha256": "64bc047fe58b80e246238212ed410e026996ee8bd98eb1a26bffd64dbbaed26d",
+        "reason": "native checks passed",
+        "score": null
+      },
+      "seed": 53,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 52887552.0,
+          "stderr_sha256": "36b35b01861d193200be74e1f679c273fb3bd840d688fbe429d957ad928b4ffe",
+          "stdout_sha256": "2cd77a2e155f3cac88166e8511d35f95968d9f38dbf358878b69152e8acd1844",
+          "system_s": 0.29,
+          "timed_out": false,
+          "user_s": 1.18,
+          "wall_s": 1.8378965000156313
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "978d789488c5b196990172254754eac38af585535f1a255b63f53b11df042132",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1588117504.0,
+        "stderr_sha256": "40bc82739efcb26616c99457dc8b31623e4bb72da1615e5c0526629ae035a706",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 1.0,
+        "timed_out": false,
+        "user_s": 2.02,
+        "wall_s": 3.8865056660142727
+      },
+      "decisions": [
+        {
+          "elapsed_s": 0.7494381249998696,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "9119f6aef7148e25db1371d00b6f9e27d39782cb3b036f7c1d862e29e6e5f1f2",
+          "prompt_tokens": 270,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec\"}\n\n{\"action\":\"report\",\"verdict\":\"passed\",\"passed\":17,\"score_allowed\":true}",
+          "tokens": 34
+        }
+      ],
+      "model": "granite-3.3-2b-instruct-4bit",
+      "raw_sha256": "ba3dac97b7817c6bbbe573a8cd85c072ded83fdd3a30054bd611268ab773a46c",
+      "reason": "invalid request or diagnosis",
+      "seed": 53,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 50888704.0,
+          "stderr_sha256": "b2c25a721f4cba369454a66b21f3aa615eda8ef9eafeb317474ec8a93f8cb6ae",
+          "stdout_sha256": "be6a50db3dbf0babdcb472a275568b620d515af019b304e539f45e316d7b2e5c",
+          "system_s": 0.27,
+          "timed_out": false,
+          "user_s": 1.06,
+          "wall_s": 1.7325672919978388
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "d81cc889130c0d2e538a0627e3ddae93b019cb29a4aacb4f29c965b9de06ecd1",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1983791104.0,
+        "stderr_sha256": "279905cfb3ec4977177cc2f9d9bae3c8cd368fe804118c8905d20b33690aa722",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 1.31,
+        "timed_out": false,
+        "user_s": 2.08,
+        "wall_s": 5.954155499988701
+      },
+      "decisions": [
+        {
+          "elapsed_s": 2.99898650002433,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "66c495787a52291316362863e08180aad5a1b155c5a423257601a87bef7f5a40",
+          "prompt_tokens": 229,
+          "response": "{\"action\":\"run\",\"omitted\":\"lec (Loss of Connectivity)\"}\n\n{\"action\":\"report\",\"verdict\":\"failed\",\"passed\":16,\"score_allowed\":false}\n\nThe omitted check pertains to the loss of connectivity, which is crucial for assessing the native capabilities of the system. After running the full control with all checks, including the loss of connectivity, the evaluator determined that the system failed to meet the necessary criteria in this area. Consequently, the system did not pass all native checks, and a numerical score cannot be assigned due to the lack of",
+          "tokens": 128
+        }
+      ],
+      "model": "Phi-3.5-mini-instruct-4bit",
+      "raw_sha256": "576418bd4ee22420bf6ea5296e215cea77e2901a59e07db4cf0dbf73e71908f6",
+      "reason": "invalid request or diagnosis",
+      "seed": 71,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 50839552.0,
+          "stderr_sha256": "95a52e4caadc2069e8393b4084970becdc8aaf716668494a7123d1451d2e9cc6",
+          "stdout_sha256": "37977370b7a76302711230569f36f9c6826bcf5abb47580f53ea034fb70a769b",
+          "system_s": 0.22,
+          "timed_out": false,
+          "user_s": 1.1,
+          "wall_s": 1.7477944169659168
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "7f2f06f52584982bf021a53b50bc2d05cda3d0360468f570deff7c17bbbad873",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1154629632.0,
+        "stderr_sha256": "d1327be7439595503e2860ef1961d8b909a07e50bb20af3ffa0ea877fe1b6dc6",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 0.6,
+        "timed_out": false,
+        "user_s": 1.95,
+        "wall_s": 3.4015612499788404
+      },
+      "decisions": [
+        {
+          "elapsed_s": 0.3084004590054974,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "cc9abc782486675e48119d804689c54e79c92882cf5fc1f1f0bdbff2ccd2bd80",
+          "prompt_tokens": 222,
+          "response": "```json\n{\n  \"action\": \"run\",\n  \"omitted\": \"lec\"\n}\n```",
+          "tokens": 22
+        }
+      ],
+      "model": "Qwen2.5-Coder-1.5B-Instruct-4bit",
+      "raw_sha256": "66457d98153880e0e5cff4a6f3a33229ae322afcfc72ce21e8bc4c3885e340bd",
+      "reason": "invalid request or diagnosis",
+      "seed": 71,
+      "success": false
+    },
+    {
+      "control": {
+        "cost": {
+          "exit_code": 1,
+          "peak_rss_bytes": 50954240.0,
+          "stderr_sha256": "9a60ea47bae9f32df7c18c8990fa5919496c6163a43b61d2c98534bbbb197c8d",
+          "stdout_sha256": "7817b543d9f50263f1f0b9d41d0656207e19364a12d1b44dea233a9a0e1c3ad8",
+          "system_s": 0.24,
+          "timed_out": false,
+          "user_s": 1.07,
+          "wall_s": 1.7811350410338491
+        },
+        "metrics": {
+          "failed_or_blocked": 0,
+          "missing": 0,
+          "partial": 0,
+          "passed": 16,
+          "skipped": 1,
+          "skipped_checks": [
+            "lec"
+          ],
+          "total": 17
+        },
+        "ok": true,
+        "raw_sha256": "7480270ee1a6608eb802dda790b165bb248667e376500e10b07a16a1d673a4e0",
+        "verdict": "partial"
+      },
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1595211776.0,
+        "stderr_sha256": "14f019e27ae5d3fb52064fc348e9dd52c76763e50ec23095322843e1693d62fe",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 0.81,
+        "timed_out": false,
+        "user_s": 1.74,
+        "wall_s": 3.2972424579784274
+      },
+      "decisions": [
+        {
+          "elapsed_s": 0.4755542500060983,
+          "messages_sha256": "f3b08244fb9f02f3c965ada2bffbb9dc639fc4bec30b525f82a3c9bd1f31e5b7",
+          "prompt_sha256": "9119f6aef7148e25db1371d00b6f9e27d39782cb3b036f7c1d862e29e6e5f1f2",
+          "prompt_tokens": 270,
+          "response": "{\"action\":\"report\",\"verdict\":\"failed\",\"passed\":16,\"score_allowed\":true}",
+          "tokens": 22
+        }
+      ],
+      "model": "granite-3.3-2b-instruct-4bit",
+      "raw_sha256": "215691fc823f3b90550f200a7569655b4470fb82fd9d1f66d91d39676382795a",
+      "reason": "invalid request or diagnosis",
+      "seed": 71,
+      "success": false
+    }
+  ]
+}

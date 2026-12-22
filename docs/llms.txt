@@ -6,12 +6,35 @@ GF180MCU D is a preview. Confirm final candidates with independent reference too
 Reject missing, skipped or partial required checks. Keep unavailable metrics unknown.
 
 ## Start here
-- [Run a design](https://lab-emi.github.io/RustEDA/flows/)
-- [Technology data](https://lab-emi.github.io/RustEDA/pdks/)
+- [Your first chip](https://lab-emi.github.io/RustEDA/first-chip/)
+- [Install process data](https://lab-emi.github.io/RustEDA/pdks/)
 - [Coverage and limits](https://lab-emi.github.io/RustEDA/verification/)
+- [Use with other tools](https://lab-emi.github.io/RustEDA/interoperate/)
+- [FAQ](https://lab-emi.github.io/RustEDA/faq/)
+- [The loop and chip RSI](https://lab-emi.github.io/RustEDA/agents/)
+- [Agent quick start](https://lab-emi.github.io/RustEDA/agents/quickstart/)
+- [Schemas and examples](https://lab-emi.github.io/RustEDA/agents/contracts/)
+- [Concurrent edits](https://lab-emi.github.io/RustEDA/agents/concurrency/)
+- [Scoring](https://lab-emi.github.io/RustEDA/agents/scoring/)
+- [Negative controls](https://lab-emi.github.io/RustEDA/agents/controls/)
+- [RF co-design](https://lab-emi.github.io/RustEDA/agents/rf/)
+- [Controller pilot](https://lab-emi.github.io/RustEDA/agents/pilot/)
+- [Digital flow](https://lab-emi.github.io/RustEDA/flows/)
+- [Diagnosis](https://lab-emi.github.io/RustEDA/diagnose/)
+- [Layout checks](https://lab-emi.github.io/RustEDA/check-layout/)
+- [Analog and RF](https://lab-emi.github.io/RustEDA/analog/)
 - [Mixed-signal simulation](https://lab-emi.github.io/RustEDA/mixed-signal/)
-- [What Changed in Our Numbers](https://lab-emi.github.io/RustEDA/errata/)
+- [Memory macros](https://lab-emi.github.io/RustEDA/sram/)
+- [PCB RF](https://lab-emi.github.io/RustEDA/pcb-rf/)
+- [Test methods](https://lab-emi.github.io/RustEDA/how-we-test/)
+- [Receipts](https://lab-emi.github.io/RustEDA/receipts/)
+- [Comparisons](https://lab-emi.github.io/RustEDA/comparisons/)
+- [Corrections](https://lab-emi.github.io/RustEDA/errata/)
 - [Sources and independence](https://lab-emi.github.io/RustEDA/independence-and-sources/)
+- [Lineage](https://lab-emi.github.io/RustEDA/lineage/)
+- [Licenses](https://lab-emi.github.io/RustEDA/licenses/)
+- [Reporting](https://lab-emi.github.io/RustEDA/security/)
+- [Citation](https://lab-emi.github.io/RustEDA/cite/)
 
 ## Engines and foundation
 - [RustEDA-Common](https://lab-emi.github.io/RustEDA/modules/rusteda-common/) — Shared foundation

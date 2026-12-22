@@ -1,0 +1,104 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rusteda.macro-abstract.v1",
+      "master": "gain",
+      "pdk": "ihp-sg13g2",
+      "source": {
+        "schem": "gain.rschem",
+        "elec_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "interface": {
+        "size_dbu": [
+          8000,
+          4000
+        ],
+        "orientations": [
+          "N"
+        ],
+        "halo_dbu": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pins": [],
+        "obs": [],
+        "route_through": []
+      },
+      "timing": {
+        "model": "stub",
+        "pins": {}
+      },
+      "views": {
+        "lib": {}
+      },
+      "evidence": {
+        "contract": {
+          "status": "unlocked"
+        },
+        "drc": {
+          "status": "unverified"
+        },
+        "lvs": {
+          "status": "unverified"
+        },
+        "pex": {
+          "status": "absent"
+        }
+      },
+      "revs": {
+        "interface_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "body_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rusteda.macro-abstract.v1",
+      "master": "gain",
+      "pdk": "ihp-sg13g2",
+      "source": {
+        "schem": "gain.rschem",
+        "elec_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "interface": {
+        "size_dbu": [
+          1
+        ]
+      },
+      "timing": {
+        "model": "stub",
+        "pins": {}
+      },
+      "views": {
+        "lib": {}
+      },
+      "evidence": {
+        "contract": {
+          "status": "unlocked"
+        },
+        "drc": {
+          "status": "unverified"
+        },
+        "lvs": {
+          "status": "unverified"
+        },
+        "pex": {
+          "status": "absent"
+        }
+      },
+      "revs": {
+        "interface_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "body_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

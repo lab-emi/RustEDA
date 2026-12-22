@@ -1,0 +1,325 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rusteda.pcell-jacobian.v1"
+    },
+    "cell_name": {
+      "type": "string"
+    },
+    "pcell_kind": {
+      "type": "string"
+    },
+    "dbu_per_micron": {
+      "type": "integer",
+      "minimum": -9223372036854775808,
+      "maximum": 9223372036854775807
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "mappings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PcellParamMapping"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "cell_name",
+    "pcell_kind",
+    "dbu_per_micron"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "AdjointKindSpec": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "shape_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "dir_xy": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "kind": {
+              "const": "shape_shift"
+            }
+          },
+          "required": [
+            "shape_ids",
+            "dir_xy",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "shape_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "axis": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "shape_width"
+            }
+          },
+          "required": [
+            "shape_ids",
+            "axis",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "shape_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "center_nm": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "kind": {
+              "const": "radial_scale"
+            }
+          },
+          "required": [
+            "shape_ids",
+            "center_nm",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "shape_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "center_nm": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "max_radius_nm": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "kind": {
+              "const": "antipad_radius"
+            }
+          },
+          "required": [
+            "shape_ids",
+            "center_nm",
+            "max_radius_nm",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "via_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "dir_xy": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "kind": {
+              "const": "via_shift"
+            }
+          },
+          "required": [
+            "via_ids",
+            "dir_xy",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "via_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "kind": {
+              "const": "via_radius"
+            }
+          },
+          "required": [
+            "via_ids",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "bondwire_id": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "bondwire_loop_height"
+            }
+          },
+          "required": [
+            "bondwire_id",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "delta_dbu": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "kind": {
+              "const": "semi_analytic_perturb"
+            }
+          },
+          "required": [
+            "delta_dbu",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "plus_scene": {
+              "type": "string"
+            },
+            "minus_scene": {
+              "type": "string"
+            },
+            "delta": {
+              "type": "number"
+            },
+            "kind": {
+              "const": "scene_pair"
+            }
+          },
+          "required": [
+            "plus_scene",
+            "minus_scene",
+            "delta",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AdjointTerm": {
+      "type": "object",
+      "properties": {
+        "adjoint_param_kind": {
+          "$ref": "#/$defs/AdjointKindSpec"
+        },
+        "weight": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "adjoint_param_kind",
+        "weight"
+      ],
+      "additionalProperties": false
+    },
+    "PcellParamMapping": {
+      "type": "object",
+      "properties": {
+        "pcell_param": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "bounds": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "grid_snap_dbu": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "discrete_only": {
+          "type": "boolean"
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AdjointTerm"
+          }
+        }
+      },
+      "required": [
+        "pcell_param",
+        "unit",
+        "bounds",
+        "grid_snap_dbu"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.pcell-jacobian.v1.schema.json",
+  "title": "rusteda.pcell-jacobian.v1"
+}

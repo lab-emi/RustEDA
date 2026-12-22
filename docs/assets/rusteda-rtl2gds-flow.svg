@@ -1,31 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 418" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 564" role="img" aria-labelledby="title description">
 <title id="title">From RTL to layout</title>
 <desc id="description">After an edit, repeat affected checks. GF180MCU D is a preview. Import — RTL, constraints and cell libraries. Synthesize — Map gates and check equivalence. Place — Place cells and build the clock tree. Route — Route nets and check antennas. Extract — Assess timing with parasitic loads. Screen — Check layout and connectivity</desc>
-<rect width="100%" height="100%" rx="16" fill="#09141e"/>
-<text x="28" y="44" font-family="sans-serif" font-size="30" font-weight="700" fill="#ffffff">From RTL to layout</text>
-<text x="28" y="76" font-family="sans-serif" font-size="19" font-weight="400" fill="#d5e0eb">After an edit, repeat affected checks. GF180MCU D is a preview.</text>
-<rect x="24" y="98" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="40" y="132" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">01</text>
-<text x="82" y="133" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">Import</text>
-<text x="40" y="163" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">RTL, constraints and cell libraries</text>
-<rect x="488" y="98" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="504" y="132" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">02</text>
-<text x="546" y="133" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">Synthesize</text>
-<text x="504" y="163" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Map gates and check equivalence</text>
-<rect x="24" y="198" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="40" y="232" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">03</text>
-<text x="82" y="233" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">Place</text>
-<text x="40" y="263" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Place cells and build the clock tree</text>
-<rect x="488" y="198" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="504" y="232" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">04</text>
-<text x="546" y="233" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">Route</text>
-<text x="504" y="263" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Route nets and check antennas</text>
-<rect x="24" y="298" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="40" y="332" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">05</text>
-<text x="82" y="333" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">Extract</text>
-<text x="40" y="363" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Assess timing with parasitic loads</text>
-<rect x="488" y="298" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="504" y="332" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">06</text>
-<text x="546" y="333" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">Screen</text>
-<text x="504" y="363" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Check layout and connectivity</text>
+<rect width="100%" height="100%" rx="14" fill="#09141e"/>
+<text x="20" y="35" font-family="sans-serif" font-size="23" font-weight="700" fill="#ffffff">From RTL to layout</text>
+<text x="20" y="62" font-family="sans-serif" font-size="16" font-weight="400" fill="#d5e0eb">After an edit, repeat affected checks.</text>
+<text x="20" y="86" font-family="sans-serif" font-size="16" font-weight="400" fill="#d5e0eb">GF180MCU D is a preview.</text>
+<rect x="12" y="104" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="130" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">01</text>
+<text x="60" y="130" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">Import</text>
+<text x="60" y="155" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">RTL, constraints and cell libraries</text>
+<rect x="12" y="178" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="204" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">02</text>
+<text x="60" y="204" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">Synthesize</text>
+<text x="60" y="229" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Map gates and check equivalence</text>
+<rect x="12" y="252" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="278" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">03</text>
+<text x="60" y="278" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">Place</text>
+<text x="60" y="303" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Place cells and build the clock tree</text>
+<rect x="12" y="326" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="352" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">04</text>
+<text x="60" y="352" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">Route</text>
+<text x="60" y="377" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Route nets and check antennas</text>
+<rect x="12" y="400" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="426" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">05</text>
+<text x="60" y="426" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">Extract</text>
+<text x="60" y="451" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Assess timing with parasitic loads</text>
+<rect x="12" y="474" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="500" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">06</text>
+<text x="60" y="500" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">Screen</text>
+<text x="60" y="525" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Check layout and connectivity</text>
 </svg>

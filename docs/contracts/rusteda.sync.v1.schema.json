@@ -1,0 +1,231 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rusteda.sync.v1"
+    },
+    "sync_rev": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "parent_sync_rev": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "blocks": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/BlockSyncState"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "sync_rev",
+    "blocks"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "SchemSync": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "elec_rev": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "elec_rev"
+      ],
+      "additionalProperties": false
+    },
+    "RtlSync": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "rtl_sources_sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "rtl_sources_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "LayoutSync": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "layout_rev": {
+          "type": "string"
+        },
+        "synced_elec_rev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "layout_rev"
+      ],
+      "additionalProperties": false
+    },
+    "AbstractSync": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "interface_rev": {
+          "type": "string"
+        },
+        "body_rev": {
+          "type": "string"
+        },
+        "tier": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      },
+      "required": [
+        "path",
+        "interface_rev",
+        "body_rev",
+        "tier"
+      ],
+      "additionalProperties": false
+    },
+    "PnrSync": {
+      "type": "object",
+      "properties": {
+        "workspace": {
+          "type": "string"
+        },
+        "consumed_interface_rev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "consumed_body_rev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pnr_rev": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "workspace",
+        "pnr_rev"
+      ],
+      "additionalProperties": false
+    },
+    "BlockSyncState": {
+      "type": "object",
+      "properties": {
+        "schem": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SchemSync"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rtl": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RtlSync"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "layout": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LayoutSync"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "abstract": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AbstractSync"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pnr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PnrSync"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stale": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.sync.v1.schema.json",
+  "title": "rusteda.sync.v1"
+}

@@ -1,0 +1,263 @@
+{
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "rusteda.flow-exec.event.v1"
+        },
+        "event": {
+          "const": "run_started"
+        },
+        "t": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unix_time": {
+          "type": "number"
+        },
+        "manifest": {
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "output": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schema",
+        "event",
+        "t",
+        "unix_time",
+        "manifest",
+        "manifest_sha256",
+        "output",
+        "steps",
+        "pid"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "rusteda.flow-exec.event.v1"
+        },
+        "event": {
+          "const": "step_started"
+        },
+        "t": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unix_time": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "render",
+            "command"
+          ]
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schema",
+        "event",
+        "t",
+        "unix_time",
+        "id",
+        "kind",
+        "pid"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "rusteda.flow-exec.event.v1"
+        },
+        "event": {
+          "const": "step_failed"
+        },
+        "t": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unix_time": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "render",
+            "command"
+          ]
+        },
+        "wall_seconds": {
+          "type": "number"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "schema",
+        "event",
+        "t",
+        "unix_time",
+        "id",
+        "kind",
+        "wall_seconds",
+        "error"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "rusteda.flow-exec.event.v1"
+        },
+        "event": {
+          "const": "step_finished"
+        },
+        "t": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unix_time": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "render",
+            "command"
+          ]
+        },
+        "wall_seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "schema",
+        "event",
+        "t",
+        "unix_time",
+        "id",
+        "kind",
+        "wall_seconds"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "rusteda.flow-exec.event.v1"
+        },
+        "event": {
+          "const": "run_finished"
+        },
+        "t": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unix_time": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string"
+        },
+        "wall_seconds": {
+          "type": "number"
+        },
+        "steps_completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "executor_user_seconds": {
+          "type": "number"
+        },
+        "executor_system_seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "schema",
+        "event",
+        "t",
+        "unix_time",
+        "status",
+        "wall_seconds",
+        "steps_completed",
+        "error",
+        "executor_user_seconds",
+        "executor_system_seconds"
+      ],
+      "additionalProperties": true
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.flow-exec.event.v1.schema.json",
+  "title": "rusteda.flow-exec.event.v1"
+}

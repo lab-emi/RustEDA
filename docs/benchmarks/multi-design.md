@@ -5,6 +5,8 @@ title: December implementation measurements
 
 # December implementation measurements
 
+**Archive.** Read the [corrections](../errata.md) before citing this historical record.
+
 This historical table uses the December 22, 2026 receipt. The host was an
 Apple M6 with twelve logical cores. Both flows used a 50 ns constraint.
 The times are single observations of different recipes. They include work

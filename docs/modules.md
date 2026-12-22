@@ -20,6 +20,11 @@ RustEDA Studio inspects selections and paths. The
 | [RustEMS](../modules/RustEMS/docs/index.md) | Extract RF networks from layouts and board geometries |
 | [RustSRAM](../modules/RustSRAM/docs/index.md) | Generate SRAM layouts, netlists and timing views |
 
+Review [engine limits](engine-status.md) and the [shared contracts](shared-foundation.md)
+before combining tools from different revisions.
+
+![The shared foundation and the role of each engine](assets/rusteda-ecosystem.svg)
+
 ## Building companions
 
 From the suite checkout, install the pinned Rust toolchain and initialize

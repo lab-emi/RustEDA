@@ -1,0 +1,184 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rustems.ports.v1"
+    },
+    "ports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PortMapEntry"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "ports"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "PortKind": {
+      "enum": [
+        "edge",
+        "delta_gap",
+        "lumped_gap",
+        "coaxial_ref",
+        "cob_bondwire",
+        "differential",
+        "co_calibrated_internal"
+      ]
+    },
+    "PortTerminalSpec": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "footprint": {
+              "type": "string"
+            },
+            "pad": {
+              "type": "string"
+            },
+            "direction_deg": {
+              "type": "number"
+            },
+            "mode": {
+              "const": "kicad_pad"
+            }
+          },
+          "required": [
+            "footprint",
+            "pad",
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "layer": {
+              "type": "string"
+            },
+            "x_mm": {
+              "type": "number"
+            },
+            "y_mm": {
+              "type": "number"
+            },
+            "width_mm": {
+              "type": "number"
+            },
+            "edge_nm": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9223372036854775808,
+                    "maximum": 9223372036854775807
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "direction_deg": {
+              "type": "number"
+            },
+            "net": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mode": {
+              "const": "coordinate"
+            }
+          },
+          "required": [
+            "layer",
+            "mode"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PortMapEntry": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/PortKind"
+        },
+        "z0_ohm": {
+          "type": "number"
+        },
+        "z0_complex_ohm": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "positive": {
+          "$ref": "#/$defs/PortTerminalSpec"
+        },
+        "negative": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PortTerminalSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pair_port": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schematic_pin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "positive"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rustems.ports.v1.schema.json",
+  "title": "rustems.ports.v1"
+}

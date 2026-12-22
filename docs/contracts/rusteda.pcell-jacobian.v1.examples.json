@@ -1,0 +1,55 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rusteda.pcell-jacobian.v1",
+      "cell_name": "L1",
+      "pcell_kind": "spiral",
+      "dbu_per_micron": 1000,
+      "mappings": [
+        {
+          "pcell_param": "width",
+          "unit": "nm",
+          "bounds": [
+            500,
+            1500
+          ],
+          "grid_snap_dbu": 5,
+          "terms": [
+            {
+              "weight": 1,
+              "adjoint_param_kind": {
+                "kind": "shape_width",
+                "shape_ids": [
+                  "s1"
+                ],
+                "axis": "x"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rusteda.pcell-jacobian.v1",
+      "cell_name": "L1",
+      "pcell_kind": "spiral",
+      "dbu_per_micron": 1000,
+      "mappings": [
+        {
+          "bounds": [
+            0
+          ]
+        }
+      ]
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

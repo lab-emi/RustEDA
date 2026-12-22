@@ -1,0 +1,432 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rusteda.ams-design.v1"
+    },
+    "top": {
+      "type": "string"
+    },
+    "pdk": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "corner": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "elec_rev": {
+      "type": "string"
+    },
+    "rtl_sources_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "bindings_sha256": {
+      "type": "string"
+    },
+    "cells": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/AmsCellRecord"
+      }
+    },
+    "instances": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AmsInstanceRecord"
+      }
+    },
+    "nets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AmsBitNetRecord"
+      }
+    },
+    "power_domains": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/PowerDomainRecord"
+      }
+    },
+    "bridges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BridgeBindingRecord"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "top",
+    "elec_rev",
+    "bindings_sha256",
+    "cells",
+    "instances",
+    "nets",
+    "power_domains",
+    "bridges"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "CellKind": {
+      "enum": [
+        "analog",
+        "digital_rtl",
+        "verilog_a",
+        "hard_macro",
+        "mixed"
+      ]
+    },
+    "PortDirection": {
+      "enum": [
+        "input",
+        "output",
+        "inout"
+      ]
+    },
+    "Discipline": {
+      "enum": [
+        "electrical",
+        "logic",
+        "supply",
+        "ground"
+      ]
+    },
+    "PortShape": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "packed": {
+              "type": "object",
+              "properties": {
+                "left": {
+                  "type": "integer",
+                  "minimum": -9223372036854775808,
+                  "maximum": 9223372036854775807
+                },
+                "right": {
+                  "type": "integer",
+                  "minimum": -9223372036854775808,
+                  "maximum": 9223372036854775807
+                }
+              },
+              "required": [
+                "left",
+                "right"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "packed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "enum": [
+            "scalar"
+          ]
+        }
+      ]
+    },
+    "AmsPortRecord": {
+      "type": "object",
+      "properties": {
+        "port_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "direction": {
+          "$ref": "#/$defs/PortDirection"
+        },
+        "discipline": {
+          "$ref": "#/$defs/Discipline"
+        },
+        "shape": {
+          "$ref": "#/$defs/PortShape"
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "domain_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "port_id",
+        "name",
+        "direction",
+        "discipline",
+        "shape",
+        "signed"
+      ],
+      "additionalProperties": false
+    },
+    "AmsCellRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/CellKind"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AmsPortRecord"
+          }
+        },
+        "views": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "ports",
+        "views"
+      ],
+      "additionalProperties": false
+    },
+    "AmsInstanceRecord": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "refdes": {
+          "type": "string"
+        },
+        "hier_path": {
+          "type": "string"
+        },
+        "cell_id": {
+          "type": "string"
+        },
+        "view_selected": {
+          "type": "string"
+        },
+        "domain_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "testbench_only": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "uid",
+        "refdes",
+        "hier_path",
+        "cell_id",
+        "view_selected",
+        "params",
+        "testbench_only"
+      ],
+      "additionalProperties": false
+    },
+    "AmsEndpoint": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "port_id": {
+          "type": "string"
+        },
+        "bit_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "port_id"
+      ],
+      "additionalProperties": false
+    },
+    "AmsBitNetRecord": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "bus_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bit_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "discipline": {
+          "$ref": "#/$defs/Discipline"
+        },
+        "domain_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AmsEndpoint"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "discipline",
+        "endpoints"
+      ],
+      "additionalProperties": false
+    },
+    "PowerDomainRecord": {
+      "type": "object",
+      "properties": {
+        "supply_net": {
+          "type": "string"
+        },
+        "ground_net": {
+          "type": "string"
+        },
+        "nominal_v": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "supply_net",
+        "ground_net",
+        "nominal_v"
+      ],
+      "additionalProperties": false
+    },
+    "BridgeKind": {
+      "enum": [
+        "a2d",
+        "d2a",
+        "bidir"
+      ]
+    },
+    "BridgeBindingRecord": {
+      "type": "object",
+      "properties": {
+        "bridge_id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/BridgeKind"
+        },
+        "analog_net": {
+          "type": "string"
+        },
+        "digital_signal": {
+          "type": "string"
+        },
+        "domain_id": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "bridge_id",
+        "kind",
+        "analog_net",
+        "digital_signal",
+        "domain_id",
+        "params"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.ams-design.v1.schema.json",
+  "title": "rusteda.ams-design.v1"
+}

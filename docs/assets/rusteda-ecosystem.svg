@@ -1,59 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 818" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 1082" role="img" aria-labelledby="title description">
 <title id="title">RustEDA tools</title>
 <desc id="description">Choose an engine by task. Check its supported input formats. RustEDA-Common — Shared foundation. RustSys — Synthesis and equivalence. RustSim — Digital simulation. RustROAD — Physical implementation. RustSTA — Static timing. RustRCX — Parasitic extraction. RustDRC — Layout rule checks. RustLVS — Layout comparison. RustLayout — Layout inspection. RustSchem — Schematic capture. RustSpice — Circuit simulation. RustEMS — Electromagnetics. RustSRAM — Memory generation</desc>
-<rect width="100%" height="100%" rx="16" fill="#09141e"/>
-<text x="28" y="44" font-family="sans-serif" font-size="30" font-weight="700" fill="#ffffff">RustEDA tools</text>
-<text x="28" y="76" font-family="sans-serif" font-size="19" font-weight="400" fill="#d5e0eb">Choose an engine by task. Check its supported input formats.</text>
-<rect x="24" y="98" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="40" y="132" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">01</text>
-<text x="82" y="133" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustEDA-Common</text>
-<text x="40" y="163" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Shared foundation</text>
-<rect x="488" y="98" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="504" y="132" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">02</text>
-<text x="546" y="133" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustSys</text>
-<text x="504" y="163" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Synthesis and equivalence</text>
-<rect x="24" y="198" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="40" y="232" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">03</text>
-<text x="82" y="233" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustSim</text>
-<text x="40" y="263" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Digital simulation</text>
-<rect x="488" y="198" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="504" y="232" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">04</text>
-<text x="546" y="233" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustROAD</text>
-<text x="504" y="263" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Physical implementation</text>
-<rect x="24" y="298" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="40" y="332" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">05</text>
-<text x="82" y="333" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustSTA</text>
-<text x="40" y="363" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Static timing</text>
-<rect x="488" y="298" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="504" y="332" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">06</text>
-<text x="546" y="333" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustRCX</text>
-<text x="504" y="363" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Parasitic extraction</text>
-<rect x="24" y="398" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="40" y="432" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">07</text>
-<text x="82" y="433" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustDRC</text>
-<text x="40" y="463" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Layout rule checks</text>
-<rect x="488" y="398" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="504" y="432" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">08</text>
-<text x="546" y="433" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustLVS</text>
-<text x="504" y="463" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Layout comparison</text>
-<rect x="24" y="498" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="40" y="532" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">09</text>
-<text x="82" y="533" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustLayout</text>
-<text x="40" y="563" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Layout inspection</text>
-<rect x="488" y="498" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="504" y="532" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">10</text>
-<text x="546" y="533" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustSchem</text>
-<text x="504" y="563" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Schematic capture</text>
-<rect x="24" y="598" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="40" y="632" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">11</text>
-<text x="82" y="633" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustSpice</text>
-<text x="40" y="663" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Circuit simulation</text>
-<rect x="488" y="598" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="504" y="632" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">12</text>
-<text x="546" y="633" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustEMS</text>
-<text x="504" y="663" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Electromagnetics</text>
-<rect x="24" y="698" width="448" height="86" rx="10" fill="#172a3a"/>
-<text x="40" y="732" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffb080">13</text>
-<text x="82" y="733" font-family="sans-serif" font-size="23" font-weight="700" fill="#60e2c5">RustSRAM</text>
-<text x="40" y="763" font-family="sans-serif" font-size="19" font-weight="400" fill="#eff4ff">Memory generation</text>
+<rect width="100%" height="100%" rx="14" fill="#09141e"/>
+<text x="20" y="35" font-family="sans-serif" font-size="23" font-weight="700" fill="#ffffff">RustEDA tools</text>
+<text x="20" y="62" font-family="sans-serif" font-size="16" font-weight="400" fill="#d5e0eb">Choose an engine by task. Check its</text>
+<text x="20" y="86" font-family="sans-serif" font-size="16" font-weight="400" fill="#d5e0eb">supported input formats.</text>
+<rect x="12" y="104" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="130" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">01</text>
+<text x="60" y="130" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustEDA-Common</text>
+<text x="60" y="155" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Shared foundation</text>
+<rect x="12" y="178" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="204" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">02</text>
+<text x="60" y="204" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustSys</text>
+<text x="60" y="229" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Synthesis and equivalence</text>
+<rect x="12" y="252" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="278" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">03</text>
+<text x="60" y="278" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustSim</text>
+<text x="60" y="303" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Digital simulation</text>
+<rect x="12" y="326" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="352" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">04</text>
+<text x="60" y="352" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustROAD</text>
+<text x="60" y="377" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Physical implementation</text>
+<rect x="12" y="400" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="426" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">05</text>
+<text x="60" y="426" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustSTA</text>
+<text x="60" y="451" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Static timing</text>
+<rect x="12" y="474" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="500" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">06</text>
+<text x="60" y="500" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustRCX</text>
+<text x="60" y="525" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Parasitic extraction</text>
+<rect x="12" y="548" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="574" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">07</text>
+<text x="60" y="574" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustDRC</text>
+<text x="60" y="599" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Layout rule checks</text>
+<rect x="12" y="622" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="648" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">08</text>
+<text x="60" y="648" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustLVS</text>
+<text x="60" y="673" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Layout comparison</text>
+<rect x="12" y="696" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="722" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">09</text>
+<text x="60" y="722" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustLayout</text>
+<text x="60" y="747" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Layout inspection</text>
+<rect x="12" y="770" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="796" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">10</text>
+<text x="60" y="796" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustSchem</text>
+<text x="60" y="821" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Schematic capture</text>
+<rect x="12" y="844" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="870" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">11</text>
+<text x="60" y="870" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustSpice</text>
+<text x="60" y="895" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Circuit simulation</text>
+<rect x="12" y="918" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="944" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">12</text>
+<text x="60" y="944" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustEMS</text>
+<text x="60" y="969" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Electromagnetics</text>
+<rect x="12" y="992" width="392" height="66" rx="8" fill="#172a3a"/>
+<text x="24" y="1018" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffb080">13</text>
+<text x="60" y="1018" font-family="sans-serif" font-size="18" font-weight="700" fill="#60e2c5">RustSRAM</text>
+<text x="60" y="1043" font-family="sans-serif" font-size="16" font-weight="400" fill="#eff4ff">Memory generation</text>
 </svg>

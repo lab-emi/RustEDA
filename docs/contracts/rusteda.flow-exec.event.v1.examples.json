@@ -1,0 +1,31 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rusteda.flow-exec.event.v1",
+      "event": "step_started",
+      "t": 0.1,
+      "unix_time": 1780000000,
+      "id": "read",
+      "kind": "command",
+      "pid": 132
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rusteda.flow-exec.event.v1",
+      "event": "unknown",
+      "t": 0.1,
+      "unix_time": 1780000000,
+      "id": "read",
+      "kind": "command",
+      "pid": 132
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

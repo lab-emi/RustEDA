@@ -1,0 +1,630 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rustschem.edit.v1"
+    },
+    "base_rev": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "auto_layout": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ops": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EditOp"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "ops"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "PointI64": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "TransformD4": {
+      "enum": [
+        "R0",
+        "R90",
+        "R180",
+        "R270",
+        "MX",
+        "MXR90",
+        "MY",
+        "MYR90"
+      ]
+    },
+    "EmBlockSpec": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "stackup": {
+          "type": "string"
+        },
+        "ports": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "port_map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "f_start_ghz": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "f_stop_ghz": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "points": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cdl_master": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "stackup"
+      ],
+      "additionalProperties": false
+    },
+    "LabelKind": {
+      "enum": [
+        "local",
+        "global",
+        "supply",
+        "ground",
+        "bus"
+      ]
+    },
+    "PinDirection": {
+      "enum": [
+        "input",
+        "output",
+        "in_out",
+        "power",
+        "passive"
+      ]
+    },
+    "AnalysisKind": {
+      "enum": [
+        "op",
+        "dc",
+        "ac",
+        "tran",
+        "noise",
+        "sp",
+        "hb",
+        "pss",
+        "sweep",
+        "monte_carlo"
+      ]
+    },
+    "EditOp": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "refdes": {
+              "type": "string"
+            },
+            "symbol": {
+              "type": "string"
+            },
+            "variant": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "origin": {
+              "$ref": "#/$defs/PointI64"
+            },
+            "transform": {
+              "$ref": "#/$defs/TransformD4"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "em_block": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/EmBlockSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "place"
+            }
+          },
+          "required": [
+            "refdes",
+            "symbol",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "refdes": {
+              "type": "string"
+            },
+            "op": {
+              "const": "remove_instance"
+            }
+          },
+          "required": [
+            "refdes",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "refdes": {
+              "type": "string"
+            },
+            "origin": {
+              "$ref": "#/$defs/PointI64"
+            },
+            "transform": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TransformD4"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "move_instance"
+            }
+          },
+          "required": [
+            "refdes",
+            "origin",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "refdes": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "op": {
+              "const": "set_param"
+            }
+          },
+          "required": [
+            "refdes",
+            "key",
+            "value",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "refdes": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            },
+            "op": {
+              "const": "remove_param"
+            }
+          },
+          "required": [
+            "refdes",
+            "key",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "op": {
+              "const": "set_sheet_param"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "refdes": {
+              "type": "string"
+            },
+            "em_block": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/EmBlockSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "op": {
+              "const": "set_em_block"
+            }
+          },
+          "required": [
+            "refdes",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "net": {
+              "type": "string"
+            },
+            "pins": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "op": {
+              "const": "connect"
+            }
+          },
+          "required": [
+            "net",
+            "pins",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "old_name": {
+              "type": "string"
+            },
+            "new_name": {
+              "type": "string"
+            },
+            "op": {
+              "const": "rename_net"
+            }
+          },
+          "required": [
+            "old_name",
+            "new_name",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "p0": {
+              "$ref": "#/$defs/PointI64"
+            },
+            "p1": {
+              "$ref": "#/$defs/PointI64"
+            },
+            "net_hint": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bus_width": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "op": {
+              "const": "add_wire"
+            }
+          },
+          "required": [
+            "p0",
+            "p1",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "p0": {
+              "$ref": "#/$defs/PointI64"
+            },
+            "p1": {
+              "$ref": "#/$defs/PointI64"
+            },
+            "op": {
+              "const": "remove_wire"
+            }
+          },
+          "required": [
+            "p0",
+            "p1",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pos": {
+              "$ref": "#/$defs/PointI64"
+            },
+            "op": {
+              "const": "add_junction"
+            }
+          },
+          "required": [
+            "pos",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "pos": {
+              "$ref": "#/$defs/PointI64"
+            },
+            "kind": {
+              "$ref": "#/$defs/LabelKind"
+            },
+            "bus_width": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "op": {
+              "const": "add_label"
+            }
+          },
+          "required": [
+            "name",
+            "pos",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "direction": {
+              "$ref": "#/$defs/PinDirection"
+            },
+            "pos": {
+              "$ref": "#/$defs/PointI64"
+            },
+            "bus_width": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "op": {
+              "const": "add_port"
+            }
+          },
+          "required": [
+            "name",
+            "pos",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/AnalysisKind"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "config": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "op": {
+              "const": "upsert_analysis"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "op": {
+              "const": "remove_analysis"
+            }
+          },
+          "required": [
+            "id",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "pos": {
+              "$ref": "#/$defs/PointI64"
+            },
+            "text": {
+              "type": "string"
+            },
+            "style": {
+              "type": "string"
+            },
+            "op": {
+              "const": "add_annotation"
+            }
+          },
+          "required": [
+            "id",
+            "pos",
+            "text",
+            "op"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rustschem.edit.v1.schema.json",
+  "title": "rustschem.edit.v1"
+}

@@ -1,0 +1,78 @@
+{
+  "deck_sha256": "9c56015d356d09c28c75b36bbd0c2f4a025b25986153bbd0f912637f32a72fc6",
+  "git": {
+    "RustDRC": "32ca9744fe5e806e6301f9d3a7e79f469846d4d1",
+    "RustEDA": "2414d8d7c1d42bf1d50fac24f31f0e6ce18c6828",
+    "RustEDA-Common": "66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e",
+    "RustLayout": "2e813284f5c9bef05572a83f4fdee5f2fc265ad3"
+  },
+  "host": {
+    "arch": "arm64",
+    "build": "26C62",
+    "cpu": "Apple M6",
+    "logical_cpus": 12,
+    "macos": "27.3",
+    "ram_bytes": 34359738368
+  },
+  "layouts": {
+    "ocdcpro_poc": "5618b766d2c20bce2120f5e7e0b5a1dff080c86d52e0463be600bde354e43493"
+  },
+  "profile": "maximal",
+  "raw_sha256": "e91703327d565d16d35d7219ee60a034695ec76b848026057173ce3aa664db46",
+  "rows": [
+    {
+      "binary_sha256": "a73a28aa0c76cd6aecf96875e7a11c3ccf31687b27273aaa5c3367856eeb132c",
+      "case": "all",
+      "dbu_pm": 1000,
+      "design": "ocdcpro_poc",
+      "exit_code": 1,
+      "expanded_shapes": 28285467,
+      "flags": [
+        "--deck-profile",
+        "maximal",
+        "--full-chip",
+        "--device",
+        "auto",
+        "--threads",
+        "12"
+      ],
+      "matched": {
+        "exit_code": true,
+        "rule_counts": true,
+        "rules_evaluated": true,
+        "status": true,
+        "total_violations": true,
+        "violations_sha256": true
+      },
+      "peak_footprint_bytes": 2686406016,
+      "peak_rss_bytes": 3423338496,
+      "rule_counts": {
+        "Ant.b_Metal2": 6,
+        "Ant.b_Metal3": 2,
+        "Ant.b_Metal4": 54,
+        "EXTB.c": 4
+      },
+      "rules_evaluated": 668,
+      "status": "violations",
+      "stderr_sha256": "bd7530a78491cd8f5b53da162ec11832f82ac5803992fb727a8e036b94dde963",
+      "stdout_sha256": "2ee997ac5968d2815d67d89dae4a862b6da4164e2543d069bf2c8e560e47272d",
+      "stop": null,
+      "suite": "all",
+      "sys_s": 3.43,
+      "timeout_s": 1800,
+      "total_violations": 66,
+      "user_s": 160.99,
+      "violations_sha256": "e6a27391cedefccc85cd679fe8714b9409c4eadbfd08dea22daf3cc9ba9d664d",
+      "wall_s": 42.87925345898839
+    }
+  ],
+  "schema": "rustdrc.ihp.p21.replay.v1",
+  "source": {
+    "clean": true,
+    "commit": "32ca9744fe5e806e6301f9d3a7e79f469846d4d1",
+    "history_sha256": "c2486e7e812daa62de284d8ed58b2ef30a7496155ef7a0ca6600be682f1d5e29",
+    "manifest_sha256": "2c620ed42006a36b1dc28cc07aa8a511568cd0966aca1c07f3ab4390408aca42",
+    "phase": "p21",
+    "runner_sha256": "bc33dcc0605c61cd54d26acd369d612003d4a0b960e5e146a4fa232eefd44563"
+  }
+}

@@ -938,6 +938,318 @@
       "scope": "Numerical RF optimization in simulation on the recorded inputs. No physical measurement.",
       "exclude": [],
       "subtrahend": "/evolved/metrics/rej_22ghz_db"
+    },
+    "all_attempts": {
+      "source": "loop",
+      "pointer": "/attempts",
+      "formula": "count",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "grid"
+      ],
+      "tier": "fixture",
+      "scope": "Measure throughput on different small circuits. No design is ranked or promoted.",
+      "exclude": []
+    },
+    "elapsed": {
+      "source": "loop",
+      "pointer": "/elapsed_s",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 2,
+      "surfaces": [
+        "grid"
+      ],
+      "tier": "fixture",
+      "scope": "Measure throughput on different small circuits. No design is ranked or promoted.",
+      "exclude": []
+    },
+    "successful": {
+      "source": "loop",
+      "pointer": "/attempts",
+      "formula": "native_count",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "grid"
+      ],
+      "tier": "fixture",
+      "scope": "Measure throughput on different small circuits. No design is ranked or promoted.",
+      "exclude": []
+    },
+    "sampled": {
+      "source": "loop",
+      "pointer": "/external",
+      "formula": "count",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "grid"
+      ],
+      "tier": "fixture",
+      "scope": "Measure throughput on different small circuits. No design is ranked or promoted.",
+      "exclude": []
+    },
+    "measured_grid": {
+      "source": "loop",
+      "pointer": "/attempts",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": null,
+      "surfaces": [
+        "grid"
+      ],
+      "tier": "fixture",
+      "scope": "Measure throughput on different small circuits. No design is ranked or promoted.",
+      "exclude": []
+    },
+    "loop_host": {
+      "source": "loop",
+      "pointer": "/host",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "grid"
+      ],
+      "tier": "fixture",
+      "scope": "Measure throughput on different small circuits. No design is ranked or promoted.",
+      "exclude": []
+    },
+    "loop_date": {
+      "source": "loop",
+      "pointer": "/date",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "grid"
+      ],
+      "tier": "fixture",
+      "scope": "Measure throughput on different small circuits. No design is ranked or promoted.",
+      "exclude": []
+    },
+    "cold_synth": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/stages_s/synth",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "durations"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "cold_place": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/stages_s/place",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "durations"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "cold_route": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/stages_s/route",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "durations"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "cold_sta": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/stages_s/sta",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "durations"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "cold_lvs": {
+      "source": "counter",
+      "pointer": "/results/ihp/runs/cold/stages_s/lvs",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "durations"
+      ],
+      "tier": "fixture",
+      "scope": "One fresh output per PDK. Installed release tools. Native checks with explicit coverage limits.",
+      "exclude": []
+    },
+    "pilot_families": {
+      "source": "pilot",
+      "pointer": "/families",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 1,
+      "surfaces": [
+        "pilot"
+      ],
+      "tier": "fixture",
+      "scope": "Strict controller completion on one two-turn recovery task. Descriptive only.",
+      "exclude": []
+    },
+    "pilot_combined": {
+      "source": "pilot",
+      "pointer": "/combined",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 1,
+      "surfaces": [
+        "pilot"
+      ],
+      "tier": "fixture",
+      "scope": "Strict controller completion on one two-turn recovery task. Descriptive only.",
+      "exclude": []
+    },
+    "pilot_trials": {
+      "source": "pilot",
+      "pointer": "/trials",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 1,
+      "surfaces": [
+        "pilot"
+      ],
+      "tier": "fixture",
+      "scope": "Strict controller completion on one two-turn recovery task. Descriptive only.",
+      "exclude": []
+    },
+    "replay_standard": {
+      "source": "drc_standard",
+      "pointer": "/rows",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "profiles"
+      ],
+      "tier": "limited",
+      "scope": "IHP P2.1 replay of one layout in the all suite. Compare marker identity only.",
+      "exclude": []
+    },
+    "replay_maximal": {
+      "source": "drc_maximal",
+      "pointer": "/rows",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "profiles"
+      ],
+      "tier": "limited",
+      "scope": "IHP P2.1 replay of one layout in the all suite. Compare marker identity only.",
+      "exclude": []
+    },
+    "rerun_live": {
+      "source": "ems_live",
+      "pointer": "/live",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "ems_replay"
+      ],
+      "tier": "limited",
+      "scope": "One solver campaign. Stored reference data. No contemporaneous Palace timing.",
+      "exclude": []
+    },
+    "rerun_campaign": {
+      "source": "ems_live",
+      "pointer": "/campaign",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "ems_replay"
+      ],
+      "tier": "limited",
+      "scope": "One solver campaign. Stored reference data. No contemporaneous Palace timing.",
+      "exclude": []
+    },
+    "rerun_executable": {
+      "source": "ems_live",
+      "pointer": "/executable",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "ems_replay"
+      ],
+      "tier": "limited",
+      "scope": "One solver campaign. Stored reference data. No contemporaneous Palace timing.",
+      "exclude": []
+    },
+    "rerun_module": {
+      "source": "ems_live",
+      "pointer": "/module",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "ems_replay"
+      ],
+      "tier": "limited",
+      "scope": "One solver campaign. Stored reference data. No contemporaneous Palace timing.",
+      "exclude": []
+    },
+    "rerun_host": {
+      "source": "ems_live",
+      "pointer": "/host",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "ems_replay"
+      ],
+      "tier": "limited",
+      "scope": "One solver campaign. Stored reference data. No contemporaneous Palace timing.",
+      "exclude": []
+    },
+    "rerun_date": {
+      "source": "ems_live",
+      "pointer": "/date",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "ems_replay"
+      ],
+      "tier": "limited",
+      "scope": "One solver campaign. Stored reference data. No contemporaneous Palace timing.",
+      "exclude": []
+    },
+    "process_suites": {
+      "source": "drc",
+      "pointer": "/suites",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "profiles"
+      ],
+      "tier": "fixture",
+      "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
+      "exclude": []
     }
   },
   "templates": {
@@ -961,7 +1273,9 @@
     "stages": "The counter spent {synth_time} s in synthesis, {place_time} s in placement, {route_time} s in routing and {sta_time} s in timing analysis. These selected stages exclude other work and can overlap.",
     "counter_limits": "The counter passed {checker_count} native checks. IHP still reported {disabled_endpoints} disabled endpoints and the same number of pins without pulse-width checks. Changing the increment to three exposed {slow_violations} transition violations at the SKY130A slow corner.",
     "first": "The recorded runs took {ihp_time} s on IHP and {sky130_time} s on SKY130A. Both used fresh output directories after installation. These times exclude setup and independent verification.",
-    "rf": "| Simulated quantity | Initial | Final |\n| --- | ---: | ---: |\n| Amplifier forward gain at 28 GHz | {baseline_s21_db} dB | {evolved_s21_db} dB |\n| Amplifier noise figure | {baseline_nf_db} dB | {evolved_nf_db} dB |\n| Minimum stability factor K across the sweep | {baseline_k_min_1_61ghz} | {evolved_k_min_1_61ghz} |\n| Filter center frequency | {baseline_f0_ghz} GHz | {evolved_f0_ghz} GHz |\n| Filter rejection at 22 GHz | {baseline_rej_22ghz_db} dB | {evolved_rej_22ghz_db} dB |\n| Filter rejection at 34 GHz | {baseline_rej_34ghz_db} dB | {evolved_rej_34ghz_db} dB |\n\nThe amplifier took {lna_steps} iterations. Gain rose and the noise figure fell, while the minimum stability factor decreased. The filter took {filter_steps} iterations. Its center moved closer to the target, but rejection fell by {rejection_loss} dB at 22 GHz and also weakened at 34 GHz."
+    "rf": "| Simulated quantity | Initial | Final |\n| --- | ---: | ---: |\n| Amplifier forward gain at 28 GHz | {baseline_s21_db} dB | {evolved_s21_db} dB |\n| Amplifier noise figure | {baseline_nf_db} dB | {evolved_nf_db} dB |\n| Minimum stability factor K across the sweep | {baseline_k_min_1_61ghz} | {evolved_k_min_1_61ghz} |\n| Filter center frequency | {baseline_f0_ghz} GHz | {evolved_f0_ghz} GHz |\n| Filter rejection at 22 GHz | {baseline_rej_22ghz_db} dB | {evolved_rej_22ghz_db} dB |\n| Filter rejection at 34 GHz | {baseline_rej_34ghz_db} dB | {evolved_rej_34ghz_db} dB |\n\nThe amplifier took {lna_steps} iterations. Gain rose and the noise figure fell, while the minimum stability factor decreased. The filter took {filter_steps} iterations. Its center moved closer to the target, but rejection fell by {rejection_loss} dB at 22 GHz and also weakened at 34 GHz.",
+    "durations": "On the IHP counter, synthesis took {cold_synth} s, placement {cold_place} s, routing {cold_route} s, static timing analysis {cold_sta} s and layout versus schematic {cold_lvs} s. These are selected stages of the fresh run.",
+    "rsi": "This is groundwork for **[chip RSI](https://lab-emi.github.io/RustEDA/agents/)** (recursive self-improvement)—the loop in which AI helps design the chips that run AI. Today, automated loops can execute checked flows and numerical optimizers have improved two RF designs in simulation. Tool self-improvement and silicon-closed loops remain open research."
   },
   "headline": "Chip design with the checks inside the loop.",
   "description": "Open-source chip design tools in Rust, built for engineers and automated design loops.",
@@ -969,5 +1283,59 @@
   "faq": {
     "question": "Can I accept a layout based on native checks alone?",
     "answer": "No. Native checks cover a subset of the rules. Confirm final candidates with independent reference tools."
+  },
+  "diagrams": {
+    "flow": [
+      [
+        "Import",
+        "RTL, constraints and cell libraries"
+      ],
+      [
+        "Synthesize",
+        "Map gates and check equivalence"
+      ],
+      [
+        "Place",
+        "Place cells and build the clock tree"
+      ],
+      [
+        "Route",
+        "Route nets and check antennas"
+      ],
+      [
+        "Extract",
+        "Assess timing with parasitic loads"
+      ],
+      [
+        "Screen",
+        "Check layout and connectivity"
+      ]
+    ],
+    "review": [
+      [
+        "Freeze inputs",
+        "Record tools, rules and corners"
+      ],
+      [
+        "Build both",
+        "Use the same design and constraints"
+      ],
+      [
+        "Audit scope",
+        "Report skipped and partial checks"
+      ],
+      [
+        "Show costs",
+        "Area, wire length, vias and memory"
+      ],
+      [
+        "Check timing",
+        "Sweep the constrained clock period"
+      ],
+      [
+        "Confirm",
+        "Use independent reference tools"
+      ]
+    ]
   }
 }

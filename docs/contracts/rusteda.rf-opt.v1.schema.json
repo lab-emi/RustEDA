@@ -1,0 +1,460 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rusteda.rf-opt.v1"
+    },
+    "design": {
+      "type": "string"
+    },
+    "config": {
+      "$ref": "#/$defs/OptConfig"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RfOptVarSpec"
+      }
+    },
+    "schematic_base_rev": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "layout_base_rev": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "drc_guard": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DrcGuardSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "oracle_cmd": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "native_spice": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NativeSpiceOracleSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "design",
+    "variables"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "OptConfig": {
+      "type": "object",
+      "properties": {
+        "memory": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "max_outer_iters": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "max_inner_iters": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "grad_tol": {
+          "type": "number"
+        },
+        "constraint_tol": {
+          "type": "number"
+        },
+        "initial_rho": {
+          "type": "number"
+        },
+        "rho_growth": {
+          "type": "number"
+        },
+        "max_rho": {
+          "type": "number"
+        },
+        "armijo_c1": {
+          "type": "number"
+        },
+        "max_line_search": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "snap_final": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "OptVarBinding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "refdes": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            },
+            "unit_scale": {
+              "type": "number"
+            },
+            "kind": {
+              "const": "schematic_param"
+            }
+          },
+          "required": [
+            "refdes",
+            "key",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cell": {
+              "type": "string"
+            },
+            "uid": {
+              "type": "string"
+            },
+            "param": {
+              "type": "string"
+            },
+            "unit_scale": {
+              "type": "number"
+            },
+            "kind": {
+              "const": "layout_pcell_param"
+            }
+          },
+          "required": [
+            "cell",
+            "uid",
+            "param",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RfOptVarSpec": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "initial": {
+          "type": "number"
+        },
+        "lower": {
+          "type": "number"
+        },
+        "upper": {
+          "type": "number"
+        },
+        "grid_step": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OptVarBinding"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "initial",
+        "lower",
+        "upper"
+      ],
+      "additionalProperties": false
+    },
+    "DrcGuardSpec": {
+      "type": "object",
+      "properties": {
+        "layout_path": {
+          "type": "string"
+        },
+        "pdk": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rustlayout_bin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "layout_path"
+      ],
+      "additionalProperties": false
+    },
+    "MetricSource": {
+      "enum": [
+        "hb",
+        "sp"
+      ]
+    },
+    "OptSense": {
+      "enum": [
+        "minimize",
+        "maximize"
+      ]
+    },
+    "MetricTerm": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/MetricSource"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "sense": {
+          "$ref": "#/$defs/OptSense"
+        },
+        "weight": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "source",
+        "metric"
+      ],
+      "additionalProperties": false
+    },
+    "ConstraintOp": {
+      "enum": [
+        "le",
+        "ge"
+      ]
+    },
+    "MetricConstraint": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/MetricSource"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "op": {
+          "$ref": "#/$defs/ConstraintOp"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "source",
+        "metric",
+        "op",
+        "limit"
+      ],
+      "additionalProperties": false
+    },
+    "ScaledSpiceParam": {
+      "type": "object",
+      "properties": {
+        "param": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "param"
+      ],
+      "additionalProperties": false
+    },
+    "NativeSpiceOracleSpec": {
+      "type": "object",
+      "properties": {
+        "hb_deck_template": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sp_deck_template": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sp_freq_hz": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetricTerm"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetricConstraint"
+          }
+        },
+        "param_map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ScaledSpiceParam"
+            }
+          }
+        },
+        "threads": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "hb_gmres_threshold": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hb_peaks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "soa_pdk": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "strict_soa": {
+          "type": "boolean"
+        },
+        "diff_pairs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rustspice_bin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "objectives",
+        "param_map"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.rf-opt.v1.schema.json",
+  "title": "rusteda.rf-opt.v1"
+}

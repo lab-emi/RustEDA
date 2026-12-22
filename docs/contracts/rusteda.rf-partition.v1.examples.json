@@ -1,0 +1,89 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rusteda.rf-partition.v1",
+      "pdk": "ihp-sg13g2",
+      "top_cell": "coil",
+      "mode": "per_block",
+      "em_regions": [
+        {
+          "id": "winding",
+          "cell_name": "L1",
+          "geometry": {
+            "kind": "cell_bounds"
+          },
+          "f_start_ghz": 1,
+          "f_stop_ghz": 10,
+          "points": 10,
+          "ports": [
+            {
+              "name": "in",
+              "region_id": "winding",
+              "positive": {
+                "layer": "TopMetal2",
+                "edge_dbu": [
+                  0,
+                  0,
+                  500,
+                  0
+                ],
+                "dir_deg": 270
+              }
+            }
+          ],
+          "cdl_master": "L1"
+        }
+      ],
+      "rcx_cut_cells": [
+        "L1"
+      ]
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rusteda.rf-partition.v1",
+      "pdk": "ihp-sg13g2",
+      "top_cell": "coil",
+      "mode": "inferred",
+      "em_regions": [
+        {
+          "id": "winding",
+          "cell_name": "L1",
+          "geometry": {
+            "kind": "cell_bounds"
+          },
+          "f_start_ghz": 1,
+          "f_stop_ghz": 10,
+          "points": 10,
+          "ports": [
+            {
+              "name": "in",
+              "region_id": "winding",
+              "positive": {
+                "layer": "TopMetal2",
+                "edge_dbu": [
+                  0,
+                  0,
+                  500,
+                  0
+                ],
+                "dir_deg": 270
+              }
+            }
+          ],
+          "cdl_master": "L1"
+        }
+      ],
+      "rcx_cut_cells": [
+        "L1"
+      ]
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

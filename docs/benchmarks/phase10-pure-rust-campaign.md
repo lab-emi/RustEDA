@@ -5,6 +5,8 @@ title: Historical integration campaign
 
 # Historical integration campaign
 
+**Archive.** Read the [corrections](../errata.md) before citing this historical record.
+
 The earlier integration tests exercised synthesis, placement and routing,
 memory inference and individual checkers. A successful placement on a large
 design does not establish routing capacity. A successful component test on

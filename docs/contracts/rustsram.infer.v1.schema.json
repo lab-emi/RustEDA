@@ -1,0 +1,124 @@
+{
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "rustsram.infer.v1"
+    },
+    "macros": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Macro"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "macros"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Kind": {
+      "enum": [
+        "1p",
+        "1r1w"
+      ]
+    },
+    "ReadPolicy": {
+      "enum": [
+        "read_first",
+        "write_first",
+        "no_change"
+      ]
+    },
+    "PinDirection": {
+      "enum": [
+        "input",
+        "output"
+      ]
+    },
+    "Pin": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "direction": {
+          "$ref": "#/$defs/PinDirection"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "name",
+        "direction",
+        "width"
+      ],
+      "additionalProperties": false
+    },
+    "Macro": {
+      "type": "object",
+      "properties": {
+        "cell_name": {
+          "type": "string"
+        },
+        "instance_path": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "has_write_mask": {
+          "type": "boolean"
+        },
+        "mask_granularity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "read_policy": {
+          "$ref": "#/$defs/ReadPolicy"
+        },
+        "bits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "pins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pin"
+          }
+        }
+      },
+      "required": [
+        "cell_name",
+        "instance_path",
+        "kind",
+        "depth",
+        "width",
+        "has_write_mask",
+        "mask_granularity",
+        "read_policy",
+        "bits",
+        "pins"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rustsram.infer.v1.schema.json",
+  "title": "rustsram.infer.v1"
+}

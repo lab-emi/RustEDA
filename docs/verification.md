@@ -21,6 +21,66 @@ connectivity, exceptions or thresholds. Planted faults test the selected
 rules and input shapes. They cannot bound the number of missed defects
 in an unrelated layout.
 
+## Which rules can run?
+
+<!-- facts:suites -->
+| Native deck | Main | Antenna | Density | Latch-up |
+| --- | ---: | ---: | ---: | ---: |
+| IHP standard | 103 | 28 | 15 | 2 |
+| IHP maximal | 607 | 29 | 30 | 2 |
+| SKY130A | 76 | 13 | 6 | 2 |
+| GF180MCU D | 73 | 20 | 8 | 2 |
+<!-- /facts:suites -->
+
+These are [deck entries](../modules/RustDRC/third-party/deck-rules.csv).
+The selected suite, switches, input layers and process revision determine
+what actually runs. A rule count is neither a coverage percentage nor a
+count of independent manufacturing requirements.
+
+### IHP SG13G2
+
+The [layout exercise](check-layout.md) selects the main suite. The table
+below uses all suites on `ocdcpro_poc`. The maximal deck adds `EXTB.c`
+markers. Both profiles report violations. The nonzero exits are expected.
+
+<!-- facts:profiles -->
+| Profile | Threads | Rules | Markers | Exit | Wall (s) | Peak RSS (GiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| standard | 12 | 148 | 62 | 1 | 34.67 | 3.34 |
+| standard | 1 | 148 | 62 | 1 | 148.66 | 2.03 |
+| standard | 4 | 148 | 62 | 1 | 55.99 | 2.61 |
+| maximal | 12 | 668 | 66 | 1 | 42.88 | 3.19 |
+<!-- /facts:profiles -->
+
+All marker hashes and per-rule counts matched the corresponding P2.1
+records. The earlier checkout contained uncommitted changes. This clean
+replay covers one design and a shared host. It cannot establish a timing
+trend or agreement with an independent checker.
+
+[Standard record](../benchmarks/drc/standard.json) ·
+[Maximal record](../benchmarks/drc/maximal.json) ·
+[Replay procedure](../benchmarks/drc/README.md) ·
+[Historical inventory](../modules/RustDRC/benchmarks/p21-history.json)
+
+Run the matching KLayout decks separately and compare markers and devices.
+Review the I/O timing exclusions even if the native counter passes.
+
+### SKY130A
+
+The [counter](first-chip.md) exercises the digital flow. Its modified
+increment exposes slow-corner transition failures. Use Magic for geometry,
+Netgen for extracted connectivity and OpenSTA with the same timing views.
+The [planted defects](agents/controls.md) cover specific shapes only.
+Full rule equivalence and exhaustive timing coverage remain open.
+
+### GF180MCU D
+
+The end-to-end flow is a preview. Check the process variant and metal
+stack before running layout tools. Keep component checks separate from
+route completion. Use the applicable KLayout or Magic decks and verify
+connectivity separately. The [historical fill cases](archive.md)
+provide no signoff or full-flow acceptance result.
+
 ## How to evaluate a candidate
 
 1. Freeze the design, constraints, corners, switch settings and required checks.

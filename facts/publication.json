@@ -15,7 +15,7 @@
       "destination": "benchmarks/multi-design.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "696f32c39d3578be3614e43474cf6df173a965dd8fa901eace9997db4ad05fd3",
+      "sha256": "43541dda7da382986397855012808d72f2ffd567cb8b7b88d8662e57484308a8",
       "url": "benchmarks/multi-design/index.html",
       "archive": true
     },
@@ -24,7 +24,7 @@
       "destination": "benchmarks/phase10-pure-rust-campaign.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "799159f75d6f914ea185ab1f5af3436f6a498f44eb89214dac3dc2b8076b86fc",
+      "sha256": "d836bb940c7d6cef923189febf820ebbab7e744a05d5ae2f4ba12eb5917136f2",
       "url": "benchmarks/phase10-pure-rust-campaign/index.html",
       "archive": true
     },
@@ -33,7 +33,7 @@
       "destination": "benchmarks.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "5b040b7f0f493d6bd701c9dfb6bd2d10e0ffb6d43f51005da6903ec2f3c2da7a",
+      "sha256": "168eee62ce28877f60aaa6aca336d3d53d6dd354d01858d85b0a65ccc05fbfa4",
       "url": "benchmarks/index.html",
       "archive": false
     },
@@ -60,7 +60,7 @@
       "destination": "development.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "e145d750362592cb235f3da5a572cafb0a3681ed8aa4e6027a9b042b93866efb",
+      "sha256": "1be86374625b84f5b1d924567ba091e9d91bd73f99e81ed1fece3a283f42730c",
       "url": "development/index.html",
       "archive": false
     },
@@ -114,7 +114,7 @@
       "destination": "index.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "e7ec2a236ddb23826aa641a7f6f5899b233ce040ab5cc3134f9139d17e383696",
+      "sha256": "a88eaf2076f2efe82e8eeb6afbdf3e9b71dcbb5a8e6a7c96fb74b93d48e1ec86",
       "url": "index.html",
       "archive": false
     },
@@ -132,7 +132,7 @@
       "destination": "modules.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "5f5f2cce349cc09c652a6804c1f762076c9fde9bf5b8c71a993d276749565dec",
+      "sha256": "02801ba4b2faa1424a77bd1380776bc8726f66e44196db013f9c66e052124e4d",
       "url": "modules/index.html",
       "archive": false
     },
@@ -168,7 +168,7 @@
       "destination": "verification.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "f2be05daa6a89919fc5778888d25a3bfe842e42fd694e0d9c205456a8e60a0e5",
+      "sha256": "a57d416ac76262fffde8117c04020642f506ef6d3418eb70a980ee7902171217",
       "url": "verification/index.html",
       "archive": false
     },
@@ -434,7 +434,7 @@
       "destination": "assets/rusteda-amdahl-breakdown.svg",
       "kind": "asset",
       "status": "approved",
-      "sha256": "f61519d43b3fdf6a126a26eb362bba16f4b6c99daea982a50334bb2017fbda95"
+      "sha256": "9ec7d26e20ccab11e589ec4047b479f6ada64051141b9b803463bb73e20ca908"
     },
     {
       "source": "docs/assets/rusteda-banner.gif",
@@ -455,7 +455,7 @@
       "destination": "assets/rusteda-ecosystem.svg",
       "kind": "asset",
       "status": "approved",
-      "sha256": "b2ea33351dacd8731069e136d042f54f1330674873cdf9bb7d318b6d2ef285eb"
+      "sha256": "1aec2f54e7698ffae0fe299f983b0f417b3b6c3d57b6c67308d9d6cabe63effd"
     },
     {
       "source": "docs/assets/rusteda-logo.svg",
@@ -483,7 +483,7 @@
       "destination": "assets/rusteda-rtl2gds-flow.svg",
       "kind": "asset",
       "status": "approved",
-      "sha256": "e2f732f6234d572761b254033057ed57b34f38c5fa9c9f2870131afcfea4928b"
+      "sha256": "f869ba0f30f37d07c1251c2bcb7008ab20365aad7c8e9548f2277898a5409fbd"
     },
     {
       "source": "docs/assets/rusteda-wordmark.svg",
@@ -511,21 +511,21 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "1cc602f52239a70213f81a5f25efa2476fe3e0391d90e67233a417b61957d432"
+      "sha256": "9bee6f2f4b42010108953d75de1e057bff6a71c56734381b8d1fe0af6c934bd8"
     },
     {
       "source": "docs/llms.txt",
       "destination": "llms.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "7daecf8524a2a90837adedf4325ac659bed7e80a04b65ea8569521b79e2ab020"
+      "sha256": "c0729de967ac531ffe79be7808a9c2b0036e96bc26f9b08dc05104eb6e9a0d6b"
     },
     {
       "source": "docs/stylesheets/rusteda.css",
       "destination": "stylesheets/rusteda.css",
       "kind": "asset",
       "status": "approved",
-      "sha256": "d021bfe52d746a382c398c5ef24154e78584ea2b773721d1ef04a8eee354ceae"
+      "sha256": "b4530452290f1d7f052ec716803f5accf04bd4aff099d5b0af50ffd21fd58e37"
     },
     {
       "source": "modules/RustEDA-Common/docs/assets/rusteda-common-logo.svg",
@@ -716,7 +716,7 @@
       "destination": "agents/index.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "7000532956423fc5c424a6956c0204c48dd8658924599545927a8307832ec8c1",
+      "sha256": "9fa1dd7b487ac6f427beff9d8259286ac6832679487f0e0b4e6f7045a8fe0e47",
       "url": "agents/index.html",
       "archive": false
     },
@@ -728,15 +728,447 @@
       "sha256": "1910335a458f7c39ccf7b2f08bfacb7e10de4b1ef5e8d190ed30c4d668a14499",
       "url": "agents/rf/index.html",
       "archive": false
+    },
+    {
+      "source": "docs/agents/quickstart.md",
+      "destination": "agents/quickstart.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "e1353ff2a51c54f12fa7b5744d2fd0aa7c186f00f9b9ea93ac183bffd4688a6e",
+      "url": "agents/quickstart/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/agents/concurrency.md",
+      "destination": "agents/concurrency.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "9766df0905cddee16d28c39113fe91ca73b0653252e8bb204808e06557e7b580",
+      "url": "agents/concurrency/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/agents/controls.md",
+      "destination": "agents/controls.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "42a017b84322d3b03aae73e3d57c94d5585d39563aef8149df8d5b55429d27c7",
+      "url": "agents/controls/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/agents/scoring.md",
+      "destination": "agents/scoring.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "481815edf273c63d0fcfcf9f37ddade635b158f6c57b786b04a1ccf10ecf3bb8",
+      "url": "agents/scoring/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/agents/pilot.md",
+      "destination": "agents/pilot.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "edc6cf6af55df111756d2bf24198d6ca3c27de517f9a9458acb2051bffdca73e",
+      "url": "agents/pilot/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/receipts.md",
+      "destination": "receipts.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "ddbf775c4f6f603abd1ea1c0cb77625ac9a35091257bf6c65c1712dc69b8478f",
+      "url": "receipts/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/contracts/rusteda.ams-design.v1.examples.json",
+      "destination": "contracts/rusteda.ams-design.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "2907219ed6c20645fccc7dcfdaac0af70edcf7afca8ced9235d5069a3c38f368"
+    },
+    {
+      "source": "docs/contracts/rusteda.ams-design.v1.schema.json",
+      "destination": "contracts/rusteda.ams-design.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "3a576ff257fc8f440b784756004385462d04662e6f3d8cfbd19cc0a20806d143"
+    },
+    {
+      "source": "docs/contracts/rusteda.ams-run.v1.examples.json",
+      "destination": "contracts/rusteda.ams-run.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "7663560a158df4b89a7012f8579c2fc418f1ce18e5f28f5406ce7e5d60ba30d9"
+    },
+    {
+      "source": "docs/contracts/rusteda.ams-run.v1.schema.json",
+      "destination": "contracts/rusteda.ams-run.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "d994c1395fb951516dd3f3ae7b3a8d0cb26ceec33b06b81415887e453565c15b"
+    },
+    {
+      "source": "docs/contracts/rusteda.design.v1.examples.json",
+      "destination": "contracts/rusteda.design.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "3bce501b588e363bcc83df3b814d60fa24bd85ec20aea12e621246d4109623ea"
+    },
+    {
+      "source": "docs/contracts/rusteda.design.v1.schema.json",
+      "destination": "contracts/rusteda.design.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "73086a7fdee8e20d9b3df249c9ddddeee6a162ccf5e4787da45a4d521fb67ee9"
+    },
+    {
+      "source": "docs/contracts/rusteda.em-port.v1.examples.json",
+      "destination": "contracts/rusteda.em-port.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "19322aac85c230017ea5220f34a99381909f43517c88cf6ace98d8ff9529f1d6"
+    },
+    {
+      "source": "docs/contracts/rusteda.em-port.v1.schema.json",
+      "destination": "contracts/rusteda.em-port.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "51d751bb531b3173fed512139cafe375bcf684290f84a4158006906a15c4edd9"
+    },
+    {
+      "source": "docs/contracts/rusteda.flow-exec.event.v1.examples.json",
+      "destination": "contracts/rusteda.flow-exec.event.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "4b3dd1bc48195a85182b8eace4f102dd8e55bbebd797c55aea9bc7b3390dcc63"
+    },
+    {
+      "source": "docs/contracts/rusteda.flow-exec.event.v1.schema.json",
+      "destination": "contracts/rusteda.flow-exec.event.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "6f267a389c0011d9361b6c69b4de4d418e7ce50c94aba32bb1c664666315dcf0"
+    },
+    {
+      "source": "docs/contracts/rusteda.focus.v1.examples.json",
+      "destination": "contracts/rusteda.focus.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "4a1a478cebc28f26db6399b86da51c4ad1ddfde96bffd7576bf2e0099f10ec39"
+    },
+    {
+      "source": "docs/contracts/rusteda.focus.v1.schema.json",
+      "destination": "contracts/rusteda.focus.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "8d585c52ecea2daad467c7d43de729a2558667f9da71b3a28d7d9e1493a4e180"
+    },
+    {
+      "source": "docs/contracts/rusteda.macro-abstract.v1.examples.json",
+      "destination": "contracts/rusteda.macro-abstract.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "e3e8eba3baeb04c3a02a5b18914b7371321e24a2e2fc86dbed2c5dd7726c6e9f"
+    },
+    {
+      "source": "docs/contracts/rusteda.macro-abstract.v1.schema.json",
+      "destination": "contracts/rusteda.macro-abstract.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "a4a03698b5c8d5b5441721aed397189998a9dc8df773c4174403b735122d8e0c"
+    },
+    {
+      "source": "docs/contracts/rusteda.pcell-jacobian.v1.examples.json",
+      "destination": "contracts/rusteda.pcell-jacobian.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "5cb1f4a95948c31f00e3e8ebdb607c3c92aff511c4342312e997f130029374bd"
+    },
+    {
+      "source": "docs/contracts/rusteda.pcell-jacobian.v1.schema.json",
+      "destination": "contracts/rusteda.pcell-jacobian.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "c0f05ed1cf0e7d1b8ac659510376ce847ee29f3d3027c980928327a481d98fd4"
+    },
+    {
+      "source": "docs/contracts/rusteda.rf-opt.v1.examples.json",
+      "destination": "contracts/rusteda.rf-opt.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "ae03f1318d386ee262ccf8021ea1a039fcff12c575d2d6ba43f2e412906d973f"
+    },
+    {
+      "source": "docs/contracts/rusteda.rf-opt.v1.schema.json",
+      "destination": "contracts/rusteda.rf-opt.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "34164b7c5608613566923778b2b997e329d0e8bb604e7f1f5ecd1f49003fb8c0"
+    },
+    {
+      "source": "docs/contracts/rusteda.rf-partition.v1.examples.json",
+      "destination": "contracts/rusteda.rf-partition.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "83749081e1732cd08281d6ca497dcfda5a26373c2bae07836d43d034ab99e912"
+    },
+    {
+      "source": "docs/contracts/rusteda.rf-partition.v1.schema.json",
+      "destination": "contracts/rusteda.rf-partition.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "833a13d3cf507a5a10f4f17e28634b07057b75bf528fad8a43e2104eece2b105"
+    },
+    {
+      "source": "docs/contracts/rusteda.rf-sweep.v1.examples.json",
+      "destination": "contracts/rusteda.rf-sweep.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "9f3cb14310f32cf541ec680ac435232f9e585e7e7b2076091f649e47e3fab1e6"
+    },
+    {
+      "source": "docs/contracts/rusteda.rf-sweep.v1.schema.json",
+      "destination": "contracts/rusteda.rf-sweep.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "a4502d7a9cd574ad7ab13175193a0e330354fdc79e028660d86550aa7e394afe"
+    },
+    {
+      "source": "docs/contracts/rusteda.sync.v1.examples.json",
+      "destination": "contracts/rusteda.sync.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "1c25a9ab148cb16f0f756a9cca0e8b87e4fef84400789f1ab36f119384877f49"
+    },
+    {
+      "source": "docs/contracts/rusteda.sync.v1.schema.json",
+      "destination": "contracts/rusteda.sync.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "9a968cf44f2bbe50ac6e0a9a495d3b976794c2753c5fc12005cdb0b8cd3fa279"
+    },
+    {
+      "source": "docs/contracts/rusteda.v1.examples.json",
+      "destination": "contracts/rusteda.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "101915319e9a83abe52290b5b96f0244ac3eff22b76d7f5ca4b146b3256127cd"
+    },
+    {
+      "source": "docs/contracts/rusteda.v1.schema.json",
+      "destination": "contracts/rusteda.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "38ac883f330c06f9765e0cfb1f12970381f45a86af7f2bf47e83a97e6262906c"
+    },
+    {
+      "source": "docs/contracts/rustems.ports.v1.examples.json",
+      "destination": "contracts/rustems.ports.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "5bac2072dec1d9fa9fabd8acd659efb9488321e77b6b1236f5f24cf12c34955a"
+    },
+    {
+      "source": "docs/contracts/rustems.ports.v1.schema.json",
+      "destination": "contracts/rustems.ports.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "b2dec5c827fdc5bfb51a2d86b46f4e93af878aa74c0e3b1775fff4f709ec3425"
+    },
+    {
+      "source": "docs/contracts/rustlayout.edit.v1.examples.json",
+      "destination": "contracts/rustlayout.edit.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "6035a342b7074f7c08daea6eebee2de265d347d71672282dfe2f56f9e53cc263"
+    },
+    {
+      "source": "docs/contracts/rustlayout.edit.v1.schema.json",
+      "destination": "contracts/rustlayout.edit.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "5d70c815f71a65ad0a604729223484f339dbeeaf634381fc97b7bd3b3e53261e"
+    },
+    {
+      "source": "docs/contracts/rustschem.edit.v1.examples.json",
+      "destination": "contracts/rustschem.edit.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "96dcd8be5c0d745b65abb6baee2abced7ecbb058c187b7702e61a7692c5eb6d8"
+    },
+    {
+      "source": "docs/contracts/rustschem.edit.v1.schema.json",
+      "destination": "contracts/rustschem.edit.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "39573a63e15558348084bd6cd29039ce56098f72fbaa2985e7a5482d3e319e59"
+    },
+    {
+      "source": "docs/contracts/rustsram.infer.v1.examples.json",
+      "destination": "contracts/rustsram.infer.v1.examples.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "d05d0ac3ba65d57974c4f932cac6993fc2e4d9f0259070394411fe0724b93be4"
+    },
+    {
+      "source": "docs/contracts/rustsram.infer.v1.schema.json",
+      "destination": "contracts/rustsram.infer.v1.schema.json",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "6883f0474c54f87ec100e9dfa40afb5bb9f2be14b7953837bb6620b5612cb621"
+    },
+    {
+      "source": "docs/agents/contracts.md",
+      "destination": "agents/contracts.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "89648b462296f46633dc4db99d123dbc414132430889831ebc0fa486693c12d7",
+      "url": "agents/contracts/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/how-we-test.md",
+      "destination": "how-we-test.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "1547a0080ee6e5a2ca5e344f94cd095d6b7a13e286e8cfd3d2c22a086d4efdb1",
+      "url": "how-we-test/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/analog.md",
+      "destination": "analog.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "15592d839e63f7bde656a5f4575cfab63082935cff97a91267d07c41aabf02a2",
+      "url": "analog/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/interoperate.md",
+      "destination": "interoperate.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "fa8a398416b3bc0f709797c54e48513d27d2424a5e85ecebda7cb0cd43224db7",
+      "url": "interoperate/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/diagnose.md",
+      "destination": "diagnose.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "f8b23b20e27938f4381ca6e551d2050f075c72d7b04a8e4160eb66bbcf8c7bcf",
+      "url": "diagnose/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/check-layout.md",
+      "destination": "check-layout.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "15ba2654d75c5db714dccc0ac8713479d81bc71305525847dfff222b59ade711",
+      "url": "check-layout/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/sram.md",
+      "destination": "sram.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "b7dd7147e8d77fe4c9bb78be47d15676e7adcc40c13e01271e5d09b64465b2e3",
+      "url": "sram/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/pcb-rf.md",
+      "destination": "pcb-rf.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "24c9aab05dd924d11160de5c5d85d9129b471df8925b684df003e107be56c9aa",
+      "url": "pcb-rf/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/acknowledgements.md",
+      "destination": "acknowledgements.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "67a391daea62502d3bdd52b7d727136a193875d99ba412f9908c6b1abb8e87dc",
+      "url": "acknowledgements/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/licenses.md",
+      "destination": "licenses.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "13c84179d8380d0ee28f6227091a5a121ef00fa1bf4a9adb1a670b9e45c40062",
+      "url": "licenses/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/lineage.md",
+      "destination": "lineage.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "4ecd692e191c23ca939a1d914415e821ea6b4ec37862661cd7012913721d19fc",
+      "url": "lineage/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/security.md",
+      "destination": "security.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "43a1ebb8002f0f59fba1eeb465c8a0b1aa05cf4d9bf17eb786947dd861aeb275",
+      "url": "security/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/cite.md",
+      "destination": "cite.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "0b4719bd686b6da0377f21b885f9cc5b21ac17cc0cf88b2a52f375af604f2046",
+      "url": "cite/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/archive.md",
+      "destination": "archive.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "b0360ce333d70ef8fbdeee0002ca98707135a1b8f96fc6550853eaaf7feb189d",
+      "url": "archive/index.html",
+      "archive": true
+    },
+    {
+      "source": "docs/references.bib",
+      "destination": "references.bib",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "b8c349eb318ff07c23d7b838520c87e8ccbf7e49c6221d123f3ca3887e8a1533"
+    },
+    {
+      "source": "docs/javascripts/navigation.js",
+      "destination": "javascripts/navigation.js",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "512ca89fd7c19c069f8c0ae7ab8b73eb9c6779293ffbcadf870f5c516b638e9c"
     }
   ],
   "configuration": {
-    "docs/mkdocs.yml": "4dd711f7dc055d5ac457659a6daeb101eebe7bc16c58afe6577fb96c2c1e65b4",
+    "docs/mkdocs.yml": "448f7e598d19fe56826701cbc1c452ac715eb84389d7bd69033c1f4d79b1b573",
     "docs/overrides/generated-data.html": "0d2331bf9835265ffa4447aa91218fd9ab83d80202c342d9b38ea0f7c00e9906",
     "docs/overrides/main.html": "40f55f5ca5050cfdecb7d76db695c366e98c33714775d1bf00f252be8f54703d"
   },
   "readmes": {
-    "README.md": "9b03bb844543ad60f29cb716c9980f0cb13bc57424b36d23f92d28c750a80c16",
+    "README.md": "fa0533ef3124c0a328cafc8eefe3f5ad0c492ec26287f5b5b10c4aeb04ead05c",
     "modules/RustDRC/README.md": "b316f97393b5737d57523398ea480bdb3d1803f04fd82299be581b25bfee93b0",
     "modules/RustEDA-Common/README.md": "d58a00986b39ef749f13aca708cacad0f21240e8bba81898e8f42cbd92299c2b",
     "modules/RustEMS/README.md": "e06a0629fb2a01a026986f57a7fbc4c85c7fb0b630fab6ff072ca38204b3c793",
@@ -1274,49 +1706,49 @@
     "modules/rustrcx/architecture/index.html": "modules/rustrcx/index.html",
     "modules/rustrcx/benchmarks/index.html": "modules/rustrcx/index.html",
     "modules/rustrcx/solvers/index.html": "modules/rustrcx/index.html",
-    "modules/rustroad/antenna-batch/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/antenna-groups/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/antenna-selected-reports/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/brand/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/c5-wide-layer/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/closeout-2026-10-25/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/closure/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/cts-routing/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/development-status/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/electrostatic-placement/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/extraction/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/extraction-round-four/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/flow-integration/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/flow-steps/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/gds-budget/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/gds-export/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/hold-closure/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/ihp-sram/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/input-buffering/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/layout-verification/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/memory-budget/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/mpw-deviations/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/named-route-inventory/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/netlist-export/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/openroad-blackbox/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/p1-stage-diagnostic/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/pdk-import/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/pdk-import-budget/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/postroute-timing/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/power-io-budget/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/power-io-integration/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/power-pdk-notes/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/requalification/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/router-drc/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/routing-budget/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/routing-budget-error-capture/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/routing-convergence/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/routing-query-indices/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/rtl2gds/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/scaling/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/signoff/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/tap-budget/index.html": "modules/rustroad/index.html",
-    "modules/rustroad/tap-integration/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/antenna-batch/index.html": "archive/index.html",
+    "modules/rustroad/antenna-groups/index.html": "archive/index.html",
+    "modules/rustroad/antenna-selected-reports/index.html": "archive/index.html",
+    "modules/rustroad/brand/index.html": "archive/index.html",
+    "modules/rustroad/c5-wide-layer/index.html": "archive/index.html",
+    "modules/rustroad/closeout-2026-10-25/index.html": "archive/index.html",
+    "modules/rustroad/closure/index.html": "archive/index.html",
+    "modules/rustroad/cts-routing/index.html": "archive/index.html",
+    "modules/rustroad/development-status/index.html": "archive/index.html",
+    "modules/rustroad/electrostatic-placement/index.html": "archive/index.html",
+    "modules/rustroad/extraction/index.html": "archive/index.html",
+    "modules/rustroad/extraction-round-four/index.html": "archive/index.html",
+    "modules/rustroad/flow-integration/index.html": "archive/index.html",
+    "modules/rustroad/flow-steps/index.html": "archive/index.html",
+    "modules/rustroad/gds-budget/index.html": "archive/index.html",
+    "modules/rustroad/gds-export/index.html": "archive/index.html",
+    "modules/rustroad/hold-closure/index.html": "archive/index.html",
+    "modules/rustroad/ihp-sram/index.html": "archive/index.html",
+    "modules/rustroad/input-buffering/index.html": "archive/index.html",
+    "modules/rustroad/layout-verification/index.html": "archive/index.html",
+    "modules/rustroad/memory-budget/index.html": "archive/index.html",
+    "modules/rustroad/mpw-deviations/index.html": "archive/index.html",
+    "modules/rustroad/named-route-inventory/index.html": "archive/index.html",
+    "modules/rustroad/netlist-export/index.html": "archive/index.html",
+    "modules/rustroad/openroad-blackbox/index.html": "archive/index.html",
+    "modules/rustroad/p1-stage-diagnostic/index.html": "archive/index.html",
+    "modules/rustroad/pdk-import/index.html": "archive/index.html",
+    "modules/rustroad/pdk-import-budget/index.html": "archive/index.html",
+    "modules/rustroad/postroute-timing/index.html": "archive/index.html",
+    "modules/rustroad/power-io-budget/index.html": "archive/index.html",
+    "modules/rustroad/power-io-integration/index.html": "archive/index.html",
+    "modules/rustroad/power-pdk-notes/index.html": "archive/index.html",
+    "modules/rustroad/requalification/index.html": "archive/index.html",
+    "modules/rustroad/router-drc/index.html": "archive/index.html",
+    "modules/rustroad/routing-budget/index.html": "archive/index.html",
+    "modules/rustroad/routing-budget-error-capture/index.html": "archive/index.html",
+    "modules/rustroad/routing-convergence/index.html": "archive/index.html",
+    "modules/rustroad/routing-query-indices/index.html": "archive/index.html",
+    "modules/rustroad/rtl2gds/index.html": "archive/index.html",
+    "modules/rustroad/scaling/index.html": "archive/index.html",
+    "modules/rustroad/signoff/index.html": "archive/index.html",
+    "modules/rustroad/tap-budget/index.html": "archive/index.html",
+    "modules/rustroad/tap-integration/index.html": "archive/index.html",
     "modules/rustschem/architecture/index.html": "modules/rustschem/index.html",
     "modules/rustschem/benchmarks/index.html": "modules/rustschem/index.html",
     "modules/rustschem/compatibility/index.html": "modules/rustschem/index.html",
@@ -1501,16 +1933,19 @@
     {
       "Start": [
         {
-          "Overview": "index.md"
+          "What RustEDA is": "index.md"
         },
         {
           "Your first chip": "first-chip.md"
         },
         {
-          "Technology data": "pdks.md"
+          "Install and PDKs": "pdks.md"
         },
         {
-          "Check coverage": "verification.md"
+          "What the checks cover": "verification.md"
+        },
+        {
+          "Use it with your tools": "interoperate.md"
         },
         {
           "FAQ": "faq.md"
@@ -1523,7 +1958,25 @@
           "The loop and chip RSI": "agents/index.md"
         },
         {
+          "Agent quick start": "agents/quickstart.md"
+        },
+        {
+          "Contracts and exit codes": "agents/contracts.md"
+        },
+        {
+          "Concurrent edits": "agents/concurrency.md"
+        },
+        {
+          "Score a design loop": "agents/scoring.md"
+        },
+        {
+          "How an optimizer could cheat": "agents/controls.md"
+        },
+        {
           "RF gradient co-design": "agents/rf.md"
+        },
+        {
+          "Agent pilot": "agents/pilot.md"
         }
       ]
     },
@@ -1533,13 +1986,25 @@
           "Digital flow": "flows.md"
         },
         {
+          "Diagnose a failing run": "diagnose.md"
+        },
+        {
+          "Check an existing GDS": "check-layout.md"
+        },
+        {
+          "Analog and RF": "analog.md"
+        },
+        {
           "Mixed signal": "mixed-signal.md"
         },
         {
-          "Workbench": "workbench/index.md"
+          "SRAM macros": "sram.md"
         },
         {
-          "Integrated applications": "application-integration.md"
+          "PCB RF": "pcb-rf.md"
+        },
+        {
+          "Studio": "workbench/index.md"
         }
       ]
     },
@@ -1547,9 +2012,6 @@
       "Tools": [
         {
           "Overview": "modules.md"
-        },
-        {
-          "Limits": "engine-status.md"
         },
         {
           "RustEDA-Common": [
@@ -1686,32 +2148,53 @@
     {
       "Evidence": [
         {
+          "How we test": "how-we-test.md"
+        },
+        {
           "Benchmarks": "benchmarks.md"
         },
         {
-          "Compare tools": "comparisons.md"
+          "Comparisons and trade-offs": "comparisons.md"
         },
         {
-          "What changed": "errata.md"
+          "What changed in our numbers": "errata.md"
+        },
+        {
+          "Receipts": "receipts.md"
+        },
+        {
+          "Archive": "archive.md"
         }
       ]
     },
     {
       "Project": [
         {
-          "Sources and independence": "independence-and-sources.md"
+          "Acknowledgements": "acknowledgements.md"
         },
         {
-          "Development": "development.md"
+          "Knowledge lineage": "lineage.md"
         },
         {
-          "Shared foundation": "shared-foundation.md"
+          "Licenses, notices and trademarks": "licenses.md"
+        },
+        {
+          "Independence and sources": "independence-and-sources.md"
+        },
+        {
+          "Security and reporting": "security.md"
+        },
+        {
+          "Contribute": "development.md"
+        },
+        {
+          "Cite": "cite.md"
+        },
+        {
+          "Architecture": "application-integration.md"
         },
         {
           "Brand": "brand.md"
-        },
-        {
-          "Provenance": "provenance.md"
         }
       ]
     }

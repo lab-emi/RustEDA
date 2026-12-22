@@ -1,0 +1,67 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rusteda.ams-design.v1",
+      "top": "mixed",
+      "elec_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "bindings_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "cells": {
+        "gain": {
+          "id": "gain",
+          "name": "gain",
+          "kind": "analog",
+          "ports": [],
+          "views": {
+            "analog": "gain.sp"
+          }
+        }
+      },
+      "instances": [],
+      "nets": [],
+      "power_domains": {
+        "core": {
+          "supply_net": "VDD",
+          "ground_net": "VSS",
+          "nominal_v": 1.5
+        }
+      },
+      "bridges": []
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rusteda.ams-design.v1",
+      "top": "mixed",
+      "elec_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "bindings_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "cells": {
+        "gain": {
+          "id": "gain",
+          "name": "gain",
+          "kind": "analog",
+          "ports": [],
+          "views": {
+            "analog": "gain.sp"
+          }
+        }
+      },
+      "instances": {},
+      "nets": [],
+      "power_domains": {
+        "core": {
+          "supply_net": "VDD",
+          "ground_net": "VSS",
+          "nominal_v": 1.5
+        }
+      },
+      "bridges": []
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

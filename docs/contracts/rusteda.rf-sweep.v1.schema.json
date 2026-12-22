@@ -1,0 +1,533 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rusteda.rf-sweep.v1"
+    },
+    "kind": {
+      "$ref": "#/$defs/RfSweepKind"
+    },
+    "design": {
+      "type": "string"
+    },
+    "pdk": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "corner": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "axes": {
+      "$ref": "#/$defs/RfSweepAxes"
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RfSweepPoint"
+      }
+    },
+    "optimum": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RfSweepOptimum"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "artifact_digests": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "kind",
+    "design",
+    "axes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "RfSweepKind": {
+      "enum": [
+        "param_step",
+        "power_sweep",
+        "load_pull",
+        "source_pull",
+        "two_tone"
+      ]
+    },
+    "RfSweepAxes": {
+      "type": "object",
+      "properties": {
+        "pin_dbm": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "freq_hz": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "gamma_load": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "gamma_source": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "gamma_harmonics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "propertyNames": {
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "temp_c": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "corners": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "HarmonicEntry": {
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "pout_dbm": {
+          "type": "number"
+        },
+        "phase_deg": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "order",
+        "pout_dbm",
+        "phase_deg"
+      ],
+      "additionalProperties": false
+    },
+    "SoaSeverity": {
+      "enum": [
+        "warning",
+        "error"
+      ]
+    },
+    "SoaViolation": {
+      "type": "object",
+      "properties": {
+        "device": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/SoaSeverity"
+        },
+        "measured": {
+          "type": "number"
+        },
+        "limit": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "phase_deg_or_time_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "device",
+        "model",
+        "rule",
+        "severity",
+        "measured",
+        "limit",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "RfSweepPoint": {
+      "type": "object",
+      "properties": {
+        "freq_hz": {
+          "type": "number"
+        },
+        "pin_dbm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gamma_load": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gamma_source": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gamma_harmonics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "propertyNames": {
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "temp_c": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "corner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "converged": {
+          "type": "boolean"
+        },
+        "pout_dbm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pin_delivered_dbm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gain_db": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gt_db": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gp_db": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pdc_w": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "de_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pae_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "am_pm_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "harmonics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HarmonicEntry"
+          }
+        },
+        "imd3_dbc": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_dt_k": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "soa_violations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SoaViolation"
+          }
+        }
+      },
+      "required": [
+        "freq_hz",
+        "converged"
+      ],
+      "additionalProperties": false
+    },
+    "RfSweepOptimum": {
+      "type": "object",
+      "properties": {
+        "max_pae_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gamma_opt_pae": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_pout_dbm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gamma_opt_pout": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_gain_db": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gamma_opt_gain": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.rf-sweep.v1.schema.json",
+  "title": "rusteda.rf-sweep.v1"
+}

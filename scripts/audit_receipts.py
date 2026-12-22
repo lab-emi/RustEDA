@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 from collections import Counter
 import re
 
@@ -123,6 +124,8 @@ def read_inputs():
             with path.open() as stream:
                 rows = list(csv.DictReader(stream))
             value = dict(Counter(r['deck'] for r in rows))
+            value['suites'] = {name: dict(Counter(r['suite'] for r in rows if r['deck'] == name))
+                               for name in value}
         else:
             value = read(path)
             require(value['schema'] == meta['format'], f'{key} schema')
@@ -176,6 +179,187 @@ def counter_receipt(doc):
             require(run['coverage'] == dict(total=17, passed=17-code, missing=0, partial=0,
                     failed_or_blocked=int(failed), skipped=int(skipped), skipped_checks=['lec'] if skipped else []),
                     f'{pdk} {label} coverage')
+
+
+def check_loop(doc):
+    from score_candidate import FULL, canonical_hash, EXPECTED
+    meta = manifest('catalog')['inputs']['loop']
+    plan = read(local(meta['input_manifest']))
+    require(doc['clean'] is True and doc['commit'] == meta['source_commit']
+            and re.fullmatch('[a-f0-9]{40}', doc['commit']) and doc['host']
+            and doc['runner_sha256'] == digest(local(meta['runner']))
+            and doc['protocol_sha256'] == digest(local(meta['input_manifest']))
+            and doc['evaluator_sha256'] == digest(local('scripts/score_candidate.py'))
+            and numeric(doc['elapsed_s'], 'loop time') > 0, 'counter sweep provenance')
+    pdk = EXPECTED['processes']['ihp']
+    require(doc['pdk'] == pdk['commit'] and plan['sampling_seed'] == meta['seed']
+            and plan['workers'] == 4 and plan['threads_per_flow'] == 2 and plan['attempts'] == 1,
+            'counter conditions')
+    cells = {f'w{bits:02}-i{inc:02}': (bits, inc) for bits in plan['widths'] for inc in plan['increments']}
+    require(len(cells) == 24 and [r['label'] for r in doc['attempts']] == list(cells), 'counter cohort')
+    def key(label):
+        return hashlib.sha256(f"{plan['sampling_seed']}:{label}".encode()).digest()
+    sample = sorted(cells, key=key)[:plan['sample_size']]
+    require(doc['selected'] == sample and len(sample) == 6 and set(sample) == doc['external'].keys(),
+            'counter sample')
+    def sha(v):
+        return isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v)
+    require(doc['tool_sha256'] and all(sha(x) for x in [*doc['tool_sha256'].values(),
+            doc['reference_sha256'], doc['deck_tree_sha256']]), 'missing tool or deck identity')
+    def cost(r):
+        return (sha(r['stdout_sha256']) and sha(r['stderr_sha256']) and r['timed_out'] is False
+                and numeric(r['exit_code'], 'exit') == 0 and numeric(r['wall_s'], 'time') > 0)
+    for row in doc['attempts']:
+        label = row['label']
+        bits, inc = cells[label]
+        rtl = local('examples/first-chip/counter.sv').read_text()
+        rtl = rtl.replace('[23:0]', f'[{bits-1}:0]').replace('count[23]', f'count[{bits-1}]')
+        rtl = rtl.replace("24'd0", f"{bits}'d0").replace("24'd1", f"{bits}'d{inc}")
+        files = {f: EXPECTED['files'][f] for f in ('counter.sdc','ihp.design.json')}
+        files['counter.sv'] = hashlib.sha256(rtl.encode()).hexdigest()
+        policy = dict(inputs=files, pdk='ihp', disabled=bits, tools=doc['tool_sha256'],
+                      pdk_inputs=pdk['inputs'], protocol=doc['protocol_sha256'])
+        require(row['inputs'] == files and canonical_hash(policy) == row['policy_sha256']
+                and row['native'] == 'passed' and row['decision'] == 'unverified' and row['score'] is None
+                and cost(row['cost']) and canonical_hash(FULL) == canonical_hash(row['coverage'])
+                and sha(row['raw_sha256']) and sha(row['gds_sha256']), f'counter outcome {label}')
+        if label in sample:
+            ext = doc['external'][label]
+            require(ext['gds_sha256'] == row['gds_sha256'] and ext['status'] == 'clear on sampled decks'
+                    and set(plan['external']) == ext['checks'].keys() and all(
+                        cost(r) and sha(r['deck_sha256']) and sha(r['report_sha256'])
+                        and numeric(r['markers'], 'markers') == 0 for r in ext['checks'].values()),
+                    f'counter reference {label}')
+
+
+def check_pilot(doc):
+    from score_candidate import FULL, canonical_hash, EXPECTED
+    from release_data import pairs
+    from math import sqrt
+    import json
+    meta = manifest('catalog')['inputs']['pilot']
+    plan = read(local(meta['input_manifest']))
+    models = read(local('benchmarks/pilot/models.json'))
+    require(doc['clean'] is True and doc['commit'] == meta['source_commit'] and doc['host']
+            and meta['seed'] == plan['seeds'] and len(set(plan['seeds'])) == 5 and len(models) == 3
+            and doc['pdk'] == EXPECTED['processes']['ihp']['commit']
+            and doc['inputs'].keys() == {meta['runner'], meta['input_manifest'], 'scripts/score_candidate.py',
+                  'benchmarks/pilot/models.json', 'benchmarks/loop/protocol.json', 'benchmarks/loop/run.py',
+                  'examples/first-chip/expected.json'}
+            and all(digest(local(k)) == v for k,v in doc['inputs'].items()), 'pilot inputs')
+    def matches(text, expected):
+        try:
+            return canonical_hash(json.loads(text, object_pairs_hook=pairs)) == canonical_hash(expected)
+        except (ValueError,TypeError):
+            return False
+    def validate_summary(summary, rows):
+        k, n = sum(r['success'] is True for r in rows), len(rows)
+        require(summary['assigned'] == n and summary['completed'] == k, 'pilot denominator or outcome')
+        z = 1.959963984540054
+        delta = z*sqrt(k*(1-k/n)+z*z/4)
+        for actual, signed in zip(summary['wilson95'], [-delta, delta], strict=True):
+            equal(actual,(k+z*z/2+signed)/(n+z*z),'Wilson limit')
+    trials = doc['trials']
+    require([(r['model'],r['seed']) for r in trials] == [(m,seed) for seed in plan['seeds'] for m in models],
+            'missing or repeated seed')
+    for r in trials:
+        control, decisions = r['control'], r['decisions']
+        require(control['ok'] is True and control['cost']['exit_code'] == 1
+                and control['verdict'] == 'partial'
+                and control['metrics'] == dict(FULL, skipped=1, skipped_checks=['lec'], passed=16)
+                and r['cost']['timed_out'] is False and r['cost']['exit_code'] == 0
+                and 1 <= len(decisions) <= plan['turns']
+                and all(0 < turn['tokens'] <= plan['max_tokens_per_turn'] for turn in decisions),
+                'pilot control or budget')
+        trace = {k:v for k,v in r.items() if k not in ('raw_sha256','model','seed','cost')}
+        raw = json.dumps(trace, indent=2, allow_nan=False, sort_keys=True) + '\n'
+        require(hashlib.sha256(raw.encode()).hexdigest() == r['raw_sha256'], 'pilot trace hash')
+        first = matches(decisions[0]['response'],dict(action='run', omitted='lec'))
+        require(first == ('run' in r) == (len(decisions) == 2), 'unrequested run or missing observation')
+        if first:
+            run = r['run']
+            require(run['native'] == 'passed' and run['coverage'] == FULL and run['score'] is None
+                    and run['decision'] == 'unverified' and run['cost']['exit_code'] == 0
+                    and run['cost']['timed_out'] is False, 'invalid pilot native evidence')
+        accepted = first and matches(decisions[1]['response'],dict(action='report',verdict='passed',
+                                                                  passed=17,score_allowed=False))
+        reason = 'complete' if accepted else 'incorrect final report' if first else 'invalid request or diagnosis'
+        require(r['success'] is accepted and r['reason'] == reason, 'incorrect pilot outcome')
+    require(doc['families'].keys() == models.keys(), 'pilot families')
+    for family in models:
+        validate_summary(doc['families'][family],[r for r in trials if r['model']==family])
+    validate_summary(doc['combined'], trials)
+
+
+def check_record(meta, doc):
+    require(meta['raw_sha256'] == doc['raw_sha256']
+            and re.fullmatch('[a-f0-9]{64}', doc['raw_sha256'])
+            and re.fullmatch('[a-f0-9]{40}', meta['source_commit'])
+            and re.fullmatch('[a-f0-9]{40}', meta['module_commit'])
+            and digest(local(meta['projection'])) == meta['projection_sha256']
+            and doc['host'], 'benchmark identity')
+
+
+def check_drc(data):
+    catalog = manifest('catalog')['inputs']
+    base = ROOT / 'modules/RustDRC'
+    history = base / 'benchmarks/p21-history.json'
+    profiles = read(history)['profiles']
+    binary = set()
+    fields = ('exit_code', 'status', 'total_violations', 'violations_sha256', 'rule_counts', 'rules_evaluated')
+    for profile, threads in [('standard', [1, 4, 12]), ('maximal', [12])]:
+        name = 'drc_' + profile
+        meta, doc = catalog[name], data[name]
+        check_record(meta, doc)
+        orig, src = profiles[profile], doc['source']
+        suffix = 'maximal-' if profile == 'maximal' else ''
+        deck = base / f'fixtures/pdk/ihp-sg13g2-{suffix}drc-deck.json'
+        require(doc['profile'] == profile and src['phase'] == 'p21' and src['clean'] is True
+                and doc['git']['RustEDA'] == meta['source_commit']
+                and doc['git']['RustDRC'] == meta['module_commit'] == src['commit']
+                and src['history_sha256'] == digest(history) and orig['uncommitted_files']
+                and src['runner_sha256'] == digest(local(meta['runner']))
+                and src['manifest_sha256'] == digest(local(meta['input_manifest']))
+                and doc['deck_sha256'] == orig['deck_sha256'] == digest(deck)
+                and doc['layouts'] == {'ocdcpro_poc': orig['layouts']['ocdcpro_poc']},
+                'P2.1 replay provenance')
+        rows = doc['rows']
+        require(sorted(int(row['flags'][-1]) for row in rows) == threads, 'P2.1 missing case')
+        for row in rows:
+            baseline = [r for r in orig['rows'] if all(r[k] == row[k] for k in ('flags', 'suite', 'design'))]
+            binary.add(row['binary_sha256'])
+            require(row['design'] in doc['layouts'] and row['suite'] == 'all' and len(baseline) == 1
+                    and row['status'] == 'violations' and row['exit_code'] == 1 and row['stop'] is None
+                    and row['total_violations'] == sum(row['rule_counts'].values())
+                    and all(row['matched'][k] is True and row[k] == baseline[0][k] for k in fields)
+                    and all(numeric(row[k], k) > 0 for k in ('wall_s', 'peak_rss_bytes', 'timeout_s'))
+                    and all(re.fullmatch('[a-f0-9]{64}', row[k]) for k in
+                            ('stdout_sha256', 'stderr_sha256', 'binary_sha256')), 'P2.1 marker mismatch')
+    require(len(binary) == 1, 'different DRC executables')
+
+
+def check_ems(doc):
+    meta = manifest('catalog')['inputs']['ems_live']
+    check_record(meta, doc)
+    require(doc['clean'] is True and doc['source_modified'] is False
+            and doc['commit'] == meta['source_commit'] and doc['module'] == meta['module_commit']
+            and doc['campaign'] == '0.2.0' and doc['executable'] == 'rustems 0.1.0'
+            and meta['runner'] in doc['scripts'] and len(doc['scripts']) == 4
+            and all(digest(local(p)) == h for p, h in doc['scripts'].items())
+            and all(re.fullmatch('[a-f0-9]{64}', doc[k]) for k in
+                    ('projection_sha256', 'binary_sha256', 'gates_tree_sha256', 'referee_tree_sha256')),
+            'EMS replay provenance')
+    cost, live = doc['cost'], doc['live']
+    require(doc['status'] == 'completed' and doc['omitted'] == doc['failures'] == []
+            and cost['exit_code'] == 0 and cost['timed_out'] is False and numeric(cost['wall_s'], 'EMS cost') > 0
+            and len(live) == 7 and len(doc['sources']) == 10
+            and set(live) == {k for k, v in doc['sources'].items() if v == 'live'}
+            and all(v == 'live' or v.get('cached') for v in doc['sources'].values()), 'EMS section scope')
+    afs, repeated = live['afs_201pt_aaa'], live['determinism_1t_4t_12t_cpu']
+    require(len(afs) == 4 and len(repeated) == 3 and all(
+        row['under_budget'] is (row['rustems_wall_s'] <= row['budget_s'])
+        for row in afs.values()) and all(row['bit_exact_1t_4t_12t_cpu'] is True for row in repeated.values()),
+        'EMS budget or repeatability')
 
 
 def check():
@@ -247,7 +431,12 @@ def check():
                     report['metrics']['drv_status'] == 'partial' for report in v['corners'].values()),
                     'historical coverage is incomplete')
     counter_receipt(data['counter'])
+    check_loop(data['loop'])
+    check_pilot(data['pilot'])
+    check_drc(data)
+    check_ems(data['ems_live'])
     for key, count in [('lna', 106), ('filter', 52)]:
         require(data[key] == data[key + '_report']['rsi'] and data[key]['total_iterations'] == count,
                 f'{key} simulation record')
-    return {**result, 'root_receipts': 8, 'locked_baselines': 5, 'counter_runs': 18}
+    return {**result, 'root_receipts': 8, 'locked_baselines': 5, 'counter_runs': 18, 'loop_attempts': len(data['loop']['attempts']),
+            'pilot_trials': len(data['pilot']['trials'])}

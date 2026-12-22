@@ -51,6 +51,10 @@ jobs:
         run: |
           timeout 120s python scripts/check_publication.py
           timeout 120s python -O scripts/check_publication.py
+      - name: Check browser layouts and accessibility
+        run: |
+          npm ci --prefix scripts/site-tests --ignore-scripts --no-audit --no-fund
+          timeout 240s npm test --prefix scripts/site-tests -- --full
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .work/docs-site

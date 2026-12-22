@@ -58,11 +58,9 @@ before computing a score. Bind edits to `--base-rev` and reload on conflict.
 Validate finalists with an independent tool. Keep them unverified if that
 check is unavailable.
 
-This is groundwork for **[chip RSI](docs/agents/index.md)** (recursive
-self-improvement)—the loop in which AI helps design the chips that run AI.
-Today, automated loops can execute checked flows and numerical optimizers
-have improved two RF designs in simulation. Tool self-improvement and
-silicon-closed loops remain open research.
+<!-- facts:rsi -->
+This is groundwork for **[chip RSI](https://lab-emi.github.io/RustEDA/agents/)** (recursive self-improvement)—the loop in which AI helps design the chips that run AI. Today, automated loops can execute checked flows and numerical optimizers have improved two RF designs in simulation. Tool self-improvement and silicon-closed loops remain open research.
+<!-- /facts:rsi -->
 
 ## What is checked, and what is not
 
@@ -120,8 +118,8 @@ Ranges include the failed run. [Full results and limits](https://lab-emi.github.
 We thank OpenROAD, Yosys, ABC, KLayout, Magic, Netgen, OpenSTA, ngspice
 and LibreLane for tools and reference flows. IHP, SkyWater and
 GlobalFoundries provide process data that makes open experiments possible.
-See [sources and credits](docs/independence-and-sources.md) and
-[third-party notices](THIRD_PARTY_NOTICES.md).
+[Acknowledgements](docs/acknowledgements.md) · [Knowledge lineage](docs/lineage.md) ·
+[Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Limits
 
@@ -133,8 +131,7 @@ foundry qualification. GF180MCU D remains a flow preview.
 ## Contribute, cite and license
 
 Read the [contribution guide](apps/CONTRIBUTING.md) and
-[private reporting policy](apps/SECURITY.md). Cite the exact repository
-revision and measurement record you used. See the [Apache license](LICENSE)
+[private reporting policy](apps/SECURITY.md). [Cite the revision and measurement](docs/cite.md). See the [Apache license](LICENSE)
 and [NOTICE](NOTICE).
 
 RustEDA is independent of the Rust Project, the Rust Foundation, foundries

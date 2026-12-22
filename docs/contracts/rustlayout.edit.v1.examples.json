@@ -1,0 +1,47 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rustlayout.edit.v1",
+      "base_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "ops": [
+        {
+          "op": "add_rect",
+          "cell": "TOP",
+          "layer": 8,
+          "purpose": 0,
+          "rect": [
+            0,
+            0,
+            1000,
+            200
+          ]
+        }
+      ]
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rustlayout.edit.v1",
+      "base_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "ops": [
+        {
+          "op": "add_rect",
+          "cell": "TOP",
+          "layer": 8,
+          "rect": [
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

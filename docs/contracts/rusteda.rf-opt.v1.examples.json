@@ -1,0 +1,46 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rusteda.rf-opt.v1",
+      "design": "coil",
+      "variables": [
+        {
+          "name": "width",
+          "lower": 1,
+          "upper": 3,
+          "initial": 2,
+          "bindings": [
+            {
+              "kind": "layout_pcell_param",
+              "cell": "TOP",
+              "uid": "u1",
+              "param": "width"
+            }
+          ]
+        }
+      ],
+      "oracle_cmd": [
+        "evaluator-supplied-oracle"
+      ]
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rusteda.rf-opt.v1",
+      "design": "coil",
+      "variables": [
+        {}
+      ],
+      "oracle_cmd": [
+        "evaluator-supplied-oracle"
+      ]
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

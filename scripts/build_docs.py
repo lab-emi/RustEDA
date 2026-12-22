@@ -63,7 +63,7 @@ def reviewed(publication):
     return files
 
 
-def repository_url(path, revisions):
+def repository_url(path, revisions, fragment=''):
     require(path.is_relative_to(ROOT) and not any(p.startswith('.') for p in path.relative_to(ROOT).parts),
             f'link outside public tree: {path.name}')
     repo = next(r for r in revisions if path.is_relative_to(r))
@@ -74,7 +74,16 @@ def repository_url(path, revisions):
     require(path.exists(), f'broken repository link: {rel}')
     kind = 'tree' if path.is_dir() else 'blob'
     name = 'RustEDA' if repo == ROOT else repo.name
-    return f'https://github.com/lab-emi/{name}/{kind}/{revisions[repo]}/{quote(rel.as_posix())}'
+    href = f'https://github.com/lab-emi/{name}/{kind}/{revisions[repo]}/{quote(rel.as_posix())}'
+    if fragment and path.suffix == '.md':
+        # GitHub keeps consecutive spaces after punctuation removal, unlike MkDocs.
+        from markdown.extensions.toc import slugify
+        headings = re.findall(r'(?m)^#+ (.*)', path.read_text())
+        pairs = [(slugify(t, '-'), re.sub(r'[^\w -]', '', t.lower()).replace(' ', '-')) for t in headings]
+        matches = [anchor for slug, anchor in pairs if unquote(fragment) in (slug, anchor)]
+        require(len(matches) == 1, f'missing or ambiguous GitHub heading: {rel}#{fragment}')
+        fragment = quote(matches[0])
+    return href + ('#' + fragment if fragment else '')
 
 
 def materialize(files, stage):
@@ -89,7 +98,8 @@ def materialize(files, stage):
         target = (src.parent / rel).resolve()
         suffix = ('?' + url.query if url.query else '') + ('#' + url.fragment if url.fragment else '')
         if target not in files:
-            return repository_url(target, revisions) + suffix
+            href = urlsplit(repository_url(target, revisions, url.fragment))
+            return href._replace(query=url.query).geturl()
         output = stage / files[target]
         if html and output.suffix == '.md':
             output = output.parent if output.name in ('index.md', 'README.md') else output.with_suffix('')

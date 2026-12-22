@@ -4,31 +4,14 @@
 """Render accessible diagrams. Keep the existing public asset URLs."""
 from html import escape
 from pathlib import Path
+from textwrap import wrap
 
-ASSETS = Path(__file__).resolve().parents[1] / "docs/assets"
 from release_data import manifest
 
+ASSETS = Path(__file__).resolve().parents[1] / "docs/assets"
 
 def modules():
     return [(v['name'], v['title']) for v in manifest('claims')['modules']]
-
-
-FLOW = [
-    ("Import", "RTL, constraints and cell libraries"),
-    ("Synthesize", "Map gates and check equivalence"),
-    ("Place", "Place cells and build the clock tree"),
-    ("Route", "Route nets and check antennas"),
-    ("Extract", "Assess timing with parasitic loads"),
-    ("Screen", "Check layout and connectivity"),
-]
-REVIEW = [
-    ("Freeze inputs", "Record tools, rules and corners"),
-    ("Build both", "Use the same design and constraints"),
-    ("Audit scope", "Report skipped and partial checks"),
-    ("Show costs", "Area, wire length, vias and memory"),
-    ("Check timing", "Sweep the constrained clock period"),
-    ("Confirm", "Use independent reference tools"),
-]
 
 
 def label(x, y, value, size, color, weight=400):
@@ -39,36 +22,38 @@ def label(x, y, value, size, color, weight=400):
 
 
 def diagram(title, subtitle, cards):
-    rows = (len(cards) + 1) // 2
-    height = 118 + rows * 100
+    # Single column keeps labels legible in a narrow article and at browser zoom.
+    height = 120 + len(cards) * 74
     lines = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {height}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 {height}" '
         'role="img" aria-labelledby="title description">',
         f'<title id="title">{escape(title)}</title>',
         '<desc id="description">' + escape(subtitle + ' ' + '. '.join(
             f"{name} — {detail}" for name, detail in cards
         )) + '</desc>',
-        '<rect width="100%" height="100%" rx="16" fill="#09141e"/>',
-        label(28, 44, title, 30, "#ffffff", 700),
-        label(28, 76, subtitle, 19, "#d5e0eb"),
+        '<rect width="100%" height="100%" rx="14" fill="#09141e"/>',
+        label(20, 35, title, 23, "#ffffff", 700),
     ]
+    for i, line in enumerate(wrap(subtitle, 41)):
+        lines.append(label(20, 62 + i * 24, line, 16, "#d5e0eb"))
     for i, (name, detail) in enumerate(cards):
-        x, y = 24 + 464 * (i % 2), 98 + 100 * (i // 2)
+        y = 104 + 74 * i
         lines.extend([
-            f'<rect x="{x}" y="{y}" width="448" height="86" rx="10" fill="#172a3a"/>',
-            label(x + 16, y + 34, f"{i+1:02d}", 17, "#ffb080", 700),
-            label(x + 58, y + 35, name, 23, "#60e2c5", 700),
-            label(x + 16, y + 65, detail, 19, "#eff4ff"),
+            f'<rect x="12" y="{y}" width="392" height="66" rx="8" fill="#172a3a"/>',
+            label(24, y + 26, f"{i+1:02d}", 16, "#ffb080", 700),
+            label(60, y + 26, name, 18, "#60e2c5", 700),
+            label(60, y + 51, detail, 16, "#eff4ff"),
         ])
     return "\n".join([*lines, '</svg>', ''])
 
 
 def outputs():
     result = {}
+    spec = manifest("claims")["diagrams"]
     for slug, title, subtitle, cards in [
         ("ecosystem", "RustEDA tools", "Choose an engine by task. Check its supported input formats.", modules()),
-        ("rtl2gds-flow", "From RTL to layout", "After an edit, repeat affected checks. GF180MCU D is a preview.", FLOW),
-        ("amdahl-breakdown", "How to read a benchmark", "Compare time only after checking the work each tool performed.", REVIEW),
+        ("rtl2gds-flow", "From RTL to layout", "After an edit, repeat affected checks. GF180MCU D is a preview.", spec["flow"]),
+        ("amdahl-breakdown", "How to read a benchmark", "Compare time only after checking the work each tool performed.", spec["review"]),
     ]:
         result[ASSETS / f"rusteda-{slug}.svg"] = diagram(title, subtitle, cards)
     return result

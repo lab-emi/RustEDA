@@ -1,0 +1,33 @@
+{
+  "pass": {
+    "payload": {
+      "schema": "rusteda.sync.v1",
+      "sync_rev": 1,
+      "blocks": {
+        "core": {
+          "schem": {
+            "path": "core.rschem",
+            "elec_rev": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          },
+          "stale": [
+            "layout"
+          ]
+        }
+      }
+    },
+    "valid": true
+  },
+  "fail": {
+    "payload": {
+      "schema": "rusteda.sync.v1",
+      "sync_rev": 1,
+      "blocks": []
+    },
+    "valid": false
+  },
+  "skipped": {
+    "payload": null,
+    "valid": null,
+    "reason": "No request or observation was produced."
+  }
+}

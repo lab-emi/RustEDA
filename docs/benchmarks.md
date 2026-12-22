@@ -6,6 +6,10 @@ same layout.
 
 | Record | What it can tell you | Limit |
 | --- | --- | --- |
+| [Counter batch](receipts.md) | Native throughput and sampled physical checks | No promoted candidates |
+| [Controller pilot](agents/pilot.md) | Strict completion on a fixed recovery task | Small sample and a constrained interface |
+| [IHP replay](verification.md#ihp-sg13g2) | Marker stability across revisions | A single layout with violations |
+| [Electromagnetic replay](how-we-test.md#electromagnetic-solver-replay) | Accuracy checks, repeatability and missed budgets | Stored reference data and a shared machine |
 | [December implementation runs](benchmarks/multi-design.md) | Wall time and physical trade-offs for four designs | Different recipes and incomplete electrical checks |
 | [Integration history](benchmarks/phase10-pure-rust-campaign.md) | Which historical stages produced artifacts | Different configurations and incomplete physical coverage |
 | [Mixed-signal campaign](mixed-signal.md) | Bridge cost and event count on the recorded stimulus | Simulated examples |

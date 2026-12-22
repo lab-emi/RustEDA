@@ -1,0 +1,541 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rusteda.macro-abstract.v1"
+    },
+    "master": {
+      "type": "string"
+    },
+    "pdk": {
+      "type": "string"
+    },
+    "dbu_per_um": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "source": {
+      "$ref": "#/$defs/AbstractSource"
+    },
+    "interface": {
+      "$ref": "#/$defs/MacroInterface"
+    },
+    "timing": {
+      "$ref": "#/$defs/MacroTimingStub"
+    },
+    "views": {
+      "$ref": "#/$defs/MacroViews"
+    },
+    "evidence": {
+      "$ref": "#/$defs/MacroEvidence"
+    },
+    "revs": {
+      "$ref": "#/$defs/MacroRevs"
+    }
+  },
+  "required": [
+    "schema",
+    "master",
+    "pdk",
+    "source",
+    "interface",
+    "timing",
+    "views",
+    "evidence",
+    "revs"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "AbstractSource": {
+      "type": "object",
+      "properties": {
+        "schem": {
+          "type": "string"
+        },
+        "elec_rev": {
+          "type": "string"
+        },
+        "layout": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "layout_rev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schem",
+        "elec_rev"
+      ],
+      "additionalProperties": false
+    },
+    "AbstractPin": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string"
+        },
+        "use": {
+          "type": "string"
+        },
+        "layer": {
+          "type": "string"
+        },
+        "rects_dbu": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "edge": {
+          "type": "string"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "net_class": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "direction",
+        "use",
+        "layer",
+        "rects_dbu",
+        "edge",
+        "locked",
+        "net_class"
+      ],
+      "additionalProperties": false
+    },
+    "AbstractObs": {
+      "type": "object",
+      "properties": {
+        "layer": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "rects_dbu": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      },
+      "required": [
+        "layer",
+        "policy"
+      ],
+      "additionalProperties": false
+    },
+    "AreaEstimatorInfo": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "k_route": {
+          "type": "number"
+        },
+        "confidence_pct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      },
+      "required": [
+        "kind",
+        "k_route",
+        "confidence_pct"
+      ],
+      "additionalProperties": false
+    },
+    "MacroInterface": {
+      "type": "object",
+      "properties": {
+        "size_dbu": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "orientations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "halo_dbu": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "pins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AbstractPin"
+          }
+        },
+        "obs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AbstractObs"
+          }
+        },
+        "route_through": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "estimator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AreaEstimatorInfo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "size_dbu",
+        "orientations",
+        "halo_dbu",
+        "pins",
+        "obs",
+        "route_through"
+      ],
+      "additionalProperties": false
+    },
+    "PinTimingStub": {
+      "type": "object",
+      "properties": {
+        "cap_ff": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "cap_ff"
+      ],
+      "additionalProperties": false
+    },
+    "MacroTimingStub": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "pins": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/PinTimingStub"
+          }
+        },
+        "sdc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "model",
+        "pins"
+      ],
+      "additionalProperties": false
+    },
+    "ArtifactRef": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "MacroViews": {
+      "type": "object",
+      "properties": {
+        "lef": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lib": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ArtifactRef"
+          }
+        },
+        "verilog": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gds_real": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gds_preview": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cdl": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pex_spice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spef": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "lib"
+      ],
+      "additionalProperties": false
+    },
+    "ContractStatus": {
+      "enum": [
+        "unlocked",
+        "locked",
+        "conforming",
+        "deviation"
+      ]
+    },
+    "ContractEvidence": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ContractStatus"
+        },
+        "interface_rev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "CheckStatus": {
+      "enum": [
+        "unverified",
+        "failing",
+        "clean",
+        "pass"
+      ]
+    },
+    "CheckEvidence": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/CheckStatus"
+        },
+        "layout_rev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "elec_rev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "PexStatus": {
+      "enum": [
+        "absent",
+        "unverified",
+        "failing",
+        "verified"
+      ]
+    },
+    "PexEvidence": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/PexStatus"
+        },
+        "layout_rev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "MacroEvidence": {
+      "type": "object",
+      "properties": {
+        "contract": {
+          "$ref": "#/$defs/ContractEvidence"
+        },
+        "drc": {
+          "$ref": "#/$defs/CheckEvidence"
+        },
+        "lvs": {
+          "$ref": "#/$defs/CheckEvidence"
+        },
+        "pex": {
+          "$ref": "#/$defs/PexEvidence"
+        }
+      },
+      "required": [
+        "contract",
+        "drc",
+        "lvs",
+        "pex"
+      ],
+      "additionalProperties": false
+    },
+    "MacroRevs": {
+      "type": "object",
+      "properties": {
+        "interface_rev": {
+          "type": "string"
+        },
+        "body_rev": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "interface_rev",
+        "body_rev"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.macro-abstract.v1.schema.json",
+  "title": "rusteda.macro-abstract.v1"
+}

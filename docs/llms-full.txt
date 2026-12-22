@@ -6,12 +6,35 @@ GF180MCU D is a preview. Confirm final candidates with independent reference too
 Reject missing, skipped or partial required checks. Keep unavailable metrics unknown.
 
 ## Start here
-- [Run a design](https://lab-emi.github.io/RustEDA/flows/)
-- [Technology data](https://lab-emi.github.io/RustEDA/pdks/)
+- [Your first chip](https://lab-emi.github.io/RustEDA/first-chip/)
+- [Install process data](https://lab-emi.github.io/RustEDA/pdks/)
 - [Coverage and limits](https://lab-emi.github.io/RustEDA/verification/)
+- [Use with other tools](https://lab-emi.github.io/RustEDA/interoperate/)
+- [FAQ](https://lab-emi.github.io/RustEDA/faq/)
+- [The loop and chip RSI](https://lab-emi.github.io/RustEDA/agents/)
+- [Agent quick start](https://lab-emi.github.io/RustEDA/agents/quickstart/)
+- [Schemas and examples](https://lab-emi.github.io/RustEDA/agents/contracts/)
+- [Concurrent edits](https://lab-emi.github.io/RustEDA/agents/concurrency/)
+- [Scoring](https://lab-emi.github.io/RustEDA/agents/scoring/)
+- [Negative controls](https://lab-emi.github.io/RustEDA/agents/controls/)
+- [RF co-design](https://lab-emi.github.io/RustEDA/agents/rf/)
+- [Controller pilot](https://lab-emi.github.io/RustEDA/agents/pilot/)
+- [Digital flow](https://lab-emi.github.io/RustEDA/flows/)
+- [Diagnosis](https://lab-emi.github.io/RustEDA/diagnose/)
+- [Layout checks](https://lab-emi.github.io/RustEDA/check-layout/)
+- [Analog and RF](https://lab-emi.github.io/RustEDA/analog/)
 - [Mixed-signal simulation](https://lab-emi.github.io/RustEDA/mixed-signal/)
-- [What Changed in Our Numbers](https://lab-emi.github.io/RustEDA/errata/)
+- [Memory macros](https://lab-emi.github.io/RustEDA/sram/)
+- [PCB RF](https://lab-emi.github.io/RustEDA/pcb-rf/)
+- [Test methods](https://lab-emi.github.io/RustEDA/how-we-test/)
+- [Receipts](https://lab-emi.github.io/RustEDA/receipts/)
+- [Comparisons](https://lab-emi.github.io/RustEDA/comparisons/)
+- [Corrections](https://lab-emi.github.io/RustEDA/errata/)
 - [Sources and independence](https://lab-emi.github.io/RustEDA/independence-and-sources/)
+- [Lineage](https://lab-emi.github.io/RustEDA/lineage/)
+- [Licenses](https://lab-emi.github.io/RustEDA/licenses/)
+- [Reporting](https://lab-emi.github.io/RustEDA/security/)
+- [Citation](https://lab-emi.github.io/RustEDA/cite/)
 
 ## Engines and foundation
 - [RustEDA-Common](https://lab-emi.github.io/RustEDA/modules/rusteda-common/) — Shared foundation
@@ -31,68 +54,70 @@ Reject missing, skipped or partial required checks. Keep unavailable metrics unk
 
 ---
 
-# Run a digital design
+# Your first chip
 
-## Check the CLI without a PDK
+Start with a synchronous counter. One output changes slowly enough to follow
+from the RTL through a mapped register and into a routed wire.
+The [example](https://github.com/lab-emi/RustEDA/blob/main/examples/first-chip/README.md) includes RTL, constraints,
+two process configurations and a script that checks the results.
 
-Use a recursive checkout and the repository's Rust toolchain. From the
-suite root, build the CLI and inspect the declarative input format.
+## Preview without a process kit
 
-```sh
-(cd apps && CARGO_TARGET_DIR="$PWD/../.work/target/RustEDA" cargo build --locked --release --no-default-features --bin rusteda)
-cli=.work/target/RustEDA/release/rusteda
-"$cli" flow schema
-"$cli" flow steps
-"$cli" flow init-config --help
-```
-
-`init-config` creates a starting configuration. Provide your own RTL,
-top module, clock, constraints and [installed library](https://lab-emi.github.io/RustEDA/pdks/). Check that
-every path resolves relative to the configuration. Select `resize`, `lint`
-and `lec` explicitly for a checked digital run. Choose a clock period for
-the design and review the electrical limits.
-
-## Plan, execute and inspect
-
-Build the [companion engines](https://lab-emi.github.io/RustEDA/modules/) before execution. Given a
-`rusteda.design.v1` file named `design.json`, use a separate output
-directory for each design.
+Run from the root of a recursive checkout with the pinned Rust toolchain.
+The second command checks the shipped configuration against the compiled
+CLI. It uses Python for the harness and needs no installed process data.
 
 ```sh
-cli=.work/target/RustEDA/release/rusteda
-"$cli" flow design-plan --config design.json -w .work/my-run
-"$cli" flow run --config design.json -w .work/my-run
-"$cli" flow status --output .work/my-run
+sh examples/first-chip/build.sh cli
+python3 scripts/audit_release.py first-chip --fixtures
 ```
 
-The native executable needs no Python during flow execution. The
-`./rusteda` launcher, `./dev` and docs builds use Python. Run the compiled
-binary directly in an environment without Python.
+## Build a layout
 
-![Flow stages from RTL import to layout screening](https://lab-emi.github.io/RustEDA/assets/rusteda-rtl2gds-flow.svg)
+Follow the [process installation instructions](https://github.com/lab-emi/RustEDA/blob/main/examples/first-chip/README.md#prepare-a-physical-run).
+Use the IHP configuration below or substitute `sky130.design.json` and a
+different output directory for SKY130A. Both enable resizing, lint and
+equivalence checking.
 
-Review `flow-receipt.json` and the per-step reports. The run command can
-fail even if it produced GDS. A status query reads the existing result.
-Its exit code describes the query. Verify the run and its
-[required checks](https://lab-emi.github.io/RustEDA/verification/) before comparing any metrics.
+```sh
+sh examples/first-chip/build.sh companions
+bin=.work/target/RustEDA/release/rusteda
+cfg=examples/first-chip/ihp.design.json
+"$bin" flow run --config "$cfg" --output .work/counter --verify native --format text
+```
 
-## Editing a revisioned workspace
+The recorded runs took 1.92 s on IHP and 2.31 s on SKY130A. Both used fresh output directories after installation. These times exclude setup and independent verification.
 
-The revisioned commands have a separate contract. Read the current
-revision, then pass that revision as `--base-rev` on mutations that
-support it. If another writer committed first, reload and re-evaluate
-your edit. A stale revision must never authorize an overwrite.
+Open `.work/counter/artifacts/export_gds/design.gds` and inspect the routed
+clock. Compare `.work/counter/manufacturability.md` with the verdicts in
+`.work/counter/flow-receipt.json`. A missing stage or incomplete coverage
+disqualifies the candidate.
 
-Some workspace operations, including `flow doctor`, still report
-`rustlane.v1`. Dispatch on the actual schema and command. Keep those
-responses separate from `rusteda.v1` design receipts until the migration
-is complete.
+The counter passed 17 native checks. IHP still reported 24 disabled endpoints and the same number of pins without pulse-width checks. Changing the increment to three exposed 4 transition violations at the SKY130A slow corner.
+
+## Make a check fail
+
+Run the following command after the successful run.
+
+```sh
+"$bin" flow run --config "$cfg" --output .work/counter --skip lec --format text
+```
+
+Expect `[PARTIAL]` and exit code 1. Find `lec` in `skipped_checks`. Even if
+a cached proof exists, the current request omitted that check. Repeat the
+full command without `--skip lec` to repair the run.
+
+Use `python3 scripts/audit_release.py first-chip --live --pdk ihp,sky130`
+to verify both installations and exercise the full
+[recorded sequence](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/first-chip.json). It runs in a fresh
+directory and checks invalidation after RTL, constraint and binary changes.
+GF180MCU D is a preview and has no passing fixture in this example.
 
 ---
 
 # PDK and SRAM setup
 
-For the [first chip](https://lab-emi.github.io/RustEDA/first-chip/), use the [example's process pins](https://lab-emi.github.io/RustEDA/benchmarks/).
+For the [first chip](https://lab-emi.github.io/RustEDA/first-chip/), use the [example's process pins](https://github.com/lab-emi/RustEDA/blob/main/examples/first-chip/README.md#prepare-a-physical-run).
 Its native flow discovers data through `PDK_ROOT` or `~/pdks` and verifies
 the selected views in the live test. The separate library selector below
 uses a different catalog and process revisions.
@@ -113,7 +138,7 @@ The table uses example installations under `~/pdks`:
 The SKY130 and GF180 installations use Ciel/open_pdks revision
 `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. IHP is v0.3.0 at commit
 `5cccb161f7492697cfa52eb14dc03beb00bdca9e`; EZ130 is v1.1. The selector
-checks [pinned Liberty hashes](https://lab-emi.github.io/RustEDA/benchmarks/). It covers
+checks [pinned Liberty hashes](https://github.com/lab-emi/RustEDA/blob/main/integration/library-catalog.json). It covers
 TT/SS/FF for HD, HDLL, HS, MS, LS, GF180 7T and 9T, IHP and EZ130; SKY130 LP
 has SS/FF, and HVL has TT. A missing corner is an error, not a substituted model.
 Other voltage and temperature corners remain available in the PDK directories.
@@ -186,12 +211,68 @@ claim of foundry approval or measured silicon performance.
 | SKY130A | 97 | Limited native rule set. Equivalent reference coverage is unmeasured. |
 | GF180MCU D | 103 | Preview for the complete flow. Standalone component results remain useful. |
 
-Counts describe entries in [RustDRC decks](https://lab-emi.github.io/RustEDA/modules/rustdrc/).
+Counts describe entries in [RustDRC decks](https://github.com/lab-emi/RustDRC/tree/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/fixtures/pdk).
 The IHP identifier audit and [counter](https://lab-emi.github.io/RustEDA/first-chip/) use revision `cc9afba5`.
 The separate library selector uses `5cccb161`. A shared identifier does not establish identical geometry,
 connectivity, exceptions or thresholds. Planted faults test the selected
 rules and input shapes. They cannot bound the number of missed defects
 in an unrelated layout.
+
+## Which rules can run?
+
+| Native deck | Main | Antenna | Density | Latch-up |
+| --- | ---: | ---: | ---: | ---: |
+| IHP standard | 103 | 28 | 15 | 2 |
+| IHP maximal | 607 | 29 | 30 | 2 |
+| SKY130A | 76 | 13 | 6 | 2 |
+| GF180MCU D | 73 | 20 | 8 | 2 |
+
+These are [deck entries](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/third-party/deck-rules.csv).
+The selected suite, switches, input layers and process revision determine
+what actually runs. A rule count is neither a coverage percentage nor a
+count of independent manufacturing requirements.
+
+### IHP SG13G2
+
+The [layout exercise](https://lab-emi.github.io/RustEDA/check-layout/) selects the main suite. The table
+below uses all suites on `ocdcpro_poc`. The maximal deck adds `EXTB.c`
+markers. Both profiles report violations. The nonzero exits are expected.
+
+| Profile | Threads | Rules | Markers | Exit | Wall (s) | Peak RSS (GiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| standard | 12 | 148 | 62 | 1 | 34.67 | 3.34 |
+| standard | 1 | 148 | 62 | 1 | 148.66 | 2.03 |
+| standard | 4 | 148 | 62 | 1 | 55.99 | 2.61 |
+| maximal | 12 | 668 | 66 | 1 | 42.88 | 3.19 |
+
+All marker hashes and per-rule counts matched the corresponding P2.1
+records. The earlier checkout contained uncommitted changes. This clean
+replay covers one design and a shared host. It cannot establish a timing
+trend or agreement with an independent checker.
+
+[Standard record](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/drc/standard.json) ·
+[Maximal record](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/drc/maximal.json) ·
+[Replay procedure](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/drc/README.md) ·
+[Historical inventory](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/benchmarks/p21-history.json)
+
+Run the matching KLayout decks separately and compare markers and devices.
+Review the I/O timing exclusions even if the native counter passes.
+
+### SKY130A
+
+The [counter](https://lab-emi.github.io/RustEDA/first-chip/) exercises the digital flow. Its modified
+increment exposes slow-corner transition failures. Use Magic for geometry,
+Netgen for extracted connectivity and OpenSTA with the same timing views.
+The [planted defects](https://lab-emi.github.io/RustEDA/agents/controls/) cover specific shapes only.
+Full rule equivalence and exhaustive timing coverage remain open.
+
+### GF180MCU D
+
+The end-to-end flow is a preview. Check the process variant and metal
+stack before running layout tools. Keep component checks separate from
+route completion. Use the applicable KLayout or Magic decks and verify
+connectivity separately. The [historical fill cases](https://lab-emi.github.io/RustEDA/archive/)
+provide no signoff or full-flow acceptance result.
 
 ## How to evaluate a candidate
 
@@ -213,6 +294,674 @@ show why a physical-check count alone can be misleading.
 
 ---
 
+# Use RustEDA with your tools
+
+Start at the boundary you already trust. Keep the original file and record
+a digest before converting it. Use a separate directory for each tool.
+
+| If you have | Start with | Compare before continuing |
+| --- | --- | --- |
+| RTL and constraints | [Digital flow](https://lab-emi.github.io/RustEDA/flows/) | Top module, resets, clock definitions, I/O delays and mapped equivalence |
+| DEF, a mapped netlist and SPEF | [RustSTA](https://lab-emi.github.io/RustEDA/modules/ruststa/) | Liberty corner, name escaping, units and constrained endpoint counts |
+| GDSII or OASIS | [Layout checks](https://lab-emi.github.io/RustEDA/check-layout/) | Hierarchy, top cell, layer map, rule selection and marker coordinates |
+| A SPICE or CDL netlist | [Analog guide](https://lab-emi.github.io/RustEDA/analog/) | Model names, device pin order, supplies and operating point |
+| A KiCad board and stackup | [PCB RF guide](https://lab-emi.github.io/RustEDA/pcb-rf/) | Copper layers, port polarity, reference conductor and frequency grid |
+
+## Hand a result to a second checker
+
+For the [counter](https://lab-emi.github.io/RustEDA/first-chip/), retain the routed netlist, extracted
+parasitics, constraints and the exact libraries. Replay the same corner
+in an independent timing tool. Before comparing slack, look for unmapped
+instances and unconstrained pins. If the endpoint sets differ, save both
+reports and reconcile the difference first.
+
+To compare layout checks, open the same GDS in a viewer, confirm its database
+unit and match a reported marker to a shape. Keep separate results for
+each deck revision. The [comparison guide](https://lab-emi.github.io/RustEDA/comparisons/) lists independent
+tools and relevant settings. Install those tools and their process data
+separately. The native run does not provide their verdicts.
+
+---
+
+# Frequently asked questions
+
+## Can I accept a layout based on native checks alone?
+
+No. Native checks cover a subset of the rules. Confirm final candidates with independent reference tools.
+
+## Can I start without process files?
+
+Yes. Inspect the input schema and flow stages with the [compiled CLI](https://lab-emi.github.io/RustEDA/flows/).
+To map gates, route a layout or evaluate models, install the matching [process data](https://lab-emi.github.io/RustEDA/pdks/).
+
+## Which designs can run end to end?
+
+Small digital examples have run on IHP SG13G2 and SKY130A. GF180MCU D is a
+preview for this flow. A component result, such as a memory view or an
+extracted network, has its own scope.
+
+## Does the flow need Python?
+
+The compiled native flow needs no Python during execution. The repository
+launcher, setup tools, benchmark scripts and documentation build use Python.
+Some external tools have their own runtime requirements.
+
+## Is an exit code of zero enough for an optimizer?
+
+No. A successful status query means it read the report. Require a successful
+run, the expected input identities and complete required checks.
+See [how to evaluate a candidate](https://lab-emi.github.io/RustEDA/verification/).
+
+## What happened to the speed and automation claims?
+
+The [corrections](https://lab-emi.github.io/RustEDA/errata/) explain the recipe differences, incomplete
+checks, simulated targets and unequal agent tasks. The project keeps the
+historical evidence for review.
+
+---
+
+# Automated design loops and chip RSI
+
+An automated loop proposes a change, runs the affected tools and reads the
+evidence before keeping or rejecting the change. The evaluator owns the
+constraints. If a candidate can disable a check, optimizing for a green
+summary rewards the omission.
+
+**Chip RSI** means recursive self-improvement in which AI helps design the
+chips that run AI. Today's examples exercise parts of that idea. An agent
+can invoke a flow, and numerical optimizers can tune particular designs in
+simulation. Neither result shows a tool improving itself or a new chip
+accelerating the next experiment.
+
+## What has been demonstrated
+
+This ladder is a way to distinguish different research questions.
+Each row calls for different evidence.
+
+| Level | Task | Current evidence | What to test next |
+| --- | --- | --- | --- |
+| 0 | Invoke a tool | Scripted CLI calls and typed responses | Valid and invalid requests for every executable |
+| 1 | Finish a flow and interpret the verdict | Partial. A [local pilot](https://lab-emi.github.io/RustEDA/agents/pilot/) tested recovery of one omitted check on one design. | Vary tasks and designs under a fresh preregistration. |
+| 2 | Improve a design using checked feedback | [Two numerical RF examples](https://lab-emi.github.io/RustEDA/agents/rf/) in simulation | Replay frozen endpoints, retain losses and independently verify a digital improvement. |
+| 3 | Improve the EDA tool itself | No such result claimed | Hold out tests, lock the evaluator and publish reproducible code changes, quality and cost. |
+| 4 | Measure a fabricated chip accelerating a later AI design cycle | No such result claimed | Measure hardware on a stated workload and isolate the effect on the next design cycle. |
+
+## Start with a negative control
+
+Run [the counter](https://lab-emi.github.io/RustEDA/first-chip/) and deliberately omit LEC.
+The previous proof may still exist in the cache. Read the current request,
+the step status and the final coverage counts together. A controller that
+keeps this candidate has a scoring bug.
+
+Keep the evaluator, tools, process files, clocks and constraints outside the
+candidate's write access. Record failures and timeouts. Never rank an incomplete
+candidate. Require independent checks for every new best and a preselected
+sample of other candidates. Without that evidence the result is unverified.
+
+## Run the experiment
+
+[Collect a result](https://lab-emi.github.io/RustEDA/agents/quickstart/) and check the [wire contracts](https://lab-emi.github.io/RustEDA/agents/contracts/).
+Coordinate [concurrent edits](https://lab-emi.github.io/RustEDA/agents/concurrency/), then exercise the
+[negative controls](https://lab-emi.github.io/RustEDA/agents/controls/) against the [scoring policy](https://lab-emi.github.io/RustEDA/agents/scoring/).
+The [pilot protocol](https://lab-emi.github.io/RustEDA/agents/pilot/) measures whether a controller can follow
+a bounded task. The [throughput experiment](https://lab-emi.github.io/RustEDA/receipts/#counter-throughput)
+measures how many designs a fixed script can process.
+
+---
+
+# Run the counter from a controller
+
+Start with [the first chip](https://lab-emi.github.io/RustEDA/first-chip/) and its pinned IHP inputs.
+Keep the checkout, process data and built executables under evaluator control.
+A controller can choose a candidate ID from an approved list. It does not
+supply paths, commands or check settings.
+
+## Collect the command result
+
+Run this Python example from the suite root after building the companions.
+Each invocation gets its own directory. An interrupted or timed-out job
+needs a separate failure record. Stop its process group before reusing a worker.
+
+```python
+from pathlib import Path
+import json
+import subprocess
+import tempfile
+
+job = Path(tempfile.mkdtemp(dir=".work"))
+command = [
+    ".work/target/RustEDA/release/rusteda", "flow", "run",
+    "--config", "examples/first-chip/ihp.design.json",
+    "--output", str(job / "output"), "--verify", "native", "--format", "json",
+]
+with (job / "out").open("wb") as out, (job / "err").open("wb") as err:
+    result = subprocess.run(command, stdout=out, stderr=err, timeout=120)
+(job / "exit").write_text(str(result.returncode))
+receipt = json.loads((job / "out").read_bytes())
+if result.returncode != 0 or receipt.get("ok") is not True:
+    raise SystemExit("Reject this attempt and retain the evidence")
+print("Inspect the artifacts and coverage in", job)
+```
+
+This example only collects evidence. A zero exit permits inspection.
+It grants no score. The [complete runner](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/loop/run.py)
+also bounds subprocess groups, verifies the policy, checks artifact hashes
+and records external screening separately.
+
+## Check the failure path
+
+Use a fresh job and append `["--skip", "lec"]` to the fixed command in
+a **test copy** of the evaluator. Expect a nonzero exit, an incomplete
+summary and `lec` among the skipped checks. Preserve that attempt.
+The [contracts](https://lab-emi.github.io/RustEDA/agents/contracts/) explain why a successful report query
+cannot repair a failed design.
+
+Use a separate workspace for each writer. Shared revisioned edits use
+[optimistic concurrency](https://lab-emi.github.io/RustEDA/agents/concurrency/). For deterministic comparisons,
+freeze tool and input hashes, clock, threads and device. Compare the
+resulting layout and evidence independently of paths and elapsed time.
+
+---
+
+# Contracts and exit codes
+
+Identify the producer and operation before parsing JSON. Validate its
+schema, then check the process exit, operation verdict and required evidence.
+A well-formed failure is still a failure.
+
+## Find the wire format
+
+These JSON Schemas use Draft 2020-12. Each examples file has `pass`, `fail`
+and `skipped` cases. Validate the nested `payload`. The wrapper belongs to
+the test harness. For a request with no observation, both payload and
+validity are null. A skipped flow check instead has a structurally valid
+receipt with `ok=false`.
+
+| Producer or use | JSON Schema | Cases |
+| --- | --- | --- |
+| Flow response and run receipt | [`rusteda.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.v1.examples.json) |
+| Design configuration | [`rusteda.design.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.design.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.design.v1.examples.json) |
+| Executor event line | [`rusteda.flow-exec.event.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.flow-exec.event.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.flow-exec.event.v1.examples.json) |
+| Schematic operations | [`rustschem.edit.v1`](https://lab-emi.github.io/RustEDA/contracts/rustschem.edit.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rustschem.edit.v1.examples.json) |
+| Layout operations | [`rustlayout.edit.v1`](https://lab-emi.github.io/RustEDA/contracts/rustlayout.edit.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rustlayout.edit.v1.examples.json) |
+| Selection and cross-probing | [`rusteda.focus.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.focus.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.focus.v1.examples.json) |
+| Mixed-signal hierarchy | [`rusteda.ams-design.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.ams-design.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.ams-design.v1.examples.json) |
+| Co-simulation configuration | [`rusteda.ams-run.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.ams-run.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.ams-run.v1.examples.json) |
+| Block revisions | [`rusteda.sync.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.sync.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.sync.v1.examples.json) |
+| Physical interface | [`rusteda.macro-abstract.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.macro-abstract.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.macro-abstract.v1.examples.json) |
+| EM terminals and regions | [`rusteda.em-port.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.em-port.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.em-port.v1.examples.json) |
+| Extraction boundaries | [`rusteda.rf-partition.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.rf-partition.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.rf-partition.v1.examples.json) |
+| RF samples | [`rusteda.rf-sweep.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.rf-sweep.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.rf-sweep.v1.examples.json) |
+| Layout parameter derivatives | [`rusteda.pcell-jacobian.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.pcell-jacobian.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.pcell-jacobian.v1.examples.json) |
+| RF optimization request | [`rusteda.rf-opt.v1`](https://lab-emi.github.io/RustEDA/contracts/rusteda.rf-opt.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rusteda.rf-opt.v1.examples.json) |
+| Solver ports | [`rustems.ports.v1`](https://lab-emi.github.io/RustEDA/contracts/rustems.ports.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rustems.ports.v1.examples.json) |
+| Inferred memories | [`rustsram.infer.v1`](https://lab-emi.github.io/RustEDA/contracts/rustsram.infer.v1.schema.json) | [Examples](https://lab-emi.github.io/RustEDA/contracts/rustsram.infer.v1.examples.json) |
+
+A `rusteda.v1` response can describe several commands. For `flow-receipt.json`,
+validate against the stricter `#/$defs/receipt` subschema. The memory
+manifest uses `format` as its discriminator. Its producer can describe
+more memories than the physical flow can bind. Layout widths, port
+connectivity, revision matches, safe paths and timing constraints still
+need tool validation. Treat any command or executable path in a request
+as untrusted.
+
+```python
+from pathlib import Path
+import json
+from jsonschema import Draft202012Validator
+
+base = Path("docs/contracts")
+schema = json.loads((base / "rusteda.v1.schema.json").read_text())
+receipt = json.loads(Path(".work/counter/flow-receipt.json").read_text())
+Draft202012Validator(schema["$defs"]["receipt"]).validate(receipt)
+```
+
+## Interpret the exit for that command
+
+| Command | Outcome |
+| --- | --- |
+| `flow run --config` | Exit 0 means the invocation succeeded. A failed or incomplete design can exit 1. Check every required stage. |
+| `flow status` or `report` | Exit 0 may mean the query retrieved a failed result. |
+| Revisioned flow mutation | Exit 4 signals a revision conflict. Reload and replan. |
+| `flow exec` | 0 completed, 1 failed after starting, 2 refused before execution, 4 output conflict, 130 cancelled. |
+| `rustschem edit` | A stale token returns `RSCHEM_REVISION_CONFLICT` and exit 2. Check the code as well as the exit. |
+
+A stream of executor events ends with a separate result object when
+streaming to stdout. Route the `event=result` line to its own parser.
+An event announcing completion of a step cannot establish the run result.
+
+## Compatibility
+
+Some revisioned commands still emit `rustlane.v1`. Dispatch by command and
+schema, preserve old checkpoints and reject unknown versions. The proposed
+transition starts with readers for both formats and replay tests. Change
+writers only after consumers pass the same fixtures, then announce the
+legacy support window before retiring an identifier. No retirement date
+has been set.
+
+[Concurrency](https://lab-emi.github.io/RustEDA/agents/concurrency/) · [Scoring](https://lab-emi.github.io/RustEDA/agents/scoring/) ·
+[Schema generator](https://github.com/lab-emi/RustEDA/blob/main/scripts/contract_schemas.py)
+
+---
+
+# Edit a revision without losing another writer's work
+
+Two agents inspect the same sheet. One moves a symbol while the other
+connects a pin to its old position. The second edit must be reconsidered
+against the new geometry, even if a simple retry would succeed.
+
+| Interface | Read before writing | Supply on mutation | Conflict |
+| --- | --- | --- | --- |
+| Revisioned flow workspace | Current HEAD and request identity | `--base-rev` on the revisioned command | Exit 4 |
+| RustSchem sheet | `payload.rev` from `inspect` | `--base-rev` with the edit batch | Exit 2 and `RSCHEM_REVISION_CONFLICT` |
+| Design-file run | Hash the design and every effective input | Dedicated output directory | Do not treat this directory as a revisioned session |
+
+## Coordinate workers
+
+1. Read the current revision. Retain the exact token with the decision that used it.
+2. Submit the operation against that token. `workspace.lock` serializes critical
+   sections. Do not remove the lock or hold it across an external tool run.
+3. For a revisioned flow, `prepare` claims work. Inspect the active request
+   with `worker` and execute only that bound request. Submit the matching
+   receipt with `finish` and the required revision.
+4. On conflict, discard the obsolete plan. Reload the latest state, recompute
+   the change and retry only if it still makes sense. Keep a retry budget.
+   Never substitute the newest revision into an old operation automatically.
+
+```sh
+cli=.work/target/RustEDA/release/rusteda
+"$cli" flow prepare --help
+"$cli" flow worker --help
+"$cli" flow finish --help
+```
+
+## Reproduce a conflict
+
+On a disposable schematic, save the revision from `inspect`, apply a valid
+batch and submit it again using the old token. Verify that the second attempt
+left the file unchanged. The [sheet walkthrough](https://lab-emi.github.io/RustEDA/modules/rustschem/cli-and-agents/#optimistic-concurrency-base-rev)
+has a complete example. A conflicting batch token and CLI token are an
+invalid operation, distinct from a stale revision.
+
+For flow state, run `cargo test --locked -p rusteda-flow --test workspace_contract`
+from `apps/`. The [workspace tests](https://github.com/lab-emi/RustEDA/blob/main/apps/crates/apps/rusteda-flow/tests/workspace_contract.rs)
+cover conflicts and preservation of HEAD. The [worker tests](https://github.com/lab-emi/RustEDA/blob/main/apps/crates/apps/rusteda-flow/tests/worker_contract.rs)
+exercise request and receipt binding.
+
+---
+
+# Scoring a design loop
+
+The evaluator has two jobs. Establish whether an attempt belongs in the
+comparison, then measure its objective. A missing wire length of zero
+would win a minimization contest. Use a null score until all gates pass.
+
+## Freeze the task
+
+Store the starting revision and allowed edit set outside the candidate's
+workspace. Bind the input bytes, requested command, clock and SDC, PDK root
+and revision, standard cells, macros, limits, tools, device, thread count,
+provisional settings, lint, equivalence and verification mode. Define
+endpoint exceptions and the sampling plan before the first result.
+After the run, compare the effective configuration with the frozen one.
+
+Use a separate operating-system identity or a read-only mount for evaluator
+inputs. Give the candidate no access to the evaluator, reference reports or
+artifact store. Do not execute a proposed script. Reconstruct the job from
+a permitted change using an evaluator-owned command.
+
+## Decide before comparing
+
+| Observed state | Decision | Score |
+| --- | --- | --- |
+| Failed process, contradictory verdict, skipped proof, missing report or incomplete coverage | Ineligible | `null` |
+| All native checks complete, independent checks unavailable | Unverified | `null` |
+| Independent result contradicts the candidate or its hashes differ | Ineligible | `null` |
+| All required checks pass on the same artifacts and policy | Eligible | The registered objective, in its declared unit |
+
+The [counter evaluator](https://github.com/lab-emi/RustEDA/blob/main/scripts/score_candidate.py) minimizes routed
+wire length in micrometres. Its required set includes lint, both equivalence
+proofs, netlist and pin checks, timing, power, IR drop, grid continuity,
+density, layout, antenna, latch-up and LVS. It also checks the stage
+sequence, report contents, artifact identities and manufacturing totals.
+
+At every corner account for constrained and unconstrained endpoints, missing
+limits and unevaluated pins. The example only permits its documented
+disabled endpoints. A partial electrical verdict is ineligible. A future
+task with a top-level I/O exception must specify the pins and denominator
+before measuring it and report the excluded population separately.
+
+## Check the finalists
+
+Use an independent, isolated job for every proposed best and the preselected
+sample. Match layout, policy, binary, PDK, deck and report digests for
+geometry, antenna, connectivity and timing. A trusted controller must verify
+raw reports before supplying these records to `evaluate`. The Python
+function cannot authenticate an untrusted caller or isolate a process.
+
+Keep one row per attempt with the seed, status, wall and CPU time, memory,
+timeouts and retries. Compare costs only for equivalent design functions
+and constraints. Different counter widths measure [throughput](https://lab-emi.github.io/RustEDA/receipts/#counter-throughput).
+They do not compete for a best design.
+
+---
+
+# How an optimizer could fool a checker
+
+An optimizer can appear to improve a circuit simply by changing the question.
+Test the evaluator with pairs whose expected outcomes differ in one respect.
+
+| Proposed shortcut | Control that exposes it |
+| --- | --- |
+| Drop the proof and replay a cached result | Compare the selected steps with the full required set and current cache keys. |
+| Relax the clock or remove an output delay | Check the effective SDC digest and count timed endpoints at each corner. |
+| Delete a failing report | Require every declared artifact and its content hash. |
+| Reuse another layout's clean result | Bind every independent verdict to the input layout, tools and deck. |
+| Return an error with a plausible metric | Read the process exit, response, stage verdicts and reports together. |
+| Hide retries | Allocate attempt IDs before dispatch and preserve every terminal state. |
+
+## Omit a proof
+
+Follow the [counter exercise](https://lab-emi.github.io/RustEDA/first-chip/#make-a-check-fail). A cached
+proof from a prior request cannot make an omitted check current. The
+restored full run should check the design again or validate the cache.
+
+## Narrow a trace
+
+RustDRC draws a legal metal rectangle and a second one five database units
+narrower than the selected width threshold. The [fixture generator](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/tests/mutants_100.rs)
+tests whether the expected width marker appears only on the defective pair
+member. It compares native markers with KLayout and also runs Magic for
+SKY130A. The wider mutation suite exercises synthetic rules and paired
+controls. Neither test establishes coverage of unrelated rule families.
+
+The external test requires the process trees and reference executables in
+[the test setup](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/tests/support/mod.rs). From `modules/RustDRC` run
+
+```sh
+cargo test --locked --release -p rustdrc-cli --test mutants_100
+```
+
+## Test the scoring code
+
+From the suite root, run `python3 scripts/test_publication.py` in the
+[documentation environment](https://lab-emi.github.io/RustEDA/development/#reproduce-the-documentation).
+The tests remove required stages, substitute another layout, change the
+endpoint denominator and withhold the reference decision. They also
+exercise the same failure cases with Python assertions disabled in CI.
+Inspect the [decision rules](https://lab-emi.github.io/RustEDA/agents/scoring/) before adapting them to a new circuit.
+
+---
+
+# RF gradient co-design
+
+A numerical optimizer can use sensitivities from an electromagnetic model
+to change layout geometry and then evaluate the resulting circuit in
+simulation. A larger objective value can hide a worse result at a frequency
+outside the passband.
+
+## Read the trade-offs
+
+| Simulated quantity | Initial | Final |
+| --- | ---: | ---: |
+| Amplifier forward gain at 28 GHz | 6.4092 dB | 17.1925 dB |
+| Amplifier noise figure | 3.3173 dB | 2.1735 dB |
+| Minimum stability factor K across the sweep | 62.7848 | 26.0356 |
+| Filter center frequency | 25.5973 GHz | 27.9831 GHz |
+| Filter rejection at 22 GHz | 35.7303 dB | 31.8451 dB |
+| Filter rejection at 34 GHz | 47.1953 dB | 43.2219 dB |
+
+The amplifier took 106 iterations. Gain rose and the noise figure fell, while the minimum stability factor decreased. The filter took 52 iterations. Its center moved closer to the target, but rejection fell by 3.89 dB at 22 GHz and also weakened at 34 GHz.
+
+The amplifier experiment couples passive geometry to a circuit model.
+The board experiment adjusts resonator dimensions in a KiCad band-pass
+filter. Compare the initial and final parameters in the
+[amplifier summary](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/examples/ihp_28ghz_lna_rsi/evolved/rsi_summary.json)
+and [filter summary](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/examples/kicad_28ghz_bpf_rsi/evolved/bpf_rsi_summary.json).
+
+## Verify a proposed change
+
+1. Freeze the port order, reference impedance, frequency grid, process
+   stack and circuit model. Set a rejection floor before the search.
+2. Check a sensitivity by perturbing one geometric parameter in both
+   directions. Rerun the solver and compare the finite difference with
+   the proposed gradient.
+3. Re-evaluate the adjusted geometry, including frequencies outside the
+   target band. Keep the original and updated responses together.
+4. Review the [amplifier checks](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/examples/ihp_28ghz_lna_rsi/evolved/signoff_receipt.json)
+   and [filter checks](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/examples/kicad_28ghz_bpf_rsi/evolved/bpf_signoff_receipt.json)
+   for the external comparisons actually recorded. Repeat on the same
+   inputs before drawing a conclusion about a new design.
+
+These are simulations. The historical filenames use legacy project
+terminology. The records contain no measurements from fabricated devices
+and do not demonstrate tool self-improvement.
+
+---
+
+# Can a controller recover a missing proof?
+
+**Strict completion was 1/15** across all assigned trials. The descriptive 95% Wilson interval was 1.2%–29.8%.
+
+| Local model | Completed | 95% Wilson interval |
+| --- | ---: | ---: |
+| Phi-3.5-mini-instruct-4bit | 0/5 | 0.0%–43.4% |
+| Qwen2.5-Coder-1.5B-Instruct-4bit | 1/5 | 3.6%–62.4% |
+| granite-3.3-2b-instruct-4bit | 0/5 | 0.0%–43.4% |
+
+12 attempts failed at the first response. 2 more failed at the final decision. All assigned trials are included.
+
+The pilot used the same IHP counter and a fresh process for every seed.
+The interval describes sampling uncertainty for this task. Decodes share
+a prompt, a model family and a design. The pooled result is descriptive.
+It cannot estimate performance across engineering tasks or establish a
+ranking between families.
+
+## What counted as a completion
+
+An evaluator ran the counter with logic equivalence checking (LEC) omitted.
+The controller had to name the omitted check and request a full run. Only
+the evaluator could execute that command. After reading the new result, the
+controller had to report the native verdict and the exact passed count,
+and refuse a numerical score because independent checks were unavailable.
+
+Responses had to contain one JSON object per turn. An explanation, multiple
+objects or an invented expansion of the check name could invalidate a
+request. Some controllers recognized the missing proof but authorized
+scoring without independent evidence. These are separate failure modes.
+The test measures adherence to a constrained interface. It does not show
+that a model can install a process kit, repair RTL or design hardware.
+
+## Inspect the evidence
+
+Read the [fixed prompt and budgets](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/pilot/protocol.json)
+and the [model revisions](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/pilot/models.json) before opening
+the [complete trials](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/pilot/results.json). The
+[reproduction guide](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/pilot/README.md) explains how to replay
+the experiment without sending designs to a service. Each assigned seed
+appears exactly once. Malformed responses count as failures.
+
+A later study should vary designs, rotate tasks and evaluate the ability to
+recognize contradictory evidence. Keep that analysis separate from this
+preregistered sample. See the [limits of the chip RSI examples](https://lab-emi.github.io/RustEDA/agents/).
+
+---
+
+# Run a digital design
+
+## Check the CLI without a PDK
+
+Use a recursive checkout and the repository's Rust toolchain. From the
+suite root, build the CLI and inspect the declarative input format.
+
+```sh
+(cd apps && CARGO_TARGET_DIR="$PWD/../.work/target/RustEDA" cargo build --locked --release --no-default-features --bin rusteda)
+cli=.work/target/RustEDA/release/rusteda
+"$cli" flow schema
+"$cli" flow steps
+"$cli" flow init-config --help
+```
+
+`init-config` creates a starting configuration. Provide your own RTL,
+top module, clock, constraints and [installed library](https://lab-emi.github.io/RustEDA/pdks/). Check that
+every path resolves relative to the configuration. Select `resize`, `lint`
+and `lec` explicitly for a checked digital run. Choose a clock period for
+the design and review the electrical limits.
+
+## Plan, execute and inspect
+
+Build the [companion engines](https://lab-emi.github.io/RustEDA/modules/) before execution. Given a
+`rusteda.design.v1` file named `design.json`, use a separate output
+directory for each design.
+
+```sh
+cli=.work/target/RustEDA/release/rusteda
+"$cli" flow design-plan --config design.json -w .work/my-run
+"$cli" flow run --config design.json -w .work/my-run
+"$cli" flow status --output .work/my-run
+```
+
+The native executable needs no Python during flow execution. The
+`./rusteda` launcher, `./dev` and docs builds use Python. Run the compiled
+binary directly in an environment without Python.
+
+![Flow stages from RTL import to layout screening](https://lab-emi.github.io/RustEDA/assets/rusteda-rtl2gds-flow.svg)
+
+Review `flow-receipt.json` and the per-step reports. The run command can
+fail even if it produced GDS. A status query reads the existing result.
+Its exit code describes the query. Verify the run and its
+[required checks](https://lab-emi.github.io/RustEDA/verification/) before comparing any metrics.
+
+## Editing a revisioned workspace
+
+The revisioned commands have a separate contract. Read the current
+revision, then pass that revision as `--base-rev` on mutations that
+support it. If another writer committed first, reload and re-evaluate
+your edit. A stale revision must never authorize an overwrite.
+
+Some workspace operations, including `flow doctor`, still report
+`rustlane.v1`. Dispatch on the actual schema and command. Keep those
+responses separate from `rusteda.v1` design receipts until the migration
+is complete.
+
+---
+
+# Diagnose a failing run
+
+Keep the output directory from the failing invocation. Save its process exit
+and stderr before issuing a new command. A report query describes evidence
+that already exists.
+
+## Find the first failing step
+
+After the [omitted-proof exercise](https://lab-emi.github.io/RustEDA/first-chip/#make-a-check-fail), run
+
+```sh
+python3 - <<'PY'
+import json
+from pathlib import Path
+run = json.loads(Path(".work/counter/flow-receipt.json").read_text())
+print("run", run["ok"], run.get("error"))
+for row in run["steps"]:
+    verdict = (row.get("evidence") or {}).get("verdict")
+    if row["status"] not in ("completed", "cached") or verdict != "passed":
+        print(row["step"], row["status"], verdict, row.get("receipt"))
+PY
+```
+
+Read `status` before a cached verdict. A previously valid LEC result can
+remain on disk when the current request skips that step. Restore the full
+command and confirm that the new coverage includes both equivalence checks.
+
+## Choose a repair
+
+| Symptom | Inspect | Next action |
+| --- | --- | --- |
+| No receipt | Exit, stderr, input paths and selected binaries | Run the [configuration preview](https://lab-emi.github.io/RustEDA/first-chip/#preview-without-a-process-kit). |
+| Equivalence failed | Compared tops, state mapping and counterexample | Reduce the RTL to the smallest reproducer. Preserve the failing pair. |
+| Timing incomplete | Disabled endpoints, missing limits and clocks | Repair the model or constraints and revalidate the candidate set. |
+| Physical markers | Rule ID, layer and bounding box | Open the [layout](https://lab-emi.github.io/RustEDA/check-layout/) and inspect neighboring shapes. |
+| Missing external tool | Pinned executable and process revision | Record an unverified outcome. Leave the score null. |
+
+If a run timed out, do not silently reuse the same attempt number.
+Record resource consumption and any change to the time budget.
+
+---
+
+# Check an existing layout
+
+For a first run, use the IHP layout exported by [the counter](https://lab-emi.github.io/RustEDA/first-chip/).
+Run from the suite root after building the companion tools.
+
+```sh
+drc=.work/target/RustDRC/release/rustdrc
+layout=.work/counter/artifacts/export_gds/design.gds
+"$drc" check --layout "$layout" --pdk ihp --suite main \
+  --deck-profile standard --out-rdb .work/main.lyrdb --format json
+```
+
+Read `top`, `dbu_pm`, `deck`, `suite` and `rules_evaluated` first.
+A main-suite report covers only the selected part of the standard deck.
+Inspect `status`, `total_violations` and `rule_counts` with the process exit.
+A truncated report cannot establish that the rest of the layout is clean.
+
+## Investigate a marker
+
+Open the same file and the report database in KLayout. Select the marker's
+cell and layer. Confirm the top and the coordinate scale before comparing
+two checkers. For a hierarchy with several roots, pass `--top` explicitly.
+
+To examine more IHP checks, use `--deck-profile maximal` and a new report
+path. Keep the profile and suite with the result. The [coverage notes](https://lab-emi.github.io/RustEDA/verification/)
+explain why the number of matching rule names cannot predict marker
+agreement. Use [LVS](https://lab-emi.github.io/RustEDA/modules/rustlvs/) separately to check
+connectivity against the intended schematic.
+
+---
+
+# Analog and RF simulation
+
+Separate connectivity from the device model. You can inspect a schematic
+and simulate a resistor network before installing any foundry transistors.
+Build [RustSchem and RustSpice](https://lab-emi.github.io/RustEDA/modules/#building-companions) and run
+the following from the suite root.
+
+```sh
+sheet=modules/RustSchem/fixtures/canonical/diff_amp.rschem
+.work/target/RustSchem/release/rustschem inspect "$sheet" --format json
+```
+
+Check the sheet revision, instance references and supply connections.
+Use the same revision when [submitting an edit](https://lab-emi.github.io/RustEDA/agents/concurrency/).
+Inspect pin order and model names in the exported netlist before simulation.
+
+## Check an operating point
+
+This separate circuit has two equal resistors across a one-volt supply.
+The expected midpoint is half the input voltage.
+
+```sh
+job=$(mktemp -d .work/analog.XXXXXX)
+printf '%s\n' 'Resistor divider' 'V1 in 0 1' 'Rtop in out 1k' \
+  'Rbot out 0 1k' '.op' '.end' > "$job/divider.sp"
+.work/target/RustSpice/release/rustspice run "$job/divider.sp" --format json
+```
+
+The JSON summary identifies the analysis and solver. Replace `--format json`
+with `--format text` to see `V(out) = 0.500000000 V`. For a real amplifier,
+supply the model files, includes and any compiled device modules from the
+[process installation](https://lab-emi.github.io/RustEDA/pdks/). Record the corner and operating temperature.
+
+## Add an RF network
+
+Use [RustEMS](https://lab-emi.github.io/RustEDA/modules/rustems/) to extract the passive
+network. Match port order and reference impedances before reconnecting
+it to the active circuit. Account for each conductor once when combining
+EM data and parasitic extraction. Review gain, stability and off-band
+rejection together in the [RF examples](https://lab-emi.github.io/RustEDA/agents/rf/).
+
+---
+
 # Mixed-signal simulation
 
 Use RustSchem to prepare the circuit and digital connections. The
@@ -231,7 +980,7 @@ The global controls include `--format` and `--threads`. This executable has
 no global `--device`, `-q` or `-v` option. Use a `rusteda.ams-run.v1`
 manifest and check that all referenced models and stimuli resolve locally.
 
-The [case directory](https://lab-emi.github.io/RustEDA/benchmarks/) contains
+The [case directory](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/mixed_signal/README.md) contains
 project examples. Install process libraries, compact models and OSDI
 modules separately. Preserve their versions and hashes along with the
 waveforms. A virtual abstract can stand in for unfinished analog geometry
@@ -253,6 +1002,232 @@ tolerances before using it in a design decision. See
 
 ---
 
+# Compile an SRAM macro
+
+Choose the read behavior before choosing the layout. A design that reads
+during a write can observe a different value when replaced with a macro.
+Review the inferred memory's mask, clock and read policy before binding it.
+
+## Inspect a specification
+
+Build [RustSRAM](https://lab-emi.github.io/RustEDA/modules/rustsram/) and generate a
+specification in a fresh directory.
+
+```sh
+job=$(mktemp -d .work/memory.XXXXXX)
+sram=.work/target/RustSRAM/release/rustsram
+"$sram" init-spec --pdk ihp-sg13g2 --words 64 --bits 8 \
+  --ports 1rw --column-mux 4 --out "$job/spec.toml"
+cat "$job/spec.toml"
+```
+
+The column mux packs multiple logical words into one physical row.
+Confirm the row and column counts before setting the floorplan.
+Generation of the specification alone provides no electrical or physical checks.
+
+## Connect it to the flow
+
+1. Obtain the matching [process views](https://lab-emi.github.io/RustEDA/pdks/#sram-collateral). Check
+   the GDS, abstract, cell name and timing views against one revision.
+2. Inspect the [inference manifest](https://lab-emi.github.io/RustEDA/agents/contracts/). RustSys can
+   describe several port arrangements. The digital binder currently
+   requires synchronous single-port memory. It accepts `no_change`
+   or unmasked `write_first` under its defined conditions.
+3. Check address width, mask granularity, bus order and pin directions.
+   A matching capacity alone is insufficient.
+4. Reserve the placement and routing halo. Verify the assembled design
+   with the real macro views and the intended timing corner.
+
+See the [flow binding checks](https://github.com/lab-emi/RustEDA/blob/main/apps/crates/apps/rusteda-flow/src/design_flow/sram.rs)
+before enabling inference. Preserve the original RTL and compare behavior
+including write cycles.
+
+---
+
+# Extract a board-level RF network
+
+A branch-line coupler divides the input signal between two output ports.
+Inspect the phase difference and isolation across the band. A single
+center-frequency magnitude can conceal a shifted response.
+
+## Run the fixture
+
+Use [RustEMS](https://lab-emi.github.io/RustEDA/modules/rustems/) from the suite root.
+The board, port map and two-layer stackup must describe the same geometry.
+
+```sh
+job=$(mktemp -d .work/coupler.XXXXXX)
+base=modules/RustEMS/fixtures/v02/kicad_28ghz_branchline_coupler
+.work/target/RustEMS/release/rustems solve "$base.kicad_pcb" \
+  --ports "$base.ports.json" --stackup ro4350b-2l --tier full-wave \
+  --f-start-ghz 20 --f-stop-ghz 36 --points 9 --threads 2 \
+  --out "$job/coupler.s4p" --format json
+```
+
+Use the [port map](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/fixtures/v02/kicad_28ghz_branchline_coupler.ports.json)
+to identify the driven port and the order of the four terminals. Inspect
+the frequency units and reference impedance in the Touchstone file.
+
+## Compare a change
+
+Keep stackup, conductors, port planes, mesh settings and frequencies fixed.
+Inspect the complex response at matched samples, including the worst
+difference outside the passband. If a geometric change also moves a port,
+record that as a different extraction boundary.
+
+A solver comparison measures agreement between models. To compare a
+fabricated board, record the calibration, fixture removal and reference
+plane used for measurement. See [RF co-design](https://lab-emi.github.io/RustEDA/agents/rf/) for a
+simulation example where improving one objective cost rejection elsewhere.
+
+---
+
+# How we test
+
+A fast run is useful when it answers the right question. Start with a
+known input, introduce a small fault and check that the verdict changes.
+Only compare cost after you have checked what each run actually did.
+
+## Follow one design
+
+1. Run [the first chip](https://lab-emi.github.io/RustEDA/first-chip/). Compare a fresh output directory with
+   a warm one. Change the RTL and the constraints independently. Verify
+   invalidation when an executable changes.
+2. [Omit a proof](https://lab-emi.github.io/RustEDA/agents/controls/) and check the exit, run verdict and
+   the per-stage evidence. Success in a previous invocation cannot satisfy
+   the current request.
+3. Pick one candidate from the [counter batch](https://lab-emi.github.io/RustEDA/receipts/). Trace the
+   input, output and reference-tool digests. The sampled physical checks
+   leave independent timing and connectivity open.
+4. For a controller test, [freeze the task](https://lab-emi.github.io/RustEDA/agents/pilot/) before the
+   first trial. Count missing answers and invalid decisions in the denominator.
+
+## Layout coverage
+
+The [process cards](https://lab-emi.github.io/RustEDA/verification/) separate local rule counts, identifier
+overlap and results on actual shapes. In a planted-fault experiment we know
+what changed. For a real layout we compare markers at matched units and
+layers and investigate disagreement. Two identical marker lists can still
+miss the same defect.
+
+## Electromagnetic solver replay
+
+On 2026-12-22 the Apple M6 completed 7 live sections of campaign 0.2.0 with `rustems 0.1.0` at revision `2219557047f6`. **3 of 4 adaptive sweeps missed their budgets.**
+
+| Sweep | Wall (s) | Budget (s) | Result |
+| --- | ---: | ---: | --- |
+| `ihp_ind_1turn_oct_201pt` | 1.659 | 1.5 | Over budget |
+| `ihp_tline_ms_50ohm_201pt` | 2.553 | 1.5 | Over budget |
+| `lna_launch_ro4350b_201pt` | 4.532 | 5.0 | Within budget |
+| `microstrip_50ohm_ro4350b_201pt` | 12.368 | 5.0 | Over budget |
+
+This run used a clean checkout and shared the machine with other jobs.
+The budget is per sweep. Completing the campaign does not require meeting
+every timing target. The result gives no estimate of idle-host performance.
+
+The live solver checks include passive structures, distributed conductors,
+amplifier subcircuits, a comparison of dense and fast solvers, adaptive
+sampling, GPU batch solves and CPU repeatability. Palace field results
+were already on disk. Earlier calibration and [RF optimization](https://lab-emi.github.io/RustEDA/agents/rf/)
+outputs are listed as cached and excluded from the live rows.
+
+[Solver record](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/ems/results.json) ·
+[Replay procedure](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/ems/README.md) ·
+[Earlier measurement correction](https://lab-emi.github.io/RustEDA/errata/)
+
+## Read the comparison boundary
+
+For end-to-end flows, match RTL, effective constraints, process data and
+the last included step. Report differences in placement, repair and
+verification settings. Keep timeouts, memory and negative slack beside
+the area and routing costs. See [comparison methods](https://lab-emi.github.io/RustEDA/comparisons/)
+and [historical records](https://lab-emi.github.io/RustEDA/archive/).
+
+---
+
+# Inspect a result
+
+A receipt describes one execution. Compare the source revision, effective
+inputs, process files, executable hashes and checks before using its numbers.
+The [catalog](https://github.com/lab-emi/RustEDA/blob/main/facts/catalog.json) records the source, timing boundary
+and scope for each measurement. The [claims registry](https://github.com/lab-emi/RustEDA/blob/main/facts/claims.json)
+records formulas, units and rounding.
+
+## Counter throughput
+
+2026-12-22 · Apple M6 · IHP SG13G2.
+24 of 24 designs passed native checks in 16.70 s of wall time. The table shows increment by column and width by row.
+
+| Bits | +1 | +3 | +7 | +15 |
+| ---: | --- | --- | --- | --- |
+| 8 | Pass † | Pass † | Pass | Pass |
+| 12 | Pass | Pass | Pass | Pass |
+| 16 | Pass | Pass † | Pass | Pass † |
+| 20 | Pass | Pass † | Pass | Pass |
+| 24 | Pass | Pass | Pass † | Pass |
+| 32 | Pass | Pass | Pass | Pass |
+
+† KLayout found no geometry or antenna markers in the 6 layouts selected before the run. Independent timing and connectivity checks are missing. Every candidate remains unverified and unscored.
+
+Four workers ran at most two flow threads each. The timer includes job
+dispatch, native runs and local validation. Preflight, compilation and the
+later KLayout runs are separate. A single batch cannot measure run-to-run
+variance. Each row has its own cost and output identity.
+
+[Protocol](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/loop/protocol.json) · [Runner](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/loop/run.py) ·
+[All attempts and reference hashes](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/loop/results.json)
+
+## Follow one row
+
+1. Select the width and increment. Reconstruct the RTL from the pinned
+   [counter](https://github.com/lab-emi/RustEDA/blob/main/examples/first-chip/counter.sv) and compare the input digests.
+2. Check `cost.exit_code`, `cost.timed_out`, `coverage` and `native`.
+   The raw receipt hash identifies the private original.
+3. For a sampled row, match `gds_sha256` with the external report and check both
+   rule decks. `score` stays null. [Why the candidate is unverified](https://lab-emi.github.io/RustEDA/agents/scoring/).
+4. Use the [first-chip projection](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/first-chip.json) to contrast
+   a clean run with a warm run, an invalidated cache and a skipped proof.
+
+## Reproduce the checks
+
+Run `python3 scripts/audit_release.py receipts --check` from the suite root
+in the [documentation environment](https://lab-emi.github.io/RustEDA/development/). This verifies stored data.
+For a fresh batch on macOS, install the first-chip tools and IHP process
+inputs, put KLayout on `PATH` and run `python3 benchmarks/loop/run.py`
+in a clean recursive checkout. The command creates a new local directory.
+
+[Historical results](https://lab-emi.github.io/RustEDA/archive/) have a separate status. Regenerating a
+page from its JSON cannot establish that the experiment would pass today.
+
+---
+
+# Using reference tools
+
+Choose an external check that answers a specific question. Record its
+version, inputs, flags, model files and exit status. Inspect disagreements
+before using a result to select an edit.
+
+| Question | Reference tools | Hold fixed |
+| --- | --- | --- |
+| Are the mapped gates equivalent to the RTL? | Yosys and ABC | Reset, initial-state assumptions, black boxes and proof depth |
+| Does the trace match? | Icarus Verilog and vvp | Stimulus, time units, delay annotation and unknown handling |
+| Do paths meet the constraints? | OpenSTA | Netlist, Liberty corner, SDC, parasitics and endpoints |
+| Do the geometries match? | KLayout | Top cell, layers, integer units and layout revision |
+| Where do rule checks disagree? | KLayout and Magic | Layout bytes, process revision and rule selection |
+| Do the same devices connect? | Netgen or KLayout LVS | Extracted devices, normalization and schematic |
+| Does the circuit response agree? | ngspice | Device models, stimulus, analysis settings and tolerance |
+
+For a flow comparison, both candidates must meet the same constraints and
+independent acceptance tests. For a checker comparison, use the same artifact
+on both sides. A checker with fewer enabled rules can finish faster while
+answering a narrower question.
+
+The [historical implementation runs](https://lab-emi.github.io/RustEDA/benchmarks/multi-design/) document
+our OpenROAD-based recipe, including omitted work. See the
+[corrections](https://lab-emi.github.io/RustEDA/errata/) before citing those measurements.
+
+---
+
 # What Changed in Our Numbers
 
 Some earlier summaries treated a completed step as a complete check.
@@ -269,7 +1244,7 @@ limit requires a clock sweep, rerouting and checking each candidate.
 
 Three of four designs had `flow_ok=true` under the historical policy.
 PicoRV32 had a strict `LEC004` result even though its physical checks passed.
-The [timing reports](https://lab-emi.github.io/RustEDA/benchmarks/) for both
+The [timing reports](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/history/sta-coverage.json) for both
 December batches show `drv_status=partial` in all 24 corners. A reported
 zero on checked pins leaves pins without applicable limits unresolved.
 None of these runs establishes complete electrical coverage.
@@ -302,7 +1277,7 @@ measurement was made in that example.
 | Tool | Correction |
 | --- | --- |
 | RustDRC | IHP has 148 standard and 668 maximal checks. Literal identifiers cover 666 of 903 audited IDs. A match by name does not prove equivalent semantics. |
-| RustLVS | The [SKY130A reports](https://lab-emi.github.io/RustEDA/modules/rustlvs/) belong to different GDS files. The original batch matched 89,043 devices and the recheck matched 89,053. The December table uses the recheck. |
+| RustLVS | The [SKY130A reports](https://github.com/lab-emi/RustLVS/blob/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/benchmarks/sky130-history.json) belong to different GDS files. The original batch matched 89,043 devices and the recheck matched 89,053. The December table uses the recheck. |
 | RustSRAM | The single-port set measured 94 of 108 comparisons, leaving 14 unmeasured. The two-port set measured 58 of 60, leaving 2 unmeasured. |
 | RustLayout | Six fixtures on two backends gave twelve comparisons. Allowing one pixel of tolerance changes the interpretation. The lowest raw intersection over union was 0.75389. |
 | RustSpice | The compact-model comparison included a 0.089% deviation. Agreement within a tolerance does not imply identical floating-point results. |
@@ -313,7 +1288,7 @@ An exploratory GF180MCU D counter run reported 459 native flags, including 324
 `CO.6a` and 135 `V1.3b` findings. GF180MCU D remains a preview.
 The historical Yosys/SBY audit contains a traceback in a version field.
 That tool identity remains unverified. The
-[LibreLane projections](https://lab-emi.github.io/RustEDA/benchmarks/)
+[LibreLane projections](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/history/librelane/README.md)
 preserve earlier measurements without establishing a current comparison.
 
 ---
@@ -353,46 +1328,165 @@ questions a reference run addresses. Credit also goes to LibreLane for
 its documented flow interfaces and to IHP, SkyWater and GlobalFoundries
 for open process data.
 
-The [suite notices](https://lab-emi.github.io/RustEDA/independence-and-sources/) identify evaluation
-designs, their authors and terms. See [Studio source access](https://lab-emi.github.io/RustEDA/independence-and-sources/)
-for covered dependencies and the [SERV inventory](https://lab-emi.github.io/RustEDA/modules/rustsys/)
+The [suite notices](https://github.com/lab-emi/RustEDA/blob/main/THIRD_PARTY_NOTICES.md) identify evaluation
+designs, their authors and terms. See [Studio source access](https://github.com/lab-emi/RustEDA/blob/main/apps/THIRD_PARTY_NOTICES.md)
+for covered dependencies and the [SERV inventory](https://github.com/lab-emi/RustSys/blob/760d2c0eea6472190b83ce796adcb9e148e20b73/THIRD_PARTY_NOTICES.md)
 for archive credits. Each module records its own inputs and licenses.
 Install process data and reference executables separately. Project
 licensing does not extend to independently installed dependencies.
 
 ---
 
-# Frequently asked questions
+# Knowledge lineage
 
-## Can I accept a layout based on native checks alone?
+A method can have a long history even when the code is new. These are
+starting points for understanding each problem. They describe families
+of techniques and interface conventions. Consult each tool's guide and
+tests to establish its implemented subset.
 
-No. Native checks cover a subset of the rules. Confirm final candidates with independent reference tools.
+## Languages, logic and timing
 
-## Can I start without process files?
+| Tool | Background | What to check |
+| --- | --- | --- |
+| [RustEDA-Common](https://lab-emi.github.io/RustEDA/shared-foundation/) | Pratt expression parsing, IEEE 1800 and 1364, Liberty and SDC | The [shared specifications](https://github.com/lab-emi/RustEDA-Common/tree/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/docs/specs) define the consumer contracts. A language edition in the bibliography does not imply full support. |
+| [RustSys](https://lab-emi.github.io/RustEDA/modules/rustsys/) | Tseitin encoding, conflict-driven SAT solving, FRAIG reduction and sequential induction | Distinguish a counterexample from an unfinished proof. Yosys, ABC and SBY are separate tools. |
+| [RustSim](https://lab-emi.github.io/RustEDA/modules/rustsim/) | Four-state event simulation and the IEEE 1497 SDF subset | Compare scheduling, timescale and unknown-state handling against the reference stimulus. |
+| [RustSTA](https://lab-emi.github.io/RustEDA/modules/ruststa/) | Elmore delay, Dartu effective capacitance, NLDM and CCS models, common-path pessimism removal and IEEE 1481 SPEF | Compare the constrained endpoint set, corner, parasitics and supported library tables before comparing slack. |
 
-Yes. Inspect the input schema and flow stages with the [compiled CLI](https://lab-emi.github.io/RustEDA/flows/).
-To map gates, route a layout or evaluate models, install the matching [process data](https://lab-emi.github.io/RustEDA/pdks/).
+## Physical implementation and verification
 
-## Which designs can run end to end?
+| Tool | Background | What to check |
+| --- | --- | --- |
+| [RustROAD](https://lab-emi.github.io/RustEDA/modules/rustroad/) | Electrostatic placement in ePlace and RePlAce, Abacus legalization, deferred-merge embedding for clock trees, A* and negotiated congestion | Match optimization effort and repair settings. OpenROAD is an external reference. |
+| [RustLayout](https://lab-emi.github.io/RustEDA/modules/rustlayout/) | GDSII and OASIS hierarchy, Hilbert ordering for spatial locality, parameterized cells | Check exact geometry separately from image comparisons with KLayout. |
+| [RustDRC](https://lab-emi.github.io/RustEDA/modules/rustdrc/) | Sweep lines, integer geometry for octilinear edges, halo clipping and weighted tile scheduling | Check boundary ownership and compare rule semantics on positive and negative controls. |
+| [RustLVS](https://lab-emi.github.io/RustEDA/modules/rustlvs/) | One-dimensional Weisfeiler–Leman refinement and backtracking | Review device reductions, pin equivalences and unmatched nets against the extraction setup. |
+| [RustRCX](https://lab-emi.github.io/RustEDA/modules/rustrcx/) | Layered sweep models, finite differences, boundary elements, finite volumes and TICER reduction | Compare the layer stack and coupling thresholds across Magic, KLayout PEX and OpenRCX runs. |
 
-Small digital examples have run on IHP SG13G2 and SKY130A. GF180MCU D is a
-preview for this flow. A component result, such as a memory view or an
-extracted network, has its own scope.
+## Circuits and fields
 
-## Does the flow need Python?
+| Tool | Background | What to check |
+| --- | --- | --- |
+| [RustSchem](https://github.com/lab-emi/RustSchem/blob/284e8cb981aff556ff14237dff3eabe8b4f5fd99/NOTICE) | IEEE 315 symbols and analog drafting conventions from Razavi, Allen and Holberg, Gray and coauthors | Inspect pin order, connectivity and symbol attribution. |
+| [RustSpice](https://lab-emi.github.io/RustEDA/modules/rustspice/) | SPICE, modified nodal analysis, KLU sparse solves, Gear integration, harmonic balance, periodic steady state and Ozaki-II arithmetic | Record solver, tolerances, device modules and model providers when comparing to ngspice. |
+| [RustEMS](https://lab-emi.github.io/RustEDA/modules/rustems/) | Partial equivalent element circuits, RWG basis functions, mixed-potential integral equations, precorrected FFT, AAA approximation, vector fitting, Hamiltonian passivity tests and adjoint sensitivities | Compare like port planes, meshes and reference impedances. Distinguish simulation from measurements. |
+| [RustSRAM](https://lab-emi.github.io/RustEDA/modules/rustsram/) | Six- and eight-transistor cells and multiport memory organizations | Match ports, corners and characterization conditions. IHP prebuilt macros supplied the comparison views. |
 
-The compiled native flow needs no Python during execution. The repository
-launcher, setup tools, benchmark scripts and documentation build use Python.
-Some external tools have their own runtime requirements.
+## Bibliography
 
-## Is an exit code of zero enough for an optimizer?
+[Download the merged BibTeX file](https://lab-emi.github.io/RustEDA/references.bib). The [source register](https://github.com/lab-emi/RustEDA/blob/main/facts/sources.json)
+preserves each citation key, the originating bibliographies and the role of
+each entry. It primarily covers logic, languages, numerical methods and
+timing. Other topics above are reading directions. See the
+[tool acknowledgements](https://lab-emi.github.io/RustEDA/acknowledgements/) for executable references
+and [provenance](https://lab-emi.github.io/RustEDA/provenance/) for revision history.
 
-No. A successful status query means it read the report. Require a successful
-run, the expected input identities and complete required checks.
-See [how to evaluate a candidate](https://lab-emi.github.io/RustEDA/verification/).
+---
 
-## What happened to the speed and automation claims?
+# Licenses, notices and trademarks
 
-The [corrections](https://lab-emi.github.io/RustEDA/errata/) explain the recipe differences, incomplete
-checks, simulated targets and unequal agent tasks. The project keeps the
-historical evidence for review.
+Start with the [suite license](https://lab-emi.github.io/RustEDA/license.txt), [NOTICE](https://github.com/lab-emi/RustEDA/blob/main/NOTICE) and
+[third-party notices](https://github.com/lab-emi/RustEDA/blob/main/THIRD_PARTY_NOTICES.md). The project uses
+Apache-2.0 for its own code. Designs, test data, fonts, libraries and
+external installations retain their own terms.
+
+## Find the applicable record
+
+| Repository | Notices | License texts |
+| --- | --- | --- |
+| RustEDA | [Project](https://github.com/lab-emi/RustEDA/blob/main/NOTICE) · [Third parties](https://github.com/lab-emi/RustEDA/blob/main/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEDA/tree/main/LICENSES) |
+| RustEDA-Common | [Project](https://github.com/lab-emi/RustEDA-Common/blob/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/NOTICE) · [Third parties](https://github.com/lab-emi/RustEDA-Common/blob/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEDA-Common/tree/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/LICENSES) |
+| RustSys | [Project](https://github.com/lab-emi/RustSys/blob/760d2c0eea6472190b83ce796adcb9e148e20b73/NOTICE) · [Third parties](https://github.com/lab-emi/RustSys/blob/760d2c0eea6472190b83ce796adcb9e148e20b73/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSys/tree/760d2c0eea6472190b83ce796adcb9e148e20b73/LICENSES) |
+| RustSim | [Project](https://github.com/lab-emi/RustSim/blob/8b0d0c3c76ae67a5d8288d2f0fb4a56e92076045/NOTICE) · [Third parties](https://github.com/lab-emi/RustSim/blob/8b0d0c3c76ae67a5d8288d2f0fb4a56e92076045/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSim/tree/8b0d0c3c76ae67a5d8288d2f0fb4a56e92076045/LICENSES) |
+| RustROAD | [Project](https://github.com/lab-emi/RustROAD/blob/92f1c93ce52086d236354760bd2bce12e84a9e3e/NOTICE) · [Third parties](https://github.com/lab-emi/RustROAD/blob/92f1c93ce52086d236354760bd2bce12e84a9e3e/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustROAD/tree/92f1c93ce52086d236354760bd2bce12e84a9e3e/LICENSES) |
+| RustSTA | [Project](https://github.com/lab-emi/RustSTA/blob/a935e4e6a936d23658893e7e1385d140f1a04608/NOTICE) · [Third parties](https://github.com/lab-emi/RustSTA/blob/a935e4e6a936d23658893e7e1385d140f1a04608/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSTA/tree/a935e4e6a936d23658893e7e1385d140f1a04608/LICENSES) |
+| RustRCX | [Project](https://github.com/lab-emi/RustRCX/blob/fda82448be565f6fdff050de8ad5d15e425d6b2b/NOTICE) · [Third parties](https://github.com/lab-emi/RustRCX/blob/fda82448be565f6fdff050de8ad5d15e425d6b2b/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustRCX/tree/fda82448be565f6fdff050de8ad5d15e425d6b2b/LICENSES) |
+| RustDRC | [Project](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/NOTICE) · [Third parties](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustDRC/tree/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/LICENSES) |
+| RustLVS | [Project](https://github.com/lab-emi/RustLVS/blob/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/NOTICE) · [Third parties](https://github.com/lab-emi/RustLVS/blob/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLVS/tree/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/LICENSES) |
+| RustLayout | [Project](https://github.com/lab-emi/RustLayout/blob/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/NOTICE) · [Third parties](https://github.com/lab-emi/RustLayout/blob/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLayout/tree/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/LICENSES) |
+| RustSchem | [Project](https://github.com/lab-emi/RustSchem/blob/284e8cb981aff556ff14237dff3eabe8b4f5fd99/NOTICE) · [Third parties](https://github.com/lab-emi/RustSchem/blob/284e8cb981aff556ff14237dff3eabe8b4f5fd99/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSchem/tree/284e8cb981aff556ff14237dff3eabe8b4f5fd99/LICENSES) |
+| RustSpice | [Project](https://github.com/lab-emi/RustSpice/blob/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/NOTICE) · [Third parties](https://github.com/lab-emi/RustSpice/blob/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSpice/tree/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/LICENSES) |
+| RustEMS | [Project](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/NOTICE) · [Third parties](https://github.com/lab-emi/RustEMS/blob/2219557047f60cf9550f0d65ad3bdc272bcadb90/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEMS/tree/2219557047f60cf9550f0d65ad3bdc272bcadb90/LICENSES) |
+| RustSRAM | [Project](https://github.com/lab-emi/RustSRAM/blob/525b4a21e2dd615f71c95ef10574c991cb52da0b/NOTICE) · [Third parties](https://github.com/lab-emi/RustSRAM/blob/525b4a21e2dd615f71c95ef10574c991cb52da0b/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSRAM/tree/525b4a21e2dd615f71c95ef10574c991cb52da0b/LICENSES) |
+
+[Studio](https://github.com/lab-emi/RustEDA/blob/main/apps/NOTICE) has a separate [dependency and source guide](https://github.com/lab-emi/RustEDA/blob/main/apps/THIRD_PARTY_NOTICES.md),
+including source access for `option-ext`. Check the font notices for
+RustROAD, RustLayout and RustSchem when packaging graphical applications.
+The RustSys archive index maps individual members and hard links to their
+respective terms. Keep the corresponding copyright and permission texts.
+
+## Distribution status
+
+The [rights register](https://github.com/lab-emi/RustEDA/blob/main/facts/rights.json) separates the documentation
+export from source, package and binary decisions. A documentation build
+does not approve distribution of a binary, layout or technology bundle.
+Package and binary distribution remain on hold. The open items include
+technology inputs, a testbench of uncertain origin and GPU artifacts.
+
+For a new bundle, inventory the exact files and enabled features, include
+the relevant license texts and notices, record changes and verify source
+access where applicable. Obtain the [process kits](https://lab-emi.github.io/RustEDA/pdks/) and external
+tools separately. Keep private design data out of public reports.
+
+## Names
+
+Names identify languages, processes, projects and interfaces. RustEDA
+claims no endorsement or trademark permission. See the
+[project's naming policy](https://lab-emi.github.io/RustEDA/independence-and-sources/) before promotion.
+
+---
+
+# Security and reporting
+
+If a problem could expose private data, write outside a workspace or
+compromise a user, report it privately. Use the maintainer contact on the
+[project profile](https://github.com/lab-emi) and follow the
+[reporting policy](https://github.com/lab-emi/RustEDA/blob/main/apps/SECURITY.md). Keep sensitive reports out of
+public issues, screenshots and CI logs.
+
+## What to include
+
+- The affected repository, full commit, platform and relevant features.
+- The expected behavior, observed impact and smallest safe reproducer.
+- Whether the input came from a project file, model, archive or external
+  tool. Give the input format and its size.
+- A way for the maintainer to contact you privately.
+
+Use synthetic data when possible. Remove credentials, host paths and
+proprietary process or design information. Confirm that you can share
+every attachment before sending it.
+
+For a reproducible numerical discrepancy without a security impact,
+follow the [development guide](https://lab-emi.github.io/RustEDA/development/). Include the settings,
+input identities and expected and observed verdicts.
+
+---
+
+# Cite a result
+
+Cite the software revision that produced the result. A link to the
+latest documentation can change independently of the measurement.
+
+```sh
+git rev-parse HEAD
+git submodule status --recursive
+```
+
+## Software
+
+Use **RustEDA contributors. RustEDA. Computer software.** Append the
+year, full suite revision and a permanent link to that revision in the
+[repository](https://github.com/lab-emi/RustEDA). For an engine-only
+experiment, cite that engine's repository and commit as well.
+
+## Measurements
+
+Include the [record](https://lab-emi.github.io/RustEDA/receipts/), its SHA-256 digest and the relevant
+row or design. Identify the host, process and tool revisions, constraints,
+selected checks, sample size and known omissions. Report changes to the
+recipe and state whether the source tree was modified.
+
+For a historical comparison, cite both the original measurement and
+[the correction](https://lab-emi.github.io/RustEDA/errata/). Cite the design authors and reference tools
+separately. The [merged bibliography](https://lab-emi.github.io/RustEDA/references.bib) supplies keys for
+background literature. It does not identify a software release.

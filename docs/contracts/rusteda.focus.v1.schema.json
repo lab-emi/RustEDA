@@ -1,0 +1,148 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rusteda.focus.v1"
+    },
+    "origin": {
+      "type": "string"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FocusTarget"
+      }
+    },
+    "hint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FocusHint"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "origin",
+    "seq"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "FocusTargetKind": {
+      "enum": [
+        "instance",
+        "net",
+        "pin",
+        "drc_marker",
+        "lvs_mismatch",
+        "timing_path"
+      ]
+    },
+    "FocusTarget": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/FocusTargetKind"
+        },
+        "block": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "net": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bit": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "FocusHint": {
+      "type": "object",
+      "properties": {
+        "space": {
+          "type": "string"
+        },
+        "bbox_units": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "space"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.focus.v1.schema.json",
+  "title": "rusteda.focus.v1"
+}

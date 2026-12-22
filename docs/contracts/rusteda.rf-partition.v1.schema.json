@@ -1,0 +1,465 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rusteda.rf-partition.v1"
+    },
+    "pdk": {
+      "type": "string"
+    },
+    "pdk_snapshot_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "top_cell": {
+      "type": "string"
+    },
+    "mode": {
+      "$ref": "#/$defs/RfPartitionMode"
+    },
+    "em_regions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RfEmRegionBinding"
+      }
+    },
+    "rcx_cut_cells": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fill_exclusion_layers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "double_count_receipt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DoubleCountReceipt"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "extract_receipt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RfExtractReceipt"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "pdk",
+    "top_cell",
+    "mode"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "RfPartitionMode": {
+      "enum": [
+        "per_block",
+        "coupled_passive_network"
+      ]
+    },
+    "EmRegionGeometry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "cell_bounds"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "rect": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "kind": {
+              "const": "bbox_dbu"
+            }
+          },
+          "required": [
+            "rect",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9223372036854775808,
+                  "maximum": 9223372036854775807
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "kind": {
+              "const": "polygon_dbu"
+            }
+          },
+          "required": [
+            "points",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "EmSolverTier": {
+      "enum": [
+        "auto",
+        "peec",
+        "full_wave"
+      ]
+    },
+    "EmFillPolicy": {
+      "enum": [
+        "exclude",
+        "include",
+        "ignore"
+      ]
+    },
+    "EmPortKind": {
+      "enum": [
+        "edge",
+        "differential",
+        "co_calibrated_internal",
+        "lumped_gap"
+      ]
+    },
+    "EmPortEdge": {
+      "type": "object",
+      "properties": {
+        "layer": {
+          "type": "string"
+        },
+        "edge_dbu": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -9223372036854775808,
+            "maximum": 9223372036854775807
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "dir_deg": {
+          "type": "number"
+        },
+        "net": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "layer",
+        "edge_dbu",
+        "dir_deg"
+      ],
+      "additionalProperties": false
+    },
+    "EmPort": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "region_id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/EmPortKind"
+        },
+        "z0_ohm": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "positive": {
+          "$ref": "#/$defs/EmPortEdge"
+        },
+        "negative": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EmPortEdge"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference_net": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pair_port": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schematic_pin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "region_id",
+        "positive"
+      ],
+      "additionalProperties": false
+    },
+    "RfEmRegionBinding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "cell_name": {
+          "type": "string"
+        },
+        "instance_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "geometry": {
+          "$ref": "#/$defs/EmRegionGeometry"
+        },
+        "cut_in_rcx": {
+          "type": "boolean"
+        },
+        "tier": {
+          "$ref": "#/$defs/EmSolverTier"
+        },
+        "f_start_ghz": {
+          "type": "number"
+        },
+        "f_stop_ghz": {
+          "type": "number"
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "afs": {
+          "type": "boolean"
+        },
+        "include_dc": {
+          "type": "boolean"
+        },
+        "fill_policy": {
+          "$ref": "#/$defs/EmFillPolicy"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EmPort"
+          }
+        },
+        "cdl_master": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "cell_name",
+        "geometry",
+        "f_start_ghz",
+        "f_stop_ghz",
+        "points",
+        "cdl_master"
+      ],
+      "additionalProperties": false
+    },
+    "EmPortBijection": {
+      "type": "object",
+      "properties": {
+        "region_id": {
+          "type": "string"
+        },
+        "em_port": {
+          "type": "string"
+        },
+        "rcx_pin": {
+          "type": "string"
+        },
+        "schematic_pin": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "region_id",
+        "em_port",
+        "rcx_pin",
+        "schematic_pin"
+      ],
+      "additionalProperties": false
+    },
+    "DoubleCountReceipt": {
+      "type": "object",
+      "properties": {
+        "overlapping_shapes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "excluded_rcx_shapes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "cut_cells_verified": {
+          "type": "boolean"
+        },
+        "pin_bijection_ok": {
+          "type": "boolean"
+        },
+        "no_met_filler_ok": {
+          "type": "boolean"
+        },
+        "bijections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EmPortBijection"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "overlapping_shapes",
+        "excluded_rcx_shapes",
+        "cut_cells_verified",
+        "pin_bijection_ok",
+        "no_met_filler_ok"
+      ],
+      "additionalProperties": false
+    },
+    "RfExtractReceipt": {
+      "type": "object",
+      "properties": {
+        "schematic_elec_rev": {
+          "type": "string"
+        },
+        "layout_rev": {
+          "type": "string"
+        },
+        "active_pex_spice": {
+          "type": "string"
+        },
+        "freq_domain_netlist": {
+          "type": "string"
+        },
+        "time_domain_netlist": {
+          "type": "string"
+        },
+        "stitched_touchstone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lvs_clean": {
+          "type": "boolean"
+        },
+        "em_cache_hits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "em_cache_misses": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "schematic_elec_rev",
+        "layout_rev",
+        "active_pex_spice",
+        "freq_domain_netlist",
+        "time_domain_netlist",
+        "lvs_clean",
+        "em_cache_hits",
+        "em_cache_misses"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-emi.github.io/RustEDA/contracts/rusteda.rf-partition.v1.schema.json",
+  "title": "rusteda.rf-partition.v1"
+}
