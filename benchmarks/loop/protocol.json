@@ -1,0 +1,22 @@
+{
+  "schema": "rusteda.counter-protocol.v1",
+  "purpose": "Measure throughput on different small circuits. No design is ranked or promoted.",
+  "pdk": "ihp",
+  "widths": [8, 12, 16, 20, 24, 32],
+  "increments": [1, 3, 7, 15],
+  "input": "examples/first-chip/ihp.design.json",
+  "process_inputs": "examples/first-chip/expected.json",
+  "sampling_seed": 20261222,
+  "sample_size": 6,
+  "sampling_rule": "Take the six lowest SHA-256 digests of seed:label before observing results. Include unavailable layouts.",
+  "external": ["ihp-sg13g2.drc", "rule_decks/antenna.drc"],
+  "workers": 4,
+  "threads_per_flow": 2,
+  "attempts": 1,
+  "timeout_s": 120,
+  "external_timeout_s": 180,
+  "policy": "No unconstrained endpoints except the documented disabled IHP endpoints, one per counter bit. Each timing corner must have complete electrical limit checks. No relaxed clock or disabled gates.",
+  "timer": "Monotonic wall time from dispatch through joined subprocesses, local evidence capture and validation. Preflight, builds and subsequent independent checks are separate.",
+  "costs": "Per-attempt wall time and BSD time CPU and peak RSS. The peak is a process maximum, not simultaneous memory across workers.",
+  "score": "None. Independent geometric screening alone does not establish connectivity and timing."
+}
