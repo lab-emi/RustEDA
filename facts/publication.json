@@ -60,7 +60,7 @@
       "destination": "development.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "a15cce531cf8fe0d91d691f9687d4e0d61c5ed50a8f5f155c5362a00d8be6ea6",
+      "sha256": "4126cf7a3ae12435c819f50d1a975e7f451ecda051a01d112a82965dda5d7c58",
       "url": "development/index.html",
       "archive": false
     },
@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "e5fb0efb877d6047a76e4c0338313b8268c129290037719cbd69b43ba3e212ce"
+      "sha256": "9a4076c87b47cafb3801a1e3211889741d7694f5053312ffc682c1a7d01a91a0"
     },
     {
       "source": "docs/llms.txt",
@@ -1159,7 +1159,7 @@
       "destination": "javascripts/navigation.js",
       "kind": "asset",
       "status": "approved",
-      "sha256": "512ca89fd7c19c069f8c0ae7ab8b73eb9c6779293ffbcadf870f5c516b638e9c"
+      "sha256": "c4bffbf037951921cf21e227a408da145c7ec13deeded44bfb1c9df75dbb1a77"
     },
     {
       "source": "docs/site-notices.txt",
@@ -1178,8 +1178,8 @@
   ],
   "configuration": {
     "docs/mkdocs.yml": "448f7e598d19fe56826701cbc1c452ac715eb84389d7bd69033c1f4d79b1b573",
-    "docs/overrides/generated-data.html": "0d2331bf9835265ffa4447aa91218fd9ab83d80202c342d9b38ea0f7c00e9906",
-    "docs/overrides/main.html": "40f55f5ca5050cfdecb7d76db695c366e98c33714775d1bf00f252be8f54703d"
+    "docs/overrides/generated-data.html": "a43e0c3ce58dd6c5bbfe7b6ef723753cda8e56557bc8aed420e50f8c14ad6e38",
+    "docs/overrides/main.html": "8379607021bbe4e971435402c8c8170a93c50a6922093b07b92bdf8280fa8de8"
   },
   "readmes": {
     "README.md": "9192d4c286f8c8404e1b8d91b0e509888158a033d6680d4bdda7d8dee9c7fec5",
@@ -1487,8 +1487,9 @@
     "modules/RustSTA/docs/_tools/check_site.py",
     "modules/RustSTA/docs/_tools/foundation_paths.py",
     "modules/RustSTA/docs/_tools/generate_brand.py",
+    "modules/RustSTA/docs/_tools/post_build.py",
+    "modules/RustSTA/docs/_tools/pre_build.py",
     "modules/RustSTA/docs/_tools/rc_report.py",
-    "modules/RustSTA/docs/_tools/site_hooks.py",
     "modules/RustSTA/docs/_tools/spef_report.py",
     "modules/RustSTA/docs/about/maintaining-docs.md",
     "modules/RustSTA/docs/adr/0001-gpu-runtimes-and-native-cuda.md",
@@ -1612,7 +1613,7 @@
     "modules/RustSys/docs/_tools/check_site.py",
     "modules/RustSys/docs/_tools/foundation_paths.py",
     "modules/RustSys/docs/_tools/generate_brand.py",
-    "modules/RustSys/docs/_tools/site_hooks.py",
+    "modules/RustSys/docs/_tools/pre_build.py",
     "modules/RustSys/docs/about/maintaining-docs.md",
     "modules/RustSys/docs/adr/0001-bit-level-core.md",
     "modules/RustSys/docs/adr/0002-gpu-runtimes-and-native-cuda.md",
@@ -2264,5 +2265,23 @@
     "CONTRIBUTING.md": "6d1b134c77c4b0dc85c54951c4eae68fb727926c57a9578a3d6b6c6cc5746284",
     "SECURITY.md": "8d83cc3949c9a2801d193c82bb230182da7bf5853aafd51604df1a66e3c1c2e0",
     "CODE_OF_CONDUCT.md": "b0d12a59657ec1d20f0a2d8233d669d208f276a92ec4fd73c66a14eb3aff9c15"
+  },
+  "zensical": {
+    "version": "0.1.7",
+    "variant": "classic",
+    "deployment": false,
+    "theme_assets": {
+      "assets/images/favicon.png": "023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe",
+      "assets/javascripts/LICENSE": "96e02c0a35f47e9bd44133a881d8db8c6713d6bf2e165dad33ed4bf598700fa4",
+      "assets/javascripts/bundle.40ef154a.min.js": "40ef154a1d2459489149b84a3900dc1b908f6b8db1057825d7bb883d461a5faa",
+      "assets/javascripts/git-revision-date-localized.592bf61f.min.js": "592bf61faa9934c9bef87479011680d1b235cdec659fe862a7042eb0bce3baf0",
+      "assets/javascripts/workers/search.719e0d91.min.js": "719e0d9135f44800ba08866a9161e2f799413d25981bcd500e54f55dbc1d19e9",
+      "assets/stylesheets/classic/main.8121bb91.min.css": "8121bb917c523c8bac30a9358d184e3dd54d55e4fe2ebf666b4790fcd78a43c1",
+      "assets/stylesheets/classic/palette.813d4b3f.min.css": "813d4b3f9620efdf6930ed127ee971069678d9a5cd3c6fb89520672c748f67af",
+      "assets/stylesheets/git-revision-date-localized.50f6a369.min.css": "50f6a369de31c15612ea96998ce9dfcd1cbed47cdeee11122e6a51f97ff3f4e6",
+      "assets/stylesheets/modern/main.eb881c21.min.css": "eb881c21a0233b90b052a47e7f33f8fe2273b7ef3183a1ce7e172541eea26d55",
+      "assets/stylesheets/modern/palette.b60ce83d.min.css": "b60ce83de5a200703da6ca8a1a3d388b6c69a39eceb45761ad65982b01af1007",
+      "zensical-license.txt": "ac044e6db7ba08069f635afc1759b0ae11a7d47f79144a4ccdd16fc94ba47d1e"
+    }
   }
 }

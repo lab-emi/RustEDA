@@ -6,20 +6,23 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
 const root = path.resolve(__dirname, '../..');
-const site = path.resolve(root, process.env.SITE_DIR || '.work/docs-site');
+const pilot = process.argv.includes('--zensical');
+const site = path.resolve(root, process.env.SITE_DIR || (pilot ? '.work/docs-zensical' : '.work/docs-site'));
 const publication = require('../../facts/publication.json');
 const pages = publication.files.filter(f => f.kind === 'page').map(f => f.url.replace(/index\.html$/, ''));
 const prefix = '/RustEDA/';
 const all = process.argv.includes('--full');
 const capture = process.argv.includes('--capture');
-const out = path.join(root, '.work/site-checks');
+const out = path.join(root, pilot ? '.work/zensical-checks' : '.work/site-checks');
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.woff2': 'font/woff2', '.gif': 'image/gif'
 };
 const files = new Set(publication.files.map(f => f.url || f.destination)
-  .concat(Object.keys(publication.redirects), Object.keys(publication.theme_assets), Object.keys(publication.generated)));
+  .concat(Object.keys(publication.redirects), Object.keys(pilot ? publication.zensical.theme_assets : publication.theme_assets),
+    Object.keys(publication.generated)));
+if (pilot) files.add('search.json');
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -103,10 +106,12 @@ async function checkKeys(page, where) {
 
 async function checkSearch(page, origin, where) {
   await page.goto(origin + prefix);
-  const query = page.locator('input[name="query"]');
-  if (!await query.isVisible()) await page.locator('.md-header label[for="__search"]').click();
+  const query = page.locator('input[aria-label="Search"]:visible');
+  if (pilot) await page.keyboard.press('/');
+  else if (!await query.isVisible()) await page.locator('.md-header label[for="__search"]').click();
   await query.fill('your first chip');
-  const link = page.locator('.md-search-result a[href*="/first-chip/"]').first();
+  const link = page.locator(pilot ? 'a[role="option"][href*="/first-chip/"]'
+    : '.md-search-result a[href*="/first-chip/"]').first();
   await link.click({timeout: 6500});
   await page.waitForURL(url => url.pathname === prefix + 'first-chip/', {timeout: 6500});
   const title = await page.locator('article h1').first().textContent();

@@ -13,7 +13,7 @@ from build_docs import omit_unused_assets, redirects, repository_url, reviewed
 import publish_facts as facts
 from release_data import DOMAIN, ROOT, manifest, read
 import score_candidate as scorer
-from release_site import audit_site, check_community, check_link, check_nav, privacy
+from release_site import audit_site, check_community, check_link, check_nav, compare_search, privacy
 
 
 class PublicationTests(unittest.TestCase):
@@ -25,6 +25,15 @@ class PublicationTests(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
+
+    def test_search_requires_text_at_each_unique_location(self):
+        home = {'location': '', 'title': 'RustEDA', 'text': 'First chip'}
+        self.assertEqual(compare_search([home], [dict(home, text='<p>First  chip</p>')]), 1)
+        for changes in ({'text': ''}, {'location': 'lost/'}, {'title': ' '}):
+            with self.assertRaises(ValueError):
+                compare_search([home], [dict(home, **changes)])
+        with self.assertRaises(ValueError):
+            compare_search([home], [home, home])
 
     def test_theme_exclusions_require_the_reviewed_language_and_asset(self):
         publication = manifest('publication')

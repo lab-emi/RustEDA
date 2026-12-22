@@ -273,6 +273,21 @@ def check_html(name, text, anchors, links, contents, publication):
         require(any(m['@type'] == 'FAQPage' for m in meta), 'missing FAQ metadata')
 
 
+def compare_search(reference, candidate):
+    """Require the same searchable text per section across both renderers."""
+    def sections(rows):
+        result = {}
+        for row in rows:
+            location = row['location']
+            require(location not in result and row['title'].strip(), f'invalid search entry {location}')
+            text = BeautifulSoup(row['text'], 'html.parser').get_text(' ', strip=True)
+            result[location] = ' '.join(text.split())
+        return result
+    expected = sections(reference)
+    require(expected and expected == sections(candidate), 'search sections or text changed')
+    return len(expected)
+
+
 def audit_site(site, publication):
     check_sources(publication)
     links = check_readmes(publication)

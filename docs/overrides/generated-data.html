@@ -1,4 +1,4 @@
-{% if page and page.file.src_uri == "index.md" %}
+{% if page and page.url == "" %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -10,7 +10,7 @@
   "license": "https://www.apache.org/licenses/LICENSE-2.0"
 }
 </script>
-{% elif page and page.file.src_uri == "faq.md" %}
+{% elif page and page.url == "faq/" %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",

@@ -262,8 +262,8 @@ def metadata(config):
         body = json.dumps(obj, indent=2, ensure_ascii=False).replace('<', '\\u003c')
         return f'<script type="application/ld+json">\n{body}\n</script>'
 
-    return ('{% if page and page.file.src_uri == "index.md" %}\n' + script(app) +
-            '\n{% elif page and page.file.src_uri == "faq.md" %}\n' +
+    return ('{% if page and page.url == "" %}\n' + script(app) +
+            '\n{% elif page and page.url == "faq/" %}\n' +
             script(faq) + '\n{% endif %}\n')
 
 

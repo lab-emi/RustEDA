@@ -72,3 +72,10 @@ the rendered pages and saves a report and optional screenshots under
 `.work/site-checks/`. Omit `--full` for a shorter sample. Inspect the
 screenshots and use the site with a keyboard. Automated tests cover
 only some accessibility requirements.
+
+## Review the renderer migration
+
+The [Zensical trial](../scripts/zensical/README.md) runs alongside the
+Material build. It compares the unified site and four module sites in
+separate directories. Only the Material job can supply the Pages artifact.
+The trial guide lists the checks to repeat before switching or rolling back.
