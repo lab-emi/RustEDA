@@ -199,9 +199,10 @@ impl Runner<'_> {
                 .get("rustdrc")
                 .ok_or_else(|| Error::new("DESIGN_GRAPH", "missing tool identity"))?;
             pin.stamp.verify(&main_inv.program)?;
+            let fused = g.command("rustdrc", args)?;
             let proc_res = native_process::run(
-                &main_inv.program,
-                &args,
+                &fused.program,
+                &fused.args,
                 &prepared[0].2,
                 &log,
                 &limits,
@@ -531,33 +532,19 @@ impl Runner<'_> {
                 for (name, ev) in &corners {
                     if ev.verdict != Verdict::Passed {
                         failing_corners.push(*name);
-                        if let Some(m) = ev.metrics.as_object() {
-                            total_setup = total_setup.saturating_add(
-                                m.get("violating_endpoints")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0),
-                            );
-                            total_hold = total_hold.saturating_add(
-                                m.get("hold_violating_endpoints")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0),
-                            );
-                            total_tran = total_tran.saturating_add(
-                                m.get("max_transition_violating")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0),
-                            );
-                            total_cap = total_cap.saturating_add(
-                                m.get("max_capacitance_violating")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0),
-                            );
-                            total_fanout = total_fanout.saturating_add(
-                                m.get("max_fanout_violating")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0),
-                            );
-                        }
+                        let count = |key: &str| {
+                            ev.metrics[key].as_u64().ok_or_else(|| {
+                                Error::new(
+                                    "DESIGN_CHECK_PROTOCOL",
+                                    format!("invalid STA metric {key} for {name}"),
+                                )
+                            })
+                        };
+                        total_setup = total_setup.saturating_add(count("violating_endpoints")?);
+                        total_hold = total_hold.saturating_add(count("hold_violating_endpoints")?);
+                        total_tran = total_tran.saturating_add(count("max_transition_violating")?);
+                        total_cap = total_cap.saturating_add(count("max_capacitance_violating")?);
+                        total_fanout = total_fanout.saturating_add(count("max_fanout_violating")?);
                     }
                 }
                 let total_drv = total_tran

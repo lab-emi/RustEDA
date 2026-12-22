@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 RustEDA contributors
-"""Compute exact N-bit ADC linearity metrics (missing codes, DNL, INL, offset, gain)
-from ramp/code-sweep co-simulation receipts and compare functional/transistor/extracted views.
-"""
+"""Check ADC code recovery and estimate histogram linearity on oversampled ramps."""
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -50,32 +49,58 @@ def evaluate_histogram(counts: list[int], bits: int = 8) -> dict:
 
 def evaluate_sweep(samples: list[dict], bits: int = 8, vref: float = 1.2) -> dict:
     """Evaluate ordered ramp/midpoint sweep samples `[{'vin_v': f, 'code_meas': i}, ...]`."""
+    if not samples or not math.isfinite(vref) or vref <= 0 or not 1 <= bits <= 20:
+        raise ValueError("expected a nonempty sweep, a positive finite reference, and 1..20 bits")
     n_codes = 1 << bits
     lsb = vref / n_codes
     counts = [0] * n_codes
     code_errors = []
-    for row in samples:
-        meas = int(row["code_meas"])
-        if not (0 <= meas < n_codes):
-            raise ValueError(f"measured code {meas} out of [0, {n_codes - 1}]")
+    previous_vin = -math.inf
+    previous_code = -1
+    monotonic = True
+    uniform_ramp = len(samples) > n_codes and len(samples) % n_codes == 0
+    for i, row in enumerate(samples):
+        vin = float(row["vin_v"])
+        meas = row["code_meas"]
+        if not math.isfinite(vin) or not 0 <= vin <= vref:
+            raise ValueError(f"input voltage {vin} outside the converter range")
+        if type(meas) is not int or not 0 <= meas < n_codes:
+            raise ValueError(f"expected integer measured code in [0, {n_codes - 1}], got {meas!r}")
+        monotonic &= vin >= previous_vin and meas >= previous_code
+        previous_vin, previous_code = vin, meas
+        uniform_ramp &= math.isclose(vin, (i + 0.5) * vref / len(samples), abs_tol=lsb * 1e-6)
         counts[meas] += 1
-        ideal = min(n_codes - 1, max(0, int(float(row["vin_v"]) / lsb)))
+        ideal = min(n_codes - 1, int(vin / lsb))
         code_errors.append(meas - ideal)
 
-    hist_metrics = evaluate_histogram(counts, bits=bits)
-    max_code_err = max(abs(e) for e in code_errors) if code_errors else 0
-    mean_offset_lsb = sum(code_errors) / len(code_errors) if code_errors else 0.0
+    missing = [code for code, hits in enumerate(counts) if not hits]
+    max_error = max(abs(e) for e in code_errors)
+    # A single point per code cannot measure bin widths or transition locations.
+    ramp = uniform_ramp and sum(counts[1:-1]) > 0
+    if ramp:
+        metrics = evaluate_histogram(counts, bits=bits)
+    else:
+        metrics = {
+            "bits": bits, "codes_total": n_codes, "codes_hit": n_codes - len(missing),
+            "missing_codes": missing, "missing_code_count": len(missing),
+            "dnl_min_lsb": None, "dnl_max_lsb": None, "max_abs_dnl_lsb": None,
+            "inl_min_lsb": None, "inl_max_lsb": None, "max_abs_inl_lsb": None,
+        }
     return {
-        **hist_metrics,
+        **metrics,
+        "measurement_scope": "oversampled_ramp_histogram" if ramp else "code_recovery",
+        "ramp_linearity_analyzed": ramp,
+        "monotonic": monotonic,
+        "exact_code_mapping": max_error == 0,
         "sample_count": len(samples),
         "vref_v": vref,
         "lsb_mv": lsb * 1e3,
-        "max_abs_code_error_lsb": max_code_err,
-        "mean_offset_lsb": mean_offset_lsb,
+        "max_code_error": max_error,
+        "max_abs_code_error_lsb": max_error,
+        "mean_offset_lsb": sum(code_errors) / len(code_errors),
         "gate_pass": (
-            hist_metrics["missing_code_count"] == 0
-            and hist_metrics["max_abs_dnl_lsb"] < 1.0
-            and hist_metrics["max_abs_inl_lsb"] < 1.5
+            monotonic and max_error == 0 and not missing
+            and (not ramp or (metrics["max_abs_dnl_lsb"] < 1.0 and metrics["max_abs_inl_lsb"] < 1.5))
         ),
     }
 
@@ -102,6 +127,20 @@ def self_test() -> None:
     assert bad["missing_codes"] == [128]
     assert bad["max_abs_dnl_lsb"] >= 1.0
     assert bad["gate_pass"] is False
+
+    # A perfect histogram can conceal reversed codes or a single swapped pair.
+    midpoints = [{"vin_v": (i + 0.5) * 1.2 / 256, "code_meas": i} for i in range(256)]
+    recovery = evaluate_sweep(midpoints)
+    assert recovery["gate_pass"] and recovery["measurement_scope"] == "code_recovery"
+    assert recovery["max_abs_dnl_lsb"] is None and recovery["max_abs_inl_lsb"] is None
+    for mapping in [list(reversed(range(256))), [1, 0, *range(2, 256)]]:
+        wrong = evaluate_sweep([{**row, "code_meas": mapping[i]} for i, row in enumerate(midpoints)])
+        assert wrong["codes_hit"] == 256 and wrong["max_code_error"] > 0
+        assert not wrong["monotonic"] and not wrong["gate_pass"]
+    shifted = [dict(s) for s in samples]
+    shifted[255]["code_meas"] = 64
+    report = evaluate_sweep(shifted)
+    assert report["monotonic"] and report["max_code_error"] == 1 and not report["gate_pass"]
 
     # 3. Realistic 0.25-LSB differential nonlinearity passes gate cleanly
     counts = [4] * 256

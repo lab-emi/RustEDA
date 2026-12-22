@@ -106,6 +106,8 @@ pub(crate) struct A2dPortDrive {
     pub(crate) driver: DriverHandle,
     width: usize,
     bits: Vec<Bit>,
+    // Only delivered lanes belong in bits. A later crossing may arrive sooner.
+    pub(crate) pending: BTreeMap<(u64, usize), Bit>,
     pub(crate) dirty: bool,
 }
 
@@ -115,6 +117,7 @@ impl A2dPortDrive {
             driver,
             width: port.width,
             bits: vec![Bit::Z; port.width],
+            pending: BTreeMap::new(),
             dirty: false,
         }
     }
@@ -709,6 +712,11 @@ pub fn run_cosim(
                 .filter(|&bp| bp > master_fs);
 
             let mut barrier_fs = stop_time_fs;
+            for port in a2d_port_drives.values() {
+                if let Some((&(delivery, _), _)) = port.pending.first_key_value() {
+                    barrier_fs = barrier_fs.min(delivery);
+                }
+            }
             if let Some(t) = next_dig_fs {
                 barrier_fs = barrier_fs.min(t);
             }
@@ -811,6 +819,22 @@ pub fn run_cosim(
             }
 
             master_fs = reached_fs;
+
+            // Merge simultaneous lane updates into one drive, including zero-delay crossings.
+            for port in a2d_port_drives.values_mut() {
+                while let Some((&(time, lane), &bit)) = port.pending.first_key_value()
+                    && time == master_fs
+                {
+                    port.pending.pop_first();
+                    port.set_lane(lane, bit);
+                }
+                if port.dirty {
+                    digital
+                        .schedule_drive(master_fs, port.driver, port.to_value())
+                        .map_err(|e| AmsError::digital(e.to_string()))?;
+                    port.dirty = false;
+                }
+            }
 
             // Advance periodic clock generators lazily whenever their scheduled edge is reached.
             for clk in &mut clocks {

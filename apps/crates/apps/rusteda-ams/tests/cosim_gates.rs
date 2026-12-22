@@ -193,7 +193,7 @@ fn bench_b_sar_adc_functional_256_of_256_ideal_codes() {
         matched += 1;
     }
     assert_eq!(matched, 256);
-    eprintln!("[Bench B Functional] 256/256 ideal SAR ADC codes exact (0 missing, DNL=0, INL=0)");
+    eprintln!("[Bench B Functional] 256/256 ideal SAR ADC midpoint codes exact");
 }
 
 #[test]
@@ -202,10 +202,26 @@ fn bench_b_sar_adc_transistor_ihp_psp103_linearity_gate() {
     let cfg = AmsRunConfig::load(&dir.join("cosim_transistor_ihp.json")).expect("load ihp SAR");
 
     // Check that IHP PSP103 OSDI + PDK corner lib are present on host (expected on CI/workstation).
-    let osdi_ok = cfg.analog.osdi.iter().all(|p| dir.join(p).is_file());
-    if !osdi_ok {
-        eprintln!("[Bench B Transistor] skipping: OSDI binaries not staged");
-        return;
+    assert!(
+        !cfg.analog.osdi.is_empty(),
+        "missing required IHP OSDI configuration"
+    );
+    let missing: Vec<_> = cfg
+        .analog
+        .osdi
+        .iter()
+        .chain(&cfg.analog.includes)
+        .map(|p| dir.join(p))
+        .filter(|p| !p.is_file())
+        .collect();
+    if !missing.is_empty() {
+        if std::env::var("RUSTEDA_AMS_ALLOW_MISSING_FIXTURES").as_deref() == Ok("1") {
+            eprintln!("[Bench B Transistor] explicit skip, missing fixtures {missing:?}");
+            return;
+        }
+        panic!(
+            "missing IHP fixtures {missing:?}. Set RUSTEDA_AMS_ALLOW_MISSING_FIXTURES=1 to explicitly skip"
+        );
     }
 
     // Measure full 256-code mid-bin sweep + 512-point ramp histogram for DNL/INL on real PSP103!

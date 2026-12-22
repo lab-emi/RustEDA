@@ -179,7 +179,14 @@ def detect_tools(env: dict[str, str]) -> dict[str, dict[str, str]]:
             out[name] = {"available": "false"}
             continue
         rc, stdout, stderr, _ = run_cmd([exe, *flags], env=env, timeout=15)
-        ver = (stdout.strip() or stderr.strip()).splitlines()[0] if (stdout.strip() or stderr.strip()) else ""
+        lines = (stdout.strip() or stderr.strip()).splitlines()
+        ver = lines[0] if lines else "unknown"
+        if name == "sby":
+            # A broken Python installation can emit a traceback even on --version.
+            ver = next(
+                (line.strip() for line in lines if re.match(r"(?i)^\s*(?:sby\s+)?v?\d+\.", line)),
+                "unknown",
+            ) if rc == 0 else "unknown"
         out[name] = {"available": "true", "path": exe, "version": ver, "rc": str(rc)}
     return out
 
@@ -1684,7 +1691,7 @@ def verify_pair(
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--gold", nargs="+", required=True, type=Path, help="Gold RTL or netlist file(s)")
-    ap.add_argument("--gate", nargs="+", required=True, type=Path, help="Gate netlist file(s)")
+    ap.add_argument("--gate", action="extend", nargs="+", required=True, type=Path, help="Gate netlist file(s)")
     ap.add_argument("--top", required=True, help="Top module name")
     ap.add_argument("--gold-lib", type=Path, default=None, help="Liberty file if --gold is a gate netlist")
     ap.add_argument("--gate-lib", type=Path, required=True, help="Liberty file for --gate netlist")
@@ -1701,6 +1708,8 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--work-dir", type=Path, default=None)
     args = ap.parse_args()
+    if args.gate_powered and len(args.gate) != 1:
+        ap.error("--gate-powered expects a single powered netlist file")
 
     env = make_env()
     tmp_ctx = None

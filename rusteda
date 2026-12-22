@@ -55,7 +55,10 @@ def _uses_native_flow(args):
     if not rest or rest[0] in ("--help", "-h"):
         return True
     subcommand = _first_subcommand(rest)
-    if subcommand in ("design-plan", "check", "exec", "exec-status", "schema", "init-config", "steps"):
+    if subcommand in (
+        "design-plan", "check", "exec", "exec-status", "schema", "init-config",
+        "steps", "status", "rf-extract", "rf-opt",
+    ):
         return True
     has_config = any(token == "--config" or token.startswith("--config=") for token in rest)
     has_legacy_ws = any(
@@ -76,7 +79,7 @@ def main():
         print(
             "Usage: ./rusteda [global options] <command> [options]\n\n"
             "Global options:\n"
-            "  --device <cpu|gpu|auto|metal|cuda>  Compute accelerator [default: cpu, env: RUSTEDA_DEVICE]\n"
+            "  --device <cpu|gpu|auto|metal|cuda>  Compute accelerator [default: auto, env: RUSTEDA_DEVICE]\n"
             "  -w, --workspace <DIR>               Workspace or flow output directory\n"
             "  --format <text|json>                Output format\n"
             "  --threads <N>                       CPU worker threads\n\n"

@@ -39,6 +39,9 @@ jobs:
       - run: ./dev fmt RustEDA --memory-mib 4096 --timeout 180
       - run: ./dev shared
       - run: ./dev test RustEDA --no-default-features --jobs 2 --memory-mib 4096 --timeout 900
+        env:
+          # Clean CI runners do not provision local foundry PDKs or compiled PSP103 OSDI binaries.
+          RUSTEDA_AMS_ALLOW_MISSING_FIXTURES: "1"
       - run: ./dev doc RustEDA --no-default-features --jobs 2 --memory-mib 4096 --timeout 600
       - name: Show bounded failure diagnostics
         if: failure()
@@ -78,6 +81,9 @@ jobs:
           timeout 300s cargo fetch --locked
       - run: ./dev clippy RustEDA --jobs 2 --memory-mib 6144 --timeout 1500
       - run: ./dev test RustEDA --all-features --jobs 2 --memory-mib 6144 --timeout 1500
+        env:
+          # Clean CI runners do not provision local foundry PDKs or compiled PSP103 OSDI binaries.
+          RUSTEDA_AMS_ALLOW_MISSING_FIXTURES: "1"
       - name: Show bounded failure diagnostics
         if: failure()
         shell: bash

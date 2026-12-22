@@ -115,7 +115,7 @@ def build_ecosystem_svg() -> str:
         f'<text x="32" y="46" font-family="{SANS}" font-size="25" font-weight="700" letter-spacing="-0.6">'
         f'<tspan fill="{COPPER}">Rust</tspan><tspan fill="{PAPER}">EDA</tspan>'
         f'<tspan dx="10" fill="{MUTED}" font-weight="500" font-size="18">·  Complete Clean-Room Open-Source EDA Ecosystem</tspan></text>',
-        txt(32, 70, "12 independently versioned Rust submodules + Unified CLI/Flow & Studio  ·  Zero Python  ·  Zero daemons  ·  Deterministic receipts", 13.5, MUTED),
+        txt(32, 70, "13 independently versioned Rust submodules + Unified CLI/Flow, AMS & Studio  ·  Zero Python  ·  Zero daemons  ·  Deterministic receipts", 13.5, MUTED),
         pill(846, 24, 102, 26, "IHP SG13G2", TEAL_SOFT, TEAL, TEAL, 11),
         pill(956, 24, 96, 26, "SKY130A", COPPER_SOFT, COPPER, COPPER, 11),
         pill(1060, 24, 108, 26, "GF180MCU D", BLUE_SOFT, BLUE, BLUE, 11),
@@ -125,10 +125,10 @@ def build_ecosystem_svg() -> str:
     # Top Layer: Orchestration & Workbench (y=102..182)
     parts.append(f'<rect x="32" y="102" width="554" height="78" rx="12" fill="{PANEL}" stroke="{COPPER}" stroke-width="1.6"/>')
     parts.append(pill(46, 113, 134, 22, "ORCHESTRATION", COPPER_SOFT, COPPER, COPPER, 10))
-    parts.append(txt(192, 129, "RustEDA CLI & Flow", 16.5, PAPER, weight=700))
-    parts.append(txt(570, 128, "replaces LibreLane / OpenLane", 11, COPPER, weight=600, mono=True, anchor="end"))
-    parts.append(txt(46, 152, "Declarative rusteda.design.v1 DAG, --base-rev concurrency lock, caching & JSON receipts", 12, MUTED))
-    parts.append(txt(46, 170, "0 Python subprocesses · 0 sv2v · native & black-box referee signoff modes", 11.5, TEAL, weight=600, mono=True))
+    parts.append(txt(192, 129, "RustEDA CLI, Flow & AMS", 16.5, PAPER, weight=700))
+    parts.append(txt(570, 128, "Digital · RFIC · Mixed-Signal", 11, COPPER, weight=600, mono=True, anchor="end"))
+    parts.append(txt(46, 152, "Declarative DAG, lock-step rusteda-ams co-sim, rf-extract/rf-opt & --base-rev receipts", 12, MUTED))
+    parts.append(txt(46, 170, "0 Python subprocesses · 0 sv2v · 21.1–28.9× M6 E2E (0% GPU) · 20/20 AMS", 11.5, TEAL, weight=600, mono=True))
 
     parts.append(f'<rect x="614" y="102" width="554" height="78" rx="12" fill="{PANEL}" stroke="{TEAL}" stroke-width="1.6"/>')
     parts.append(pill(628, 113, 116, 22, "WORKBENCH", TEAL_SOFT, TEAL, TEAL, 10))
@@ -146,27 +146,37 @@ def build_ecosystem_svg() -> str:
     col_gap = 16
     col_xs = [32 + i * (col_w + col_gap) for i in range(4)]
 
-    # Column headers
+    # Column headers (4 columns × 3 engine submodules = 12 engine submodules + RustEDA-Common = 13)
     columns = [
-        ("01 · FRONT-END & FORMAL", PURPLE, PURPLE_SOFT, [
+        ("01 · CAPTURE, RTL & SIM", PURPLE, PURPLE_SOFT, [
+            (
+                "RustSchem",
+                "vs Qucs-S / xschem",
+                "Analog/RF & Mixed-Signal Capture",
+                "78 symbols, 13 plots, RTL/VA sync",
+                "CPU CLI/plot · Metal wgpu (767 FPS)",
+                "",
+                "4.4 ms CLI · 11.6 ms 4K · 4 PAs",
+                PURPLE,
+            ),
             (
                 "RustSys",
                 "vs Yosys + ABC + Verilator",
                 "SV-2017 Synthesis, Lint & LEC",
-                "Zero-sv2v SV-2017, macro timing,",
-                "--infer-sram, lint & SAT/IC3 LEC",
+                "Zero-sv2v SV-2017, --infer-sram,",
                 "CPU E2E (0% GPU) · opt-in Metal",
-                "1.0–4.0× Yosys · 33/33 lint · LEC",
+                "",
+                "1.1–6.6× Yosys · 33/33 lint · LEC",
                 PURPLE,
             ),
             (
                 "RustSim",
                 "vs Icarus Verilog / vvp",
                 "4-State Verilog & SDF Simulator",
-                "IEEE 1497 SDF min/typ/max timing",
-                "checks & O(1) VCD for RustSTA",
+                "IEEE 1497 SDF timing & O(1) VCD",
                 "CPU-only (0% GPU) · 1 fs exact",
-                "1.58–2.41× faster · 8,257/8,257",
+                "",
+                "1.48–2.46× wall · 8,257 records",
                 PURPLE,
             ),
         ]),
@@ -174,16 +184,16 @@ def build_ecosystem_svg() -> str:
             (
                 "RustROAD",
                 "vs OpenROAD 26Q4 + Magic",
-                "Full Back-End PnR, PDN & IR/EM",
+                "Full Back-End PnR, PDN & GUI",
                 "Macro-place, PDN, CTS, route, GDS",
-                "CPU PnR · Metal IR-drop (>=250k)",
+                "CPU PnR · Metal IR (>=250k) / GUI",
                 "",
-                "14–42× route · 217× Magic · 526k",
+                "13–42× route · 237× Magic · 706 FPS",
                 COPPER,
             ),
             (
                 "RustSRAM",
-                "vs OpenRAM / Fixed IP",
+                "vs Prebuilt IHP / OpenRAM",
                 "3-PDK SRAM & RegFile Compiler",
                 "Drawn 1P/2P/1R1W/RF, 0 legacy",
                 "CPU-only (0% GPU) · 8192×32",
@@ -196,9 +206,9 @@ def build_ecosystem_svg() -> str:
                 "vs AWS Palace / openEMS",
                 "2.5D/3D RFIC & KiCad PCB EM",
                 "3D PEEC, RWG-MPIE, 2D pFFT, VF",
-                "CPU sweeps/pFFT · Metal LU 3.39×",
+                "CPU sweeps/pFFT · Metal LU 3.28×",
                 "",
-                "755–7,175× Palace · LNA & BPF RSI",
+                "29–7,767× Palace · LNA & BPF RSI",
                 COPPER,
             ),
         ]),
@@ -208,29 +218,29 @@ def build_ecosystem_svg() -> str:
                 "vs OpenSTA 3.2.0",
                 "Multi-Corner STA, SI & Power",
                 "Exact CPPR, PVT×RC, crosstalk SI,",
-                "CPU E2E · Metal 722k kernel",
+                "CPU E2E · Metal 722k (8.1 ms)",
                 "",
-                "1.7–2.3× 3-corner · <=0.30 ps",
+                "1.7–2.6× 3-corner · <=0.30 ps",
                 BLUE,
             ),
             (
                 "RustRCX",
-                "vs OpenRCX / Magic / KPEX",
+                "vs Magic / KPEX / OpenRCX",
                 "2.5D / 3D RCX & Field Solvers",
                 "Sweepline DEF, hier. GDS, FVM,",
                 "CPU 2.5D · Metal 3D-FD/BEM",
                 "",
-                "18–229× cells · 2.0× Metal 3D",
+                "21–80× Magic · 115–263× KPEX",
                 BLUE,
             ),
             (
                 "RustSpice",
                 "vs ngspice-47 (SPARSE/KLU)",
-                "Differentiable SPICE & OSDI",
-                "KLU LU, OSDI, 1× adjoints (CPU)",
-                "Metal GPU: Ozaki FP64 & Batch DC",
+                "SPICE, OSDI & Large-Signal RF",
+                "KLU, OSDI, HB/PSS/load-pull (CPU)",
+                "Metal: Ozaki 584 GF/s & Batch DC",
                 "",
-                "1.5–11.5× CPU · 672 GF/s Metal",
+                "69/69 wins (1.85–10.5×) · 2.3× DC",
                 BLUE,
             ),
         ]),
@@ -242,27 +252,27 @@ def build_ecosystem_svg() -> str:
                 "Hilbert halo-tiled booleans, ant.",
                 "CPU E2E · Metal exact-u64 dens.",
                 "",
-                "29–58× KL/Magic · 108/108 mut",
+                "28–67× KL/Magic · 0.40s 503k SRAM",
                 TEAL,
             ),
             (
                 "RustLVS",
-                "vs Netgen / KLayout LVS",
+                "vs KLayout LVS / Netgen",
                 "Device-Level LVS & ERC",
                 "Finger merge, hier. match & ERC",
                 "CPU hier. · Metal flat 1-WL",
                 "",
-                "6.6–9.9× KL+Ng · 4.38× SRAM",
+                "6.8–10.7× KL LVS · 30/30 · 60 mut",
                 TEAL,
             ),
             (
                 "RustLayout",
-                "vs KLayout Viewer / XOR",
-                "GPU GDSII / OASIS Viewer & XOR",
-                "Metal wgpu view · CPU CLI & XOR",
-                "0.048 ms .rlay · 69 ms CPU PNG",
+                "vs KLayout Viewer / Editor",
+                "GPU GDS/OAS Viewer, RF & XOR",
+                "Metal wgpu view · CPU edit & XOR",
+                "3-PDK + RF PCells · 0.10 ms .rlay",
                 "",
-                "120–400+ FPS GPU · 20/20 XOR",
+                "289 FPS GPU · 4.8–51× 4K · 20 XOR",
                 TEAL,
             ),
         ]),
@@ -345,7 +355,7 @@ def build_ecosystem_svg() -> str:
         H,
         "\n".join(parts),
         "RustEDA Complete Ecosystem Architecture",
-        "All 11 clean-room Rust submodules plus RustEDA CLI/Flow and RustEDA Studio across front-end synthesis/simulation, physical design/SRAM, timing/extraction/SPICE, physical signoff/layout, and the shared RustEDA-Common foundation.",
+        "All 13 clean-room Rust submodules (12 engine submodules plus RustEDA-Common) and RustEDA CLI/Flow, rusteda-ams, and Studio across schematic capture, synthesis/simulation, physical design/SRAM/EM, timing/extraction/SPICE, and physical signoff/layout.",
     )
 
 
@@ -364,11 +374,11 @@ def build_amdahl_svg() -> str:
         "</defs>",
         f'<rect x="2" y="2" width="{W - 4}" height="{H - 4}" rx="20" fill="url(#am-bg)" stroke="{BORDER_HI}" stroke-width="2.5"/>',
         # Header
-        txt(32, 42, "SAME-HOST APPLE M6 BENCHMARKS  ·  21.8×–29.1× PURE-RUST E2E", 21.5, PAPER, weight=700),
+        txt(32, 42, "SAME-HOST APPLE M6 BENCHMARKS  ·  21.1×–28.9× PURE-RUST E2E", 21.5, PAPER, weight=700),
         txt(
             32,
             64,
-            "Exact same Apple M6 (12 cores, 32 GiB UMA, macOS arm64) · Native OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Netgen vs. RustEDA · 0% GPU (100% CPU)",
+            "Exact same Apple M6 (12 cores, 32 GiB UMA, macOS 27.3 arm64) · Identical PDK SHA-256, SDC & corners · 0% GPU (100% CPU, audited)",
             11.8,
             MUTED,
         ),
@@ -378,7 +388,7 @@ def build_amdahl_svg() -> str:
 
     # --- SECTION 1: Same-Host Apple M6 Wall-Clock Breakdown on ihp_aes_core (y=92..468) ---
     parts.append(f'<rect x="32" y="92" width="{W - 64}" height="376" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
-    parts.append(txt(50, 118, "1. SAME-HOST APPLE M6 (12T) BREAKDOWN ON ihp_aes_core: 521.67 s → 19.72 s (26.5× FASTER E2E · 0% GPU)", 11.8, TEAL, weight=700, mono=True))
+    parts.append(txt(50, 118, "1. SAME-HOST APPLE M6 (12T) BREAKDOWN ON ihp_aes_core: 526.56 s → 18.75 s (28.1× FASTER E2E · 0% GPU)", 11.8, TEAL, weight=700, mono=True))
 
     # Axis scale: x=226 to x=1046 (820 px = 550 s)
     ax_x0 = 226.0
@@ -399,60 +409,60 @@ def build_amdahl_svg() -> str:
     C_EXPORT = COPPER
     C_EXT = "url(#hatch-slate)"
 
-    # Bar 1: Native Apple M6 Open-Source Stack (262.30 s RTL->GDS + 259.37 s signoff = 521.67 s)
+    # Bar 1: Native Apple M6 Open-Source Stack (272.39 s RTL->GDS + 254.17 s signoff = 526.56 s)
     parts.append(txt(214, 160, "Native M6 OSS Stack", 13.5, PAPER, weight=700, anchor="end"))
-    parts.append(txt(214, 177, "OpenROAD 26Q4 + KL + Ng (12T)", 10.0, MUTED, anchor="end"))
-    w_oss_rt = 253.116 * scale
-    w_oss_oth = 9.180 * scale
-    w_oss_sig = 259.370 * scale
+    parts.append(txt(214, 177, "OpenROAD 26Q4 + KL DRC/LVS (12T)", 10.0, MUTED, anchor="end"))
+    w_oss_rt = 263.197 * scale
+    w_oss_oth = 9.196 * scale
+    w_oss_sig = 254.167 * scale
     parts.append(f'<rect x="{ax_x0:.1f}" y="142" width="{w_oss_oth:.1f}" height="42" fill="{PURPLE}" stroke="{INK}" stroke-width="1.0"/>')
     parts.append(f'<rect x="{ax_x0 + w_oss_oth:.1f}" y="142" width="{w_oss_rt:.1f}" height="42" fill="{CORAL}" stroke="{INK}" stroke-width="1.2"/>')
-    parts.append(txt(ax_x0 + w_oss_oth + w_oss_rt / 2, 161, "253.1 s  (48.5%)", 12.0, INK, weight=700, mono=True, anchor="middle"))
+    parts.append(txt(ax_x0 + w_oss_oth + w_oss_rt / 2, 161, "263.2 s  (50.0%)", 12.0, INK, weight=700, mono=True, anchor="middle"))
     parts.append(txt(ax_x0 + w_oss_oth + w_oss_rt / 2, 176, "OpenROAD 26Q4 Route + Ant", 9.8, INK, weight=600, anchor="middle"))
     x_sig0 = ax_x0 + w_oss_oth + w_oss_rt
     parts.append(f'<rect x="{x_sig0:.1f}" y="142" width="{w_oss_sig:.1f}" height="42" fill="{C_EXT}" stroke="{INK}" stroke-width="1.2"/>')
-    parts.append(txt(x_sig0 + w_oss_sig / 2, 161, "259.4 s  (49.7%)", 12.0, PAPER, weight=700, mono=True, anchor="middle"))
-    parts.append(txt(x_sig0 + w_oss_sig / 2, 176, "KLayout DRC/Ant (189s) + LVS (55s) + STA/RCX", 9.4, PAPER, weight=600, anchor="middle"))
+    parts.append(txt(x_sig0 + w_oss_sig / 2, 161, "254.2 s  (48.3%)", 12.0, PAPER, weight=700, mono=True, anchor="middle"))
+    parts.append(txt(x_sig0 + w_oss_sig / 2, 176, "KLayout DRC/Ant (191s) + LVS (50s) + STA/RCX", 9.4, PAPER, weight=600, anchor="middle"))
     oss_end = x_sig0 + w_oss_sig
-    parts.append(txt(oss_end + 10, 161, "521.7 s", 13.5, CORAL, weight=700, mono=True))
-    parts.append(txt(oss_end + 10, 177, "(3.01 GiB · 172 ant)", 9.6, MUTED, mono=True))
+    parts.append(txt(oss_end + 10, 161, "526.6 s", 13.5, CORAL, weight=700, mono=True))
+    parts.append(txt(oss_end + 10, 177, "(3.10 GiB · 170 ant)", 9.6, MUTED, mono=True))
 
-    # Bar 2: Amdahl Ceiling if keeping external KLayout/Netgen/OpenSTA signoff (12.44 s Rust GDS + 259.37 s OSS signoff = 271.81 s)
+    # Bar 2: Amdahl Ceiling if keeping external KLayout/OpenSTA signoff (11.70 s Rust GDS + 254.17 s OSS signoff = 265.87 s)
     parts.append(txt(214, 218, "Rust GDS + Ext. Signoff", 13.2, AMBER, weight=700, anchor="end"))
     parts.append(txt(214, 235, "Without native RustDRC/LVS", 10.0, MUTED, anchor="end"))
-    w_hyb_gds = 12.438 * scale
+    w_hyb_gds = 11.696 * scale
     parts.append(f'<rect x="{ax_x0:.1f}" y="200" width="{w_hyb_gds:.1f}" height="42" fill="{BLUE}" stroke="{INK}" stroke-width="1.0"/>')
     parts.append(f'<rect x="{ax_x0 + w_hyb_gds:.1f}" y="200" width="{w_oss_sig:.1f}" height="42" fill="{C_EXT}" stroke="{INK}" stroke-width="1.2"/>')
-    parts.append(txt(ax_x0 + w_hyb_gds + w_oss_sig / 2, 219, "259.4 s  (95.4% wall!)", 11.8, PAPER, weight=700, mono=True, anchor="middle"))
+    parts.append(txt(ax_x0 + w_hyb_gds + w_oss_sig / 2, 219, "254.2 s  (95.6% wall!)", 11.8, PAPER, weight=700, mono=True, anchor="middle"))
     parts.append(txt(ax_x0 + w_hyb_gds + w_oss_sig / 2, 234, "Amdahl ceiling without native RustDRC + RustLVS", 9.6, COPPER, weight=700, anchor="middle"))
     hyb_end = ax_x0 + w_hyb_gds + w_oss_sig
-    parts.append(txt(hyb_end + 12, 218, "271.8 s  (capped at 1.92× E2E!)", 12.8, AMBER, weight=700, mono=True))
-    parts.append(txt(hyb_end + 12, 235, "Even 21.1× faster RTL→GDS stalls behind legacy signoff", 10.2, MUTED))
+    parts.append(txt(hyb_end + 12, 218, "265.9 s  (capped at 1.98× E2E!)", 12.8, AMBER, weight=700, mono=True))
+    parts.append(txt(hyb_end + 12, 235, "Even 23.3× faster RTL→GDS stalls behind legacy signoff", 10.2, MUTED))
 
-    # Bar 3: Full-Stack Pure-Rust RustEDA (12.44 s RTL->GDS + 7.28 s parallel native signoff = 19.72 s)
+    # Bar 3: Full-Stack Pure-Rust RustEDA (11.70 s RTL->GDS + 7.05 s parallel native signoff = 18.75 s)
     parts.append(txt(214, 278, "RustEDA Full-Stack", 14.0, TEAL, weight=700, anchor="end"))
     parts.append(txt(214, 295, "Same Apple M6 12T · 0% GPU", 10.2, TEAL, anchor="end"))
-    w_re_gds = max(16.0, 12.438 * scale)
-    w_re_sig = max(10.0, 7.282 * scale)
+    w_re_gds = max(16.0, 11.696 * scale)
+    w_re_sig = max(10.0, 7.054 * scale)
     parts.append(f'<rect x="{ax_x0:.1f}" y="260" width="{w_re_gds:.1f}" height="42" fill="{TEAL}" stroke="{TEAL}" stroke-width="1.0"/>')
     parts.append(f'<rect x="{ax_x0 + w_re_gds:.1f}" y="260" width="{w_re_sig:.1f}" height="42" fill="{COPPER}" stroke="{COPPER}" stroke-width="1.0"/>')
     re_end = ax_x0 + w_re_gds + w_re_sig
-    parts.append(txt(re_end + 14, 278, "19.72 s  —  26.5× FASTER SAME-HOST E2E", 14.8, TEAL, weight=700, mono=True))
-    parts.append(pill(re_end + 372, 260, 268, 24, "14/14 PASS · 0 KL DRC/Ant · +37.9% Fmax", TEAL_SOFT, TEAL, TEAL, 9.8))
-    parts.append(txt(re_end + 14, 297, "12.44 s RTL→GDS (21.1×) + 7.28 s parallel native signoff (35.6×)  ·  --device auto ≡ cpu SHA-256  ·  0% GPU  ·  0 Python", 10.4, PAPER))
+    parts.append(txt(re_end + 14, 278, "18.75 s  —  28.1× FASTER SAME-HOST E2E", 14.8, TEAL, weight=700, mono=True))
+    parts.append(pill(re_end + 372, 260, 268, 24, "14/14 PASS · 0 KL DRC/Ant · +29.5% Fmax", TEAL_SOFT, TEAL, TEAL, 9.8))
+    parts.append(txt(re_end + 14, 297, "11.70 s RTL→GDS (23.3×) + 7.05 s parallel native signoff (36.0×)  ·  auto ≡ cpu SHA-256  ·  0% GPU  ·  0 Python", 10.4, PAPER))
 
-    # Zoom-in strip showing every stage inside the 19.72 s pure-Rust run (y=344..454)
+    # Zoom-in strip showing every stage inside the 18.75 s pure-Rust run (y=344..454)
     parts.append(f'<rect x="48" y="344" width="1104" height="110" rx="10" fill="{PANEL_WELL}" stroke="{BORDER_HI}" stroke-width="1.2"/>')
-    parts.append(txt(62, 365, "ZOOM-IN — WHERE EVERY SECOND OF THE 19.72 s PURE-RUST RUN GOES (ihp_aes_core · 12T Apple M6 CPU · 0% GPU):", 10.5, PAPER, weight=700, mono=True))
-    parts.append(txt(1138, 365, "Post-GDS signoff runs in parallel → 7.28 s wall", 10.0, TEAL, weight=700, mono=True, anchor="end"))
+    parts.append(txt(62, 365, "ZOOM-IN — WHERE EVERY SECOND OF THE 18.75 s PURE-RUST RUN GOES (ihp_aes_core · 12T Apple M6 CPU · 0% GPU):", 10.5, PAPER, weight=700, mono=True))
+    parts.append(txt(1138, 365, "Post-GDS signoff runs in parallel → 7.05 s wall", 10.0, TEAL, weight=700, mono=True, anchor="end"))
 
     zoom_cards = [
-        ("Synth + Lint", "0.98 s", "4.0× Yosys 0.71 (3.90 s)", C_SYNTH),
-        ("FP/Place/CTS/Rsz", "3.47 s", "1.15× OR · +37.9% Fmax", C_PLACE),
-        ("Route + Antenna", "7.51 s", "33.7× OR (253s) · 0 ant", C_ROUTE),
-        ("GDSII Streamout", "0.35 s", "3.4× KL · 217× Magic", C_EXPORT),
-        ("Fused RustDRC ∥", "6.21 s", "30.5× KL deep (189 s)", TEAL),
-        ("RustLVS ∥ STA/RCX", "6.72 s", "8.1× KL+Ng · 1.85× STA", C_STA_RCX),
+        ("Synth + Lint", "0.64 s", "6.6× Yosys 0.71 (3.99 s)", C_SYNTH),
+        ("FP/Place/CTS/Rsz", "3.36 s", "1.17× OR · +29.5% Fmax", C_PLACE),
+        ("Route + Antenna", "7.25 s", "36.3× OR (263s) · 0 ant", C_ROUTE),
+        ("GDSII Streamout", "0.35 s", "3.4× KL · 237× Magic", C_EXPORT),
+        ("Fused RustDRC ∥", "6.01 s", "31.7× KL (33.4× same GDS)", TEAL),
+        ("RustLVS ∥ STA/RCX", "6.38 s", "7.8× KL LVS · 2.08× STA", C_STA_RCX),
     ]
     zw = 174
     zgap = 7
@@ -466,14 +476,14 @@ def build_amdahl_svg() -> str:
 
     # --- SECTION 2: Bottom Left (Amdahl Proof) & Bottom Right (All 4 Same-Host Apple M6 Results) ---
     parts.append(f'<rect x="32" y="482" width="536" height="332" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
-    parts.append(txt(50, 508, "2. AMDAHL'S LAW ON SAME-HOST APPLE M6 (521.7 s BASE)", 12.0, COPPER, weight=700, mono=True))
+    parts.append(txt(50, 508, "2. AMDAHL'S LAW ON SAME-HOST APPLE M6 (526.6 s BASE)", 12.0, COPPER, weight=700, mono=True))
     parts.append(txt(50, 529, "S_total = 1 / ((1 - f) + f / s)  applied to native M6 ihp_aes_core:", 11.2, MUTED))
 
     amdahl_rows = [
-        ("Accelerate Synthesis only (4.0×)", "f = 0.75% of E2E · PnR + signoff unchanged", 1.01, "1.01×", DIM),
-        ("Accelerate Route only (33.7×)", "f = 48.5% · KLayout DRC/LVS still 244 s", 1.89, "1.89×", AMBER),
-        ("RTL→GDS 21.1×, keep ext. signoff", "Amdahl ceiling without native RustDRC/LVS", 1.92, "1.92×", COPPER),
-        ("Full-Stack Pure-Rust (12T · 0% GPU)", "f = 100% · fused RustDRC + parallel LVS/STA", 26.5, "26.5×", TEAL),
+        ("Accelerate Synthesis only (6.6×)", "f = 0.76% of E2E · PnR + signoff unchanged", 1.01, "1.01×", DIM),
+        ("Accelerate Route only (36.3×)", "f = 50.0% · KLayout DRC/LVS still 240 s", 1.95, "1.95×", AMBER),
+        ("RTL→GDS 23.3×, keep ext. signoff", "Amdahl ceiling without native RustDRC/LVS", 1.98, "1.98×", COPPER),
+        ("Full-Stack Pure-Rust (12T · 0% GPU)", "f = 100% · fused RustDRC + parallel LVS/STA", 28.1, "28.1×", TEAL),
     ]
     bar_max_w = 196.0
     for i, (title, sub, val, vlabel, col) in enumerate(amdahl_rows):
@@ -482,27 +492,27 @@ def build_amdahl_svg() -> str:
         parts.append(txt(50, ry + 31, sub, 10.0, MUTED))
         bx = 294.0
         parts.append(f'<rect x="{bx}" y="{ry + 6}" width="{bar_max_w}" height="22" rx="5" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
-        bw = max(7.0, min(bar_max_w, (val / 28.0) * bar_max_w))
+        bw = max(7.0, min(bar_max_w, (val / 30.0) * bar_max_w))
         parts.append(f'<rect x="{bx}" y="{ry + 6}" width="{bw:.1f}" height="22" rx="5" fill="{col}"/>')
         parts.append(txt(552, ry + 22, vlabel, 12.2, col if col != DIM else MUTED, weight=700, mono=True, anchor="end"))
 
     # GPU Disclosure Box
     parts.append(f'<rect x="50" y="776" width="500" height="24" rx="6" fill="{PANEL_WELL}" stroke="{BORDER}" stroke-width="1"/>')
-    parts.append(txt(60, 792, "GPU Audit: E2E = 0% GPU (100% CPU). Metal GPU = standalone Ozaki FP64 / 250k IR / 3D RCX / 400 FPS view.", 9.0, TEAL, weight=600))
+    parts.append(txt(60, 792, "GPU Audit: E2E = 0% GPU (100% CPU). Metal = Ozaki 584 GF/s / Batch DC / 250k IR / 3D RCX / wgpu.", 9.0, TEAL, weight=600))
 
     # Right Panel: x=584..1168, y=482..814
     parts.append(f'<rect x="584" y="482" width="584" height="332" rx="14" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.4"/>')
     parts.append(txt(602, 508, "3. ALL 4 SAME-HOST APPLE M6 DESIGNS & STAGE WINS (12T)", 12.0, TEAL, weight=700, mono=True))
-    parts.append(txt(602, 529, "100% same Apple M6 host · 0% GPU (CPU-only) · native OpenROAD 26Q4 + KL + Magic", 10.4, MUTED))
+    parts.append(txt(602, 529, "100% same Apple M6 host · 0% GPU (audited) · identical PDK SHA-256, SDC & corners", 10.4, MUTED))
 
     multi_rows = [
-        ("picorv32_top (IHP E2E)", 29.1, "15.5 vs 450.6 s · 0 DRV", TEAL),
-        ("sha256_core (IHP E2E)", 27.0, "8.8 vs 238.5 s · -3.8% WL", TEAL),
-        ("aes_core (IHP E2E)", 26.5, "19.7 vs 521.7 s · +38% F", TEAL),
-        ("sha256_core (SKY130 E2E)", 21.8, "12.1 vs 264.2 s · 0 DRV", BLUE),
-        ("RustDRC vs Magic (SKY130)", 57.9, "1.84 vs 106.5 s · 0/0", COPPER),
-        ("RustROAD Route (picorv32)", 42.3, "6.09 vs 257.6 s · 0 Ant", COPPER),
-        ("RustDRC vs KLayout (IHP)", 35.7, "2.48 vs 88.6 s · deep", AMBER),
+        ("picorv32_top (IHP E2E)", 28.9, "15.3 vs 442.7 s · 0 DRV*", TEAL),
+        ("aes_core (IHP E2E)", 28.1, "18.8 vs 526.6 s · +30% F", TEAL),
+        ("sha256_core (IHP E2E)", 27.8, "8.7 vs 241.5 s · -7.0% WL", TEAL),
+        ("sha256_core (SKY130 E2E)", 21.1, "12.3 vs 259.2 s · 0 DRV", BLUE),
+        ("RustDRC vs Magic (same GDS)", 53.4, "1.53 vs 81.8 s · 0/0", COPPER),
+        ("RustDRC vs KL (same GDS)", 44.5, "2.31 vs 102.6 s · deep", COPPER),
+        ("RustROAD Route (picorv32)", 41.8, "6.03 vs 252.1 s · 0 Ant", AMBER),
     ]
     r_bar_x = 786.0
     r_bar_max = 132.0
@@ -515,14 +525,14 @@ def build_amdahl_svg() -> str:
         parts.append(txt(976, ry + 15, f"{mult:.1f}×", 11.4, col, weight=700, mono=True, anchor="end"))
         parts.append(txt(1154, ry + 15, detail, 9.6, MUTED, mono=True, anchor="end"))
 
-    parts.append(txt(602, 798, "Receipt: apple-m6-same-host-20261207.json · Apple M6 12C · macOS 27.2.1 arm64 · 0 Python · 0 GPU E2E", 9.3, DIM, mono=True))
+    parts.append(txt(602, 798, "* picorv32: 14/14 mfg PASS (LEC004 uninit cpuregs) · Receipt: apple-m6-same-host-20261222.json · 0% GPU E2E", 8.8, DIM, mono=True))
 
     return wrap_svg(
         W,
         H,
         "\n".join(parts),
-        "Same-Host Apple M6 Benchmarks: 21.8x–29.1x Pure-Rust RTL-to-GDS Breakdown (0% GPU)",
-        "Proportional same-host Apple M6 (12T, 0% GPU) wall-clock breakdown on ihp_aes_core comparing native arm64 OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Netgen (521.67 s) against full-stack pure-Rust RustEDA (19.72 s, 26.5x E2E), with a 19.72 s stage zoom-in, Amdahl ceiling proof, and all four 21.8x–29.1x same-host multi-design and stage speedups.",
+        "Same-Host Apple M6 Benchmarks: 21.1x–28.9x Pure-Rust RTL-to-GDS Breakdown (0% GPU)",
+        "Proportional same-host Apple M6 (12T, 0% GPU empirically audited) wall-clock breakdown on ihp_aes_core comparing native arm64 OpenROAD 26Q4 + Yosys + OpenSTA + KLayout DRC/LVS (526.56 s) against full-stack pure-Rust RustEDA (18.75 s, 28.1x E2E), with an 18.75 s stage zoom-in, Amdahl ceiling proof, and all four 21.1x–28.9x same-host multi-design and same-GDS signoff speedups.",
     )
 
 

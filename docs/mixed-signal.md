@@ -18,7 +18,7 @@ RustEDA provides a unified, pure-Rust, daemonless **analog + digital mixed-signa
 2. **Native Lock-Step Co-Simulation (`rusteda-ams`)**
    - Links `RustSpice::TransientSession` (with double-buffered OSDI tentative-step rollback verified to `≤ 1e-12 V`) and `RustSim::DigitalSession` inside one deterministic binary on an exact **1 fs** master timeline.
    - Supply-referenced **A2D**, **D2A**, and **Bidir** (tri-state / open-drain) Connect Modules tracking live `Vdd`/`Vss`, hysteresis, slew ramps (`tr`/`tf`), explicit 4-state `0/1/X/Z` propagation, supply-collapse & contention diagnostics, and bounded 64-iteration delta-cycle deadlock detection.
-   - Safeguarded secant/bisection crossing localization achieving **`4 fs`** max error on smooth RC+Schmitt oracles (`≤ 10 fs` gate) and **`607 fs`** under production settings (`≤ 1 ps` gate), **`2.86%`** idle coupling overhead (`≤ 5%`), **`11.92%`** active coordination overhead (`≤ 20%`, 1,000 crossings + 2,000 D2A transitions), **1,024** active bridge lanes (`9.3 ms`), **5.44M** digital transitions (`351.7 ms`), and **10/10 byte-identical** runs across `1/4/8` threads.
+   - Safeguarded secant/bisection crossing localization achieving **`4 fs`** max error on smooth RC+Schmitt oracles (`≤ 10 fs` gate) and **`607 fs`** under production settings (`≤ 1 ps` gate), per-lane unequal-delay A2D bus merging at delivery time, dedicated bridge-harness overhead of **`2.86%`** idle (`≤ 5%`, zero-bridge baseline) and **`11.92%`** active coordination (`≤ 20%`, 1,000 crossings + 2,000 D2A transitions), **1,024** active bridge lanes (`9.3 ms`), **5.44M** digital transitions (`351.7 ms`), and **10/10 byte-identical** runs across `1/4/8` threads.
 
 3. **Tier 0–3 Virtual Analog Abstracts (`rusteda.macro-abstract.v1`) & Custom Analog Layout (`RustLayout`)**
    - **Tier 0 Virtual (`rusteda abstract estimate`)**: Generates `CLASS BLOCK` Virtual LEF (`OBS` + pin cutouts), untimed `is_macro_cell` Liberty stub (`unconstrained (analog boundary)` — zero fabricated timing arcs), blackbox Verilog shell, and `gds_preview` with **zero drawn analog polygons**, supporting `explicit`, `density_table`, and 3-PDK `pcell_bbox` estimators.
@@ -79,14 +79,26 @@ All 20 end-to-end G1–G8 qualification gates pass on real LLVM `--release` (`ru
 | Benchmark | View / Scope | Measured Result | Gate |
 | --- | --- | --- | :---: |
 | **Bench A — RC + Schmitt FSM** | Smooth (`10 fs` tol) / Prod (`1 ps` tol) / 10× `[1,4,8]T` | **`4 fs`** max err · **`607 fs`** prod err · **10/10 byte-identical** (`3.55 ms` median) | PASS |
-| **Bench B — 8-Bit SAR ADC** | Functional (SV + OpenVAF OSDI, 256 bins) | **`256 / 256` codes**, `0` missing, `DNL = 0.0000`, `INL = 0.0000` (`324.8 ms` sweep) | PASS |
-| **Bench B — 8-Bit SAR ADC** | Transistor (SV + IHP SG13G2 PSP103, 256 bins) | **`256 / 256` codes**, `0` missing, `DNL = 0.0000`, `INL = 0.0000` (`8.87 s`) | PASS |
-| **Bench B — 8-Bit SAR ADC** | Timed (Routed IHP Gates + SPEF→SDF 3.0 + PSP103, formal SAT LEC `equivalent`) | **272** `INTERCONNECT` + **219** `IOPATH` arcs, `5,314` gate events, **`256 / 256`** (`13.30 s`) | PASS |
-| **Bench B — 8-Bit SAR ADC** | **Post-Layout Extracted PEX** (`RustLayout` 47-device GDS → `RustRCX` strict-15-port 2.5D PEX + Routed SDF) | `68` PSP103 MOS + `4` MIM + `76` `rhigh` + `138.1 fF` gnd / `139.4 fF` cc (**`256 / 256`**, `DNL = 0`, `INL = 0`) + 5/5 exact TICER `rcc` (`389` R, `7,625` C) | PASS |
-| **Bench B — Full-Chip Signoff** | Tier 1 Contract → `RustLayout` → `rusteda abstract promote --run-checks` (Tier 3) → `rusteda sync --target road` | **0** `design.json` edits, **0** P&R re-runs (`7/7` cached), **29/29** steps green · full-chip `RustDRC` **0/103** main, **0/28** ant, **0/2** latchup · full-chip `RustLVS` **PASS** (`1,681` devices, `812/812` nets) | PASS |
-| **Bench B — 3-PDK Transistor Parity** | Foundry compact models (`IHP PSP103`, `SKY130A BSIM4`, `GF180MCU D BSIM4`) | **`256 / 256`** rail-to-rail codes (`0` missing, `DNL = 0.0000`, `INL = 0.0000`) on all 3 PDKs (`1.2 V / 1.8 V / 3.3 V`) | PASS |
-| **Bench B — 3-PDK Virtual P&R** | 8-bit `sar_adc_top` (`0` drawn analog polygons) | IHP (`1.74 s`, HPWL `−31.0%`), SKY130A (`2.26 s`, `−28.6%`), GF180 (`2.48 s`, `−36.2%`) | PASS |
-| **Bench C — Digitally-Assisted LDO** | RTL + Routed IHP Gates (`routed.v` + SDF 3.0, formal LEC `equivalent`) + Overhead Gates | Regulates **`0.9033 V`** (`trim_code = 42`), idle **`2.86%`** (`≤ 5%`), active **`11.92%`** (`≤ 20%`) | PASS |
+| **Bench B — 8-Bit SAR ADC** | Functional (SV + OpenVAF OSDI, 256 midpoint samples) | **`256 / 256` exact codes**, `0` missing, `max_code_error = 0` (`single_midpoint_per_code` scope¹) | PASS |
+| **Bench B — 8-Bit SAR ADC** | Transistor (SV + IHP SG13G2 PSP103, 256 midpoint samples) | **`256 / 256` exact codes**, `0` missing, `max_code_error = 0` (`single_midpoint_per_code` scope¹) | PASS |
+| **Bench B — 8-Bit SAR ADC** | Timed (Routed IHP Gates + SPEF→genuine Liberty NLDM SDF 3.0 + PSP103, formal SAT LEC `equivalent`) | Real Liberty cell `IOPATH` + RC `INTERCONNECT` delays, **`256 / 256` exact codes** (`max_code_error = 0`) | PASS |
+| **Bench B — 8-Bit SAR ADC** | **Post-Layout Extracted PEX** (`RustLayout` 47-device GDS → `RustRCX` strict-15-port 2.5D PEX + Liberty SDF) | `68` PSP103 MOS + `4` MIM + `76` `rhigh` + `138.1 fF` gnd / `139.4 fF` cc (**`256 / 256` exact codes**) + 5/5 exact TICER `rcc` (`389` R, `7,625` C) | PASS |
+| **Bench B — Full-Chip Signoff** | Tier 1 Contract → `RustLayout` → `rusteda abstract promote --run-checks` (Tier 3) → `rusteda sync --target road` | **0** `design.json` edits, **0** P&amp;R re-runs (`7/7` cached), **29/29** steps green · full-chip `RustDRC` **0/103** main, **0/28** ant, **0/2** latchup · full-chip `RustLVS` **PASS** (`1,681` devices, `812/812` nets) | PASS |
+| **Bench B — 3-PDK Transistor Parity** | Foundry compact models (`IHP PSP103`, `SKY130A BSIM4`, `GF180MCU D BSIM4`) | **`256 / 256`** rail-to-rail exact codes (`0` missing, `max_code_error = 0`) on all 3 PDKs (`1.2 V / 1.8 V / 3.3 V`) | PASS |
+| **Bench B — 3-PDK Virtual P&amp;R** | 8-bit `sar_adc_top` (`0` drawn analog polygons) | IHP (`1.74 s`, HPWL `−31.0%`), SKY130A (`2.26 s`, `−28.6%`), GF180 (`2.48 s`, `−36.2%`) | PASS |
+| **Bench C — Digitally-Assisted LDO** | RTL + Routed IHP Gates (`routed.v` + genuine Liberty SDF 3.0, formal LEC `equivalent`) | RTL regulates **`0.9033 V`** (`trim = 42`); routed gates with real Liberty NLDM delays settle in the ±1 LSB bang-bang limit cycle at **`0.9008 V`** (`trim = 41`, equilibrium `42.13`) | PASS |
+| **AMS Bridge Overhead (`active_overhead_gate`)** | Dedicated bridge benchmark harness (separate from Bench C LDO) | Idle **`2.86%`** (`≤ 5%`, zero-bridge baseline), active **`11.92%`** (`≤ 20%`, 1,000 crossings + 2,000 D2A) | PASS |
 | **Bench D — Bidirectional Pad** | Open-drain `1 → 0 → 1` + seeded contention | Clean `1 → 0 → 1` (`0` false diagnostics) + seeded `AMS_BIDIR_CONTENTION` caught | PASS |
 
-See [Mixed-Signal Benchmarks](../benchmarks/mixed_signal/README.md), [Phase 9 End-to-End Runner](../benchmarks/mixed_signal/run_phase9_e2e.py), and the machine-readable [Phase 9 Receipt](benchmarks/mixed-signal-receipt.json) to reproduce all measurements with LLVM `--release` binaries.
+¹ *Measurement scope note:* The 256-sample SAR ADC sweep places one sample at the exact center of each code bin (`single_midpoint_per_code`), verifying monotonic `256/256` exact code recovery (`max_code_error = 0`, `0` missing codes) across all four views and three PDKs; full DNL/INL transition-edge linearity requires a dense multi-hits-per-code ramp sweep. Similarly, the standalone `cosim_extracted.json` fixture references pre-layout netlists while `run_phase9_e2e.py` performs live `RustLayout` → `RustRCX` PEX extraction and genuine Liberty NLDM SDF back-annotation.
+
+Reproduce all 20 gates on LLVM `--release` binaries:
+
+```sh
+python3 benchmarks/mixed_signal/run_phase9_e2e.py \
+  --work-dir .work/mixed_signal_verify \
+  --out .work/mixed_signal_receipt.json \
+  --sar-samples 256 --workers 8
+```
+
+See [Mixed-Signal Benchmarks](../benchmarks/mixed_signal/README.md), [Phase 9 End-to-End Runner](../benchmarks/mixed_signal/run_phase9_e2e.py), and the machine-readable [Phase 9 Receipt](benchmarks/mixed-signal-receipt.json).

@@ -3,6 +3,8 @@
 
 #![deny(unsafe_code)]
 
+mod fixtures;
+
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
@@ -406,10 +408,19 @@ fn run_family(bin: &Path, root: &Path, pdk: &str) {
         let mut settings = config(name, pdk);
         let close_antenna = name != "and2" || pdk != "sky130";
         if name == "and2" {
-            write(&dir, "design.sdc", "# Combinational fixture\n");
             settings.as_object_mut().unwrap().remove("clock_port");
-            settings["sdc"] = json!("design.sdc");
             settings["close_antenna"] = json!(close_antenna);
+        }
+        // SKY130 and GF180 have no library fanout limit. Exercise real DRV
+        // checks with a fixture constraint instead of accepting null counts.
+        if pdk != "ihp" || name == "and2" {
+            let sdc = if name == "and2" {
+                "set_max_fanout 16 [current_design]\n"
+            } else {
+                fixtures::CLOCKED_SDC
+            };
+            write(&dir, "design.sdc", sdc);
+            settings["sdc"] = json!("design.sdc");
         }
         if name == "sha_round" {
             settings["reset_ports"] = json!(["rst_n", "rst_p"]);

@@ -45,7 +45,7 @@ def git_rev(repo: Path) -> str | None:
     if not (repo / ".git").exists():
         return None
     proc = subprocess.run(
-        ["git", "rev-parse", "--short=12", "HEAD"],
+        ["git", "rev-parse", "--verify", "HEAD"],
         cwd=repo,
         capture_output=True,
         text=True,
@@ -55,7 +55,10 @@ def git_rev(repo: Path) -> str | None:
 
 
 def host_metadata() -> dict:
-    load = os.getloadavg() if hasattr(os, "getloadavg") else (0.0, 0.0, 0.0)
+    try:
+        load = os.getloadavg()
+    except (AttributeError, OSError):
+        load = None
     rustc = subprocess.run(
         ["rustc", "--version"],
         capture_output=True,
@@ -67,7 +70,9 @@ def host_metadata() -> dict:
         "os_release": platform.release(),
         "arch": platform.machine(),
         "cpu_count": os.cpu_count() or 1,
-        "load_avg_1m": round(load[0], 3),
+        "load_avg_1m": round(load[0], 3) if load else None,
+        "load_avg_5m": round(load[1], 3) if load else None,
+        "load_avg_15m": round(load[2], 3) if load else None,
         "rustc": rustc.stdout.strip() if rustc.returncode == 0 else "unknown",
     }
 
@@ -127,6 +132,7 @@ def check_required_binaries() -> dict[str, str]:
         "rustlayout": ("RustLayout", "rustlayout"),
         "rustroad": ("RustROAD", "rustroad"),
         "rustsys": ("RustSys", "rustsys"),
+        "ruststa": ("RustSTA", "ruststa"),
         "rustsim": ("RustSim", "rustsim"),
         "rustspice": ("RustSpice", "rustspice"),
         "rustdrc": ("RustDRC", "rustdrc"),
@@ -138,6 +144,50 @@ def check_required_binaries() -> dict[str, str]:
         path = locate_binary(target_dir, bin_name)
         found[key] = sanitize_relative(path) if path else "missing"
     return found
+
+
+def campaign_metadata() -> dict:
+    """Identify the checkouts and release executables present at campaign start."""
+    revs = collect_engine_revisions()
+    dirty: dict[str, bool] = {}
+    for name in revs:
+        repo = ROOT if name == "RustEDA" else ROOT / "modules" / name
+        status = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none"],
+            cwd=repo, capture_output=True, check=True,
+        )
+        dirty[name] = bool(status.stdout)
+    binaries = check_required_binaries()
+    return {
+        "host": host_metadata(),
+        "engines": revs,
+        "engine_dirty": dirty,
+        "dirty": any(dirty.values()) if dirty else None,
+        "binaries": binaries,
+        "binary_sha256": {
+            name: sha256_file(ROOT / path) if path != "missing" else None
+            for name, path in binaries.items()
+        },
+    }
+
+
+def crossing_errors(events: list[dict], oracle: list[dict], run: str) -> list[int]:
+    if len(events) != len(oracle) or not oracle:
+        raise ValueError(f"{run}: expected {len(oracle)} crossing events, received {len(events)}")
+    errors = []
+    for event, expected in zip(events, oracle):
+        level = "1" if expected["dir"] == "rising" else "0"
+        if event["to"] != level:
+            raise ValueError(f"{run}: wrong polarity at crossing {expected['edge']}")
+        errors.append(abs(int(event["time_fs"]) - int(expected["t_fs"])))
+    return errors
+
+
+def check_sweep_length(results: list[dict], expected: int) -> None:
+    if expected <= 0 or len(results) != expected:
+        raise ValueError(f"expected {expected} SAR samples, received {len(results)}")
+    if any(row["idx"] != i for i, row in enumerate(results)):
+        raise ValueError("SAR sweep contains missing, duplicate or out-of-order sample indices")
 
 
 def run_bench_a(ams_bin: Path, out_dir: Path, repeats: int = 10) -> dict:
@@ -179,9 +229,7 @@ def run_bench_a(ams_bin: Path, out_dir: Path, repeats: int = 10) -> dict:
     a2d_events = [
         ev for ev in last_dataset.get("bridge_events", []) if ev.get("kind") == "a2d_crossing"
     ]
-    smooth_errs_fs = [
-        abs(int(ev["time_fs"]) - int(ref["t_fs"])) for ev, ref in zip(a2d_events, oracle)
-    ]
+    smooth_errs_fs = crossing_errors(a2d_events, oracle, "smooth")
 
     # Production setting crossing check (<= 1000 fs)
     prod_dir = out_dir / "prod"
@@ -204,13 +252,11 @@ def run_bench_a(ams_bin: Path, out_dir: Path, repeats: int = 10) -> dict:
     prod_events = [
         ev for ev in prod_ds.get("bridge_events", []) if ev.get("kind") == "a2d_crossing"
     ]
-    prod_errs_fs = [
-        abs(int(ev["time_fs"]) - int(ref["t_fs"])) for ev, ref in zip(prod_events, oracle)
-    ]
+    prod_errs_fs = crossing_errors(prod_events, oracle, "prod")
 
     unique = sorted(set(digests))
-    max_smooth = max(smooth_errs_fs) if smooth_errs_fs else 999_999
-    max_prod = max(prod_errs_fs) if prod_errs_fs else 999_999
+    max_smooth = max(smooth_errs_fs)
+    max_prod = max(prod_errs_fs)
     return {
         "runs": repeats,
         "threads_tested": list(threads_list),
@@ -224,7 +270,7 @@ def run_bench_a(ams_bin: Path, out_dir: Path, repeats: int = 10) -> dict:
         "stats": last_dataset.get("stats", {}),
         "gate_pass": (
             len(unique) == 1
-            and len(smooth_errs_fs) >= 8
+            and len(smooth_errs_fs) == len(prod_errs_fs) == len(oracle)
             and max_smooth <= 10
             and max_prod <= 1000
         ),
@@ -278,6 +324,7 @@ def run_sar_sweep(
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(_run_sar_point, jobs))
     results.sort(key=lambda r: r["idx"])
+    check_sweep_length(results, n_samples)
     elapsed_ms = (time.perf_counter() - t0) * 1e3
     metrics = evaluate_sweep(results, bits=8, vref=vref)
     mid_stats = results[len(results) // 2]["stats"]
@@ -350,12 +397,18 @@ def run_bench_d(ams_bin: Path, out_dir: Path) -> dict:
 
 
 def self_test() -> dict:
-    bins = check_required_binaries()
-    revs = collect_engine_revisions()
-    meta = host_metadata()
-    assert meta["cpu_count"] >= 1
-    assert "RustEDA" in revs
-    payload = json.dumps({"schema": "rusteda.v1", "host": meta, "engines": revs, "binaries": bins})
+    metadata = campaign_metadata()
+    bins = metadata["binaries"]
+    assert metadata["host"]["cpu_count"] >= 1
+    assert len(metadata["engines"]["RustEDA"]) >= 40
+    assert isinstance(metadata["dirty"], bool)
+    for count in (0, 2):
+        try:
+            crossing_errors([{"to": "1", "time_fs": 0}] * count, compute_crossings(n_edges=1), "test")
+        except ValueError:
+            continue
+        raise AssertionError("unequal crossing counts accepted")
+    payload = json.dumps({"schema": "rusteda.v1", **metadata})
     assert "/Users/" not in payload and "/home/" not in payload
     return {
         "ok": True,
@@ -381,9 +434,7 @@ def main() -> int:
     if args.inventory:
         report = {
             "schema": "rusteda.v1",
-            "host": host_metadata(),
-            "engines": collect_engine_revisions(),
-            "binaries": check_required_binaries(),
+            **campaign_metadata(),
         }
         print(json.dumps(report, indent=2))
         return 0
@@ -406,9 +457,7 @@ def main() -> int:
     receipt: dict = {
         "schema": "rusteda.v1",
         "campaign": "mixed_signal_phase9",
-        "host": host_metadata(),
-        "engines": collect_engine_revisions(),
-        "binaries": check_required_binaries(),
+        **campaign_metadata(),
         "benchmarks": {},
     }
 

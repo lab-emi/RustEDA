@@ -531,7 +531,9 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
                         "--base-rev",
                         "rev2",
                         "--sdc",
-                        p(g, "cts.sdc").display()
+                        p(g, "cts.sdc").display(),
+                        "--liberty",
+                        g.assets.liberty["tt"].display()
                     ],
                 )?
                 .capture(g.path(step, "cts.json")),
@@ -545,7 +547,7 @@ fn physical(g: &mut Graph, libraries: &BTreeMap<&str, Vec<PathBuf>>) -> Result<(
         step,
         "build-primary-clock-tree",
         &["prepare_inputs", "place"],
-        [],
+        g.clock.as_ref().map(|_| g.assets.liberty["tt"].clone()),
         &["workspace", "cts.json"],
         commands,
     )?;

@@ -308,7 +308,24 @@ fn main() {
             if let Some(ov) = flag(&args, "--out-overlay") {
                 fs::write(ov, "{\"schema\":\"rustlayout.overlay.v1\",\"kind\":\"drc\"}\n").unwrap();
             }
-            println!("{{\"schema\":\"rusteda.v1\",\"ok\":true,\"status\":\"clean\",\"pdk\":\"ihp-sg13g2\",\"suite\":\"{suite}\",\"deck\":\"IHP\",\"top\":\"demo\",\"rules_evaluated\":10,\"total_violations\":0,\"rule_counts\":{{}},\"violations\":[],\"diagnostic\":null}}");
+            let report = |suite: &str| format!("{{\"schema\":\"rusteda.v1\",\"ok\":true,\"status\":\"clean\",\"pdk\":\"ihp-sg13g2\",\"suite\":\"{suite}\",\"deck\":\"IHP\",\"top\":\"demo\",\"rules_evaluated\":10,\"total_violations\":0,\"rule_counts\":{{}},\"violations\":[],\"diagnostic\":null}}");
+            if suite == "all" {
+                assert_eq!(&args[..3], ["--device", "cpu", "check"]);
+                for pair in args.windows(2) {
+                    if matches!(pair[0].as_str(), "--suite-out" | "--suite-rdb" | "--suite-overlay") {
+                        let (name, path) = pair[1].split_once('=').unwrap();
+                        let content = match pair[0].as_str() {
+                            "--suite-out" => report(name),
+                            "--suite-rdb" => "<report-database/>".into(),
+                            _ => "{}".into(),
+                        };
+                        fs::write(path, content).unwrap();
+                    }
+                }
+                println!("fused cpu");
+            } else {
+                println!("{}", report(&suite));
+            }
         }
         "compare" => {
             if let Some(ov) = flag(&args, "--out-overlay") {
@@ -420,13 +437,20 @@ fn macro_place_and_pdn_end_to_end_argv_dag_and_failure_propagation() {
         json!({"schema": "rustroad.pdn.v1", "voltage_domains": [{"name": "CORE", "vdd": "VDD", "vss": "VSS"}]}).to_string(),
     );
 
+    // A real executable name enables the runner's fused suite path.
+    let drc = root.join(if cfg!(windows) {
+        "rustdrc.exe"
+    } else {
+        "rustdrc"
+    });
+    fs::copy(&tool, &drc).unwrap();
     let tools_cfg = json!({
         "rustsys": tool,
         "rustroad": tool,
         "ruststa": tool,
         "rustrcx": tool,
         "rustlayout": tool,
-        "rustdrc": tool,
+        "rustdrc": drc,
         "rustlvs": tool,
         "rusteda": tool,
     });
@@ -491,6 +515,7 @@ fn macro_place_and_pdn_end_to_end_argv_dag_and_failure_propagation() {
     let out_pass = root.join("out-pass");
     let opts = design_flow::Options {
         output: Some(out_pass.clone()),
+        device: Some(rusteda_compute::device::DeviceChoice::Cpu),
         ..Default::default()
     };
     let plan = design_flow::plan(&cfg_path, &opts).unwrap();
@@ -636,6 +661,10 @@ fn macro_place_and_pdn_end_to_end_argv_dag_and_failure_propagation() {
     assert_eq!(stage(&summary, "import_pdk")["status"], "completed");
     assert_eq!(stage(&summary, "pdn")["status"], "completed");
     assert_eq!(summary["manufacturability"]["verdict"], "passed");
+
+    let drc_receipt = read(out_pass.join("steps/drc_main.receipt.json"));
+    let stdout = drc_receipt["processes"][0]["stdout"].as_str().unwrap();
+    assert_eq!(fs::read_to_string(stdout).unwrap().trim(), "fused cpu");
 
     // Verify import_pdk actually received the auto-placed floorplan and physical config.
     let imported_fp = read(out_pass.join("artifacts/import_pdk/workspace/imported-floorplan.json"));

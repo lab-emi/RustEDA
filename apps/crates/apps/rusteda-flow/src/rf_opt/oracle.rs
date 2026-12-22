@@ -384,6 +384,20 @@ pub fn eval_native_spice_oracle(
     eval_dir: &Path,
     seq: usize,
 ) -> Result<OptEval, String> {
+    let mappings = vars
+        .iter()
+        .map(|var| {
+            spec.param_map
+                .get(&var.name)
+                .filter(|v| !v.is_empty())
+                .ok_or_else(|| {
+                    format!(
+                        "missing or empty param_map for optimization variable `{}`",
+                        var.name
+                    )
+                })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     let bin = resolve_rustspice(spec);
     let mut all_params: Vec<String> = Vec::new();
     for entries in spec.param_map.values() {
@@ -524,16 +538,15 @@ pub fn eval_native_spice_oracle(
                 (m.value, &m.d_phi_dp)
             }
         };
-        let mut grad = vec![0.0_f64; vars.len()];
-        for (i, v) in vars.iter().enumerate() {
-            if let Some(entries) = spec.param_map.get(&v.name) {
-                let mut acc = 0.0;
-                for e in entries {
-                    acc += e.scale * lookup_case_insensitive(map, &e.param)?;
-                }
-                grad[i] = acc;
-            }
-        }
+        let grad = mappings
+            .iter()
+            .map(|entries| {
+                entries
+                    .iter()
+                    .map(|e| lookup_case_insensitive(map, &e.param).map(|d| e.scale * d))
+                    .sum()
+            })
+            .collect::<Result<Vec<f64>, String>>()?;
         Ok((val, grad))
     };
 
@@ -583,4 +596,35 @@ pub fn eval_native_spice_oracle(
         grad_constraints,
         feasible_hard,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn rejects_unmapped_optimization_variables_before_launch() {
+        let var = OptVariable {
+            name: "width".into(),
+            initial: 1.0,
+            lower: 0.0,
+            upper: 2.0,
+            scale: None,
+            grid_step: None,
+        };
+        for param_map in [json!({}), json!({"width":[]})] {
+            let spec =
+                serde_json::from_value(json!({"param_map":param_map, "objectives":[]})).unwrap();
+            let error = eval_native_spice_oracle(
+                &spec,
+                std::slice::from_ref(&var),
+                &[1.0],
+                Path::new("."),
+                0,
+            )
+            .unwrap_err();
+            assert!(error.contains("param_map") && error.contains("width"));
+        }
+    }
 }

@@ -49,28 +49,32 @@ def check_responsive_artwork(readme, slug):
 
 def check_apple_m6_benchmarks():
     """Verify Apple M6 same-host & Phase 10 benchmark receipts without running EDA."""
-    receipt_path = ROOT/'docs/benchmarks/apple-m6-same-host-20261207.json'
-    assert receipt_path.stat().st_size <= 65536, 'same-host receipt exceeds byte cap'
-    receipt = json.loads(receipt_path.read_text())
-    assert receipt['schema'] == 'rusteda.apple-m6-same-host-benchmark.v1'
-    assert 'Apple M6' in receipt['host']['cpu']
-    assert 'macOS' in receipt['host']['os']
-    assert receipt['methodology']['threads'] == 12
-    assert '0% GPU' in receipt['methodology']['gpu_participation_e2e']
-    assert len(receipt['gpu_participation_matrix']) >= 8
-    expected = ('ihp_sha256_core', 'ihp_picorv32_top', 'ihp_aes_core', 'sky130_sha256_core')
-    assert sorted(receipt['designs']) == sorted(expected)
-    for name in expected:
-        row = receipt['designs'][name]
-        r = row['rusteda']
-        o = row['oss_native_m6']
-        sp = row['same_host_speedups']
-        assert r['gpu_used_pct'] == 0.0 and o['gpu_used_pct'] == 0.0, name
-        assert r['auto_vs_cpu_gds_sha256_identical'] is True, name
-        assert r['python_subprocesses'] == 0, name
-        assert r['manufacturability_ok'] is True and r['manufacturability_passed'] == 14, name
-        assert r['e2e_wall_s_auto'] > 0 and o['e2e_wall_s'] > 0, name
-        assert abs(sp['e2e_speedup'] - round(o['e2e_wall_s'] / r['e2e_wall_s_auto'], 2)) <= 0.02, name
+    for receipt_name in (
+        'docs/benchmarks/apple-m6-same-host-20261207.json',
+        'docs/benchmarks/apple-m6-same-host-20261222.json',
+    ):
+        receipt_path = ROOT / receipt_name
+        assert receipt_path.stat().st_size <= 65536, f'{receipt_name} exceeds byte cap'
+        receipt = json.loads(receipt_path.read_text())
+        assert receipt['schema'] == 'rusteda.apple-m6-same-host-benchmark.v1'
+        assert 'Apple M6' in receipt['host']['cpu']
+        assert 'macOS' in receipt['host']['os']
+        assert receipt['methodology']['threads'] == 12
+        assert '0% GPU' in receipt['methodology']['gpu_participation_e2e']
+        assert len(receipt['gpu_participation_matrix']) >= 8
+        expected = ('ihp_sha256_core', 'ihp_picorv32_top', 'ihp_aes_core', 'sky130_sha256_core')
+        assert sorted(receipt['designs']) == sorted(expected)
+        for name in expected:
+            row = receipt['designs'][name]
+            r = row['rusteda']
+            o = row['oss_native_m6']
+            sp = row['same_host_speedups']
+            assert r['gpu_used_pct'] == 0.0 and o['gpu_used_pct'] == 0.0, (receipt_name, name)
+            assert r['auto_vs_cpu_gds_sha256_identical'] is True, (receipt_name, name)
+            assert r['python_subprocesses'] == 0, (receipt_name, name)
+            assert r['manufacturability_ok'] is True and r['manufacturability_passed'] == 14, (receipt_name, name)
+            assert r['e2e_wall_s_auto'] > 0 and o['e2e_wall_s'] > 0, (receipt_name, name)
+            assert abs(sp['e2e_speedup'] - round(o['e2e_wall_s'] / r['e2e_wall_s_auto'], 2)) <= 0.02, (receipt_name, name)
 
     p10_path = ROOT/'docs/benchmarks/phase10-pure-rust-campaign.json'
     assert p10_path.stat().st_size <= 131072, 'phase10 receipt exceeds byte cap'

@@ -8,7 +8,6 @@ use std::collections::{BTreeMap, HashSet};
 
 use rustsim_engine::{DigitalChange, DigitalSession, PortHandle};
 use rustsim_ir::Bit;
-use rustsim_ir::Value;
 use rustspice_solver::TransientSession;
 
 use crate::bridges::{
@@ -229,6 +228,7 @@ pub(crate) fn check_supply_collapse(
                     a2d.state = Bit::X;
                     let v_in = analog.sample_accepted(a2d.analog_node);
                     if let Some(pd) = a2d_port_drives.get_mut(&a2d.digital_port.signal_id) {
+                        pd.pending.retain(|&(_, lane), _| lane != a2d.lane);
                         pd.set_lane(a2d.lane, Bit::X);
                     }
                     bridge_events.push(BridgeEvent {
@@ -290,7 +290,6 @@ pub(crate) fn fire_triggered_crossings(
     bridge_events: &mut Vec<BridgeEvent>,
     stats: &mut CoSimStats,
 ) -> Result<(), AmsError> {
-    let mut delayed_a2d_ports: BTreeMap<(u64, usize), Value> = BTreeMap::new();
     for a2d in a2ds.iter_mut() {
         let dom = &domains[a2d.domain_idx];
         let v_in = analog.sample_accepted(a2d.analog_node);
@@ -303,11 +302,12 @@ pub(crate) fn fire_triggered_crossings(
             let prev = a2d.state;
             a2d.state = target_bit;
             let deliver_fs = t_cross_fs.saturating_add(a2d.t_delay_fs);
-            if let Some(pd) = a2d_port_drives.get_mut(&a2d.digital_port.signal_id) {
-                pd.set_lane(a2d.lane, target_bit);
-                delayed_a2d_ports.insert((deliver_fs, a2d.digital_port.signal_id), pd.to_value());
-                pd.dirty = false;
-            }
+            let pd = a2d_port_drives
+                .get_mut(&a2d.digital_port.signal_id)
+                .ok_or_else(|| {
+                    AmsError::digital(format!("missing A2D driver for {}", a2d.bridge_id))
+                })?;
+            pd.pending.insert((deliver_fs, a2d.lane), target_bit);
             bridge_events.push(BridgeEvent {
                 time_fs: t_cross_fs,
                 bridge_id: a2d.bridge_id.clone(),
@@ -320,14 +320,6 @@ pub(crate) fn fire_triggered_crossings(
             stats.bridge_transitions += 1;
         }
     }
-    for ((deliver_fs, sig_id), val) in delayed_a2d_ports {
-        if let Some(pd) = a2d_port_drives.get(&sig_id) {
-            digital
-                .schedule_drive(deliver_fs, pd.driver, val)
-                .map_err(|e| AmsError::digital(e.to_string()))?;
-        }
-    }
-
     for bidir in bidirs.iter_mut() {
         let dom = &domains[bidir.a2d.domain_idx];
         let v_in = analog.sample_accepted(bidir.a2d.analog_node);
@@ -618,5 +610,52 @@ pub(crate) fn record_digital_changes(
                 _ => tr.transitions.push((ch.time_fs, digits)),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{AMS_RUN_SCHEMA, AmsRunConfig, RunOverrides, run_cosim};
+    use std::fs;
+    use tempfile::tempdir;
+
+    #[test]
+    fn unequal_a2d_delays_merge_lanes_at_delivery() {
+        let dir = tempdir().unwrap();
+        let path = dir.path();
+        fs::write(
+            path.join("bus.sv"),
+            "module bus_test(input wire [1:0] data, output wire [1:0] y);\n\
+             assign y = data; endmodule\n",
+        )
+        .unwrap();
+        fs::write(
+            path.join("bus.sp"),
+            "* simultaneous rising edges\nVDD vdd 0 1.2\nVSS vss 0 0\n\
+             VIN vin 0 PWL(0 0 1n 0 2n 1.2)\nR1 vin 0 1k\n.end\n",
+        )
+        .unwrap();
+        let cfg: AmsRunConfig = serde_json::from_value(serde_json::json!({
+            "schema": AMS_RUN_SCHEMA, "name":"bus_test", "stop_time_fs":3_000_000,
+            "tstep_s":1e-11, "tmax_s":2e-11, "crossing_tol_fs":10, "max_delta_cycles":64,
+            "analog":{"netlist":"bus.sp"}, "digital":{"top":"bus_test","sources":["bus.sv"]},
+            "power_domains":{"core":{"supply_net":"vdd","ground_net":"vss","nominal_v":1.2}},
+            "bridges":[
+                {"bridge_id":"a_slow","kind":"a2d","domain_id":"core","analog_net":"vin",
+                 "digital_port":"data","bit_index":0,"t_delay_fs":100_000},
+                {"bridge_id":"b_fast","kind":"a2d","domain_id":"core","analog_net":"vin",
+                 "digital_port":"data","bit_index":1,"t_delay_fs":0}
+            ]
+        }))
+        .unwrap();
+        let result = run_cosim(&cfg, path, None, &RunOverrides::default()).unwrap();
+        let transitions = &result.dataset.digital_signals["data"].transitions;
+        let (early, late) = (
+            &transitions[transitions.len() - 2],
+            transitions.last().unwrap(),
+        );
+        assert_eq!(early.1, "10");
+        assert_eq!(late.1, "11");
+        assert_eq!(late.0 - early.0, 100_000);
     }
 }

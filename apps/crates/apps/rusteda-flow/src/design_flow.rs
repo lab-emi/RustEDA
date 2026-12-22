@@ -645,7 +645,7 @@ impl Runner<'_> {
                 let sdc = if let Some(source) = &g.sdc_source {
                     read_text(source, bounds)?
                 } else if let Some(clock) = &g.clock {
-                    generated_sdc(clock, g.design.clock_period_ns)
+                    generated_sdc(clock, g.design.clock_period_ns, g.design.pdk)
                 } else {
                     return Err(Error::new(
                         "DESIGN_CLOCK",

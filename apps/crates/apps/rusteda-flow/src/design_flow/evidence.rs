@@ -9,7 +9,7 @@ use super::{
 };
 use crate::{
     checks::{self, CheckReport, Diagnostic, Evidence, Verdict, lef},
-    design::{REPORT_SCHEMA, ResourceLimits, VerifyMode, read_bytes, read_text},
+    design::{Pdk, REPORT_SCHEMA, ResourceLimits, VerifyMode, read_bytes, read_text},
     error::{Error, Result},
 };
 use serde::{Deserialize, Serialize};
@@ -53,10 +53,17 @@ pub(super) fn primary_sdc(port: &str, period: f64) -> String {
     format!("create_clock -name design_clock -period {period} [get_ports {{{port}}}]\n")
 }
 
-pub(super) fn generated_sdc(port: &str, period: f64) -> String {
+pub(super) fn generated_sdc(port: &str, period: f64, pdk: Pdk) -> String {
     let delay = period * 0.1;
+    // SKY130 and GF180 Liberty libraries omit `default_max_fanout`; emit an
+    // explicit design-level fanout bound so resizer and STA enforce real DRV
+    // checking rather than leaving `max_fanout` unconstrained.
+    let fanout = match pdk {
+        Pdk::Ihp => "",
+        Pdk::Sky130 | Pdk::Gf180 => "set_max_fanout 16 [current_design]\n",
+    };
     format!(
-        "{}set_input_delay -clock design_clock {delay} [all_inputs]\nset_output_delay -clock design_clock {delay} [all_outputs]\nset_propagated_clock [get_clocks design_clock]\n",
+        "{}set_input_delay -clock design_clock {delay} [all_inputs]\nset_output_delay -clock design_clock {delay} [all_outputs]\nset_propagated_clock [get_clocks design_clock]\n{fanout}",
         primary_sdc(port, period)
     )
 }
@@ -205,6 +212,12 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
                 "max_capacitance_violating",
                 "max_fanout_violating",
             ];
+            let drv_statuses = [
+                "drv_status",
+                "max_transition_status",
+                "max_capacitance_status",
+                "max_fanout_status",
+            ];
             let observed: BTreeMap<_, _> = [
                 "wns_ns",
                 "whs_ns",
@@ -215,36 +228,52 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
             ]
             .into_iter()
             .chain(drv)
+            .chain(drv_statuses)
             .filter_map(|name| metrics.get(name).map(|v| (name, v)))
             .collect();
-            let setup = metrics
-                .get("violating_endpoints")
-                .and_then(Value::as_u64)
-                .ok_or_else(protocol)?;
-            let hold = metrics
-                .get("hold_violating_endpoints")
-                .and_then(Value::as_u64)
-                .ok_or_else(protocol)?;
-            let max_tran = metrics
-                .get("max_transition_violating")
-                .and_then(Value::as_u64)
-                .unwrap_or(0);
-            let max_cap = metrics
-                .get("max_capacitance_violating")
-                .and_then(Value::as_u64)
-                .unwrap_or(0);
-            let max_fanout = metrics
-                .get("max_fanout_violating")
-                .and_then(Value::as_u64)
-                .unwrap_or(0);
+            let count = |key: &str| {
+                metrics.get(key).and_then(Value::as_u64).ok_or_else(|| {
+                    let status = key
+                        .strip_suffix("_violating")
+                        .and_then(|rule| metrics.get(&format!("{rule}_status")))
+                        .and_then(Value::as_str)
+                        .unwrap_or("unknown");
+                    Error::new(
+                        "DESIGN_CHECK_PROTOCOL",
+                        format!("missing or invalid STA metric {key} (status {status})"),
+                    )
+                })
+            };
+            let setup = count("violating_endpoints")?;
+            let hold = count("hold_violating_endpoints")?;
+            let max_tran = count(drv[0])?;
+            let max_cap = count(drv[1])?;
+            let max_fanout = count(drv[2])?;
             let drv_violations = max_tran.saturating_add(max_cap).saturating_add(max_fanout);
-            let summary = if setup == 0 && hold == 0 && drv_violations > 0 {
+            let drv_status = metrics
+                .get("drv_status")
+                .and_then(Value::as_str)
+                .unwrap_or("met");
+            let drv_status_ok = matches!(drv_status, "met" | "partial");
+            let summary = if !drv_status_ok {
+                format!(
+                    "{setup} setup, {hold} hold, and {drv_violations} DRV violations \
+                     (drv_status={drv_status})"
+                )
+            } else if setup == 0 && hold == 0 && drv_violations > 0 {
                 format!(
                     "setup/hold timing clean; {drv_violations} DRV violations \
                      (max_transition={max_tran}, max_capacitance={max_cap}, max_fanout={max_fanout})"
                 )
             } else if drv_violations == 0 {
-                format!("{setup} setup and {hold} hold timing violations (DRV clean)")
+                if drv_status == "partial" {
+                    format!(
+                        "{setup} setup and {hold} hold timing violations \
+                         (0 checked DRV violations; drv_status=partial)"
+                    )
+                } else {
+                    format!("{setup} setup and {hold} hold timing violations (DRV clean)")
+                }
             } else {
                 format!(
                     "{setup} setup, {hold} hold timing violations, and {drv_violations} DRV violations \
@@ -257,7 +286,8 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
                     && report["ok"] == true
                     && setup == 0
                     && hold == 0
-                    && drv_violations == 0,
+                    && drv_violations == 0
+                    && drv_status_ok,
                 "STA_CHECK",
                 summary,
             )
@@ -295,12 +325,9 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
             let parsed: RefereeReport = serde_json::from_value(report.clone())
                 .map_err(|e| Error::new("REFEREE_PROTOCOL", e.to_string()))?;
             let complete = parsed.schema == "rusteda.referee.v1"
-                && ["drc", "antenna"].into_iter().all(|id| {
-                    parsed
-                        .checks
-                        .get(id)
-                        .is_some_and(|row| row.passed && row.violations == 0)
-                })
+                && ["drc", "antenna", "lvs", "sta"]
+                    .into_iter()
+                    .all(|id| parsed.checks.contains_key(id))
                 && parsed
                     .checks
                     .values()
@@ -463,17 +490,42 @@ pub(super) fn sync_macro_place_density_floorplan(
     storage::json(output, &density, bounds.max_text_bytes)
 }
 
-fn pdn_violation_count(report: &Value, key: &str) -> u64 {
-    let extract = |obj: &Value| {
-        obj.get(key).map(|v| match v {
-            Value::Number(n) => n.as_u64().unwrap_or(0),
-            Value::Array(arr) => arr.len() as u64,
-            _ => 0,
-        })
+fn pdn_violations(report: &Value) -> Result<u64> {
+    let count = |key: &str| -> Result<u64> {
+        let mut count = 0;
+        for value in [report.get(key), report["metrics"].get(key)]
+            .into_iter()
+            .flatten()
+        {
+            let n = match value {
+                Value::Array(rows) => rows.len() as u64,
+                _ => value.as_u64().ok_or_else(|| {
+                    Error::new(
+                        "DESIGN_CHECK_PROTOCOL",
+                        format!("invalid PDN violation count {key}"),
+                    )
+                })?,
+            };
+            count = count.max(n);
+        }
+        Ok(count)
     };
-    extract(report)
-        .or_else(|| report.get("metrics").and_then(extract))
-        .unwrap_or(0)
+    // RustROAD's grid subtotal is part of the overall total. Compare totals with
+    // their breakdowns so a contradictory zero cannot hide a reported violation.
+    let grid = count("open_nodes")?
+        .saturating_add(count("floating_islands")?)
+        .saturating_add(count("unconnected_instances")?)
+        .saturating_add(count("em_violations")?)
+        .max(count("total_power_grid_violations")?);
+    let details = grid
+        .saturating_add(count("short_violations")?)
+        .saturating_add(count("obstruction_violations")?)
+        .saturating_add(count("domain_crossing_violations")?)
+        .saturating_add(count("ir_drop_violations")?.max(count("ir_violations")?))
+        .saturating_add(count("drc_violations")?);
+    Ok(details
+        .max(count("total_violations")?)
+        .max(count("violations")?))
 }
 
 pub(super) fn pdn_evidence(report: &Value, exit: Option<i32>) -> Result<Evidence> {
@@ -483,31 +535,11 @@ pub(super) fn pdn_evidence(report: &Value, exit: Option<i32>) -> Result<Evidence
             "incomplete pdn tool report",
         ));
     }
-    let status = report.get("status").and_then(Value::as_str);
-    let violation_keys = [
-        "total_violations",
-        "short_violations",
-        "obstruction_violations",
-        "domain_crossing_violations",
-        "total_power_grid_violations",
-        "ir_drop_violations",
-        "open_nodes",
-        "floating_islands",
-        "unconnected_instances",
-        "em_violations",
-        "ir_violations",
-        "drc_violations",
-        "violations",
-    ];
-    let total_violations: u64 = violation_keys
-        .into_iter()
-        .map(|k| pdn_violation_count(report, k))
-        .fold(0, u64::saturating_add);
-    let ok = report.get("ok").and_then(Value::as_bool) != Some(false)
-        && !matches!(
-            status,
-            Some("failed" | "error" | "violations" | "unverified")
-        )
+    let total_violations = pdn_violations(report)?;
+    let verified = (report["ok"] == true || report["status"] == "passed")
+        && report.get("ok").is_none_or(|ok| ok == true)
+        && report.get("status").is_none_or(|status| status == "passed");
+    let ok = verified
         && report.get("error").is_none_or(Value::is_null)
         && total_violations == 0
         && exit == Some(0);
@@ -614,4 +646,131 @@ pub fn report_manufacturability(
         RECEIPT_LIMIT,
     )?;
     Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn generated_sdc_constrains_fanout_for_pdks_without_library_limit() {
+        assert!(!generated_sdc("clk", 50.0, Pdk::Ihp).contains("set_max_fanout"));
+        assert!(
+            generated_sdc("clk", 50.0, Pdk::Sky130).contains("set_max_fanout 16 [current_design]")
+        );
+        assert!(
+            generated_sdc("clk", 50.0, Pdk::Gf180).contains("set_max_fanout 16 [current_design]")
+        );
+    }
+
+    #[test]
+    fn sta_requires_each_drv_counter() {
+        let report = json!({"schema": REPORT_SCHEMA, "ok": true, "metrics":{
+            "violating_endpoints":0,"hold_violating_endpoints":0,
+            "max_transition_violating":0,"max_capacitance_violating":0,"max_fanout_violating":0}});
+        assert_eq!(
+            native_evidence("sta", &report).unwrap().verdict,
+            Verdict::Passed
+        );
+        let mut partial = report.clone();
+        partial["metrics"]["drv_status"] = json!("partial");
+        let partial_ev = native_evidence("sta", &partial).unwrap();
+        assert_eq!(partial_ev.verdict, Verdict::Passed);
+        assert_eq!(partial_ev.metrics["drv_status"], json!("partial"));
+        for bad_status in ["unconstrained", "unchecked", "violated"] {
+            let mut bad_st = report.clone();
+            bad_st["metrics"]["drv_status"] = json!(bad_status);
+            assert_eq!(
+                native_evidence("sta", &bad_st).unwrap().verdict,
+                Verdict::Failed
+            );
+        }
+        for key in [
+            "max_transition_violating",
+            "max_capacitance_violating",
+            "max_fanout_violating",
+        ] {
+            let mut bad = report.clone();
+            bad["metrics"].as_object_mut().unwrap().remove(key);
+            assert_eq!(
+                native_evidence("sta", &bad).unwrap_err().code,
+                "DESIGN_CHECK_PROTOCOL"
+            );
+            bad["metrics"][key] = json!(-1);
+            assert!(native_evidence("sta", &bad).is_err());
+            bad["metrics"][key] = Value::Null;
+            bad["metrics"][key.replace("_violating", "_status")] = json!("unconstrained");
+            assert!(
+                native_evidence("sta", &bad)
+                    .unwrap_err()
+                    .message
+                    .contains("unconstrained")
+            );
+            bad["metrics"][key] = json!(1);
+            assert_eq!(
+                native_evidence("sta", &bad).unwrap().verdict,
+                Verdict::Failed
+            );
+        }
+    }
+
+    #[test]
+    fn pdn_requires_positive_consistent_evidence_and_successful_exit() {
+        for report in [
+            json!({}),
+            json!({"total_violations":0}),
+            json!({"status":"failed"}),
+            json!({"ok":true,"status":"unchecked"}),
+            json!({"ok":false,"status":"passed"}),
+            json!({"ok":true,"total_violations":0,"metrics":{"short_violations":[{}]}}),
+        ] {
+            assert_eq!(
+                pdn_evidence(&report, Some(0)).unwrap().verdict,
+                Verdict::Failed
+            );
+        }
+        assert!(pdn_evidence(&json!({"ok":true,"open_nodes":"?"}), Some(0)).is_err());
+        for report in [json!({"ok":true}), json!({"status":"passed"})] {
+            assert_eq!(
+                pdn_evidence(&report, Some(0)).unwrap().verdict,
+                Verdict::Passed
+            );
+            assert_eq!(
+                pdn_evidence(&report, Some(1)).unwrap().verdict,
+                Verdict::Failed
+            );
+        }
+    }
+
+    #[test]
+    fn pdn_does_not_add_aggregate_and_individual_counts() {
+        let report = json!({"ok":false, "total_violations":4, "total_power_grid_violations":2,
+            "open_nodes":2, "short_violations":[{}], "obstruction_violations":1});
+        let evidence = pdn_evidence(&report, Some(0)).unwrap();
+        assert_eq!(
+            evidence.error.unwrap().message,
+            "4 PDN validation violation(s)"
+        );
+    }
+
+    #[test]
+    fn referee_requires_all_independent_checks() {
+        let mut report = json!({"schema":"rusteda.referee.v1","checks":{}});
+        let required = ["drc", "antenna", "lvs", "sta"];
+        for key in required {
+            report["checks"][key] = json!({"passed":true,"violations":0});
+        }
+        assert_eq!(
+            native_evidence("referee", &report).unwrap().verdict,
+            Verdict::Passed
+        );
+        for key in required {
+            let mut partial = report.clone();
+            partial["checks"].as_object_mut().unwrap().remove(key);
+            assert_eq!(
+                native_evidence("referee", &partial).unwrap().verdict,
+                Verdict::Failed
+            );
+        }
+    }
 }

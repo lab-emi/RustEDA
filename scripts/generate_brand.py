@@ -1472,7 +1472,7 @@ def banner_rustdrc(frame: int) -> str:
         ("mutants", "108 / 108 caught (3 PDK)", TEAL),
         ("referees", "0 FN vs KLayout & Magic", PAPER),
         ("outputs", "JSON · .lyrdb · overlay", PAPER),
-        ("scale", "503k shapes · 198 MiB", COPPER),
+        ("scale", "503k shapes · 0.40 s", COPPER),
     ]):
         y = 202 + i * 26
         body += text(896, y, k, 12.5, MUTED, mono=True)
@@ -1544,12 +1544,12 @@ def banner_rustlvs(frame: int) -> str:
         "EXACT WITNESS + DBU XY",
     ][stage], COPPER if stage == 0 else TEAL)
 
-    body += text(896, 168, "4.38× NETGEN", 18.5, TEAL, weight=700, mono=True)
+    body += text(896, 168, "8.6–10.7× KL LVS", 16.5, TEAL, weight=700, mono=True)
     body += text(1154, 167, "rusteda.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
         ("parity", "30 / 30 vs Netgen 1.5", TEAL),
         ("mutants", "60 / 60 caught (0 FP)", PAPER),
-        ("sram 12.7k", "18.6 ms vs 81.2 ms", COPPER),
+        ("full-chip", "2.55–6.38 s (0% GPU)", COPPER),
         ("checks", "LVS · ERC · overlay XY", PAPER),
     ]):
         y = 202 + i * 26
@@ -1622,12 +1622,12 @@ def banner_rustsim(frame: int) -> str:
         "STREAM VCD → RUSTSTA",
     ][stage], COPPER if stage == 0 else TEAL)
 
-    body += text(896, 168, "1.6–2.4× FASTER", 17.5, TEAL, weight=700, mono=True)
+    body += text(896, 168, "1.5–2.5× FASTER", 17.5, TEAL, weight=700, mono=True)
     body += text(1154, 167, "rusteda.v1", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
         ("vs iverilog", "8,257 / 8,257 cycles", TEAL),
         ("sdf checks", "14 / 14 mutants caught", PAPER),
-        ("speedup", "2.28× IHP · 2.41× SKY", COPPER),
+        ("speedup", "2.32× IHP · 2.46× SKY", COPPER),
         ("power flow", "VCD → RustSTA power", PAPER),
     ]):
         y = 202 + i * 26
@@ -1714,7 +1714,7 @@ def banner_rustems(frame: int) -> str:
     body += text(896, 168, ".sNp · dS/dp", 20, TEAL, weight=700, mono=True)
     body += text(1154, 167, "passive", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
-        ("vs Palace", "755×–7,175× faster", TEAL),
+        ("vs Palace", "806×–7,767× faster", TEAL),
         ("adjoint", "< 1e-5 FD · 0 extra LU", PAPER),
         ("invariants", "Recip · Pass · Hamil. VF", PAPER),
         ("co-sim", "28G LNA & KiCad BPF RSI", COPPER),
@@ -1760,7 +1760,7 @@ def banner_rustschem(frame: int) -> str:
         body += wire(f"M46 {y - 10} H60 L67 {y - 3} V{y + 12} H46 Z", color, 2.0)
         body += text(82, y, name, 13.5, PAPER, weight=700, mono=True)
         body += text(82, y + 18, label, 11.5, MUTED)
-    body += text(46, 308, "Paper & Ink Light · 64+ Symbols", 11.5, TEAL, weight=700, mono=True)
+    body += text(46, 308, "Paper & Ink Light · 78 Symbols", 11.5, TEAL, weight=700, mono=True)
     body += stage_arrows(t, [(330, 380, COPPER, 0.05), (820, 870, TEAL, 0.30)])
 
     # Center card: crisp schematic diff-pair canvas + live Smith/Bode telemetry
@@ -1806,12 +1806,12 @@ def banner_rustschem(frame: int) -> str:
     ][stage], COPPER if stage == 0 else TEAL)
 
     # Right card: verified Phase 0–6 metrics
-    body += text(896, 168, "772 FPS · 25k", 19, TEAL, weight=700, mono=True)
+    body += text(896, 168, "767 FPS · 25k", 19, TEAL, weight=700, mono=True)
     body += text(1154, 167, "Retina", 12.5, COPPER, weight=700, mono=True, text_anchor="end")
     for i, (k, v, col) in enumerate([
         ("25k GPU P50", "1.30 ms (Apple M6)", TEAL),
-        ("10M waveform", "14.8 ms · 5k FPS", PAPER),
-        ("tuner P50", "7.8 ms · RustSpice", PAPER),
+        ("10M waveform", "18.9 ms · 5.8k FPS", PAPER),
+        ("tuner P50", "7.9 ms · RustSpice", PAPER),
         ("EM adjoint", "1.75e-6 vs FD", COPPER),
     ]):
         y = 202 + i * 26

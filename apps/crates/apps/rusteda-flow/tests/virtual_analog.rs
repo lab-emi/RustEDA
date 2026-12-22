@@ -4,6 +4,8 @@
 //! Real tool gate. Build headless rusteda and companion engines first, then
 //! run cargo test -p rusteda-flow --test virtual_analog -- --ignored --nocapture.
 #![deny(unsafe_code)]
+mod fixtures;
+
 use rusteda_ams_contract::{AbstractTier, MacroAbstractDoc};
 use serde_json::{Value, json};
 use std::{
@@ -82,11 +84,12 @@ fn fixture(root: &Path, pdk: &str) {
         .to_string(),
     )
     .unwrap();
+    fs::write(root.join("design.sdc"), fixtures::CLOCKED_SDC).unwrap();
     fs::write(
         root.join("design.json"),
         json!({
             "schema":"rusteda.design.v1","design_name":"sar","rtl_files":["sar.v"],"pdk":pdk,
-            "clock_port":"clk","clock_period_ns":100.0,"threads":2,
+            "clock_port":"clk","clock_period_ns":100.0,"sdc":"design.sdc","threads":2,
             "macros":[{"abstract":MANIFEST}],
             "macro_place":{"enabled":true,"halo_um":8.0,"channel_um":10.0,"seed":7},
             "pdn":{"spec":"pdn.json","validate_ir":false}

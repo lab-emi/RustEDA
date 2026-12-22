@@ -160,47 +160,110 @@ pub fn resolve_message(snapshot: &Snapshot, msg: &FocusMessage) -> Option<Resolv
     None
 }
 
+// Keep only a unique best match. Row order is not a hierarchy tie-breaker.
+fn resolve_name<'a>(query: &str, candidates: impl Iterator<Item = (u32, &'a str)>) -> Option<u32> {
+    #[derive(PartialEq, Eq, PartialOrd, Ord)]
+    enum Match {
+        None,
+        Leaf,
+        QualifiedSuffix,
+        CaseInsensitive,
+        Exact,
+    }
+
+    let query = query.replace('.', "/");
+    let leaf = query.rsplit('/').next().filter(|s| !s.is_empty())?;
+    let best_suffix = |path: &str, suffix: &str| {
+        suffix.contains('/') && path.strip_suffix(suffix).is_some_and(|s| s.ends_with('/'))
+    };
+    let mut best = Match::None;
+    let mut found = None;
+    for (row, name) in candidates {
+        let normalized;
+        let name = if name.contains('.') {
+            normalized = name.replace('.', "/");
+            normalized.as_str()
+        } else {
+            name
+        };
+        let rank = if name == query {
+            Match::Exact
+        } else if name.eq_ignore_ascii_case(&query) {
+            Match::CaseInsensitive
+        } else if best_suffix(&query, name) || best_suffix(name, &query) {
+            Match::QualifiedSuffix
+        } else if name.rsplit('/').next() == Some(leaf) {
+            Match::Leaf
+        } else {
+            continue;
+        };
+        if rank > best {
+            best = rank;
+            found = Some(row);
+        } else if rank == best {
+            found = None;
+        }
+    }
+    found
+}
+
 fn find_instance_semantic(nl: &NetlistView, query: &str) -> Option<u32> {
-    if let Some(row) = nl.find_instance(query) {
-        return Some(row);
-    }
-    let normalized = query.replace('.', "/");
-    if let Some(row) = nl.find_instance(&normalized) {
-        return Some(row);
-    }
-    let leaf = normalized.rsplit('/').next().unwrap_or(&normalized);
-    if let Some(row) = nl.find_instance(leaf) {
-        return Some(row);
-    }
-    let suffix = format!("/{leaf}");
-    (0..nl.instance_count() as u32).find(|&row| {
-        let name = nl.instance_name(row);
-        name.eq_ignore_ascii_case(&normalized)
-            || name.ends_with(&suffix)
-            || normalized.ends_with(&format!("/{name}"))
+    nl.find_instance(query).or_else(|| {
+        resolve_name(
+            query,
+            (0..nl.instance_count() as u32).map(|row| (row, nl.instance_name(row))),
+        )
     })
 }
 
 fn find_instance_on_net(nl: &NetlistView, query: &str, bit: Option<i64>) -> Option<u32> {
-    let base = query.split('[').next().unwrap_or(query);
-    let wanted_bit = bit.and_then(|b| i32::try_from(b).ok());
-    for net in 0..nl.net_count() as u32 {
-        let Some((name, index)) = nl.net_name(net) else {
-            continue;
-        };
-        let matches = (name == query && wanted_bit.is_none())
-            || (name == base && (wanted_bit.is_none() || index == wanted_bit));
-        if matches && let Some(&pin) = nl.net_pins(net).first() {
-            return Some(nl.pin_instance(pin));
+    let (base, selector) = match query.rsplit_once('[') {
+        Some((base, tail)) if !tail.contains(['/', '.']) => {
+            (base, Some(tail.strip_suffix(']')?.parse::<i64>().ok()?))
         }
+        _ => (query, None),
+    };
+    if selector.is_some() && bit.is_some() && selector != bit {
+        return None;
     }
-    None
+    let wanted = selector.or(bit).map(i32::try_from).transpose().ok()?;
+    let nets = (0..nl.net_count() as u32).filter_map(|net| {
+        let (name, index) = nl.net_name(net)?;
+        (wanted.is_none() || index == wanted).then_some((net, name))
+    });
+    let net = resolve_name(base, nets)?;
+    Some(nl.pin_instance(*nl.net_pins(net).first()?))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::time::Instant;
+
+    #[test]
+    fn qualified_paths_and_bus_selectors_do_not_pick_the_first_leaf() {
+        use rusteda_core::netlist::{Conn, GateNetlist, PinDir, PortDir};
+        let mut g = GateNetlist::new("top").unwrap();
+        let cell = g.add_cell_type("sink", &[("A", PinDir::Input)]).unwrap();
+        g.add_port("data", PortDir::Input, Some((1, 0))).unwrap();
+        for (i, name) in ["left/u", "right/u"].into_iter().enumerate() {
+            let inst = g.add_instance(name, cell).unwrap();
+            let net = g.find_net("data", Some(i as i32)).unwrap();
+            g.connect(inst, "A", Conn::Net(net)).unwrap();
+        }
+        let nl = NetlistView::new(g.freeze());
+        let right = nl.find_instance("right/u").unwrap();
+        assert_eq!(find_instance_semantic(&nl, "top.right.u"), Some(right));
+        assert_eq!(find_instance_semantic(&nl, "right/u"), Some(right));
+        assert_eq!(find_instance_semantic(&nl, "u"), None);
+        assert_eq!(find_instance_semantic(&nl, "other/u"), None);
+        assert_eq!(find_instance_on_net(&nl, "data[1]", None), Some(right));
+        assert_eq!(find_instance_on_net(&nl, "top/data", Some(1)), Some(right));
+        assert_eq!(find_instance_on_net(&nl, "data[1]", Some(0)), None);
+        assert_eq!(find_instance_on_net(&nl, "data[bad]", None), None);
+        assert_eq!(find_instance_on_net(&nl, "data", Some(i64::MAX)), None);
+        assert_eq!(find_instance_on_net(&nl, "data", None), None);
+    }
 
     #[test]
     fn three_tool_focus_round_trip_echo_suppressed_under_300ms() {

@@ -6,7 +6,7 @@
   {% set canonical_url = page.canonical_url if page and page.canonical_url else config.site_url %}
   {% set og_image = config.site_url ~ "assets/rusteda-og-card.png" %}
 
-  <meta name="keywords" content="RustEDA, open-source EDA, RTL to GDS, Rust ASIC flow, OpenROAD alternative, LibreLane alternative, OpenLane alternative, Yosys alternative, OpenSTA alternative, Magic DRC alternative, KLayout DRC alternative, Netgen LVS alternative, ngspice alternative, OpenRAM alternative, Icarus Verilog alternative, AWS Palace alternative, KiCad RF PCB EM, SKY130A, IHP SG13G2, GF180MCU, RustSys, RustSTA, RustROAD, RustRCX, RustEMS, RustDRC, RustLVS, RustSim, RustSRAM, RustSpice, RustLayout">
+  <meta name="keywords" content="RustEDA, open-source EDA, RTL to GDS, Rust ASIC flow, OpenROAD alternative, LibreLane alternative, OpenLane alternative, Yosys alternative, OpenSTA alternative, Magic DRC alternative, KLayout DRC alternative, Netgen LVS alternative, ngspice alternative, OpenRAM alternative, Icarus Verilog alternative, AWS Palace alternative, KiCad RF PCB EM, SKY130A, IHP SG13G2, GF180MCU, RustSys, RustSTA, RustROAD, RustRCX, RustEMS, RustDRC, RustLVS, RustSim, RustSRAM, RustSpice, RustLayout, RustSchem">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="alternate" type="text/plain" href="{{ config.site_url }}llms.txt" title="RustEDA LLM Context Index (llms.txt)">
   <link rel="alternate" type="text/plain" href="{{ config.site_url }}llms-full.txt" title="RustEDA Full LLM Technical Digest (llms-full.txt)">
@@ -20,7 +20,7 @@
   <meta property="og:image" content="{{ og_image }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="RustEDA complete clean-room pure-Rust open-source EDA ecosystem across 12 modular engines">
+  <meta property="og:image:alt" content="RustEDA complete clean-room pure-Rust open-source EDA ecosystem across 13 submodules (12 engines + RustEDA-Common)">
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
@@ -47,21 +47,22 @@
         "url": "https://lab-emi.github.io/RustEDA/",
         "codeRepository": "https://github.com/lab-emi/RustEDA",
         "image": "https://lab-emi.github.io/RustEDA/assets/rusteda-og-card.png",
-        "description": "Clean-room, 100% pure-Rust open-source RTL-to-GDS ASIC and RF/EM design and verification suite (12 modular engines) delivering 21.8x-29.1x same-host Apple M6 E2E speedup (8.8-19.7 s, 0% GPU / 100% CPU) vs native OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Magic + Netgen across IHP SG13G2, SKY130A, and GF180MCU D with zero Python.",
-        "keywords": "EDA, ASIC, VLSI, RTL-to-GDS, RFIC, KiCad PCB EM, Rust, OpenROAD alternative, LibreLane alternative, SKY130A, IHP SG13G2, GF180MCU, synthesis, static timing analysis, DRC, LVS, parasitic extraction, electromagnetic solver, SRAM compiler, SPICE, GDSII",
+        "description": "Clean-room, 100% pure-Rust open-source RTL-to-GDS ASIC, Analog/RF and Mixed-Signal design and verification suite (13 submodules: 12 engines + RustEDA-Common) delivering 21.1x-28.9x same-host Apple M6 E2E speedup (8.7-18.8 s, 0% GPU / 100% CPU) vs native OpenROAD 26Q4 + Yosys + OpenSTA + KLayout + Magic + Netgen across IHP SG13G2, SKY130A, and GF180MCU D with zero Python.",
+        "keywords": "EDA, ASIC, VLSI, RTL-to-GDS, RFIC, Mixed-Signal, KiCad PCB EM, Rust, OpenROAD alternative, LibreLane alternative, SKY130A, IHP SG13G2, GF180MCU, synthesis, static timing analysis, DRC, LVS, parasitic extraction, electromagnetic solver, SRAM compiler, SPICE, schematic capture, GDSII",
         "featureList": [
-          "Zero-Python declarative RTL-to-GDS flow (rusteda.design.v1) achieving 21.8x-29.1x same-host Apple M6 E2E speedup on 100% CPU (0% GPU)",
-          "RustSys: 1.03x-4.00x same-host M6 SV-2017 synthesis vs Yosys 0.71+ABC, native lint (33/33), --infer-sram, and pure-Rust SAT/IC3 LEC",
-          "RustSTA: 1.70x-2.30x faster 3-corner signoff STA vs OpenSTA 3.2.0 (<=0.30 ps / <=0.02% Fmax parity), Exact CPPR, SI/crosstalk, CCS, and VCD/SAIF power",
-          "RustROAD: 14.3x-42.3x faster route+antenna vs OpenROAD 26Q4, 217x vs Magic GDS, auto macro-place, multi-VDD PDN, Metal 250k-node IR-drop (3.30x vs 12T CPU), 106k-526k scale",
-          "RustRCX: 18-229x faster stdcells vs Magic/KPEX, 41.2 ms 53k DEF, 0.388 s 30.8k-FET SRAM, native Metal 3D-FD (2.0x) and 3D-BEM (1.42x)",
-          "RustEMS (v0.2): 755x-7,175x faster 3D thick-metal RFIC PEEC & conformal RWG-MPIE vs 3D AWS Palace Order-2 (0.69%-1.23% Q, -0.47% SRF, 0.16-1.69 deg phase), 16-port 12k-unknown stratified 2D pFFT (9.4 s, 1.01 GiB), 3.39x Metal batched LU (3.4e-14), 11/11 Hamiltonian VF, unconstrained 28 GHz SiGe LNA (|dS21|=0.106 dB) & native KiCad BPF (0.034 dB) RSI",
-          "RustDRC: 28.5x-35.7x faster vs KLayout deep and 57.9x vs Magic, 108/108 mutants, 0 false negatives, 109-229x faster process-order antenna",
-          "RustLVS: 6.6x-9.9x faster full-chip 88k-190k-FET GDS LVS vs KLayout deep ext + Netgen, 4.38x SRAM, 30/30 parity, 60/60 mutants",
-          "RustSim: 1.58x-2.41x faster 4-state Verilog and IEEE 1497 SDF simulation vs Icarus Verilog with O(1) streaming VCD",
-          "RustSRAM: 3-PDK self-sufficient drawn-periphery SRAM and register-file compiler (94/94 1P and 58/58 2P wins vs prebuilt IHP macros)",
-          "RustSpice: 1.47x-11.5x faster CPU SPICE vs ngspice-47 (69/69 wins), 22/22 live 3-PDK OpenVAF OSDI, 672 GFLOP/s Metal Ozaki-II FP64 and 1.56M corners/s Metal DF64 batch DC",
-          "RustLayout: 120-400+ FPS wgpu Metal GDSII/OASIS viewer, 69.2 ms cold Rayon CPU render, 0.048 ms .rlay reopen, 20/20 exact-DBU XOR"
+          "Zero-Python declarative RTL-to-GDS flow (rusteda.design.v1) achieving 21.1x-28.9x same-host Apple M6 E2E speedup on 100% CPU (0% GPU)",
+          "RustSchem: Paper & Ink analog/RF and mixed-signal schematic capture (78 symbols, 13 plot modes, 93 expr fns, 767 FPS Metal @ 25k devices, 6.1x-27.7x vs Qucs-S, 2.71x direct RustSpice vs ngspice-47, 4 flagship 28 GHz IHP PAs)",
+          "RustSys: 1.08x-6.61x same-host M6 SV-2017 synthesis vs Yosys 0.71+ABC (0% GPU), native lint (33/33), --infer-sram, and pure-Rust SAT/IC3 LEC",
+          "RustSTA: 1.73x-2.61x faster 3-corner signoff STA vs OpenSTA 3.2.0 on identical corners (<=0.30 ps Phase 10 parity), Exact CPPR, SI/crosstalk, CCS, and VCD/SAIF power",
+          "RustROAD: 12.8x-41.8x faster route+antenna vs OpenROAD 26Q4, 237x vs Magic GDS, auto macro-place, multi-VDD PDN, Metal 250k-node IR-drop, native wgpu P&R GUI (706/554 FPS synthetic), 106k-526k scale",
+          "RustRCX: 21-80x vs Magic and 115-263x vs KPEX stdcells (5.0-14.3 ms), 42.5 ms 53k DEF, 0.173 s hier. device-only / 6.18 s flat 2.5D+FVM 30.8k-FET SRAM, native 3D-FD and 3D-BEM",
+          "RustEMS (v0.2): 743x-7,008x faster 3D thick-metal RFIC PEEC & conformal RWG-MPIE vs stored 3D AWS Palace Order-2 (1.23%-3.66% Q / -0.46% SRF on 3T/PGS solid, 0.16-1.69 deg tline phase), 16-port 12k-14k-unknown stratified 2D pFFT (9.52 s, 1.02 GiB), live 2.47x-3.41x Metal batched LU vs 8T CPU (3.4e-14), 11/11 Hamiltonian VF, 28 GHz SiGe LNA (|dS21|=0.106 dB) & native KiCad BPF (0.034 dB) RSI",
+          "RustDRC: 33.4x-44.5x faster vs KLayout deep and 53.4x vs Magic on identical GDS, 0.396 s 503k-shape SRAM, 108/108 mutants, 0 false negatives, 58-132x faster process-order antenna",
+          "RustLVS: 8.6x-10.7x faster full-chip 88k-190k-FET IHP GDS LVS vs official KLayout full LVS on identical GDS, 1.79x vs Netgen compare on SKY130, 30/30 parity, 60/60 mutants",
+          "RustSim: 1.48x-2.46x faster wall (1.52x-2.04x sim) 4-state Verilog and IEEE 1497 SDF simulation vs Icarus Verilog with O(1) streaming VCD",
+          "RustSRAM: 3-PDK self-sufficient drawn-periphery SRAM and register-file compiler (94/94 1P and 58/58 2P measured wins vs prebuilt IHP macros)",
+          "RustSpice: 1.85x-10.52x faster CPU SPICE vs ngspice-47 (69/69 wins, median 2.97x, 0 losses under --device auto), 22/22 live 3-PDK OpenVAF OSDI, 1/2-tone HB & load-pull, 583.7 GFLOP/s Metal Ozaki-II FP64 and 1.35M-1.39M corners/s Metal DF64 diode batch DC",
+          "RustLayout: 272-289 FPS wgpu Metal GDSII/OASIS viewer (1-2 GiB), 1.34x-11.95x parse, fair 4K CPU render (4.75x-7.08x exact / 6.07x-12.1x merged from GDS vs 12T KLayout), 0.10 ms .rlay reopen, editable .rlayout/3-PDK+RF PCells, 20/20 exact-DBU XOR"
         ],
         "author": {
           "@type": "Organization",
@@ -91,7 +92,7 @@
         "name": "What is RustEDA and what open-source EDA tools does it replace?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "RustEDA is a clean-room, Apache-2.0 open-source RTL-to-GDS ASIC and RF/EM design and verification suite written in pure Rust across 12 modular repositories. It provides high-speed native alternatives to LibreLane/OpenLane (RustEDA Flow), Yosys+ABC+sv2v+Verilator lint (RustSys), OpenROAD (RustROAD), OpenSTA (RustSTA), OpenRCX/Magic/KPEX (RustRCX), AWS Palace/openEMS/Sonnet (RustEMS), KLayout/Magic DRC (RustDRC), Netgen/KLayout LVS (RustLVS), Icarus Verilog (RustSim), OpenRAM (RustSRAM), ngspice (RustSpice), and KLayout Viewer/XOR (RustLayout)."
+          "text": "RustEDA is a clean-room, Apache-2.0 open-source RTL-to-GDS ASIC, Analog/RF and Mixed-Signal design and verification suite written in pure Rust across 13 submodules (12 engines + RustEDA-Common). It provides high-speed native alternatives to LibreLane/OpenLane (RustEDA Flow), xschem/Qucs-S (RustSchem), Yosys+ABC+sv2v+Verilator lint (RustSys), OpenROAD (RustROAD), OpenSTA (RustSTA), OpenRCX/Magic/KPEX (RustRCX), AWS Palace/openEMS/Sonnet (RustEMS), KLayout/Magic DRC (RustDRC), Netgen/KLayout LVS (RustLVS), Icarus Verilog (RustSim), OpenRAM (RustSRAM), ngspice (RustSpice), and KLayout Viewer/XOR (RustLayout)."
         }
       },
       {
@@ -99,15 +100,15 @@
         "name": "How fast is RustEDA compared to OpenROAD, Yosys, KLayout, Magic, and Netgen on the same hardware?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Measured same-host on a 12-core Apple M6 Mac (macOS 27.2.1 arm64, identical RTL/PDK/SCL/die area/clock, zero Python overhead, 0% GPU / 100% CPU), RustEDA achieves 21.8x-29.1x end-to-end speedup (8.83-19.72 s vs 238.51-521.67 s) and 17.2x-27.0x RTL-to-GDS speedup with 1.14x-1.56x lower peak RSS, +8.8% to +39.0% higher Fmax, and 0/0/0 DRVs across ihp_picorv32_top (29.1x), ihp_sha256_core (27.0x), ihp_aes_core (26.5x), and sky130_sha256_core (21.8x)."
+          "text": "Measured same-host on a 12-core Apple M6 Mac (macOS 27.3 arm64, SHA-256-identical PDKs, identical SDCs and voltage corners, 0% GPU / 100% CPU, 2026-12-22), RustEDA achieves 21.1x-28.9x end-to-end speedup (8.69-18.75 s vs 241.52-526.56 s) and 16.9x-26.4x RTL-to-GDS speedup with 1.07x-1.59x lower peak RSS, +15.3% to +60.8% higher matched SS Fmax, and 0/0/0 checked SS DRVs across ihp_picorv32_top (28.9x), ihp_aes_core (28.1x), ihp_sha256_core (27.8x), and sky130_sha256_core (21.1x)."
         }
       },
       {
         "@type": "Question",
-        "name": "Does RustEDA use a GPU for its 21.8x-29.1x end-to-end speedup?",
+        "name": "Does RustEDA use a GPU for its 21.1x-28.9x end-to-end speedup?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. The 21.8x-29.1x end-to-end RTL-to-GDS speedup is 0% GPU (100% pure-Rust CPU), verified with bit-identical GDSII and SPEF SHA-256 hashes between --device auto and --device cpu. Apple M6 Metal GPU acceleration is engaged only in specific standalone or large-scale kernels: RustSpice Ozaki-II FP64 (672 GFLOP/s, 1.81x vs 12T CPU) and DF64 batched DC (1.56M corners/s, 2.64x), RustROAD >=250k-node IR-drop PCG (3.30x), RustRCX 3D-FD (2.0x) and 3D-BEM (1.42x), and RustLayout interactive wgpu rendering (120-400+ FPS)."
+          "text": "No. The 21.1x-28.9x end-to-end RTL-to-GDS speedup is 0% GPU (100% pure-Rust CPU), audited across all 29 step receipts and device-reporting artifacts and verified with bit-identical GDSII and SPEF SHA-256 hashes between --device auto and --device cpu. Apple M6 Metal GPU acceleration is engaged only in specific standalone or large-scale kernels: RustSpice Ozaki-II FP64 (583.7 GFLOP/s, 1.62x vs 12T CPU) and DF64 diode batched DC (1.35M-1.39M corners/s, 2.29x-2.33x), RustEMS live batched complex LU (2.52x-3.28x vs 8T CPU), RustROAD >=250k-node IR-drop PCG and wgpu GUI (706/554 FPS synthetic), RustRCX large 3D-FD/3D-BEM, RustSchem 25k-device canvas (767 FPS), and RustLayout interactive wgpu rendering (272-289 FPS on 1-2 GiB)."
         }
       },
       {

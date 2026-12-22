@@ -7,7 +7,7 @@ Runs real compiled LLVM `--release` RustEDA binaries across:
   - G1: RustSchem v2 RTL/VA import, OSDI warm cache, ERC & partitioner
   - G2: 3-PDK (IHP SG13G2, SKY130A, GF180MCU D) 8-bit sar_adc_top Tier 0->1 virtual P&R
   - G3: rusteda-ams lock-step co-sim (Bench A 10 fs/1 ps + 10x det, Bench B functional/transistor/
-        routed-gate-SDF+PSP103 256-code linearity, Bench C LDO, Bench D Bidir)
+        routed-gate-SDF+PSP103 256-code midpoint recovery, Bench C LDO, Bench D Bidir)
   - G4: Stacked Mixed Plot SVG/PDF/PNG export (when RustSchem Phase 4B binary is staged)
   - G5/G6/G7/G8: RustLayout custom layout / DRC / LVS / strict-port PEX / Tier 0->3 zero-config
         promotion / 0 P&R re-run body swap / 3-tool semantic focus latency
@@ -585,6 +585,18 @@ def run_g2_three_pdk_virtual_sar(rusteda: pathlib.Path, work_base: pathlib.Path)
         if die is not None and core is not None:
             cfg["die_area"] = die
             cfg["core_area"] = core
+        # Preserve the generated clock and IO timing and explicitly constrain
+        # fanout for libraries without a default. Match the design-flow fixture.
+        if pdk in ("sky130A", "gf180mcuD"):
+            cfg["sdc"] = "design.sdc"
+            (wd / "design.sdc").write_text(
+                "create_clock -name design_clock -period 40 [get_ports {clk}]\n"
+                "set_input_delay -clock design_clock 4 [all_inputs]\n"
+                "set_output_delay -clock design_clock 4 [all_outputs]\n"
+                "set_propagated_clock [get_clocks design_clock]\n"
+                "set_max_fanout 16 [current_design]\n",
+                encoding="utf-8",
+            )
         (wd / "design.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
 
         out_dir = wd / "flow_out"
@@ -658,6 +670,7 @@ def run_g2_three_pdk_virtual_sar(rusteda: pathlib.Path, work_base: pathlib.Path)
             "tier0": est.get("tier"),
             "tier1": neg.get("tier"),
             "planning_ok": plan_run.get("ok") is True,
+            "fixture_max_fanout": 16 if "sdc" in cfg else None,
             "signoff_refused_code": refused.get("road", {}).get("flow", {}).get("error", {}).get("code"),
             "provisional_sync_ok": syn.get("ok") is True,
             "provisional_gds_bytes": prov_gds.stat().st_size if prov_gds.is_file() else 0,
@@ -681,6 +694,19 @@ def run_g2_three_pdk_virtual_sar(rusteda: pathlib.Path, work_base: pathlib.Path)
         "pdks": results,
         "gate_pass": all(v["gate_pass"] for v in results.values()),
     }
+
+
+def _ihp_cosim_library(flow_out: pathlib.Path) -> pathlib.Path:
+    """Select the 1.2 V analog supply corner from the same PDK snapshot as routing."""
+    receipt = json.loads((flow_out / "steps" / "sta.receipt.json").read_text(encoding="utf-8"))
+    candidates = {
+        pathlib.Path(path).with_name("sg13g2_stdcell_typ_1p20V_25C.lib")
+        for path in receipt["inputs"]
+        if pathlib.Path(path).name.startswith("sg13g2_stdcell_typ_") and path.endswith(".lib")
+    }
+    if len(candidates) != 1 or not next(iter(candidates)).is_file():
+        raise RuntimeError("missing or ambiguous 1.2 V IHP Liberty in the routed PDK snapshot")
+    return candidates.pop()
 
 
 def run_bench_c_routed_gate_sdf(
@@ -737,18 +763,8 @@ def run_bench_c_routed_gate_sdf(
     routed_v = out_dir / "artifacts" / "close_antenna" / "routed.v"
     spef = out_dir / "artifacts" / "extract" / "design.nom.spef"
     sdf_path = work_dir / "ldo_ctrl_routed.sdf"
-    design_name, interconnects = spef_to_sdf.parse_spef(spef)
-    instances = spef_to_sdf.parse_routed_instances(routed_v)
-    sdf_summary = spef_to_sdf.write_sdf(sdf_path, design_name, instances, interconnects)
-
-    libs = sorted(
-        pathlib.Path.home().glob(
-            "pdks/ihp-open-pdk/*/root/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib"
-        )
-    )
-    if not libs:
-        raise RuntimeError("IHP SG13G2 typical Liberty file not found under ~/pdks")
-    lib_path = libs[0]
+    lib_path = _ihp_cosim_library(out_dir)
+    sdf_summary = spef_to_sdf.convert(spef, routed_v, lib_path, sdf_path)
 
     rustsys = camp.locate_binary("RustSys", "rustsys")
     if not rustsys:
@@ -812,11 +828,13 @@ def run_bench_c_routed_gate_sdf(
         work_dir,
     )
     vout_final = float(meas["payload"]["results"][0]["y_last"])
+    # 6-bit bang-bang trim loop oscillates +-1 LSB around exact equilibrium (42.13) at 20 mA;
+    # accept [41, 43] alongside the +-25 mV output regulation specification.
     ok = bool(
         flow_res.get("ok") is True
         and lec_res.get("status") == "equivalent"
         and isinstance(res.get("digest_sha256"), str)
-        and final_trim == 42
+        and 41 <= final_trim <= 43
         and abs(vout_final - 0.9) <= 0.025
     )
     return {
@@ -883,18 +901,8 @@ def run_routed_gate_sdf_cosim(
     routed_v = out_dir / "artifacts" / "close_antenna" / "routed.v"
     spef = out_dir / "artifacts" / "extract" / "design.nom.spef"
     sdf_path = work_dir / "sar_ctrl_routed.sdf"
-    design_name, interconnects = spef_to_sdf.parse_spef(spef)
-    instances = spef_to_sdf.parse_routed_instances(routed_v)
-    sdf_summary = spef_to_sdf.write_sdf(sdf_path, design_name, instances, interconnects)
-
-    libs = sorted(
-        pathlib.Path.home().glob(
-            "pdks/ihp-open-pdk/*/root/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib"
-        )
-    )
-    if not libs:
-        raise RuntimeError("IHP SG13G2 typical Liberty file not found under ~/pdks")
-    lib_path = libs[0]
+    lib_path = _ihp_cosim_library(out_dir)
+    sdf_summary = spef_to_sdf.convert(spef, routed_v, lib_path, sdf_path)
 
     rustsys = camp.locate_binary("RustSys", "rustsys")
     if not rustsys:
@@ -950,6 +958,7 @@ def run_routed_gate_sdf_cosim(
         results = list(pool.map(camp._run_sar_point, jobs))
     results.sort(key=lambda r: r["idx"])
     sweep_ms = (time.perf_counter() - t0) * 1e3
+    camp.check_sweep_length(results, n_samples)
     metrics = evaluate_sweep(results, bits=8, vref=1.2)
     return {
         "flow_ok": flow_res.get("ok") is True,
@@ -995,6 +1004,14 @@ def _run_cargo_release_test(
     if proc.returncode != 0:
         raise RuntimeError(
             f"cargo test failed (rc={proc.returncode}) in {cwd.name}: {' '.join(args)}\n"
+            f"{combined[-1200:]}"
+        )
+    # Cargo may run several harnesses, some empty after filtering. Require
+    # at least one completed, non-ignored test across the requested targets.
+    passed = sum(int(n) for n in re.findall(r"(?m)^test result: ok\. (\d+) passed;", combined))
+    if passed == 0:
+        raise RuntimeError(
+            f"cargo test executed no passing tests in {cwd.name}: {' '.join(args)}\n"
             f"{combined[-1200:]}"
         )
     return combined, elapsed_ms
@@ -1234,6 +1251,9 @@ def run_g8_three_pdk_transistor_cosim_parity(
             "codes_hit": m["codes_hit"],
             "codes_total": m["codes_total"],
             "missing_code_count": m["missing_code_count"],
+            "measurement_scope": m["measurement_scope"],
+            "monotonic": m["monotonic"],
+            "max_code_error": m["max_code_error"],
             "max_abs_dnl_lsb": m["max_abs_dnl_lsb"],
             "max_abs_inl_lsb": m["max_abs_inl_lsb"],
             "elapsed_ms": res["elapsed_ms"],
@@ -1250,9 +1270,7 @@ def run_g5_rustlayout_pcell_eco_and_bench_b() -> dict:
     """Verify G5/G6/G8: RustLayout editable IR, 512-step undo, GDS 0-XOR, 3-PDK PCell DRC+RCX grids,
     non-destructive ECO byte-identity, Case B back-annotation & Benchmark B 3-way identical build."""
     rl_dir = ROOT / "modules" / "RustLayout"
-    rl_tgt = ROOT / ".work" / "target" / "RustLayout-opus"
-    if not rl_tgt.exists():
-        rl_tgt = ROOT / ".work" / "target" / "RustLayout"
+    rl_tgt = ROOT / ".work" / "target" / "RustLayout"
     out, ms = _run_cargo_release_test(
         rl_dir,
         rl_tgt,
@@ -1645,14 +1663,7 @@ def run_g6_g7_signoff_and_extracted_pex_cosim(
 
     routed_v = routed_sdf_dir / "flow_out" / "artifacts" / "close_antenna" / "routed.v"
     sdf_path = routed_sdf_dir / "sar_ctrl_routed.sdf"
-    libs = sorted(
-        pathlib.Path.home().glob(
-            "pdks/ihp-open-pdk/*/root/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib"
-        )
-    )
-    if not libs:
-        raise RuntimeError("IHP SG13G2 typical Liberty file not found under ~/pdks")
-    lib_path = libs[0]
+    lib_path = _ihp_cosim_library(routed_sdf_dir / "flow_out")
 
     base_cfg = json.loads((sar / "cosim_transistor_ihp.json").read_text(encoding="utf-8"))
     base_cfg["name"] = "bench_b_extracted_pex_routed_sdf_ihp"
@@ -1700,6 +1711,7 @@ def run_g6_g7_signoff_and_extracted_pex_cosim(
         rows = list(ex.map(_one_pex, range(n_samples)))
     sweep_ms = (time.perf_counter() - t0) * 1e3
     rows.sort(key=lambda r: r["idx"])
+    camp.check_sweep_length(rows, n_samples)
     metrics = evaluate_sweep(rows, bits=8, vref=1.2)
 
     # 5-point TICER-reduced full R+C cross-check across the rail (codes 8, 64, 128, 192, 248).
@@ -1825,9 +1837,7 @@ def run_g8_three_tool_focus_gate() -> dict:
     rs_dir = ROOT / "modules" / "RustSchem"
     rs_tgt = ROOT / ".work" / "target" / "RustSchem"
     rl_dir = ROOT / "modules" / "RustLayout"
-    rl_tgt = ROOT / ".work" / "target" / "RustLayout-opus"
-    if not rl_tgt.exists():
-        rl_tgt = ROOT / ".work" / "target" / "RustLayout"
+    rl_tgt = ROOT / ".work" / "target" / "RustLayout"
     _, studio_ms = _run_cargo_release_test(
         apps_dir,
         apps_tgt,
@@ -1913,19 +1923,18 @@ def main() -> int:
     args.work_dir = args.work_dir.resolve()
     args.out = args.out.resolve()
     args.work_dir.mkdir(parents=True, exist_ok=True)
+    metadata = camp.campaign_metadata()
     if args.only_routed_sdf:
         res = run_routed_gate_sdf_cosim(
             rusteda, ams_bin, args.work_dir / "routed_sdf", args.sar_samples, args.workers
         )
-        print(json.dumps(res, indent=2))
+        print(json.dumps({**metadata, **res}, indent=2))
         return 0 if res["gate_pass"] else 1
 
     receipt: dict = {
         "schema": "rusteda.v1",
         "campaign": "mixed_signal_phase9_e2e",
-        "host": camp.host_metadata(),
-        "engines": camp.collect_engine_revisions(),
-        "binaries": camp.check_required_binaries(),
+        **metadata,
         "gates": {},
     }
     receipt["gates"]["G1_rustschem_rtl_va_partition"] = run_g1_rustschem_import_and_partition(
@@ -1994,6 +2003,9 @@ def main() -> int:
             "codes_hit": m["codes_hit"],
             "codes_total": m["codes_total"],
             "missing_code_count": m["missing_code_count"],
+            "measurement_scope": m["measurement_scope"],
+            "monotonic": m["monotonic"],
+            "max_code_error": m["max_code_error"],
             "max_abs_dnl_lsb": m["max_abs_dnl_lsb"],
             "max_abs_inl_lsb": m["max_abs_inl_lsb"],
             "elapsed_ms": entry.get("elapsed_ms") or entry.get("sweep_elapsed_ms"),

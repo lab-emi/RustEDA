@@ -80,7 +80,7 @@ fn setup_mocks(bin: &Path, rcx_stub_line: &str, lvs_exit: i32) -> RfToolOverride
         bin,
         "mock-rustems",
         &format!(
-            "#!/bin/sh\nset -eu\necho call >> \"{}\"\nout=\"\"; sp=\"\"; ov=\"\"\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    --out) out=\"$2\"; shift 2 ;;\n    --out-spice) sp=\"$2\"; shift 2 ;;\n    --out-overlay) ov=\"$2\"; shift 2 ;;\n    *) shift ;;\n  esac\ndone\nprintf '! mock s2p\\n# GHZ S RI R 50\\n1 0 0 1 0 1 0 0 0\\n' > \"$out\"\nprintf '* mock vf\\n.subckt L_D_vf p1 p2 gnd\\nR1 p1 p2 1\\n.ends L_D_vf\\n' > \"$sp\"\nprintf '{{\"schema\":\"rustlayout.overlay.v1\"}}' > \"$ov\"\nprintf '{{\"ok\":true,\"status\":\"pass\"}}'\n",
+            "#!/bin/sh\nset -eu\nif [ \"$1\" = --version ]; then echo 'rustems 0.1.0'; exit 0; fi\necho call >> \"{}\"\nout=\"\"; sp=\"\"; ov=\"\"\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    --out) out=\"$2\"; shift 2 ;;\n    --out-spice) sp=\"$2\"; shift 2 ;;\n    --out-overlay) ov=\"$2\"; shift 2 ;;\n    *) shift ;;\n  esac\ndone\nprintf '! mock s2p\\n# GHZ S RI R 50\\n1 0 0 1 0 1 0 0 0\\n' > \"$out\"\nprintf '* mock vf\\n.subckt L_D_vf p1 p2 gnd\\nR1 p1 p2 1\\n.ends L_D_vf\\n' > \"$sp\"\nprintf '{{\"schema\":\"rustlayout.overlay.v1\"}}' > \"$ov\"\nprintf '{{\"ok\":true,\"status\":\"pass\"}}'\n",
             count_file.display()
         ),
     );
@@ -164,6 +164,63 @@ fn rf_extract_cold_then_warm_cache_and_stitched_netlists() {
     assert_eq!(res2["partition"]["extract_receipt"]["em_cache_hits"], 1);
     let calls = fs::read_to_string(bin.join("ems_calls.txt")).unwrap();
     assert_eq!(calls.lines().count(), 1, "rustems must only run once");
+
+    let entry = cache.join(res2["artifacts"][0]["cache_key"].as_str().unwrap());
+    for (name, broken) in [
+        // Same length and valid Touchstone syntax, different contents.
+        (
+            "model.s2p",
+            "! mock s2p\n# GHZ S RI R 50\n1 0 0 0 0 1 0 0 0\n",
+        ),
+        ("model.s2p", ""),
+        ("macro.sp", ".subckt truncated"),
+        ("overlay.json", "{}"),
+        ("manifest.json", "bad"),
+    ] {
+        fs::write(entry.join(name), broken).unwrap();
+        let recovered = run_rf_extract(&opts2).unwrap();
+        assert_eq!(recovered["artifacts"][0]["cache_hit"], false, "{name}");
+        assert_ne!(fs::read_to_string(entry.join(name)).unwrap(), broken);
+        assert!(!entry.join(".pending").exists());
+    }
+    let solver = tools.rustems.as_ref().unwrap();
+    let contents = fs::read_to_string(solver).unwrap();
+    fs::write(solver, format!("{contents}\n# rebuilt\n")).unwrap();
+    let rebuilt = run_rf_extract(&opts2).unwrap();
+    assert_eq!(rebuilt["artifacts"][0]["cache_hit"], false);
+    assert_ne!(
+        rebuilt["artifacts"][0]["cache_key"],
+        res2["artifacts"][0]["cache_key"]
+    );
+
+    let skipped = run_rf_extract(&RfExtractOptions {
+        skip_lvs: true,
+        ..opts2.clone()
+    })
+    .unwrap();
+    assert_eq!(skipped["status"], "unchecked");
+    assert_eq!(skipped["lvs_status"], "skipped");
+    assert_eq!(skipped["partition"]["extract_receipt"]["lvs_clean"], false);
+
+    let rcx = tools.rustrcx.as_ref().unwrap();
+    let original = fs::read_to_string(rcx).unwrap();
+    for failure in ["exit 2", "echo invalid; exit 0", "exit 0"] {
+        fs::write(
+            rcx,
+            original.replace(
+                "set -eu",
+                &format!("set -eu\ncase \"$*\" in *'--mode devices'*) {failure} ;; esac"),
+            ),
+        )
+        .unwrap();
+        let err = run_rf_extract(&opts2).unwrap_err();
+        assert!(
+            matches!(err.code, "RF_RCX_LVS_FAILED" | "RF_RCX_PROTOCOL"),
+            "{err}"
+        );
+    }
+    fs::write(rcx, "#!/bin/sh\necho invalid\n").unwrap();
+    assert_eq!(run_rf_extract(&opts2).unwrap_err().code, "RF_RCX_PROTOCOL");
 }
 
 #[test]
@@ -225,4 +282,28 @@ fn rf_extract_fails_closed_on_pin_mismatch_or_lvs_failure() {
     .expect("runs and reports lvs fail");
     assert_eq!(res_lvs["ok"], false);
     assert_eq!(res_lvs["partition"]["extract_receipt"]["lvs_clean"], false);
+}
+
+#[test]
+fn em_key_separates_cell_top_and_solver_version() {
+    use rusteda_flow::rf_extract::compute_em_cache_key;
+    use rusteda_rf_contract::RfPartitionDoc;
+    let mut doc: RfPartitionDoc = serde_json::from_value(make_partition("per_block")).unwrap();
+    let key = |p: &RfPartitionDoc, version| {
+        compute_em_cache_key(
+            "gds",
+            "ports",
+            p,
+            &p.em_regions[0],
+            false,
+            "binary",
+            version,
+        )
+    };
+    let initial = key(&doc, "v1");
+    assert_ne!(initial, key(&doc, "v2"));
+    doc.top_cell = "OTHER".into();
+    assert_ne!(initial, key(&doc, "v1"));
+    doc.em_regions[0].cell_name = "OTHER".into();
+    assert_ne!(initial, key(&doc, "v1"));
 }

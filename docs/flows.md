@@ -18,7 +18,7 @@ RustEDA compiles raw **SystemVerilog-2017** to verified **GDSII** through a sing
 | **3. Place, CTS &amp; Timing ECO** *(Loop 1)* | Electrostatic global + legal placement, clock-tree synthesis (CTS), incremental multi-corner TT/SS/FF STA (`Arc<TimingLib>`), and in-memory `resize` fixing setup, hold, max-cap, max-slew &amp; fanout DRVs. | `RustROAD` + `RustSTA` | **Repeats 2–4×** until pre-route timing &amp; DRVs close (`3.04×–3.15×` faster per ECO loop than cold reloads). |
 | **4. Routing &amp; Antenna Closure** *(Loop 2)* | Congestion-aware global routing, multi-pass rip-up &amp; reroute detailed routing, process-order antenna checks, and diode/layer-jumper repair (`close-antenna`). | `RustROAD` | **Multi-pass rip-up &amp; reroute** + **antenna closure loop** until `0` routing/antenna violations. |
 | **5. RCX, Signoff STA, Power &amp; IR/EM** *(Loop 3)* | 2.5D/3D parasitic extraction → IEEE 1481 SPEF, full signoff STA (CPPR, SI/crosstalk, CCS), VCD/SAIF power, and static/transient IR-drop + EM solve. | `RustRCX` + `RustSTA` + `RustROAD` | **Post-route ECO loop** if extracted SPEF or IR/EM flags a violation. |
-| **6. GDSII Export &amp; Parallel Signoff** *(Loop 4)* | DBU-exact GDSII/LEF/fill streamout, then parallel checks: **LEC #2** (`RustSys`), gate+SDF sim (`RustSim` → feeds VCD back to Stage 5 Power/IR), fused single-parse `RustDRC` (`main` + `antenna` + `latchup` via `--suite-out`), `RustLVS`, and `RustLayout` XOR + heatmap overlays. | `RustROAD` + `RustDRC` + `RustLVS` + `RustSim` + `RustLayout` + `RustSys` | Runs in parallel (`--verify native` or `--verify referee`) → `manufacturability.json` &amp; `manufacturability.md` (full multi-design E2E closes in **`8.83–19.72 s`**, **`21.8×–29.1×`** same-host Apple M6 speedup, **`0% GPU`**). |
+| **6. GDSII Export &amp; Parallel Signoff** *(Loop 4)* | DBU-exact GDSII/LEF/fill streamout, then parallel checks: **LEC #2** (`RustSys`), gate+SDF sim (`RustSim` → feeds VCD back to Stage 5 Power/IR), fused single-parse `RustDRC` (`main` + `antenna` + `latchup` via `--suite-out`), `RustLVS`, and `RustLayout` XOR + heatmap overlays. | `RustROAD` + `RustDRC` + `RustLVS` + `RustSim` + `RustLayout` + `RustSys` | Runs in parallel (`--verify native` or `--verify referee`) → `manufacturability.json` &amp; `manufacturability.md` (full multi-design E2E closes in **`8.69–18.75 s`**, **`21.1×–28.9×`** same-host Apple M6 speedup, **`0% GPU`** empirically audited). |
 
 ## Quick Start: Declarative Zero-Python Flow (`rusteda.design.v1`)
 
@@ -48,10 +48,18 @@ RustEDA compiles raw **SystemVerilog-2017** to verified **GDSII** through a sing
 
 ### Unified `--device` & `--threads` Propagation
 
-All 12 RustEDA binaries share the same global accelerator policy (`--device <auto|cpu|gpu|metal|cuda>`, default **`auto`**, honoring `$RUSTEDA_DEVICE`) and worker-thread budget (`--threads <N>`, default `0` = all logical CPUs):
+All 12 engine binaries (across the 13 submodules including `RustEDA-Common`) plus `rusteda` / `rusteda-ams` share the same global accelerator policy (`--device <auto|cpu|gpu|metal|cuda>`, default **`auto`**, honoring `$RUSTEDA_DEVICE`) and worker-thread budget (`--threads <N>`, default `0` = all logical CPUs):
 
-- Under **`--device auto`** (default), each engine stage applies `rusteda-compute`'s 6-dimensional `HardwareProfile × WorkloadProfile` cost model — keeping all E2E RTL-to-GDS stages on `≤ 20k`-cell designs on multi-core CPU (**`0% GPU`**, verified bit-identical SHA-256 against `--device cpu`), automatically engaging Apple Silicon Metal or NVIDIA CUDA on large GPU-favorable standalone kernels (`≥ 250k`-node `ir-drop` PCG, `3d-fd`/`3d-bem`, `RustEMS` `Nb ≥ 1,500` batched dense complex LU, batched SPICE / Ozaki-II FP64, multi-frame rendering, large flat LVS), and **always falling back safely to pure-Rust CPU** whenever neither Metal nor CUDA is compiled or available.
-- Passing an explicit **`--device cpu`** (or `gpu`/`metal`/`cuda`) on `rusteda flow run` propagates that override cleanly to every downstream engine step without duplicate flag injection.
+- Under **`--device auto`** (default), `rusteda-compute` performs lazy GPU probing (zero GPU init latency on CPU-only/small commands) and evaluates its calibrated 6-dimensional `HardwareProfile × WorkloadProfile` cost model — keeping all E2E RTL-to-GDS stages on `≤ 20k`-cell designs on multi-core CPU (**`0% GPU`**, empirically audited per step and bit-identical SHA-256 against `--device cpu`), automatically engaging Apple Silicon Metal or NVIDIA CUDA on large GPU-favorable standalone kernels (`≥ 250k`-node `ir-drop` PCG, `3d-fd`/`3d-bem`, `RustEMS` batched dense complex LU, `RustSpice` Ozaki-II FP64 &amp; large diode DF64 batch DC, multi-frame `wgpu` rendering), and **always falling back safely to pure-Rust CPU** whenever neither Metal nor CUDA is compiled or available.
+- Passing an explicit **`--device cpu`** (or `gpu`/`metal`/`cuda`) on `rusteda flow run` propagates that override cleanly to every downstream engine step (including fused `rustdrc`) without duplicate flag injection.
+- On PDKs whose Liberty files omit `default_max_fanout` (`sky130A`, `gf180mcuD`), auto-generated `design.sdc` emits `set_max_fanout 16 [current_design]` so resizer and `RustSTA` enforce real max-fanout DRV checking rather than accepting unconstrained `null` counts.
+
+### RFIC Layout-EM Extraction &amp; Optimization (`rf-extract` / `rf-opt`)
+
+`rusteda flow` also orchestrates the pure-Rust RFIC layout-EM loop defined by `rusteda-rf-contract`:
+
+- `./rusteda flow rf-extract`: Cuts passive blocks from GDSII, validates via strict `RustLVS` (or explicitly reports `unchecked` under `--skip-lvs`), runs `RustRCX` + `RustEMS` with an atomic SHA-256-verified cache keyed by cell name, geometry, and solver version, and emits `rf_extracted` view manifests.
+- `./rusteda flow rf-opt`: Chains `RustLayout` PCell geometry Jacobians, `RustEMS` reciprocal EM adjoints, and `RustSpice` `.hb`/`.sp` adjoints to optimize RF passives and matching networks end-to-end. See [RFIC PA Flow](../modules/RustSchem/docs/rfic-pa-flow.md).
 
 ### Optional Declarative Features in `design.json`
 

@@ -11,19 +11,23 @@
 //! netlists; and optionally invokes `rustschem lvs` against per-cell EM blackbox masters.
 #![forbid(unsafe_code)]
 
+mod cache;
+mod rcx;
+
 use crate::{
     design_flow::native_process,
     engine,
     error::{Error, Result},
     process::ProcessLimits,
 };
+pub use cache::compute_em_cache_key;
+use cache::{sha256_bytes, sha256_file};
 use rusteda_rf_contract::{
     DoubleCountReceipt, EM_PORT_SCHEMA, EmFillPolicy, EmPortBijection, EmPortDoc, EmSolverTier,
     RF_PARTITION_SCHEMA, RfEmRegionBinding, RfExtractReceipt, RfPartitionDoc, RfPartitionMode,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeSet,
     fmt::Write as _,
@@ -96,47 +100,12 @@ fn find_companion(explicit: Option<&Path>, rel: &str, name: &str) -> Result<Path
     engine::resolve_tool(&local.unwrap_or_else(|| PathBuf::from(name)))
 }
 
-fn sha256_bytes(bytes: &[u8]) -> String {
-    format!("sha256:{:x}", Sha256::digest(bytes))
-}
-
-fn sha256_file(path: &Path) -> Result<String> {
-    let bytes = fs::read(path)?;
-    Ok(sha256_bytes(&bytes))
-}
-
 fn tier_flag(tier: EmSolverTier) -> &'static str {
     match tier {
         EmSolverTier::Auto => "auto",
         EmSolverTier::Peec => "peec",
         EmSolverTier::FullWave => "full-wave",
     }
-}
-
-/// Computes a deterministic content-addressed cache key for an EM region solve.
-pub fn compute_em_cache_key(
-    gds_sha: &str,
-    ports_sha: &str,
-    pdk: &str,
-    region: &RfEmRegionBinding,
-    include_dummy_fill: bool,
-) -> String {
-    let payload = json!({
-        "gds_sha": gds_sha,
-        "ports_sha": ports_sha,
-        "pdk": pdk,
-        "tier": tier_flag(region.tier),
-        "f_start_ghz": region.f_start_ghz,
-        "f_stop_ghz": region.f_stop_ghz,
-        "points": region.points,
-        "afs": region.afs,
-        "include_dc": region.include_dc,
-        "fill_policy": region.fill_policy,
-        "include_dummy_fill": include_dummy_fill,
-    });
-    sha256_bytes(payload.to_string().as_bytes())
-        .trim_start_matches("sha256:")
-        .to_owned()
 }
 
 /// Parses `X<inst> <p1> <p2> ... <master> [k=v...]` lines (joining `+` continuations).
@@ -629,7 +598,6 @@ fn run_cmd_checked(
         max_log_bytes: 32 * 1024 * 1024,
     };
     let receipt = native_process::run(program, args, cwd, log_dir, &limits, true)?;
-    let stdout = fs::read_to_string(&receipt.stdout).unwrap_or_default();
     if !receipt.success() {
         let stderr = fs::read_to_string(&receipt.stderr).unwrap_or_default();
         return Err(Error::new(
@@ -642,7 +610,8 @@ fn run_cmd_checked(
             ),
         ));
     }
-    Ok(stdout)
+    fs::read_to_string(&receipt.stdout)
+        .map_err(|e| Error::new(code, format!("invalid tool output: {e}")))
 }
 
 /// Executes the unified `rusteda flow rf-extract` pipeline and returns a `rusteda.v1` JSON value.
@@ -831,6 +800,17 @@ pub fn run_rf_extract(opts: &RfExtractOptions) -> Result<Value> {
         }
     };
 
+    let solver_sha = sha256_file(&rustems)?;
+    let solver_version = run_cmd_checked(
+        &rustems,
+        &["--version".into()],
+        &opts.output,
+        &logs.join("ems_version"),
+        "RF_EMS_VERSION",
+    )?;
+    if solver_version.trim().is_empty() {
+        return Err(Error::new("RF_EMS_VERSION", "missing RustEMS version"));
+    }
     for reg in &region_list {
         let (em_gds, ports_path, ports_bytes) = if is_coupled_multi
             && let Some((ref cgds, ref cports)) = coupled_gds_and_ports
@@ -860,9 +840,11 @@ pub fn run_rf_extract(opts: &RfExtractOptions) -> Result<Value> {
         let key = compute_em_cache_key(
             &gds_sha,
             &ports_sha,
-            &partition.pdk,
+            &partition,
             reg,
             opts.include_dummy_fill,
+            &solver_sha,
+            solver_version.trim(),
         );
         let entry = cache_root.join(&key);
         let nports = reg.ports.len().max(1);
@@ -870,12 +852,10 @@ pub fn run_rf_extract(opts: &RfExtractOptions) -> Result<Value> {
         let vf = entry.join("macro.sp");
         let ov = entry.join("overlay.json");
 
-        let hit = snp.is_file() && vf.is_file();
-        if hit {
-            cache_hits += 1;
-        } else {
-            cache_misses += 1;
-            fs::create_dir_all(&entry)?;
+        let hit = cache::get_or_solve(&entry, &key, nports, |pending| {
+            let snp = pending.join(format!("model.s{nports}p"));
+            let vf = pending.join("macro.sp");
+            let ov = pending.join("overlay.json");
             let mut args = vec![
                 "solve".into(),
                 em_gds.display().to_string(),
@@ -918,11 +898,23 @@ pub fn run_rf_extract(opts: &RfExtractOptions) -> Result<Value> {
                 &logs.join(format!("ems_{}", reg.id)),
                 "RF_EMS_FAILED",
             )?;
+            if sha256_file(&rustems)? != solver_sha {
+                return Err(Error::new(
+                    "RF_EMS_CHANGED",
+                    "RustEMS executable changed during solve",
+                ));
+            }
+            Ok(())
+        })?;
+        if hit {
+            cache_hits += 1;
+        } else {
+            cache_misses += 1;
         }
 
         let vf_text = fs::read_to_string(&vf)?;
         let (raw_vf_subckt, vf_pin_count) = detect_vf_subckt(&vf_text)
-            .unwrap_or_else(|| (reg.cell_name.clone(), reg.ports.len() + 1));
+            .ok_or_else(|| Error::new("RF_EM_MODEL", "missing VF subcircuit"))?;
         let (vf_path_for_stitch, vf_subckt) = if raw_vf_subckt.eq_ignore_ascii_case(&reg.cell_name)
         {
             let renamed = format!("{raw_vf_subckt}_vf_core");
@@ -985,6 +977,10 @@ pub fn run_rf_extract(opts: &RfExtractOptions) -> Result<Value> {
     if let Some(th) = opts.threads {
         rcx_args.extend(["--threads".into(), th.to_string()]);
     }
+    // A successful process that emitted no file must not reuse an old PEX.
+    if active_pex.try_exists()? {
+        fs::remove_file(&active_pex)?;
+    }
     let rcx_stdout = run_cmd_checked(
         &rustrcx,
         &rcx_args,
@@ -992,8 +988,12 @@ pub fn run_rf_extract(opts: &RfExtractOptions) -> Result<Value> {
         &logs.join("rcx_active"),
         "RF_RCX_FAILED",
     )?;
-    let rcx_summary: Value = serde_json::from_str(&rcx_stdout).unwrap_or_else(|_| json!({}));
-    let rcx_text = fs::read_to_string(&active_pex)?;
+    let rcx_summary = rcx::parse_rcx_report(&rcx_stdout, &partition.rcx_cut_cells)?;
+    let rcx_text = fs::read_to_string(&active_pex)
+        .map_err(|e| Error::new("RF_RCX_PROTOCOL", format!("missing active PEX: {e}")))?;
+    if rcx_text.trim().is_empty() {
+        return Err(Error::new("RF_RCX_PROTOCOL", "empty active PEX"));
+    }
     let rcx_calls = parse_subckt_calls(&rcx_text);
 
     // 4. Verify zero double-counting & pin bijection, and emit stitched netlists.
@@ -1029,45 +1029,15 @@ pub fn run_rf_extract(opts: &RfExtractOptions) -> Result<Value> {
     let lvs_clean = if opts.skip_lvs {
         false
     } else {
-        let mut lvs_layout = top_gds.clone();
-        if !partition.rcx_cut_cells.is_empty() {
-            let dev_sp = opts.output.join("active_lvs_dev.sp");
-            let mut lvs_rcx_args = rcx_args.clone();
-            if let Some(pos) = lvs_rcx_args.iter().position(|a| a == "--out-spice")
-                && pos + 1 < lvs_rcx_args.len()
-            {
-                lvs_rcx_args[pos + 1] = dev_sp.display().to_string();
-            }
-            lvs_rcx_args.extend(["--mode".into(), "devices".into()]);
-            if run_cmd_checked(
-                &rustrcx,
-                &lvs_rcx_args,
-                &opts.output,
-                &logs.join("rcx_lvs"),
-                "RF_RCX_LVS_FAILED",
-            )
-            .is_ok()
-                && let Ok(dev_text) = fs::read_to_string(&dev_sp)
-            {
-                let mut combined = bbox_cdl.clone();
-                for reg in &partition.em_regions {
-                    if reg.cell_name != reg.cdl_master {
-                        let pins: Vec<&str> = reg
-                            .ports
-                            .iter()
-                            .map(|p| p.schematic_pin.as_deref().unwrap_or(p.name.as_str()))
-                            .collect();
-                        let _ = writeln!(combined, ".SUBCKT {} {}", reg.cell_name, pins.join(" "));
-                        let _ = writeln!(combined, ".ENDS {}", reg.cell_name);
-                    }
-                }
-                combined.push('\n');
-                combined.push_str(&dev_text);
-                let bb_sp = opts.output.join("active_lvs_blackbox.sp");
-                fs::write(&bb_sp, combined)?;
-                lvs_layout = bb_sp;
-            }
-        }
+        let lvs_layout = rcx::lvs_layout(
+            &partition,
+            &rustrcx,
+            &rcx_args,
+            &top_gds,
+            &bbox_cdl,
+            &opts.output,
+            &logs,
+        )?;
         let mut lvs_args = vec![
             "lvs".into(),
             opts.schematic.display().to_string(),
@@ -1129,7 +1099,15 @@ pub fn run_rf_extract(opts: &RfExtractOptions) -> Result<Value> {
         em_cache_misses: cache_misses,
     };
 
-    let clean = dc_receipt.is_clean() && (opts.skip_lvs || lvs_clean);
+    let status = if !dc_receipt.is_clean() {
+        "fail"
+    } else if opts.skip_lvs {
+        "unchecked"
+    } else if lvs_clean {
+        "pass"
+    } else {
+        "fail"
+    };
     partition.double_count_receipt = Some(dc_receipt);
     partition.extract_receipt = Some(extract_receipt);
 
@@ -1142,8 +1120,9 @@ pub fn run_rf_extract(opts: &RfExtractOptions) -> Result<Value> {
 
     Ok(json!({
         "schema": "rusteda.v1",
-        "ok": clean,
-        "status": if clean { "pass" } else { "fail" },
+        "ok": status != "fail",
+        "status": status,
+        "lvs_status": if opts.skip_lvs { "skipped" } else if lvs_clean { "pass" } else { "fail" },
         "command": "rf-extract",
         "receipt": receipt_path,
         "artifacts": artifacts,
