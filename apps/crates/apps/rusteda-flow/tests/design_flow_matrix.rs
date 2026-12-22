@@ -634,7 +634,10 @@ fn exercise_cache(bin: &Path, source: &Path, target: &Path, rtl: &Path, text: &s
         };
         assert_eq!(
             stage(&second, step["step"].as_str().unwrap())["status"],
-            expected
+            expected,
+            "warm run of {} (first verdict {})",
+            step["step"],
+            step["evidence"]["verdict"]
         );
     }
     let (ok, selected) = flow_cli(

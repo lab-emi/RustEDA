@@ -124,7 +124,8 @@ impl Receipt {
             || receipt.step != expected_step
             || !valid_status
             || (matches!(receipt.evidence.verdict, Verdict::Passed | Verdict::Partial)
-                && receipt.processes.iter().any(|process| !process.success()))
+                && !receipt.processes.iter().all(ProcessReceipt::success)
+                && !receipt.clean_fused_suite())
             || (receipt.evidence.verdict == Verdict::Passed
                 && !evidence::consistent_pass(expected_step, &receipt.evidence))
             || receipt.python_subprocesses != 0
@@ -137,6 +138,45 @@ impl Receipt {
             ));
         }
         Ok(receipt)
+    }
+
+    // A fused process exits 1 if any suite finds a violation. Only reuse a
+    // successful sibling if its own bound report independently checks out.
+    fn clean_fused_suite(&self) -> bool {
+        let [process] = self.processes.as_slice() else {
+            return false;
+        };
+        if process.timed_out
+            || process.log_limit_exceeded
+            || process.exit_code != Some(1)
+            || !process
+                .arguments
+                .windows(2)
+                .any(|args| args == ["--suite", "all"])
+        {
+            return false;
+        }
+        let suite = match self.step.as_str() {
+            "drc_main" => "main",
+            "drc_antenna" => "antenna",
+            "check_latchup" => "latchup",
+            _ => return false,
+        };
+        let metrics = &self.evidence.metrics;
+        let (Some(pdk), Some(top)) = (metrics["pdk"].as_str(), metrics["top"].as_str()) else {
+            return false;
+        };
+        let Some(path) = self.outputs.keys().find(|p| p.ends_with("report.json")) else {
+            return false;
+        };
+        if !process.arguments.windows(2).any(|args| {
+            args[0] == "--suite-out" && args[1] == format!("{suite}={}", path.display())
+        }) {
+            return false;
+        }
+        evidence::json_file(path, &Default::default())
+            .and_then(|report| signoff::drc(&self.step, &report, pdk, top, Some(0)))
+            .is_ok_and(|row| row.verdict == Verdict::Passed && row.metrics == *metrics)
     }
 
     fn failed(&mut self, error: Error) {

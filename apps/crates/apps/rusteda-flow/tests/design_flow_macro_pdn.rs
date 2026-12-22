@@ -703,6 +703,20 @@ fn macro_place_and_pdn_end_to_end_argv_dag_and_failure_propagation() {
     assert_eq!(mfg["metrics"]["total"], 18);
     assert_eq!(mfg["metrics"]["passed"], 18);
     assert!(mfg_md.contains("tt drv_status=met"));
+    // A fatal fused exit may never be treated as a clean sibling.
+    let path = out_pass.join("steps/drc_main.receipt.json");
+    let mut invalid = drc_receipt.clone();
+    invalid["processes"][0]["exit_code"] = json!(2);
+    fs::write(&path, invalid.to_string()).unwrap();
+    let invalid_report =
+        design_flow::report_manufacturability(&out_pass, None, VerifyMode::Native).unwrap();
+    assert!(!invalid_report.ok);
+    assert_eq!(
+        invalid_report.details["checks"]["drc_main"]["error"]["code"],
+        "DESIGN_STEP_RECEIPT"
+    );
+    fs::write(&path, serde_json::to_vec_pretty(&drc_receipt).unwrap()).unwrap();
+    assert_eq!(design_flow::run(&cfg_path, &opts).unwrap()["ok"], true);
     // Reusing the directory must not resurrect omitted checks, including on a warm run.
     let mut skipped_opts = opts.clone();
     skipped_opts.skip.push("lec".into());
