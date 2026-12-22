@@ -42,6 +42,17 @@ jobs:
         env:
           # Clean CI runners do not provision local foundry PDKs or compiled PSP103 OSDI binaries.
           RUSTEDA_AMS_ALLOW_MISSING_FIXTURES: "1"
+      - name: Validate physical adapter literals with Tcl on Linux
+        working-directory: apps
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/.work/target/RustEDA
+        run: |
+          if ! command -v tclsh; then
+            sudo apt-get update
+            sudo apt-get install -y tcl
+          fi
+          ulimit -v 4194304
+          timeout 180s cargo test --locked -j 2 -p rusteda-flow --no-default-features --test tcl_literals -- --ignored
       - run: ./dev doc RustEDA --no-default-features --jobs 2 --memory-mib 4096 --timeout 600
       - name: Show bounded failure diagnostics
         if: failure()

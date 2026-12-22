@@ -84,7 +84,12 @@ fn fixture(root: &Path, pdk: &str) {
         .to_string(),
     )
     .unwrap();
-    fs::write(root.join("design.sdc"), fixtures::CLOCKED_SDC).unwrap();
+    // Supply digital limits so only the untimed analog boundary limits coverage.
+    let sdc = format!(
+        "{}set_max_transition 1.0 [current_design]\nset_max_capacitance 0.1 [current_design]\n",
+        fixtures::CLOCKED_SDC
+    );
+    fs::write(root.join("design.sdc"), sdc).unwrap();
     fs::write(
         root.join("design.json"),
         json!({
@@ -148,6 +153,40 @@ fn check_tracks(doc: &MacroAbstractDoc, placed: Option<&str>) {
     }
 }
 
+fn check_planning_sta(run: &Value) {
+    assert_eq!(run["ok"], false);
+    assert_eq!(run["error"]["code"], "DESIGN_FLOW_FAILED");
+    let steps = run["steps"].as_array().unwrap();
+    for step in steps.iter().filter(|s| s["step"] != "sta") {
+        assert!(
+            matches!(
+                step["status"].as_str(),
+                Some("completed" | "cached" | "skipped")
+            ),
+            "{step}"
+        );
+    }
+    let sta = steps.iter().find(|s| s["step"] == "sta").unwrap();
+    assert_eq!(sta["status"], "partial", "{sta}");
+    let evidence = &sta["evidence"];
+    assert_eq!(evidence["error"]["code"], "STA_PARTIAL");
+    assert_eq!(evidence["metrics"]["scope"], "planning");
+    for corner in ["tt", "ss", "ff"] {
+        let report = &evidence["metrics"][corner];
+        assert_eq!(report["verdict"], "partial", "{report}");
+        let metrics = &report["metrics"];
+        assert_eq!(metrics["drv_status"], "partial");
+        assert!(metrics["drv_untimed_pins"].as_u64().unwrap() > 0);
+        assert!(metrics["unevaluated_limit_checks"].as_u64().unwrap() > 0);
+        for rule in ["max_capacitance", "max_fanout", "max_transition"] {
+            assert_eq!(metrics["drv_unlimited"][rule], 0);
+            assert_eq!(metrics[format!("{rule}_violating")], 0);
+        }
+        assert_eq!(metrics["violating_endpoints"], 0);
+        assert_eq!(metrics["hold_violating_endpoints"], 0);
+    }
+}
+
 fn gate(pdk: &str, size: &str) {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();
@@ -195,7 +234,8 @@ fn gate(pdk: &str, size: &str) {
             exit,
         )
     };
-    let plan = flow(&["--to", "pdn"], 0);
+    let plan = flow(&["--to", "pdn"], 1);
+    check_planning_sta(&plan);
     for id in [
         "synth",
         "floorplan",
@@ -203,7 +243,6 @@ fn gate(pdk: &str, size: &str) {
         "place",
         "cts",
         "route",
-        "sta",
         "pdn",
     ] {
         let step = plan["steps"]
@@ -213,9 +252,6 @@ fn gate(pdk: &str, size: &str) {
             .find(|s| s["step"] == id)
             .unwrap();
         assert_eq!(step["status"], "completed", "{id}: {step}");
-        if id == "sta" {
-            assert_eq!(step["evidence"]["metrics"]["scope"], "planning");
-        }
     }
     let def = "out/artifacts/close_antenna/routed.def";
     let routed = fs::read_to_string(root.join(def)).unwrap();
@@ -286,7 +322,8 @@ fn gate(pdk: &str, size: &str) {
     for step in ["export-gds", "drc_main", "lvs", "pex"] {
         assert_eq!(flow(&["--only", step], 2)["error"]["code"], UNRESOLVED);
     }
-    let preview = flow(&["--provisional", "--to", "export_gds"], 0);
+    let preview = flow(&["--provisional", "--to", "export_gds"], 1);
+    check_planning_sta(&preview);
     assert_eq!(
         preview["provisional_virtual_macros"]["sar_analog"],
         "Tier1Contract"
