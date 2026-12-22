@@ -1,0 +1,17 @@
+{
+  "schema": "rusteda.design.v1",
+  "design_name": "counter",
+  "top_module": "counter",
+  "rtl_files": [
+    "counter.sv"
+  ],
+  "pdk": "ihp",
+  "clock_port": "clk",
+  "clock_period_ns": 10.0,
+  "reset_port": "rst_n",
+  "threads": 2,
+  "sdc": "counter.sdc",
+  "resize": true,
+  "lint": true,
+  "lec": true
+}

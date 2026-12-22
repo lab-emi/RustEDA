@@ -46,6 +46,13 @@ jobs:
         env:
           # Clean CI runners do not provision local foundry PDKs or compiled PSP103 OSDI binaries.
           RUSTEDA_AMS_ALLOW_MISSING_FIXTURES: "1"
+      - name: Check the counter and installed CLI without a PDK
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/.work/target/RustEDA
+          RUSTEDA_TEST_CLI: ${{ github.workspace }}/.work/target/RustEDA/debug/rusteda
+        run: |
+          (cd apps && cargo build --locked --no-default-features -j 2 --bin rusteda)
+          python3 scripts/audit_release.py first-chip --fixtures
       - name: Validate physical adapter literals with Tcl on Linux
         working-directory: apps
         env:

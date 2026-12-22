@@ -73,6 +73,36 @@ def check_sources(publication):
         claims((ROOT / 'scripts' / filename).read_text(), filename)
 
 
+def check_outline(name, body, repo):
+    words = len(body.split())
+    if name == 'RustEDA':
+        require(words <= 1200, 'suite README exceeds 1200 words')
+        if words > 1000:
+            print(f'warning: suite README has {words} words')
+        ratios = re.compile(r'\d+(?:\.\d+)?(?:×|x\b|%)')
+        require(not ratios.search(body.split('## ', 1)[0]) and len(ratios.findall(body)) <= 10,
+                'too many ratios or a first-screen ratio')
+        return
+    require(350 <= words <= 650, f'{name} README length: {words}')
+    require(re.findall(r'(?m)^## (.+)$', body) == [
+        'What it does', 'Try it', 'Use it with other tools', 'How it is checked', 'Results',
+        'Limits', 'Acknowledgements', 'Contribute and license'], f'{name} sections')
+    results = body.split('## Results\n')[1].split('## Limits')[0].strip()
+    require(1 <= len(results.splitlines()) <= 5, f'{name} results length')
+    blocks = re.findall(r'(?ms)^```console(,lab)?\n(.+?)^```$', body)
+    require(blocks and len(blocks) == body.count('```console'), f'{name} console blocks')
+    ci = '\n'.join(path.read_text() for path in (repo / '.github/workflows').glob('*.yml'))
+    for lab, block in blocks:
+        commands = block.strip().splitlines()
+        require(commands and all(line.startswith('$ ') for line in commands), f'{name} untested example')
+        if name == 'RustSTA' and not lab:
+            harness = repo / 'crates/apps/ruststa-cli/tests/docs_examples.rs'
+            require('readme_console_blocks_run_and_match_envelopes' in harness.read_text(), 'RustSTA README tests')
+        else:
+            for line in commands:
+                require(line[2:] in ci, f'{name} missing CI command {line}')
+
+
 def check_readmes(publication):
     logos = set()
     links = []
@@ -82,6 +112,7 @@ def check_readmes(publication):
         name = path.parent.name if path.parent != ROOT else 'RustEDA'
         slug = name.lower()
         body = path.read_text()
+        check_outline(name, body, path.parent)
         claims(body, name)
         privacy(body, name)
         require(not BANNED.search(body), f'prohibited attribution in {name}')

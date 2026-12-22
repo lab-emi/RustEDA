@@ -16,13 +16,13 @@ repository = "https://github.com/lab-emi/RustEDA"
 rusteda-ams-contract = { path = "crates/core/rusteda-ams-contract" }
 rusteda-focus = { path = "crates/core/rusteda-focus" }
 rusteda-rf-contract = { path = "crates/core/rusteda-rf-contract" }
-rusteda-core = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "c984e26d40d5d1454f9704842bc3f93453384760" }
-rusteda-workspace = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "c984e26d40d5d1454f9704842bc3f93453384760" }
-rusteda-compute = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "c984e26d40d5d1454f9704842bc3f93453384760", features = ["metal"] }
-rusteda-formats = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "c984e26d40d5d1454f9704842bc3f93453384760" }
+rusteda-core = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e" }
+rusteda-workspace = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e" }
+rusteda-compute = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e", features = ["metal"] }
+rusteda-formats = { git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e" }
 rusteda-flow = { path = "crates/apps/rusteda-flow" }
 rusteda-studio = { path = "crates/apps/rusteda-studio", default-features = false }
-rusteda-cli-shared = { package = "rusteda-cli-common", git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "c984e26d40d5d1454f9704842bc3f93453384760" }
+rusteda-cli-shared = { package = "rusteda-cli-common", git = "https://github.com/lab-emi/RustEDA-Common.git", rev = "66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e" }
 clap = { version = "=4.6.7", default-features = false, features = ["std", "derive", "env", "help", "usage", "error-context", "color", "suggestions"] }
 clap_complete = { version = "=4.6.11", default-features = false }
 serde = { version = "=1.0.228", features = ["derive"] }

@@ -1,0 +1,85 @@
+{
+  "schema": "rusteda.first-chip.expectations.v1",
+  "files": {
+    "counter.sdc": "d4d2832ddf91647a9318cdae7fc9bd042aa44f34adeb18e69b8e1fdec17177ce",
+    "counter.sv": "07db4b2833fc7db73b0c98ef613dd3778cbef366d99ec4c10ecfdf12f47d2847",
+    "ihp.design.json": "bccf0882dc43917652a7aa08b7b0cdd0529aeeaa7f837bcb4dc75f8afc556709",
+    "sky130.design.json": "1ef830b2b0c63e92d7a4dffb19c49ae853fff43ba22b660868bdc825728ad9d1"
+  },
+  "steps": [
+    "prepare_inputs",
+    "lint",
+    "synth",
+    "lec",
+    "check_netlist_assigns",
+    "floorplan",
+    "import_pdk",
+    "place",
+    "cts",
+    "resize",
+    "route",
+    "close_antenna",
+    "lec_routed",
+    "check_disconnected_pins",
+    "report_wirelength",
+    "report_cell_frequency",
+    "extract",
+    "sta",
+    "power",
+    "ir_drop",
+    "check_power_grid",
+    "drc",
+    "check_density",
+    "export_gds",
+    "drc_main",
+    "drc_antenna",
+    "lvs",
+    "check_latchup",
+    "report_manufacturability"
+  ],
+  "checks": 17,
+  "processes": {
+    "ihp": {
+      "name": "ihp-sg13g2",
+      "library": "sg13g2_stdcell",
+      "commit": "cc9afba57e0ec1b5ba77e6bbb638ba9dbe5866b8",
+      "provider": "IHP-Open-PDK",
+      "inputs": {
+        "libs.ref/sg13g2_stdcell/cdl/sg13g2_stdcell.cdl": "6f629dc6b0d21df83fba7deb462a11217dd4b0737e99cd18a0a05ab876667c9a",
+        "libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds": "ab9f2802c78935d4463093c24860f9d3f244057a839179fb19fc0243a18cf3f4",
+        "libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+        "libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef": "fb6f0aa5647efc822ad6551a11b57002a278d7d3f98ac20a12cb9f7a65e81d2d",
+        "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p65V_m40C.lib": "9baf754c5008eb80fdc6f52b6c414f487831291dbe0166a6771a5f2de675359f",
+        "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p35V_125C.lib": "e2fe78316f0045003b41b739cf3d7b183b03c97703332b1c046de0e33ea909af",
+        "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p50V_25C.lib": "093a80e3677c428c92c9c56d41b61e72ce168164cae73196cc7030c96f2382b5",
+        "libs.tech/klayout/tech/sg13g2.map": "7a359ddacd8f4517b5986e6cc46c436ba2232aaf6951f7d0f2849c920f338207",
+        "libs.tech/librelane/openrcx/ihp-sg13g2.nom.magic.rules": "479a65fb529a08756b6c91f122b9116f6ccacb6475413677ec654e2ba1a49c6c",
+        "libs.tech/magic/ihp-sg13g2-extract.tech": "67fabbbece2beb65baf3fc8e6eb8b55668f14d23b83decc60f49d06df8e1896c",
+        "libs.tech/magic/ihp-sg13g2.tech": "0a0e1666da3fa38d7faefe340576102ddc558727a3f6f7f666e92f50a1dc568d"
+      },
+      "disabled_endpoints": 24,
+      "unchecked_pulse_width_pins": 24
+    },
+    "sky130": {
+      "name": "sky130A",
+      "library": "sky130_fd_sc_hd",
+      "commit": "e7a6777d157a9d94c7ac757457b9e4309e9e9000",
+      "provider": "Ciel open_pdks",
+      "inputs": {
+        "libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds": "ac7d90842f2bfbc904b71c163f228841b764f7fbef81ea8956e14113f440bed8",
+        "libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef": "07836652e4cd940f141a6330c6d8645d9220dba8fb6fa899dd0cf91ccad0940d",
+        "libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib": "fb61d91c55a7f85b1989e8149d040b13ba5e7f5478f5bf0c3c16c5da30720139",
+        "libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib": "9b24f0db3967ac67b4cae1f74bb480fd47922d18d0ed577e3c121739b412c361",
+        "libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135",
+        "libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice": "6dec6626decd1ee15afacafab9925b1a336ab344b7b5e1bec9d7483f2a6badc3",
+        "libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef": "5de46c6f7c2cf82599b93d30a6459465f770f63c85b36182c672782219938519",
+        "libs.tech/klayout/tech/sky130A.map": "80a0e06eb733f1ebd3b37f971162112dee2ec0834751ac54ae71a3eead6fbf14",
+        "libs.tech/librelane/rules.openrcx.sky130A.nom.calibre": "0b0678968a3d8665ee1ac882df2b0eb31e3896ac05130b9de6bd67ef2027c757",
+        "libs.tech/magic/sky130A-extract.tech": "b276dcdf0e381434bd6a6bdf72027551f3cc7f6fc69a9d0f7d6dc44fda91fe99",
+        "libs.tech/magic/sky130A.tech": "b71c56ec764d45d60ce5b18ea86209a190e2d6d82fd4d295fefcf08692ca5b8a"
+      },
+      "disabled_endpoints": 0,
+      "unchecked_pulse_width_pins": 0
+    }
+  }
+}
