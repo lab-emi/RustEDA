@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 RustEDA contributors
-"""Fair, reproducible, non-destructive same-host Apple Silicon RTL-to-GDS benchmark harness.
+"""Local Apple Silicon implementation and external verification stages.
 
-Compares RustEDA (`rusteda flow run --verify native`) against the native open-source
-ASIC stack (`Verilator` + `Yosys/ABC` + `OpenROAD` + `OpenRCX` + `OpenSTA` + `KLayout` /
-`Magic` + `Netgen`) on identical RTL, identical PDK files (SHA-256 verified), identical
-Liberty voltage corners, identical SDC constraints, identical die/core areas, and
-identical thread budgets.
-
-Never overwrites historical benchmark directories: writes to a dedicated `--out-dir`.
+Use benchmarks/fair/run.py to bind common inputs, budgets and all outcomes.
+This is our OpenROAD-based recipe. Stage timers and tool scope differ across
+flows. The original measurements used the earlier recipe named in the archive.
 """
 from __future__ import annotations
 
@@ -154,14 +150,14 @@ def run_timed(
     }
 
 
-def def_wirelength_and_vias(def_path: pathlib.Path) -> tuple[float, int]:
+def def_wirelength_and_vias(def_path: pathlib.Path) -> tuple[float, int] | tuple[None, None]:
     """Exact Manhattan centerline wirelength (um) and via count over ordinary routed NETS.
 
     Handles wildcard `*` coordinates, `NEW` sub-paths, DEF point extensions `( x y ext )`,
     and stacked vias (multiple via names at the same vertex).
     """
     if not def_path.is_file():
-        return 0.0, 0
+        return None, None
     txt = def_path.read_text(errors="replace")
     m = re.search(r"UNITS\s+DISTANCE\s+MICRONS\s+(\d+)", txt)
     dbu = float(m.group(1)) if m else 1000.0
@@ -345,7 +341,6 @@ def run_opensta_corner(
                 cap_v += 1
             elif sec == "fan":
                 fan_v += 1
-    fmax = round(1000.0 / (period - wns), 2) if wns is not None and period > wns else None
     pwr = None
     mp = re.search(r"^Total\s+\S+\s+\S+\s+\S+\s+(\S+)", out, re.M)
     if mp:
@@ -355,7 +350,6 @@ def run_opensta_corner(
         "peak_rss_mib": r["peak_rss_mib"],
         "wns_ns": wns,
         "whs_ns": whs,
-        "fmax_mhz": fmax,
         "slew_viol": slew_v,
         "cap_viol": cap_v,
         "fanout_viol": fan_v,
@@ -738,6 +732,7 @@ def run_rusteda_design(
     threads: int,
     pdk_root: pathlib.Path,
     env: dict[str, str],
+    modes: tuple[str, ...] = ("auto", "cpu"),
 ) -> dict[str, Any]:
     cfg = json.loads(design_json.read_text())
     top = cfg.get("top_module") or cfg["design_name"]
@@ -745,10 +740,8 @@ def run_rusteda_design(
     period = float(cfg["clock_period_ns"])
 
     runs: dict[str, Any] = {}
-    for mode in ("auto", "cpu"):
+    for mode in modes:
         rdir = _safe_subdir(out_base, f"rusteda_{mode}", design_key)
-        if rdir.exists():
-            shutil.rmtree(rdir)
         rdir.mkdir(parents=True)
         res = run_timed(
             [
@@ -779,7 +772,7 @@ def run_rusteda_design(
         mfg_total = (
             sum(
                 int(mfg_metrics.get(k, 0) or 0)
-                for k in ("passed", "failed_or_blocked", "missing", "partial")
+                for k in ("passed", "failed_or_blocked", "missing", "partial", "skipped")
             )
             if mfg_metrics
             else None
@@ -800,7 +793,7 @@ def run_rusteda_design(
             "run_dir": str(rdir),
         }
 
-    auto_dir = pathlib.Path(runs["auto"]["run_dir"])
+    auto_dir = pathlib.Path(runs[modes[0]]["run_dir"])
     routed_def = auto_dir / "artifacts/close_antenna/routed.def"
     if not routed_def.is_file():
         routed_def = auto_dir / "artifacts/route/routed.def"
@@ -822,10 +815,8 @@ def run_rusteda_design(
         if nf_dbu2 is not None and dbu > 0:
             non_filler_area_um2 = round(float(nf_dbu2) / (dbu * dbu), 1)
 
-    # Independent OpenSTA & external signoff on RustEDA output (using exact same SDC & PDK!)
+    # Independent checks use the routed artifacts of the first selected mode.
     ref_dir = _safe_subdir(out_base, "rusteda_referee", design_key)
-    if ref_dir.exists():
-        shutil.rmtree(ref_dir)
     ref_dir.mkdir(parents=True)
     opensta_res: dict[str, Any] = {}
     ext_signoff: dict[str, Any] = {}
@@ -834,8 +825,6 @@ def run_rusteda_design(
             "ss_1p35v": pdk_root / "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p35V_125C.lib",
             "tt_1p50v": pdk_root / "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p50V_25C.lib",
             "ff_1p65v": pdk_root / "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p65V_m40C.lib",
-            "ss_1p08v": pdk_root / "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib",
-            "tt_1p20v": pdk_root / "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib",
         }
         for cname, lp in libs.items():
             opensta_res[cname] = run_opensta_corner(top, routed_v, spef, sdc, lp, period, threads, ref_dir, cname, env)
@@ -853,7 +842,7 @@ def run_rusteda_design(
         ext_signoff["magic_netgen"] = run_sky130_magic_netgen(top, gds, powered_v, pdk_root, ref_dir, env)
         ext_signoff["yosys_cec"] = run_yosys_cec(top, libs["tt"], mapped_v, routed_v, ref_dir, env)
 
-    st = runs["auto"]["steps_s"]
+    st = runs[modes[0]]["steps_s"]
     rtl_to_gds_s = round(
         sum(
             st.get(k, 0.0)
@@ -867,13 +856,12 @@ def run_rusteda_design(
     lec_2x_s = round(st.get("lec", 0.0) + st.get("lec_routed", 0.0), 3)
 
     return {
-        "auto": runs["auto"],
-        "cpu": runs["cpu"],
-        "auto_vs_cpu_gds_identical": (
+        **runs,
+        "auto_vs_cpu_gds_identical": None if len(modes) < 2 else (
             runs["auto"]["gds_sha256"] is not None
             and runs["auto"]["gds_sha256"] == runs["cpu"]["gds_sha256"]
         ),
-        "auto_vs_cpu_spef_identical": (
+        "auto_vs_cpu_spef_identical": None if len(modes) < 2 else (
             runs["auto"]["spef_sha256"] is not None
             and runs["auto"]["spef_sha256"] == runs["cpu"]["spef_sha256"]
         ),
@@ -906,8 +894,6 @@ def run_oss_design(
     core = cfg["core_area"]
 
     workdir = _safe_subdir(out_base, "oss_native", design_key)
-    if workdir.exists():
-        shutil.rmtree(workdir)
     workdir.mkdir(parents=True)
 
     if pdk == "ihp-sg13g2":
@@ -918,8 +904,6 @@ def run_oss_design(
         lib_tt = pdk_root / "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p50V_25C.lib"
         lib_ss = pdk_root / "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p35V_125C.lib"
         lib_ff = pdk_root / "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p65V_m40C.lib"
-        lib_ss_108 = pdk_root / "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib"
-        lib_tt_120 = pdk_root / "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib"
         rcx_rules = pdk_root / "libs.tech/librelane/openrcx/ihp-sg13g2.nom.magic.rules"
         if not rcx_rules.is_file():
             rcx_rules = pdk_root / "libs.tech/librelane/openrcx/IHP_rcx_patterns.rules"
@@ -954,7 +938,6 @@ def run_oss_design(
         lib_tt = pdk_root / "libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
         lib_ss = pdk_root / "libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib"
         lib_ff = pdk_root / "libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib"
-        lib_ss_108 = lib_tt_120 = None
         rcx_rules = pdk_root / "libs.tech/librelane/rules.openrcx.sky130A.nom.calibre"
         tracks_file = pdk_root / "libs.tech/librelane/sky130_fd_sc_hd/tracks.info"
         site = "unithd"
@@ -981,15 +964,18 @@ def run_oss_design(
         vdd_net, vss_net, vdd_volts = "VPWR", "VGND", 1.80
         pdn_rail, pdn_v, pdn_h = "met1", "met4", "met5"
 
-    # Identical SDC constraints to RustEDA's generated design.sdc!
+    # The sweep supplies one immutable SDC file to all three frontends.
     sdc_path = workdir / "design.sdc"
-    fanout_line = "set_max_fanout 16 [current_design]\n" if pdk == "sky130A" else ""
-    sdc_path.write_text(
-        f"create_clock -name design_clock -period {period:g} [get_ports {{{clk}}}]\n"
-        f"set_input_delay -clock design_clock {period * 0.1:g} [all_inputs]\n"
-        f"set_output_delay -clock design_clock {period * 0.1:g} [all_outputs]\n"
-        f"{fanout_line}"
-    )
+    if cfg.get("sdc"):
+        shutil.copyfile(design_json.parent / cfg["sdc"], sdc_path)
+    else:
+        fanout_line = "set_max_fanout 16 [current_design]\n" if pdk == "sky130A" else ""
+        sdc_path.write_text(
+            f"create_clock -name design_clock -period {period:g} [get_ports {{{clk}}}]\n"
+            f"set_input_delay -clock design_clock {period * 0.1:g} [all_inputs]\n"
+            f"set_output_delay -clock design_clock {period * 0.1:g} [all_outputs]\n"
+            f"{fanout_line}"
+        )
     tracks_tcl = tracks_tcl_from_info(tracks_file)
 
     steps: dict[str, Any] = {}
@@ -1083,9 +1069,11 @@ set_wire_rc -signal -layer {wire_rc_sig}
 set_wire_rc -clock -layer {wire_rc_clk}
 set_dont_use {{{dont_use}}}
 estimate_parasitics -placement
-repair_design
+repair_design -slew_margin 20 -cap_margin 20
 detailed_placement
 clock_tree_synthesis -root_buf {cts_root} -buf_list {{{cts_bufs}}} -sink_clustering_enable
+repair_clock_nets
+detailed_placement
 set_propagated_clock [all_clocks]
 estimate_parasitics -placement
 repair_timing -setup -hold
@@ -1109,11 +1097,14 @@ set_routing_layers -signal {min_rt}-{max_rt} -clock {clk_min_rt}-{max_rt}
 global_route -congestion_iterations 50 -allow_congestion
 set_propagated_clock [all_clocks]
 estimate_parasitics -global_routing
-repair_design
+repair_design -slew_margin 10 -cap_margin 10
 repair_timing -setup -hold
 detailed_placement
 global_route -congestion_iterations 50 -allow_congestion
-repair_antennas {diode_cell} -iterations 5
+repair_antennas {diode_cell} -iterations 5 -ratio_margin 10
+detailed_route -output_drc {workdir}/pre_repair.drc -droute_end_iter 64 -verbose 0
+check_antennas -report_file {workdir}/pre_repair.rpt
+repair_antennas {diode_cell} -iterations 5 -ratio_margin 10
 detailed_route -output_drc {workdir}/drt.drc -droute_end_iter 64 -verbose 0
 check_antennas -report_file {workdir}/antennas.rpt
 filler_placement {{{fill_cells}}}
@@ -1209,6 +1200,7 @@ analyze_power_grid -net {vdd_net}
     else:
         mn = run_sky130_magic_netgen(top, workdir / f"{top}.gds", workdir / "routed.pnl.v", pdk_root, workdir, env)
         drc_res = {
+            "magic_rc": mn["magic_rc"],
             "total_wall_s": mn["magic_wall_s"],
             "peak_rss_mib": mn["magic_peak_rss_mib"],
             "drc_main_violations": mn["drc_main_violations"],
@@ -1225,15 +1217,6 @@ analyze_power_grid -net {vdd_net}
     cec_res = run_yosys_cec(top, lib_tt, workdir / "mapped.v", workdir / "routed.v", workdir, env)
 
     e2e_wall_s = round(time.perf_counter() - t_e2e_0, 3)
-
-    # Optional extra IHP 1.08V / 1.20V OpenSTA audit (NOT charged to E2E wall clock!)
-    if lib_ss_108 and lib_tt_120:
-        sta_corners["ss_1p08v_audit"] = run_opensta_corner(
-            top, workdir / "routed.v", workdir / "routed.spef", sdc_path, lib_ss_108, period, threads, workdir, "ss_1p08v_audit", env
-        )
-        sta_corners["tt_1p20v_audit"] = run_opensta_corner(
-            top, workdir / "routed.v", workdir / "routed.spef", sdc_path, lib_tt_120, period, threads, workdir, "tt_1p20v_audit", env
-        )
 
     area_m = re.search(r"Design area\s+([0-9.]+)\s+u[m\^2]+\s+([0-9.]+)%\s+utilization", steps["route"]["stdout"])
     wl_um, vias = def_wirelength_and_vias(workdir / "routed.def")
@@ -1299,9 +1282,9 @@ def main() -> int:
 
     args.config_dir = args.config_dir.resolve()
     args.out_dir = args.out_dir.resolve()
-    args.out_dir.mkdir(parents=True, exist_ok=True)
+    args.out_dir.mkdir(parents=True)
     report: dict[str, Any] = {
-        "schema": "rusteda.apple-m6-same-host-benchmark.v2",
+        "schema": "rusteda.apple-m6-same-host-benchmark.v3",
         "threads": args.threads,
         "provenance": collect_provenance(rusteda_bin, openroad_bin, env),
         "designs": {},
@@ -1320,19 +1303,8 @@ def main() -> int:
             print(f"=== [{key}] Running RustEDA (auto + cpu + referee audit) ===", flush=True)
             entry["rusteda"] = run_rusteda_design(key, cfg_path, rusteda_bin, args.out_dir, args.threads, pdk_root, env)
         if not args.skip_oss:
-            print(f"=== [{key}] Running Native Open-Source Stack (identical PDK/SDC/corners) ===", flush=True)
+            print(f"=== [{key}] Running our OpenROAD-based recipe ===", flush=True)
             entry["oss_native"] = run_oss_design(key, cfg_path, openroad_bin, args.out_dir, args.threads, pdk_root, env)
-        if "rusteda" in entry and "oss_native" in entry:
-            r_auto = entry["rusteda"]["auto"]["outer_wall_s"]
-            r_cpu = entry["rusteda"]["cpu"]["outer_wall_s"]
-            o_e2e = entry["oss_native"]["e2e_wall_s"]
-            entry["speedups"] = {
-                "e2e_auto": round(o_e2e / r_auto, 2) if r_auto > 0 else None,
-                "e2e_cpu": round(o_e2e / r_cpu, 2) if r_cpu > 0 else None,
-                "rtl_to_gds": round(entry["oss_native"]["rtl_to_gds_s"] / entry["rusteda"]["rtl_to_gds_s"], 2)
-                if entry["rusteda"]["rtl_to_gds_s"] > 0
-                else None,
-            }
         report["designs"][key] = entry
         out_json = args.out_dir / "summary.json"
         out_json.write_text(json.dumps(report, indent=2) + "\n")

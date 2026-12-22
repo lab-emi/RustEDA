@@ -1,0 +1,183 @@
+{
+  "schema": "rusteda.clock-sweep-plan.v1",
+  "periods_ns": [
+    50,
+    10,
+    5
+  ],
+  "threads": 12,
+  "timeout_s": 900,
+  "attempts": 1,
+  "arms": [
+    "openroad",
+    "native",
+    "librelane"
+  ],
+  "order": "Cyclic rotation by (period index + design index) modulo three. One job at a time.",
+  "boundary": "Outer wall includes startup, tool stages and reference checks. No speed ratio or closure claim. A completed script can have failed checks.",
+  "constraints": "One SDC for all arms. Input and output budgets are 10 percent of the period. Slow, typical and fast nominal-RC corners. Rebuild from RTL at every point.",
+  "design": {
+    "ihp_sha256_core": {
+      "schema": "rusteda.design.v1",
+      "design_name": "ihp_sha256_core",
+      "top_module": "sha256_core",
+      "rtl_files": {
+        "bench-rtl/sha256/src/rtl/sha256_k_constants.v": "78a9600a6968eb0dc04a3a9fdc6329d3b503044b5a2561263b1cdab18f657007",
+        "bench-rtl/sha256/src/rtl/sha256_w_mem.v": "0b4de636364625e34e771bb26363d24f4a4bcae6579d0f8cd3e86d7e5c14354a",
+        "bench-rtl/sha256/src/rtl/sha256_core.v": "81ea4b865b09ab42034ada6acfeaa2ea2880d39918878aaaa816852677840192"
+      },
+      "pdk": "ihp-sg13g2",
+      "clock_port": "clk",
+      "reset_port": "reset_n",
+      "die_area": [
+        0.0,
+        0.0,
+        603.96,
+        604.8
+      ],
+      "core_area": [
+        20.16,
+        20.16,
+        583.8,
+        584.64
+      ],
+      "threads": 12,
+      "macros": [],
+      "verify_mode": "native",
+      "lint": true,
+      "lec": true,
+      "infer_sram": false,
+      "resize": true,
+      "close_antenna": true,
+      "limits": {
+        "timeout_secs": 480,
+        "resources": {
+          "max_route_expansions": 100000000,
+          "memory_mib": 8192
+        }
+      }
+    },
+    "ihp_picorv32_top": {
+      "schema": "rusteda.design.v1",
+      "design_name": "ihp_picorv32_top",
+      "top_module": "picorv32_top",
+      "rtl_files": {
+        "bench-rtl/picorv32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+        "bench-runs/picorv32_top.v": "3ab41a40f980c0af4be6dfba7cb2d954d7e68e0038b3022b070966b8291f4bf9"
+      },
+      "pdk": "ihp-sg13g2",
+      "clock_port": "clk",
+      "reset_port": "resetn",
+      "die_area": [
+        0.0,
+        0.0,
+        733.74,
+        732.48
+      ],
+      "core_area": [
+        20.16,
+        20.16,
+        713.58,
+        712.32
+      ],
+      "threads": 12,
+      "macros": [],
+      "verify_mode": "native",
+      "lint": true,
+      "lec": true,
+      "infer_sram": false,
+      "resize": true,
+      "close_antenna": true,
+      "limits": {
+        "timeout_secs": 480,
+        "resources": {
+          "max_route_expansions": 100000000,
+          "memory_mib": 8192
+        }
+      }
+    },
+    "ihp_aes_core": {
+      "schema": "rusteda.design.v1",
+      "design_name": "ihp_aes_core",
+      "top_module": "aes_core",
+      "rtl_files": {
+        "bench-rtl/aes/src/rtl/aes_sbox.v": "0b7ef082cd5dd4700d570d0bb8cbe7f033338f90f8d94765762fc75251d08763",
+        "bench-rtl/aes/src/rtl/aes_inv_sbox.v": "86c724af21c554618b49bf32e83fcb736e4f0282deee13670cb2fc3f2fe8adfa",
+        "bench-rtl/aes/src/rtl/aes_key_mem.v": "300f2f749ddc67bbe6973abcd988010425a91f9ab77a53fa4e22cbf4afa26979",
+        "bench-rtl/aes/src/rtl/aes_encipher_block.v": "482da51f6585fa175377f236d1ce751bb346068526e7c1c88c6ac12bc32bb20e",
+        "bench-rtl/aes/src/rtl/aes_decipher_block.v": "5357ff6203286d3447db92b250f877499b54d86cce33773a0092f33ec28b7067",
+        "bench-rtl/aes/src/rtl/aes_core.v": "3ae164050d8b6b4ce57d48ee46dc214f1bae79689865fd437d2c31340a6e93cf"
+      },
+      "pdk": "ihp-sg13g2",
+      "clock_port": "clk",
+      "reset_port": "reset_n",
+      "die_area": [
+        0.0,
+        0.0,
+        820.26,
+        819.84
+      ],
+      "core_area": [
+        20.16,
+        20.16,
+        800.1,
+        799.68
+      ],
+      "threads": 12,
+      "macros": [],
+      "verify_mode": "native",
+      "lint": true,
+      "lec": true,
+      "infer_sram": false,
+      "resize": true,
+      "close_antenna": true,
+      "limits": {
+        "timeout_secs": 480,
+        "resources": {
+          "max_route_expansions": 100000000,
+          "memory_mib": 8192
+        }
+      }
+    },
+    "sky130_sha256_core": {
+      "schema": "rusteda.design.v1",
+      "design_name": "sky130_sha256_core",
+      "top_module": "sha256_core",
+      "rtl_files": {
+        "bench-rtl/sha256/src/rtl/sha256_k_constants.v": "78a9600a6968eb0dc04a3a9fdc6329d3b503044b5a2561263b1cdab18f657007",
+        "bench-rtl/sha256/src/rtl/sha256_w_mem.v": "0b4de636364625e34e771bb26363d24f4a4bcae6579d0f8cd3e86d7e5c14354a",
+        "bench-rtl/sha256/src/rtl/sha256_core.v": "81ea4b865b09ab42034ada6acfeaa2ea2880d39918878aaaa816852677840192"
+      },
+      "pdk": "sky130A",
+      "clock_port": "clk",
+      "reset_port": "reset_n",
+      "die_area": [
+        0.0,
+        0.0,
+        623.3,
+        625.6
+      ],
+      "core_area": [
+        12.42,
+        13.6,
+        610.88,
+        612.0
+      ],
+      "threads": 12,
+      "macros": [],
+      "verify_mode": "native",
+      "lint": true,
+      "lec": true,
+      "infer_sram": false,
+      "resize": true,
+      "close_antenna": true,
+      "limits": {
+        "timeout_secs": 480,
+        "resources": {
+          "max_route_expansions": 100000000,
+          "memory_mib": 8192
+        }
+      }
+    }
+  }
+}

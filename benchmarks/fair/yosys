@@ -1,0 +1,12 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# LibreLane calls "yosys -y SCRIPT -- ARGS". Use its interpreter with a
+# matching pyosys wheel when the installed Yosys CLI omits Python support.
+set -eu
+if [ "$#" -ge 3 ] && [ "$1" = -y ] && [ "$3" = -- ]; then
+    script=$2
+    shift 3
+    export PYTHONPATH="$PYOSYS_DIR"
+    exec "$LL_PYTHON" "$script" "$@"
+fi
+exec "$YOSYS_REAL" "$@"
