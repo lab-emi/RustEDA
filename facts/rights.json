@@ -7,10 +7,26 @@
       "LICENSES/ISC.txt": "041ebc727233e5bf096dd41260cbb81014d3d29ca007a15f3b1807d4e9ff288e",
       "LICENSES/MPL-2.0.txt": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
       "NOTICE": "1ecea6163f4922abf4f3a175c8376b317aaba0a7f79ac31d6df8c00fc2059dd9",
-      "THIRD_PARTY_NOTICES.md": "3a75d90bd9724cf944e0e05b325b13de706cf3a9d469356677218f35dbcd0210",
+      "THIRD_PARTY_NOTICES.md": "0b96a7459b62eb88a439f75477a6d48270b7e47a8f31c338c9032ca5988032a7",
       "third-party/secworks/aes/LICENSE": "81899e14798bc6a06e02f48959e1825b9e631f0415bccf5b74e589dabd7c7f80",
       "third-party/secworks/sha256/LICENSE": "943866e8c0449b472dfebe4d10f0641240abb37778165eb4e68200ce1180890d",
-      "docs/site-notices.txt": "cdd8818b0b021b858c192ca089b8ec9979a16817ab5107a8be0b53b7aedecb05"
+      "docs/site-notices.txt": "cdd8818b0b021b858c192ca089b8ec9979a16817ab5107a8be0b53b7aedecb05",
+      "third-party/cargo/CC0-1.0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "third-party/cargo/blade.txt": "8e9e23a134d00ae1760811ca60482b2e98b2db9154ffda66e58791796aa24ca1",
+      "third-party/cargo/equator.txt": "97d3424e347e8fa236806725ce9837bb453d4dfc9ce1d4733fd6023a8038000a",
+      "third-party/cargo/faer.txt": "4263a9907c8e8d799f714d5cf2ec18663772f09e7eef3eeaaab074ea29ee1358",
+      "third-party/cargo/lyon.txt": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06",
+      "third-party/cargo/matrixcompare.txt": "e9306dd6396046f8e887952447e1a1276ba198d65351590d85d641a7181bdf48",
+      "third-party/cargo/mit-terms.txt": "2feb73e4b4bf7b1f33dc94ad063e1ef76d417c335cdbf5dea061fdd6e59df96c",
+      "third-party/cargo/nano-gemm.txt": "310b7323adcc27fc94c45d1155b6c89c17986576d790f766a04c855662428a7c",
+      "third-party/cargo/npyz.txt": "30042beb9bc71e557fe6912339ec938ad168124f5f9c516a8535633bb3e39058",
+      "third-party/cargo/objc-sdk.txt": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+      "third-party/cargo/objc.txt": "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5",
+      "third-party/cargo/pulp.txt": "d64f878c89bd5f1e5ada7e4aad57690b122727cf5229b7b87ea1980c188da1d9",
+      "third-party/cargo/rust-debug.txt": "7e98bed7f100747aaae7d82ab94fbe6b76fd6b84b09a3aaa413bff8196d0fbb1",
+      "third-party/cargo/supplements.json": "3f74e16b80f2c5175ee8a7893f43615645906bc1b7aa66eabfadecea8c149ea5",
+      "third-party/cargo/taffy.txt": "a7083ef3dd41a65eeb2162c2c091b0082e2724fb4c6ed029b363c7840d244ecd",
+      "third-party/cargo/wasmtime.txt": "a6c48161a09acc75a0e25503bab66a731eb5fba5392ed4bb4743e4ba5085327a"
     },
     "modules/RustDRC": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -215,7 +231,8 @@
     ],
     "RustEDA": [
       "IHP testbench origin",
-      "per-target binary license bundle"
+      "per-target binary and linked artifact review",
+      "open copyright and SDK reviews in the Cargo supplements"
     ]
   }
 }

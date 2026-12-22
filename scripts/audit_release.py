@@ -125,6 +125,8 @@ def check_notices(repo, entries):
 
 
 def inventory():
+    from collect_notices import check_supplements
+
     rights = manifest('rights')
     policy = rights['trademarks']
     require(policy['use'] == 'descriptive' and policy['authorization_claimed'] is False
@@ -154,6 +156,7 @@ def inventory():
     locks = {name for name in files if Path(name).name == 'Cargo.lock'}
     require(locks == rights['locks'].keys() and len(locks) == 15, 'lockfile inventory')
     fingerprints(rights['locks'])
+    supplements = check_supplements(rights)
     for name in locks:
         packages = tomllib.loads(local(name).read_text())['package']
         for package in packages:
@@ -181,7 +184,8 @@ def inventory():
             fingerprints({row['rustroad_builder']: row['inspected_builder_sha256']}, ROOT / 'modules/RustROAD')
     source_credits()
     rule_inventory()
-    return dict(repositories=14, locks=len(locks), binary_distribution='hold', references=42)
+    return dict(repositories=14, locks=len(locks), binary_distribution='hold', references=42,
+                supplements=len(supplements), notice_reviews=sum('review' in r for r in supplements.values()))
 
 
 def validate_commit(sha, meta, raw, repo=ROOT):

@@ -36,6 +36,22 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unexpected theme exclusion'):
             omit_unused_assets(publication, self.root, ['en'])
 
+    def test_dependency_supplements_require_actual_text_and_archive(self):
+        from collect_notices import SUPPLEMENTS, check_supplements
+        rights = manifest('rights')
+        records = check_supplements(rights)
+        key = next(iter(records))
+        with patch('collect_notices.read', return_value=records):
+            records[key]['texts'] = ['LICENSES/absent.txt']
+            with self.assertRaisesRegex(ValueError, 'missing terms'):
+                check_supplements(rights)
+            records[key]['archive_sha256'] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'invalid supplement'):
+                check_supplements(rights)
+        del rights['notices']['.'][SUPPLEMENTS]
+        with self.assertRaisesRegex(ValueError, 'notice register'):
+            check_supplements(rights)
+
     def test_reject_incomplete_native_evidence(self):
         def run(modify, code=0):
             r = read(ROOT/'benchmarks/loop/native-example.json')

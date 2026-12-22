@@ -41,3 +41,35 @@ See [Studio's notice](apps/NOTICE) and [covered source](apps/THIRD_PARTY_NOTICES
 A release must include the notices and licenses of the components it ships,
 including each engine's own third-party notices. Git submodule links identify
 source revisions. They do not deliver a binary's license bundle.
+
+## Prepare a notice review
+
+Use the [collector](scripts/collect_notices.py) in a clean recursive
+checkout with the locked crate archives cached locally. For example, on
+Apple Silicon run
+
+```sh
+python3 scripts/collect_notices.py --target aarch64-apple-darwin
+```
+
+The private directory printed by the command contains `index.json`,
+project notices under `projects/` and license texts under `texts/` named
+by their SHA-256 digests. The index records Cargo normal dependencies and
+features for the suite CLI, the same CLI with Studio enabled, AMS and
+each engine CLI. The Common libraries appear as dependencies. The index
+retains the actual Git dependency revisions even when a workspace pins an
+earlier release of another engine. Project notices link to the source tree
+at the recorded revision.
+
+For registry crates the collector verifies the archive checksum before
+reading license and notice files. [Supplementary records](third-party/cargo/supplements.json)
+cover cases without a standalone license file on the initial Apple Silicon
+target. The shared MIT terms preserve the permission and warranty text.
+They cannot supply a missing copyright notice. Review all flagged cases.
+
+This directory is for review only. The dependency list can include
+procedural macros. It omits build and test dependencies, external
+installations and files embedded outside Cargo. Before shipping, compare
+the actual artifacts and enabled features with this index, verify
+generated code and nested assets, attach the applicable texts and
+copyright notices, and resolve the [distribution holds](facts/rights.json).
