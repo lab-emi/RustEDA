@@ -856,6 +856,9 @@ pub(crate) fn clock_port_from_sdc(sdc: &str) -> Result<Option<&str>> {
     Ok(clocks.first().copied())
 }
 
+// These stages can be disabled in the design, but their absence is part of the verdict.
+pub(crate) const LOGIC_REPORTS: &[&str] = &["lint", "lec", "lec_routed"];
+
 pub(crate) const REQUIRED_REPORTS: &[&str] = &[
     "drc",
     "drc_main",
@@ -880,6 +883,7 @@ pub(crate) enum Verdict {
     Partial,
     Failed,
     Missing,
+    Skipped,
     Blocked,
 }
 
@@ -887,9 +891,10 @@ impl Verdict {
     fn label(self) -> &'static str {
         match self {
             Self::Passed => "Passed",
-            Self::Partial => "Unverified",
+            Self::Partial => "Partial",
             Self::Failed => "Failed",
             Self::Missing => "Missing",
+            Self::Skipped => "Skipped",
             Self::Blocked => "Blocked",
         }
     }
@@ -903,11 +908,28 @@ pub(crate) struct Evidence {
     pub error: Option<Diagnostic>,
 }
 
+impl Evidence {
+    pub(crate) fn skipped() -> Self {
+        Self {
+            verdict: Verdict::Skipped,
+            metrics: Value::Null,
+            error: Some(failed(
+                "CHECK_SKIPPED",
+                "disabled or outside the selected stages",
+            )),
+        }
+    }
+}
+
 pub(crate) fn manufacturability(
     mut evidence: BTreeMap<String, Evidence>,
     referee: bool,
 ) -> (CheckReport, String) {
-    for &step in REQUIRED_REPORTS.iter().chain(referee.then_some(&"referee")) {
+    for &step in REQUIRED_REPORTS
+        .iter()
+        .chain(LOGIC_REPORTS)
+        .chain(referee.then_some(&"referee"))
+    {
         evidence.entry(step.to_string()).or_insert(Evidence {
             verdict: Verdict::Missing,
             metrics: Value::Null,
@@ -926,7 +948,13 @@ pub(crate) fn manufacturability(
         .values()
         .filter(|row| row.verdict == Verdict::Missing)
         .count();
-    let failed_count = evidence.len() - passed - missing - partial;
+    let skipped_checks: Vec<_> = evidence
+        .iter()
+        .filter(|(_, row)| row.verdict == Verdict::Skipped)
+        .map(|(id, _)| id)
+        .collect();
+    let skipped = skipped_checks.len();
+    let failed_count = evidence.len() - passed - missing - partial - skipped;
     let (verdict, error) = if missing + failed_count > 0 {
         (
             "failed",
@@ -935,12 +963,12 @@ pub(crate) fn manufacturability(
                 format!("{missing} missing and {failed_count} failed or blocked checks"),
             )),
         )
-    } else if partial > 0 {
+    } else if partial + skipped > 0 {
         (
             "partial",
             Some(failed(
                 "MANUFACTURABILITY_PARTIAL",
-                format!("{partial} checks have incomplete verification coverage"),
+                format!("{partial} partial and {skipped} skipped checks"),
             )),
         )
     } else {
@@ -962,6 +990,24 @@ pub(crate) fn manufacturability(
                 .collect::<Vec<_>>()
                 .join(", "),
         };
+        if name == "sta" {
+            for corner in ["tt", "ss", "ff"] {
+                let metrics = &row.metrics[corner]["metrics"];
+                if let Some(status) = metrics["drv_status"].as_str() {
+                    if !detail.is_empty() {
+                        detail.push_str(", ");
+                    }
+                    let _ = write!(detail, "{corner} drv_status={status}");
+                    if status == "partial" {
+                        let _ = write!(
+                            detail,
+                            " (unlimited {}, unevaluated {})",
+                            metrics["drv_unlimited"], metrics["unevaluated_limit_checks"]
+                        );
+                    }
+                }
+            }
+        }
         detail = detail.replace('|', "&#124;").replace(['\r', '\n'], " ");
         let _ = writeln!(
             markdown,
@@ -973,7 +1019,8 @@ pub(crate) fn manufacturability(
     }
     let report = CheckReport::new(
         "report-manufacturability",
-        json!({"passed": passed, "partial": partial, "failed_or_blocked": failed_count, "missing": missing}),
+        json!({"total": evidence.len(), "passed": passed, "partial": partial,
+            "skipped": skipped, "skipped_checks":skipped_checks, "failed_or_blocked": failed_count, "missing": missing}),
         json!({"verdict":verdict,"checks": evidence}),
         error,
     );

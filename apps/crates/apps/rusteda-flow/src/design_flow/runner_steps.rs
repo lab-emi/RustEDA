@@ -30,6 +30,28 @@ use std::{
 use storage::Identity;
 
 impl Runner<'_> {
+    pub(super) fn manufacturability(&self, step: &Step) -> (checks::CheckReport, String) {
+        let g = self.graph;
+        let mut input: BTreeMap<_, _> = step
+            .depends_on
+            .iter()
+            .filter_map(|id| {
+                if !g.steps.iter().any(|s| s.id == *id && s.selected) {
+                    return Some((id.to_string(), Evidence::skipped()));
+                }
+                self.receipts
+                    .get(id)
+                    .map(|r| (id.to_string(), r.evidence.clone()))
+            })
+            .collect();
+        for &id in checks::LOGIC_REPORTS {
+            if !step.depends_on.contains(&id) {
+                input.insert(id.to_string(), Evidence::skipped());
+            }
+        }
+        checks::manufacturability(input, g.verify == VerifyMode::Referee)
+    }
+
     #[allow(clippy::type_complexity)]
     pub(super) fn ready_fused_drc(
         &self,
@@ -520,9 +542,23 @@ impl Runner<'_> {
                     }
                     corners.insert(corner, native_evidence(step.id, &raw)?);
                 }
-                let pass = corners
+                if corners.values().all(|ev| ev.verdict == Verdict::Passed) {
+                    return Ok(passed(json!(corners)));
+                }
+                if corners
                     .values()
-                    .all(|corner| corner.verdict == Verdict::Passed);
+                    .all(|ev| matches!(ev.verdict, Verdict::Passed | Verdict::Partial))
+                {
+                    return Ok(Evidence {
+                        verdict: Verdict::Partial,
+                        metrics: json!(corners),
+                        error: Some(checks::Diagnostic {
+                            code: "STA_PARTIAL".into(),
+                            message: "Incomplete design-rule coverage in one or more corners"
+                                .into(),
+                        }),
+                    });
+                }
                 let mut failing_corners = Vec::new();
                 let mut total_setup = 0u64;
                 let mut total_hold = 0u64;
@@ -530,7 +566,7 @@ impl Runner<'_> {
                 let mut total_cap = 0u64;
                 let mut total_fanout = 0u64;
                 for (name, ev) in &corners {
-                    if ev.verdict != Verdict::Passed {
+                    if ev.verdict == Verdict::Failed {
                         failing_corners.push(*name);
                         let count = |key: &str| {
                             ev.metrics[key].as_u64().ok_or_else(|| {
@@ -559,7 +595,7 @@ impl Runner<'_> {
                 } else if total_drv == 0 && (total_setup > 0 || total_hold > 0) {
                     format!(
                         "setup/hold timing violations in {corner_list} \
-                         ({total_setup} setup, {total_hold} hold; DRV clean)"
+                         ({total_setup} setup, {total_hold} hold)"
                     )
                 } else if total_setup > 0 || total_hold > 0 {
                     format!(
@@ -570,7 +606,7 @@ impl Runner<'_> {
                 } else {
                     format!("STA check failed in corners: {corner_list}")
                 };
-                return Ok(findings(json!(corners), pass, "STA_CHECK", message));
+                return Ok(findings(json!(corners), false, "STA_CHECK", message));
             }
             "close_antenna" => {
                 let base = read_text(&g.path("route", "workspace/HEAD"), bounds)?;
@@ -610,17 +646,7 @@ impl Runner<'_> {
                 return native_evidence(step.id, &json_file(output("report.json")?, bounds)?);
             }
             "report_manufacturability" => {
-                let input = step
-                    .depends_on
-                    .iter()
-                    .filter_map(|id| {
-                        self.receipts
-                            .get(id)
-                            .map(|r| (id.to_string(), r.evidence.clone()))
-                    })
-                    .collect();
-                let (report, markdown) =
-                    checks::manufacturability(input, g.verify == VerifyMode::Referee);
+                let (report, markdown) = self.manufacturability(step);
                 storage::json(
                     output("manufacturability.json")?,
                     &report,

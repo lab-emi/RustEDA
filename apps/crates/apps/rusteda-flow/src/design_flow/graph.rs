@@ -730,6 +730,26 @@ pub(super) fn compile(path: &Path, options: &Options) -> Result<Graph> {
     };
     steps::compile(&mut graph, &gds, rtl_sources, &liberty, sram_inputs)?;
     select(&mut graph.steps, options)?;
+    // A cached upstream artifact may feed another stage. It must not turn a skipped
+    // check into a pass when the same output directory is used for a narrower run.
+    let skipped: BTreeSet<_> = graph
+        .steps
+        .iter()
+        .filter(|s| !s.selected)
+        .map(|s| s.id)
+        .collect();
+    if let Some(summary) = graph
+        .steps
+        .iter_mut()
+        .find(|s| s.id == "report_manufacturability")
+    {
+        let omitted: Vec<_> = summary
+            .depends_on
+            .iter()
+            .filter(|id| skipped.contains(**id))
+            .collect();
+        summary.cache_key = storage::key((&summary.cache_key, omitted))?;
+    }
     Ok(graph)
 }
 

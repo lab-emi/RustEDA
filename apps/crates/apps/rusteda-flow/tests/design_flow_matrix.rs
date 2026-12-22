@@ -321,7 +321,40 @@ fn check_signoff(target: &Path, first: &Value, pdk: &str, name: &str) {
     let report = read(target.join("manufacturability.json"));
     let checks = &report["details"]["checks"];
     assert_eq!(report["metrics"]["missing"], 0, "{pdk}/{name}: {report}");
-    assert_eq!(report["metrics"]["partial"], 0, "{pdk}/{name}: {report}");
+    assert_eq!(report["metrics"]["total"], 17);
+    assert_eq!(report["metrics"]["skipped"], 3);
+    for id in ["lint", "lec", "lec_routed"] {
+        assert_eq!(checks[id]["verdict"], "skipped");
+    }
+    let mut partial = false;
+    for corner in ["tt", "ss", "ff"] {
+        let raw = read(target.join(format!("artifacts/sta/report-{corner}.json")));
+        let drv = &raw["metrics"]["drv_status"];
+        assert!(
+            drv == "met" || drv == "partial",
+            "{pdk}/{name}/{corner}: {drv}"
+        );
+        partial |= drv == "partial";
+        assert_eq!(
+            &checks["sta"]["metrics"][corner]["metrics"]["drv_status"],
+            drv
+        );
+        for key in [
+            "max_transition_violating",
+            "max_capacitance_violating",
+            "max_fanout_violating",
+            "violating_endpoints",
+            "hold_violating_endpoints",
+        ] {
+            assert_eq!(raw["metrics"][key], 0, "{pdk}/{name}/{corner}: {key}");
+        }
+    }
+    assert_eq!(report["metrics"]["partial"], u32::from(partial));
+    assert_eq!(
+        stage(first, "sta")["status"],
+        if partial { "partial" } else { "completed" }
+    );
+    assert_eq!(report["ok"], false);
     assert_eq!(first["ok"], report["ok"]);
     assert_eq!(
         first["manufacturability"]["verdict"],
@@ -468,7 +501,6 @@ fn run_family(bin: &Path, root: &Path, pdk: &str) {
             "report_cell_frequency",
             "check_power_grid",
             "export_gds",
-            "sta",
             "power",
         ] {
             assert_eq!(
@@ -595,7 +627,7 @@ fn exercise_cache(bin: &Path, source: &Path, target: &Path, rtl: &Path, text: &s
     let (ok, second) = flow_cli(bin, "run", source, target, &[]);
     assert_eq!(ok, first["ok"]);
     for step in first["steps"].as_array().unwrap() {
-        let expected = if step["status"] == "completed" {
+        let expected = if step["status"] == "completed" || step["status"] == "partial" {
             "cached"
         } else {
             "failed"

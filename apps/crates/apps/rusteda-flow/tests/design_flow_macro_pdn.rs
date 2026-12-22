@@ -37,7 +37,7 @@ fn read(path: impl AsRef<Path>) -> Value {
 fn config(name: &str, pdk: &str) -> Value {
     json!({
         "schema":"rusteda.design.v1","design_name":name,"rtl_files":[format!("{name}.v")],
-        "pdk":pdk,"clock_port":"clk","clock_period_ns":100.0,"threads":2,"macros":[]
+        "pdk":pdk,"clock_port":"clk","clock_period_ns":100.0,"threads":2,"macros":[],"lint":true,"lec":true
     })
 }
 
@@ -152,7 +152,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let known = [
-        "synth", "gds-layer-map", "rc-profile", "bundle-cell-gds", "macro-place", "pdn",
+        "lint", "lec", "synth", "gds-layer-map", "rc-profile", "bundle-cell-gds", "macro-place", "pdn",
         "import-pdk", "place", "clock-tree", "route", "close-antenna", "export-def",
         "export-verilog", "export-gds", "info", "extract", "init", "import", "run",
         "report", "power", "ir-drop", "verify-workspace", "check-density", "check", "compare",
@@ -160,6 +160,8 @@ fn main() {
     let sub = args.iter().find(|a| known.contains(&a.as_str())).map(String::as_str).unwrap_or("");
     let ws = flag(&args, "--workspace").or_else(|| flag(&args, "-w")).map(PathBuf::from);
     match sub {
+        "lint" => println!("{{\"schema\":\"rusteda.v1\",\"ok\":true,\"summary\":{{\"errors\":0,\"warnings\":0}},\"diagnostics\":[]}}"),
+        "lec" => println!("{{\"schema\":\"rusteda.v1\",\"ok\":true,\"status\":\"equivalent\",\"proof_outputs\":1,\"matched_state_bits\":0}}"),
         "synth" => {
             let out = flag(&args, "--out").unwrap();
             let rep = flag(&args, "--report").unwrap();
@@ -285,7 +287,12 @@ fn main() {
         }
         "report" => {
             let corner = flag(&args, "--corner").unwrap();
-            println!("{{\"schema\":\"rusteda.v1\",\"ok\":true,\"scope\":{{\"corner\":\"{corner}\",\"wire_model\":\"spef_rc\"}},\"metrics\":{{\"wns_ns\":0.0,\"whs_ns\":0.0,\"violating_endpoints\":0,\"hold_violating_endpoints\":0,\"worst_setup_slack_ns\":5.0,\"worst_hold_slack_ns\":0.5,\"max_transition_violating\":0,\"max_capacitance_violating\":0,\"max_fanout_violating\":0}}}}");
+            let drv = if corner == "ss" && env::current_exe().unwrap().with_file_name("partial-drv").exists() {
+                "partial"
+            } else {
+                "met"
+            };
+            println!("{{\"schema\":\"rusteda.v1\",\"ok\":true,\"scope\":{{\"corner\":\"{corner}\",\"wire_model\":\"spef_rc\"}},\"metrics\":{{\"wns_ns\":0.0,\"whs_ns\":0.0,\"violating_endpoints\":0,\"hold_violating_endpoints\":0,\"worst_setup_slack_ns\":5.0,\"worst_hold_slack_ns\":0.5,\"max_transition_violating\":0,\"max_capacitance_violating\":0,\"max_fanout_violating\":0,\"drv_status\":\"{drv}\",\"max_transition_status\":\"{drv}\",\"max_capacitance_status\":\"met\",\"max_fanout_status\":\"met\"}}}}");
         }
         "power" => {
             fs::write(flag(&args, "--out-rbin").unwrap(), b"RBIN").unwrap();
@@ -692,6 +699,69 @@ fn macro_place_and_pdn_end_to_end_argv_dag_and_failure_propagation() {
         design_flow::report_manufacturability(&out_pass, None, VerifyMode::Native).unwrap();
     assert!(standalone.ok);
     assert_eq!(standalone.details["checks"]["pdn"]["verdict"], "passed");
+
+    assert_eq!(mfg["metrics"]["total"], 18);
+    assert_eq!(mfg["metrics"]["passed"], 18);
+    assert!(mfg_md.contains("tt drv_status=met"));
+    // Reusing the directory must not resurrect omitted checks, including on a warm run.
+    let mut skipped_opts = opts.clone();
+    skipped_opts.skip.push("lec".into());
+    let skipped = design_flow::run(&cfg_path, &skipped_opts).unwrap();
+    assert_eq!(skipped["ok"], false);
+    assert_eq!(skipped["manufacturability"]["metrics"]["skipped"], 1);
+    let mut narrow = cfg.clone();
+    narrow["lec"] = json!(false);
+    let no_lec = write(root, "no-lec.json", narrow.to_string());
+    for warm in [false, true] {
+        let run = design_flow::run(&no_lec, &opts).unwrap();
+        let metrics = &run["manufacturability"]["metrics"];
+        assert_eq!(run["ok"], false);
+        assert_eq!(metrics["total"], 18);
+        assert_eq!(metrics["passed"], 16);
+        assert_eq!(metrics["skipped_checks"], json!(["lec", "lec_routed"]));
+        assert_eq!(stage(&run, "report_manufacturability")["cache_hit"], warm);
+    }
+    let aggregate = out_pass.join("steps/report_manufacturability.receipt.json");
+    let mut tampered = read(&aggregate);
+    tampered["evidence"]["verdict"] = json!("passed");
+    tampered["evidence"]["error"] = Value::Null;
+    tampered["status"] = json!("completed");
+    fs::write(&aggregate, tampered.to_string()).unwrap();
+    let corrected = design_flow::run(&no_lec, &opts).unwrap();
+    assert_eq!(corrected["ok"], false);
+    assert_eq!(
+        stage(&corrected, "report_manufacturability")["cache_hit"],
+        false
+    );
+    narrow["lint"] = json!(false);
+    let narrow_path = write(root, "narrow.json", narrow.to_string());
+    for _ in 0..2 {
+        let run = design_flow::run(&narrow_path, &opts).unwrap();
+        assert_eq!(run["ok"], false);
+        assert_eq!(run["manufacturability"]["verdict"], "partial");
+        assert_eq!(run["manufacturability"]["metrics"]["skipped"], 3);
+        let standalone =
+            design_flow::report_manufacturability(&out_pass, None, VerifyMode::Native).unwrap();
+        assert!(!standalone.ok);
+        for id in ["lint", "lec", "lec_routed"] {
+            assert_eq!(standalone.details["checks"][id]["verdict"], "skipped");
+        }
+    }
+    let mut partial_opts = opts.clone();
+    let partial_dir = root.join("out-partial");
+    partial_opts.output = Some(partial_dir.clone());
+    let marker = write(root, "partial-drv", "");
+    for _ in 0..2 {
+        let run = design_flow::run(&cfg_path, &partial_opts).unwrap();
+        assert_eq!(run["ok"], false);
+        assert_eq!(run["manufacturability"]["verdict"], "partial");
+        assert_eq!(run["manufacturability"]["metrics"]["partial"], 1);
+        assert_eq!(stage(&run, "sta")["evidence"]["verdict"], "partial");
+        let markdown = fs::read_to_string(partial_dir.join("manufacturability.md")).unwrap();
+        assert!(markdown.contains("ss drv_status=partial"));
+    }
+    fs::remove_file(marker).unwrap();
+    assert_eq!(design_flow::run(&cfg_path, &opts).unwrap()["ok"], true);
 
     // 3. Cache invalidation when PDN spec changes.
     fs::write(

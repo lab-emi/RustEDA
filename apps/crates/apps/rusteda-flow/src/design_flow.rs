@@ -123,6 +123,10 @@ impl Receipt {
             || receipt.kind != STEP_RECEIPT
             || receipt.step != expected_step
             || !valid_status
+            || (matches!(receipt.evidence.verdict, Verdict::Passed | Verdict::Partial)
+                && receipt.processes.iter().any(|process| !process.success()))
+            || (receipt.evidence.verdict == Verdict::Passed
+                && !evidence::consistent_pass(expected_step, &receipt.evidence))
             || receipt.python_subprocesses != 0
             || !receipt.elapsed_seconds.is_finite()
             || receipt.elapsed_seconds < 0.0
@@ -276,12 +280,7 @@ impl Runner<'_> {
                                 "cache_key": receipt.cache_key, "elapsed_seconds": 0.0,
                                 "receipt": self.graph.receipt_path(step.id), "evidence": receipt.evidence,
                             }));
-                            if step.selected
-                                && matches!(
-                                    receipt.evidence.verdict,
-                                    Verdict::Failed | Verdict::Blocked
-                                )
-                            {
+                            if step.selected && receipt.evidence.verdict != Verdict::Passed {
                                 ok = false;
                             }
                             self.receipts.insert(step.id, receipt);
@@ -308,7 +307,7 @@ impl Runner<'_> {
                             "elapsed_seconds": receipt.elapsed_seconds,
                             "receipt": self.graph.receipt_path(step.id), "evidence": receipt.evidence,
                         }));
-                        if matches!(receipt.evidence.verdict, Verdict::Failed | Verdict::Blocked) {
+                        if receipt.evidence.verdict != Verdict::Passed {
                             ok = false;
                         }
                         self.receipts.insert(step.id, receipt);
@@ -356,7 +355,7 @@ impl Runner<'_> {
                         "elapsed_seconds": receipt.elapsed_seconds,
                         "receipt": self.graph.receipt_path(step.id), "evidence": receipt.evidence,
                     }));
-                    if matches!(receipt.evidence.verdict, Verdict::Failed | Verdict::Blocked) {
+                    if receipt.evidence.verdict != Verdict::Passed {
                         ok = false;
                     }
                     self.receipts.insert(step.id, receipt);
@@ -384,13 +383,14 @@ impl Runner<'_> {
             if self.graph.steps.iter().any(|s| s.selected && self.graph.macros.blocked(s.id)) {
                 json!(Diagnostic::from(self.graph.macros.diagnostic()))
             } else {
-                json!({"code":"DESIGN_FLOW_FAILED","message":"one or more selected design stages failed"})
+                json!({"code":"DESIGN_FLOW_FAILED","message":"one or more selected design stages failed or have incomplete coverage"})
             }
         });
         let mut summary = json!({
             "schema": REPORT_SCHEMA, "ok": ok, "command": "rusteda flow run",
             "design_name": self.graph.design.design_name, "top_module": self.graph.design.top(),
             "pdk": self.graph.design.pdk.name(), "scl": self.graph.design.scl(), "verify_mode": self.graph.verify,
+            "lint": self.graph.design.lint, "lec": self.graph.design.lec,
             "infer_sram": self.graph.design.infer_sram,
             "macro_place": self.graph.design.macro_place_enabled(),
             "pdn": self.graph.design.pdn_enabled(),
@@ -488,6 +488,14 @@ impl Runner<'_> {
         {
             return None;
         }
+        // The aggregate is derived from this run's selected and verified evidence.
+        // Do not accept a cached verdict that disagrees with that evidence.
+        if step.id == "report_manufacturability" {
+            let (report, _) = self.manufacturability(step);
+            if json!(evidence::evidence(&report)) != json!(receipt.evidence) {
+                return None;
+            }
+        }
         if receipt.evidence.verdict == Verdict::Failed && receipt.outputs.is_empty() {
             return Some(receipt);
         }
@@ -575,7 +583,7 @@ impl Runner<'_> {
                 }
             }
             graph.verify_inputs(step)?;
-            if evidence.verdict == Verdict::Passed
+            if matches!(evidence.verdict, Verdict::Passed | Verdict::Partial)
                 && receipt.processes.iter().any(|process| !process.success())
             {
                 return Err(Error::new(

@@ -218,7 +218,7 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
                 "max_capacitance_status",
                 "max_fanout_status",
             ];
-            let observed: BTreeMap<_, _> = [
+            let mut observed: BTreeMap<_, _> = [
                 "wns_ns",
                 "whs_ns",
                 "violating_endpoints",
@@ -231,6 +231,15 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
             .chain(drv_statuses)
             .filter_map(|name| metrics.get(name).map(|v| (name, v)))
             .collect();
+            for name in [
+                "drv_unlimited",
+                "drv_untimed_pins",
+                "unevaluated_limit_checks",
+                "constrained_endpoints",
+                "unconstrained_endpoints",
+            ] {
+                observed.insert(name, &report["completeness"][name]);
+            }
             let count = |key: &str| {
                 metrics.get(key).and_then(Value::as_u64).ok_or_else(|| {
                     let status = key
@@ -250,11 +259,33 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
             let max_cap = count(drv[1])?;
             let max_fanout = count(drv[2])?;
             let drv_violations = max_tran.saturating_add(max_cap).saturating_add(max_fanout);
-            let drv_status = metrics
-                .get("drv_status")
-                .and_then(Value::as_str)
-                .unwrap_or("met");
-            let drv_status_ok = matches!(drv_status, "met" | "partial");
+            let drv_status = report["metrics"]["drv_status"]
+                .as_str()
+                .ok_or_else(protocol)?;
+            let drv_status_ok = drv_statuses
+                .iter()
+                .all(|key| matches!(report["metrics"][key].as_str(), Some("met" | "partial")));
+            let partial = drv_statuses
+                .iter()
+                .any(|key| report["metrics"][key] == "partial");
+            if partial
+                && drv_status_ok
+                && setup == 0
+                && hold == 0
+                && drv_violations == 0
+                && report["schema"] == REPORT_SCHEMA
+                && report["ok"] == true
+                && report["error"].is_null()
+            {
+                return Ok(Evidence {
+                    verdict: Verdict::Partial,
+                    metrics: json!(observed),
+                    error: Some(Diagnostic {
+                        code: "STA_PARTIAL".into(),
+                        message: "Incomplete design-rule coverage".into(),
+                    }),
+                });
+            }
             let summary = if !drv_status_ok {
                 format!(
                     "{setup} setup, {hold} hold, and {drv_violations} DRV violations \
@@ -266,14 +297,7 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
                      (max_transition={max_tran}, max_capacitance={max_cap}, max_fanout={max_fanout})"
                 )
             } else if drv_violations == 0 {
-                if drv_status == "partial" {
-                    format!(
-                        "{setup} setup and {hold} hold timing violations \
-                         (0 checked DRV violations; drv_status=partial)"
-                    )
-                } else {
-                    format!("{setup} setup and {hold} hold timing violations (DRV clean)")
-                }
+                format!("{setup} setup and {hold} hold timing violations (drv_status={drv_status})")
             } else {
                 format!(
                     "{setup} setup, {hold} hold timing violations, and {drv_violations} DRV violations \
@@ -284,6 +308,7 @@ pub(super) fn native_evidence(step: &str, report: &Value) -> Result<Evidence> {
                 json!(observed),
                 report["schema"] == REPORT_SCHEMA
                     && report["ok"] == true
+                    && report["error"].is_null()
                     && setup == 0
                     && hold == 0
                     && drv_violations == 0
@@ -569,6 +594,47 @@ struct RefereeCheck {
     violations: usize,
 }
 
+/// Older receipt writers could label partially evaluated DRVs as passing.
+/// Recheck the fields that distinguish complete proof and timing coverage.
+pub(super) fn consistent_pass(step: &str, row: &Evidence) -> bool {
+    if row.error.is_some() {
+        return false;
+    }
+    let metrics = &row.metrics;
+    match step {
+        "lint" => metrics["errors"].as_u64() == Some(0) && metrics["warnings"].is_u64(),
+        "lec" | "lec_routed" => {
+            metrics["status"] == "equivalent"
+                && metrics["proof_outputs"].is_u64()
+                && metrics["matched_state_bits"].is_u64()
+        }
+        "sta" => ["tt", "ss", "ff"].iter().all(|corner| {
+            let result = &metrics[corner];
+            let timing = &result["metrics"];
+            result["verdict"] == "passed"
+                && result["error"].is_null()
+                && [
+                    "drv_status",
+                    "max_transition_status",
+                    "max_capacitance_status",
+                    "max_fanout_status",
+                ]
+                .iter()
+                .all(|key| timing[key] == "met")
+                && [
+                    "violating_endpoints",
+                    "hold_violating_endpoints",
+                    "max_transition_violating",
+                    "max_capacitance_violating",
+                    "max_fanout_violating",
+                ]
+                .iter()
+                .all(|key| timing[key].as_u64() == Some(0))
+        }),
+        _ => true,
+    }
+}
+
 /// Summarize the named evidence receipts in a flow output directory.
 pub fn report_manufacturability(
     directory: &Path,
@@ -580,7 +646,7 @@ pub fn report_manufacturability(
     } else {
         directory
     };
-    let _locked = flow_root
+    let locked = flow_root
         .join(".design-flow-owner")
         .is_file()
         .then(|| {
@@ -594,14 +660,91 @@ pub fn report_manufacturability(
     } else {
         directory.to_path_buf()
     };
+    // The last run selects the applicable receipts. Disabled checks can still
+    // have perfectly valid artifacts left over from an older, broader run.
+    let summary_path = flow_root.join("flow-receipt.json");
+    let summary = if storage::ensure_kind(&summary_path, false)? || locked.is_some() {
+        let value: Value = serde_json::from_slice(&read_bytes(&summary_path, RECEIPT_LIMIT)?)?;
+        if value["schema"] != REPORT_SCHEMA
+            || value["command"] != "rusteda flow run"
+            || !value["steps"].is_array()
+        {
+            return Err(Error::new("DESIGN_STEP_RECEIPT", "invalid flow receipt"));
+        }
+        let mut ids = BTreeSet::new();
+        for row in value["steps"].as_array().into_iter().flatten() {
+            if !row["step"].as_str().is_some_and(|id| ids.insert(id))
+                || !matches!(
+                    row["status"].as_str(),
+                    Some("cached" | "completed" | "failed" | "partial" | "blocked" | "skipped")
+                )
+            {
+                return Err(Error::new(
+                    "DESIGN_STEP_RECEIPT",
+                    "invalid or duplicate flow step",
+                ));
+            }
+        }
+        Some(value)
+    } else {
+        None
+    };
+    let referee = verify == VerifyMode::Referee
+        || summary
+            .as_ref()
+            .is_some_and(|s| s["verify_mode"] == "referee");
     let mut evidence = BTreeMap::new();
     for &id in checks::REQUIRED_REPORTS
         .iter()
-        .chain((verify == VerifyMode::Referee).then_some(&"referee"))
-        .chain(storage::ensure_kind(&steps.join("pdn.receipt.json"), false)?.then_some(&"pdn"))
+        .chain(checks::LOGIC_REPORTS)
+        .chain(referee.then_some(&"referee"))
+        .chain(["pdn", "compile_srams"].iter())
     {
         let path = steps.join(format!("{id}.receipt.json"));
+        let selected = summary
+            .as_ref()
+            .and_then(|s| s["steps"].as_array()?.iter().find(|row| row["step"] == id));
+        if let Some(run) = &summary {
+            let enabled = match id {
+                "lint" => run["lint"] == true,
+                "lec" | "lec_routed" => run["lec"] == true,
+                "pdn" => run["pdn"] == true,
+                "compile_srams" => run["infer_sram"] == true,
+                _ => true,
+            };
+            if !enabled && checks::LOGIC_REPORTS.contains(&id) {
+                evidence.insert(id.into(), Evidence::skipped());
+                continue;
+            }
+            if selected.is_none() {
+                if enabled {
+                    evidence.insert(
+                        id.into(),
+                        Evidence {
+                            verdict: Verdict::Missing,
+                            metrics: Value::Null,
+                            error: None,
+                        },
+                    );
+                }
+                continue;
+            }
+        }
+        if selected.is_some_and(|s| s["status"] == "skipped") {
+            evidence.insert(id.into(), Evidence::skipped());
+            continue;
+        }
         if !storage::ensure_kind(&path, false)? {
+            if selected.is_some() {
+                evidence.insert(
+                    id.into(),
+                    Evidence {
+                        verdict: Verdict::Missing,
+                        metrics: Value::Null,
+                        error: None,
+                    },
+                );
+            }
             continue;
         }
         let row = match Receipt::from_path(&path, id) {
@@ -614,6 +757,11 @@ pub fn report_manufacturability(
                     .chain(receipt.outputs.iter());
                 if matches!(receipt.evidence.verdict, Verdict::Passed | Verdict::Partial)
                     && (receipt.outputs.is_empty()
+                        || selected.is_some_and(|s| {
+                            (s["status"] != "cached" && s["status"] != receipt.status)
+                                || s["cache_key"].as_str() != receipt.cache_key.as_deref()
+                                || s["evidence"] != json!(receipt.evidence)
+                        })
                         || expected.any(|(path, hash)| {
                             Identity::artifact(path, &bounds).as_ref().ok() != Some(hash)
                         }))
@@ -632,7 +780,7 @@ pub fn report_manufacturability(
         };
         evidence.insert(id.into(), row);
     }
-    let (report, markdown) = checks::manufacturability(evidence, verify == VerifyMode::Referee);
+    let (report, markdown) = checks::manufacturability(evidence, referee);
     let output = output.unwrap_or(flow_root);
     fs::create_dir_all(output)?;
     storage::json(
@@ -667,6 +815,7 @@ mod tests {
     fn sta_requires_each_drv_counter() {
         let report = json!({"schema": REPORT_SCHEMA, "ok": true, "metrics":{
             "violating_endpoints":0,"hold_violating_endpoints":0,
+            "drv_status":"met","max_transition_status":"met","max_capacitance_status":"met","max_fanout_status":"met",
             "max_transition_violating":0,"max_capacitance_violating":0,"max_fanout_violating":0}});
         assert_eq!(
             native_evidence("sta", &report).unwrap().verdict,
@@ -675,7 +824,24 @@ mod tests {
         let mut partial = report.clone();
         partial["metrics"]["drv_status"] = json!("partial");
         let partial_ev = native_evidence("sta", &partial).unwrap();
-        assert_eq!(partial_ev.verdict, Verdict::Passed);
+        assert_eq!(partial_ev.verdict, Verdict::Partial);
+        let mut missing_status = report.clone();
+        missing_status["metrics"]
+            .as_object_mut()
+            .unwrap()
+            .remove("drv_status");
+        assert!(native_evidence("sta", &missing_status).is_err());
+        let mut cap = report.clone();
+        cap["metrics"]["max_capacitance_status"] = json!("partial");
+        assert_eq!(
+            native_evidence("sta", &cap).unwrap().verdict,
+            Verdict::Partial
+        );
+        cap["metrics"]["max_transition_violating"] = json!(1);
+        assert_eq!(
+            native_evidence("sta", &cap).unwrap().verdict,
+            Verdict::Failed
+        );
         assert_eq!(partial_ev.metrics["drv_status"], json!("partial"));
         for bad_status in ["unconstrained", "unchecked", "violated"] {
             let mut bad_st = report.clone();

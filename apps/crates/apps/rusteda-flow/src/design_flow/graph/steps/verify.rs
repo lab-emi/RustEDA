@@ -372,6 +372,12 @@ pub(super) fn verification(
     }
 
     let mut evidence = checks::REQUIRED_REPORTS.to_vec();
+    evidence.extend(
+        checks::LOGIC_REPORTS
+            .iter()
+            .copied()
+            .filter(|id| g.steps.iter().any(|step| step.id == *id)),
+    );
     if g.design.infer_sram {
         evidence.push("compile_srams");
     }

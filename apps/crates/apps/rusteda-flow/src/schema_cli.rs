@@ -72,8 +72,8 @@ pub(crate) fn schema_document() -> Value {
             "device": "Default compute accelerator: \"auto\" (default), \"cpu\", \"gpu\", \"metal\", \"cuda\"",
             "threads": "CPU worker thread count (1..=1024; default 2)",
             "verify_mode": "\"native\" (default) or \"referee\"",
-            "lint": "Boolean: run RustSys RTL lint stage (default false; also --lint)",
-            "lec": "Boolean: run RustSys RTL-vs-gate LEC stage (default false; also --lec)",
+            "lint": "Enable RTL lint with --lint or true. Disabling it leaves verification incomplete.",
+            "lec": "Enable mapped and routed equivalence checks with --lec or true. Both default to disabled.",
             "infer_sram": "Boolean: infer SRAMs in RustSys and compile macros with RustSRAM (default false)",
             "resize": "Boolean: run RustROAD physical timing repair/resizer (default false)",
             "close_antenna": "Boolean: run antenna-repair closure after routing (default true)",
@@ -125,15 +125,18 @@ pub(crate) fn steps_document() -> Value {
             {"id": "route",            "engine": "rustroad",   "enabled": "always",             "description": "Global and detailed obstacle-aware routing"},
             {"id": "close_antenna",    "engine": "rustroad",   "enabled": "default (close_antenna)","description": "Post-route antenna check and diode/layer-hop closure"},
             {"id": "resize",           "engine": "rustroad",   "enabled": "opt-in (resize=true)","description": "Physical timing repair (gate sizing & buffering)"},
-            {"id": "rcx",              "engine": "rustrcx",    "enabled": "always",             "description": "2.5D/3D parasitic RC extraction into IEEE 1481 SPEF"},
+            {"id": "lec_routed",       "engine": "rustsys",    "enabled": "opt-in (lec=true)",  "description": "Check RTL equivalence against the routed netlist"},
+            {"id": "extract",          "engine": "rustroad",   "enabled": "always",             "description": "Extract nominal route parasitics into SPEF"},
             {"id": "sta",              "engine": "ruststa",    "enabled": "always",             "description": "Multi-corner static timing analysis (setup/hold/DRV) with SPEF"},
             {"id": "gds_bundle",       "engine": "rustroad",   "enabled": "manual macros",      "description": "Bundle standard cells and macro bodies for streamout"},
             {"id": "export_gds",       "engine": "rustroad",   "enabled": "always",             "description": "Stream out final GDSII layout merging standard cells and macros"},
-            {"id": "drc",              "engine": "rustdrc",    "enabled": "always",             "description": "Hierarchical design rule checking on final GDSII"},
+            {"id": "drc",              "engine": "rustroad",   "enabled": "always",             "description": "Validate native route geometry"},
+            {"id": "drc_main",         "engine": "rustdrc",    "enabled": "always",             "description": "Check main deck rules on final GDSII"},
+            {"id": "drc_antenna",      "engine": "rustdrc",    "enabled": "always",             "description": "Check process antenna rules on final GDSII"},
             {"id": "lvs",              "engine": "rustlvs",    "enabled": "always",             "description": "Layout-versus-schematic netlist isomorphism verification"},
             {"id": "layout_render",    "engine": "rustlayout", "enabled": "opt-in (layout_render)","description": "Headless PNG rendering of final GDSII with DRC/IR overlays"},
-            {"id": "simulation",       "engine": "rustsim",    "enabled": "opt-in (simulation)", "description": "Gate-level / SDF-backannotated functional simulation"},
-            {"id": "manufacturability","engine": "rusteda",    "enabled": "always",             "description": "Aggregate flow receipts into signoff manufacturability report"}
+            {"id": "sim",              "engine": "rustsim",    "enabled": "opt-in (simulation)", "description": "Gate-level / SDF-backannotated functional simulation"},
+            {"id": "report_manufacturability","engine": "rusteda",    "enabled": "always",             "description": "Report failures, missing checks, partial coverage and skipped checks"}
         ]
     })
 }
@@ -378,7 +381,19 @@ pub(crate) fn format_text(value: &Value) -> String {
             .and_then(Value::as_str)
             .unwrap_or("auto");
         let elapsed = value.get("elapsed_seconds").and_then(Value::as_f64);
-        let status_label = if ok { "PASS" } else { "FAIL" };
+        let aggregate = &value["manufacturability"];
+        let status_label = match aggregate["verdict"].as_str() {
+            Some("passed") if ok => "PASS",
+            Some("partial")
+                if !steps
+                    .iter()
+                    .any(|row| matches!(row["status"].as_str(), Some("failed" | "blocked"))) =>
+            {
+                "PARTIAL"
+            }
+            None if ok => "SELECTED STEPS COMPLETED",
+            _ => "FAIL",
+        };
         if let Some(secs) = elapsed {
             let _ = writeln!(
                 out,
@@ -431,6 +446,16 @@ pub(crate) fn format_text(value: &Value) -> String {
             }
             let _ = writeln!(out, "{id:<20} {st:<12} {time_str:>9}  {detail}");
         }
+        if let Some(skipped) = aggregate["metrics"]["skipped_checks"].as_array()
+            && !skipped.is_empty()
+        {
+            let names = skipped
+                .iter()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>()
+                .join(", ");
+            let _ = writeln!(out, "Skipped checks: {names}");
+        }
         if let Some(output) = value.get("output").and_then(Value::as_str) {
             let _ = writeln!(out, "\nOutput:  {output}");
             let receipt = Path::new(output).join("flow-receipt.json");
@@ -438,7 +463,7 @@ pub(crate) fn format_text(value: &Value) -> String {
                 let _ = writeln!(out, "Receipt: {}", receipt.display());
             }
             let report = Path::new(output).join("manufacturability.md");
-            if report.is_file() {
+            if !aggregate.is_null() && report.is_file() {
                 let _ = writeln!(out, "Report:  {}", report.display());
             }
         }
@@ -491,5 +516,25 @@ pub(crate) fn emit_disabled_stages_note(config_path: &Path, lint_cli: bool, lec_
             "note: optional verification stages disabled: {}",
             disabled.join(", ")
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_distinguishes_selected_steps_partial_coverage_and_failure() {
+        let mut run = json!({"steps":[], "elapsed_seconds":0.0, "ok":true});
+        assert!(!format_text(&run).contains("[PASS]"));
+        run["manufacturability"] = json!({"verdict":"passed"});
+        assert!(format_text(&run).contains("[PASS]"));
+        run["ok"] = json!(false);
+        run["manufacturability"] =
+            json!({"verdict":"partial","metrics":{"skipped_checks":["lec","lec_routed"]}});
+        let text = format_text(&run);
+        assert!(text.contains("[PARTIAL]") && text.contains("Skipped checks: lec, lec_routed"));
+        run["steps"] = json!([{"step":"sim","status":"failed"}]);
+        assert!(format_text(&run).contains("[FAIL]"));
     }
 }

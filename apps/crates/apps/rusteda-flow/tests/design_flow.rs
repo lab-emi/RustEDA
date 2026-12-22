@@ -378,6 +378,9 @@ fn manufacturability_reports_failed_missing_and_changed_evidence() {
     let steps = root.join("steps");
     fs::create_dir(&steps).unwrap();
     for step in [
+        "lint",
+        "lec",
+        "lec_routed",
         "drc",
         "drc_main",
         "drc_antenna",
@@ -394,16 +397,50 @@ fn manufacturability_reports_failed_missing_and_changed_evidence() {
         "check_power_grid",
     ] {
         let path = artifact.to_str().unwrap();
+        let corner = json!({"verdict":"passed", "error":null, "metrics":{
+            "drv_status":"met", "max_transition_status":"met", "max_capacitance_status":"met", "max_fanout_status":"met",
+            "violating_endpoints":0, "hold_violating_endpoints":0, "max_transition_violating":0,
+            "max_capacitance_violating":0, "max_fanout_violating":0
+        }});
+        let metrics = match step {
+            "sta" => json!({"ss":corner, "tt":corner, "ff":corner}),
+            "lec" | "lec_routed" => {
+                json!({"status":"equivalent","proof_outputs":1,"matched_state_bits":0})
+            }
+            "lint" => json!({"errors":0,"warnings":0}),
+            _ => json!({}),
+        };
         let data = json!({
             "schema":"rusteda.v1","kind":"design-step-receipt","step":step,"status":"completed",
             "recipe_key":"seed","cache_key":"hash","elapsed_seconds":0.001,"inputs":{},
             "outputs":{path:{"sha256":digest,"bytes":3,"directory":false}},"processes":[],
-            "evidence":{"verdict":"passed","metrics":{},"error":null},"python_subprocesses":0
+            "evidence":{"verdict":"passed","metrics":metrics,"error":null},"python_subprocesses":0
         });
         write(&steps, &format!("{step}.receipt.json"), data.to_string());
     }
     let run = || design_flow::report_manufacturability(root, None, VerifyMode::Native).unwrap();
     assert!(run().ok);
+    for (step, pointer, replacement) in [
+        ("sta", "/ss/metrics/drv_status", json!("partial")),
+        ("sta", "/tt/metrics/max_transition_violating", json!(1)),
+        ("sta", "/ff", Value::Null),
+        ("lec", "/status", json!("unverified")),
+        ("lec_routed", "/matched_state_bits", Value::Null),
+        ("lint", "/errors", json!(1)),
+    ] {
+        let path = steps.join(format!("{step}.receipt.json"));
+        let good = read(&path);
+        let mut bad = good.clone();
+        *bad["evidence"]["metrics"].pointer_mut(pointer).unwrap() = replacement;
+        fs::write(&path, bad.to_string()).unwrap();
+        let report = run();
+        assert!(!report.ok, "{step} {pointer}");
+        assert_eq!(
+            report.details["checks"][step]["error"]["code"],
+            "DESIGN_STEP_RECEIPT"
+        );
+        fs::write(&path, good.to_string()).unwrap();
+    }
     for (step, code, metrics) in [
         (
             "drc_main",
@@ -440,6 +477,8 @@ fn manufacturability_reports_failed_missing_and_changed_evidence() {
     let mut failed = read(&sta);
     failed["status"] = json!("failed");
     failed["evidence"]["verdict"] = json!("failed");
+    failed["evidence"]["metrics"]["ff"]["verdict"] = json!("failed");
+    failed["evidence"]["metrics"]["ff"]["metrics"]["hold_violating_endpoints"] = json!(1);
     failed["evidence"]["error"] = json!({"code":"STA_CHECK","message":"hold violation on u1/D"});
     fs::write(sta, failed.to_string()).unwrap();
     fs::remove_file(steps.join("check_latchup.receipt.json")).unwrap();
@@ -458,7 +497,7 @@ fn manufacturability_reports_failed_missing_and_changed_evidence() {
     assert!(
         fs::read_to_string(root.join("manufacturability.md"))
             .unwrap()
-            .contains("| sta | Failed | STA_CHECK hold violation on u1/D |")
+            .contains("| sta | Failed | STA_CHECK hold violation on u1/D, tt drv_status=met, ss drv_status=met, ff drv_status=met |")
     );
     fs::write(artifact, "changed").unwrap();
     assert_eq!(
