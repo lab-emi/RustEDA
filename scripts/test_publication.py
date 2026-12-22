@@ -13,7 +13,7 @@ from build_docs import omit_unused_assets, redirects, repository_url, reviewed
 import publish_facts as facts
 from release_data import DOMAIN, ROOT, manifest, read
 import score_candidate as scorer
-from release_site import audit_site, check_link, check_nav, privacy
+from release_site import audit_site, check_community, check_link, check_nav, privacy
 
 
 class PublicationTests(unittest.TestCase):
@@ -247,9 +247,20 @@ class PublicationTests(unittest.TestCase):
         publication = manifest('publication')
         unexpected = 'accidental-dump.json'
         (self.root / unexpected).write_text('{}')
-        publication.update(files=[], redirects={}, theme_assets={}, generated=[])
+        publication.update(files=[f for f in publication['files'] if f['source'] == 'CITATION.cff'],
+                           redirects={}, theme_assets={}, generated=[])
+        (self.root / 'CITATION.cff').write_bytes((ROOT / 'CITATION.cff').read_bytes())
         with self.assertRaisesRegex(ValueError, unexpected):
             audit_site(self.root, publication)
+
+    def test_missing_community_documents(self):
+        publication = manifest('publication')
+        publication['files'] = [f for f in publication['files'] if f['source'] != 'CITATION.cff']
+        with self.assertRaisesRegex(ValueError, 'missing citation'):
+            check_community(publication)
+        del publication['community']['SECURITY.md']
+        with self.assertRaisesRegex(ValueError, 'community guide set'):
+            check_community(publication)
 
     def test_path_leaks(self):
         privacy('project/test.v', 'example')

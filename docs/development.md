@@ -1,5 +1,9 @@
 # Development
 
+Read the [contribution guide](../CONTRIBUTING.md) and
+[code of conduct](../CODE_OF_CONDUCT.md). Report potential security
+issues [privately](security.md).
+
 Start with Git, Python 3.11 or newer and the Rust toolchain pinned in
 `rust-toolchain.toml`. The suite workspace lives in `apps/`. Its dependency on
 RustEDA-Common is pinned to the same revision as the submodule.

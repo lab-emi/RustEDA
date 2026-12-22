@@ -60,7 +60,7 @@
       "destination": "development.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "1be86374625b84f5b1d924567ba091e9d91bd73f99e81ed1fece3a283f42730c",
+      "sha256": "a15cce531cf8fe0d91d691f9687d4e0d61c5ed50a8f5f155c5362a00d8be6ea6",
       "url": "development/index.html",
       "archive": false
     },
@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "35affc55ac8e50f33e5e8d7916e79e3e3b4b9c1361915eb7fb1c396083badb33"
+      "sha256": "e5fb0efb877d6047a76e4c0338313b8268c129290037719cbd69b43ba3e212ce"
     },
     {
       "source": "docs/llms.txt",
@@ -1125,7 +1125,7 @@
       "destination": "security.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "43a1ebb8002f0f59fba1eeb465c8a0b1aa05cf4d9bf17eb786947dd861aeb275",
+      "sha256": "69bb182f3a59fb286408dac065f4aa92b6530fa572bd822b0ee90c56036acdba",
       "url": "security/index.html",
       "archive": false
     },
@@ -1134,7 +1134,7 @@
       "destination": "cite.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "0b4719bd686b6da0377f21b885f9cc5b21ac17cc0cf88b2a52f375af604f2046",
+      "sha256": "1ba55ff92424ed9ccf30d65ed39479edfd33062263457793563731ea89b7ec50",
       "url": "cite/index.html",
       "archive": false
     },
@@ -1167,6 +1167,13 @@
       "kind": "download",
       "status": "approved",
       "sha256": "cdd8818b0b021b858c192ca089b8ec9979a16817ab5107a8be0b53b7aedecb05"
+    },
+    {
+      "source": "CITATION.cff",
+      "destination": "CITATION.cff",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "b4e685039e31c7e9e76a6579cc2b3a9e180e7a1c9bdb9bf917aa2b25a237de24"
     }
   ],
   "configuration": {
@@ -1175,7 +1182,7 @@
     "docs/overrides/main.html": "40f55f5ca5050cfdecb7d76db695c366e98c33714775d1bf00f252be8f54703d"
   },
   "readmes": {
-    "README.md": "fa0533ef3124c0a328cafc8eefe3f5ad0c492ec26287f5b5b10c4aeb04ead05c",
+    "README.md": "9192d4c286f8c8404e1b8d91b0e509888158a033d6680d4bdda7d8dee9c7fec5",
     "modules/RustDRC/README.md": "b316f97393b5737d57523398ea480bdb3d1803f04fd82299be581b25bfee93b0",
     "modules/RustEDA-Common/README.md": "d58a00986b39ef749f13aca708cacad0f21240e8bba81898e8f42cbd92299c2b",
     "modules/RustEMS/README.md": "e06a0629fb2a01a026986f57a7fbc4c85c7fb0b630fab6ff072ca38204b3c793",
@@ -2252,5 +2259,10 @@
     "assets/javascripts/lunr/min/lunr.zh.min.js": "d8c5b72c36ec9c3197602546e9ba5b57ada3f725d564a551bf16eabafb548e88",
     "assets/javascripts/lunr/tinyseg.js": "1b044c239610ef65fceff6039567442bb1692d413f5ee8686fee81b1a3067761",
     "assets/javascripts/lunr/wordcut.js": "3d38fde68af348915288e45eeb338af8256c8611fa2cfef307e6ab95808b3567"
+  },
+  "community": {
+    "CONTRIBUTING.md": "6d1b134c77c4b0dc85c54951c4eae68fb727926c57a9578a3d6b6c6cc5746284",
+    "SECURITY.md": "8d83cc3949c9a2801d193c82bb230182da7bf5853aafd51604df1a66e3c1c2e0",
+    "CODE_OF_CONDUCT.md": "b0d12a59657ec1d20f0a2d8233d669d208f276a92ec4fd73c66a14eb3aff9c15"
   }
 }

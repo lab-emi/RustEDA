@@ -1490,7 +1490,8 @@ claims no endorsement or trademark permission. See the
 If a problem could expose private data, write outside a workspace or
 compromise a user, report it privately. Use the maintainer contact on the
 [project profile](https://github.com/lab-emi) and follow the
-[reporting policy](https://github.com/lab-emi/RustEDA/blob/main/apps/SECURITY.md). Keep sensitive reports out of
+[suite reporting policy](https://github.com/lab-emi/RustEDA/blob/main/SECURITY.md). The [Studio policy](https://github.com/lab-emi/RustEDA/blob/main/apps/SECURITY.md)
+also covers the workbench. Keep sensitive reports out of
 public issues, screenshots and CI logs.
 
 ## What to include
@@ -1523,6 +1524,7 @@ git submodule status --recursive
 
 ## Software
 
+Download [CITATION.cff](https://lab-emi.github.io/RustEDA/CITATION.cff) for the software metadata.
 Use **RustEDA contributors. RustEDA. Computer software.** Append the
 year, full suite revision and a permanent link to that revision in the
 [repository](https://github.com/lab-emi/RustEDA). For an engine-only

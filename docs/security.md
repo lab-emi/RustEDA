@@ -3,7 +3,8 @@
 If a problem could expose private data, write outside a workspace or
 compromise a user, report it privately. Use the maintainer contact on the
 [project profile](https://github.com/lab-emi) and follow the
-[reporting policy](../apps/SECURITY.md). Keep sensitive reports out of
+[suite reporting policy](../SECURITY.md). The [Studio policy](../apps/SECURITY.md)
+also covers the workbench. Keep sensitive reports out of
 public issues, screenshots and CI logs.
 
 ## What to include

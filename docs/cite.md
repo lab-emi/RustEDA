@@ -10,6 +10,7 @@ git submodule status --recursive
 
 ## Software
 
+Download [CITATION.cff](../CITATION.cff) for the software metadata.
 Use **RustEDA contributors. RustEDA. Computer software.** Append the
 year, full suite revision and a permanent link to that revision in the
 [repository](https://github.com/lab-emi/RustEDA). For an engine-only

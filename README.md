@@ -130,9 +130,9 @@ foundry qualification. GF180MCU D remains a flow preview.
 
 ## Contribute, cite and license
 
-Read the [contribution guide](apps/CONTRIBUTING.md) and
-[private reporting policy](apps/SECURITY.md). [Cite the revision and measurement](docs/cite.md). See the [Apache license](LICENSE)
-and [NOTICE](NOTICE).
+[Contribute](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) ·
+[Report privately](SECURITY.md) · [Citation](CITATION.cff) ·
+[Cite a measurement](docs/cite.md) · [Apache license](LICENSE) · [NOTICE](NOTICE)
 
 RustEDA is independent of the Rust Project, the Rust Foundation, foundries
 and the tool projects named here. Names identify the projects and interfaces
