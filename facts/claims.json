@@ -1,0 +1,622 @@
+{
+  "schema": "rusteda.facts.claims.v1",
+  "rounding": "Nearest decimal, ties to even. Calculate before rounding. Percent changes use the reference denominator.",
+  "modules": [
+    {
+      "name": "RustEDA-Common",
+      "title": "Shared foundation",
+      "task": "Parsers, integer units, revision storage and CLI diagnostics",
+      "limit": "Pin the common revision and verify the shared specifications."
+    },
+    {
+      "name": "RustSys",
+      "title": "Synthesis and equivalence",
+      "task": "Synthesize a SystemVerilog subset, lint RTL and compare netlists",
+      "limit": "Check proof scope and timeouts. Native equivalence uses SAT, FRAIG sweeping and induction. ABC supplies external PDR checks."
+    },
+    {
+      "name": "RustSim",
+      "title": "Digital simulation",
+      "task": "Run four-state events, annotate SDF delays and record VCD traces",
+      "limit": "Inspect unsupported constructs and validate the timing models against a separate simulator."
+    },
+    {
+      "name": "RustROAD",
+      "title": "Physical implementation",
+      "task": "Place cells, build clock trees, route nets and export GDS",
+      "limit": "Inspect congestion and unconnected nets. Review antenna and timing after routing."
+    },
+    {
+      "name": "RustSTA",
+      "title": "Static timing",
+      "task": "Read Liberty and SDC, apply parasitics and inspect timing paths",
+      "limit": "Check constrained endpoints and the coverage of transition, capacitance and fanout limits at each corner."
+    },
+    {
+      "name": "RustRCX",
+      "title": "Parasitic extraction",
+      "task": "Derive RC networks from DEF or GDS and export SPEF or SPICE",
+      "limit": "Check the process stack and compare representative nets with a field solver."
+    },
+    {
+      "name": "RustDRC",
+      "title": "Layout rule checks",
+      "task": "Evaluate geometry and antenna rules with weighted halo tiles",
+      "limit": "Record the selected rule profile. Native checks cover a subset of the process rules."
+    },
+    {
+      "name": "RustLVS",
+      "title": "Layout comparison",
+      "task": "Compare extracted devices with schematic connectivity",
+      "limit": "Inspect device normalization, graph refinement and backtracking results before accepting a match."
+    },
+    {
+      "name": "RustLayout",
+      "title": "Layout inspection",
+      "task": "Explore GDSII and OASIS, edit layouts and compare geometry",
+      "limit": "Check mask geometry separately from image rendering. Rendering tests allow a one-pixel tolerance."
+    },
+    {
+      "name": "RustSchem",
+      "title": "Schematic capture",
+      "task": "Edit schematics, run electrical checks and export netlists",
+      "limit": "Check symbol pin mapping and device models before simulation."
+    },
+    {
+      "name": "RustSpice",
+      "title": "Circuit simulation",
+      "task": "Solve circuit operating points, transients and AC responses",
+      "limit": "Report the numerical tolerance, solver, models and stimulus for each comparison."
+    },
+    {
+      "name": "RustEMS",
+      "title": "Electromagnetics",
+      "task": "Extract RF networks from layouts and board geometries",
+      "limit": "Record the solver and stack. The calibration example uses a simulated process corner."
+    },
+    {
+      "name": "RustSRAM",
+      "title": "Memory generation",
+      "task": "Generate SRAM layouts, netlists and timing views",
+      "limit": "Check the exact port configuration, bitcell, corners and reference coverage for each view."
+    }
+  ],
+  "metrics": {
+    "idle": {
+      "source": "mixed",
+      "pointer": "/gates/G2_ams_overhead_and_scale/idle_overhead_pct",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 2,
+      "surfaces": [
+        "bridge",
+        "RustSim"
+      ],
+      "tier": "limited",
+      "scope": "Lock-step bridge and stress workload on the recorded examples.",
+      "exclude": []
+    },
+    "active": {
+      "source": "mixed",
+      "pointer": "/gates/G2_ams_overhead_and_scale/active_overhead_pct",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 2,
+      "surfaces": [
+        "bridge",
+        "RustSim"
+      ],
+      "tier": "limited",
+      "scope": "Lock-step bridge and stress workload on the recorded examples.",
+      "exclude": []
+    },
+    "stress_ms": {
+      "source": "mixed",
+      "pointer": "/gates/G2_ams_overhead_and_scale/stress_1m_events_ms",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 1,
+      "surfaces": [
+        "bridge",
+        "RustSim"
+      ],
+      "tier": "limited",
+      "scope": "Lock-step bridge and stress workload on the recorded examples.",
+      "exclude": []
+    },
+    "events": {
+      "source": "mixed",
+      "pointer": "/gates/G2_ams_overhead_and_scale/stress_1m_events_count",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "bridge",
+        "RustSim"
+      ],
+      "tier": "limited",
+      "scope": "Lock-step bridge and stress workload on the recorded examples.",
+      "exclude": []
+    },
+    "sram1_total": {
+      "source": "sram1",
+      "pointer": "/total",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustSRAM"
+      ],
+      "tier": "historical",
+      "scope": "IHP one-port metric cells. Prebuilt reference. Include unmeasured entries.",
+      "exclude": []
+    },
+    "sram1_better": {
+      "source": "sram1",
+      "pointer": "/better",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustSRAM"
+      ],
+      "tier": "historical",
+      "scope": "IHP one-port metric cells. Prebuilt reference. Include unmeasured entries.",
+      "exclude": []
+    },
+    "sram1_unmeasured": {
+      "source": "sram1",
+      "pointer": "/unmeasured",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustSRAM"
+      ],
+      "tier": "historical",
+      "scope": "IHP one-port metric cells. Prebuilt reference. Include unmeasured entries.",
+      "exclude": []
+    },
+    "sram2_total": {
+      "source": "sram2",
+      "pointer": "/total",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustSRAM"
+      ],
+      "tier": "historical",
+      "scope": "IHP two-port metric cells. Prebuilt reference. Include unmeasured entries.",
+      "exclude": []
+    },
+    "sram2_better": {
+      "source": "sram2",
+      "pointer": "/better",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustSRAM"
+      ],
+      "tier": "historical",
+      "scope": "IHP two-port metric cells. Prebuilt reference. Include unmeasured entries.",
+      "exclude": []
+    },
+    "sram2_unmeasured": {
+      "source": "sram2",
+      "pointer": "/unmeasured",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustSRAM"
+      ],
+      "tier": "historical",
+      "scope": "IHP two-port metric cells. Prebuilt reference. Include unmeasured entries.",
+      "exclude": []
+    },
+    "iou": {
+      "source": "layout",
+      "pointer": "/visual_parity_summary/fixtures",
+      "formula": "min_raw_iou",
+      "denominator": null,
+      "decimal_places": 5,
+      "surfaces": [
+        "RustLayout"
+      ],
+      "tier": "historical",
+      "scope": "Visual tests of one renderer per fixture and backend with a one-pixel tolerance.",
+      "exclude": []
+    },
+    "fixtures": {
+      "source": "layout",
+      "pointer": "/visual_parity_summary/fixtures",
+      "formula": "fixtures",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustLayout"
+      ],
+      "tier": "historical",
+      "scope": "Visual tests of one renderer per fixture and backend with a one-pixel tolerance.",
+      "exclude": []
+    },
+    "backends": {
+      "source": "layout",
+      "pointer": "/visual_parity_summary/fixtures",
+      "formula": "backends",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustLayout"
+      ],
+      "tier": "historical",
+      "scope": "Visual tests of one renderer per fixture and backend with a one-pixel tolerance.",
+      "exclude": []
+    },
+    "pairs": {
+      "source": "layout",
+      "pointer": "/visual_parity_summary/fixtures",
+      "formula": "count",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustLayout"
+      ],
+      "tier": "historical",
+      "scope": "Visual tests of one renderer per fixture and backend with a one-pixel tolerance.",
+      "exclude": []
+    },
+    "lvs_old": {
+      "source": "lvs",
+      "pointer": "/runs/0/counts/devices_layout",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustLVS"
+      ],
+      "tier": "historical",
+      "scope": "Two layout hashes. The December comparison uses the recheck.",
+      "exclude": []
+    },
+    "lvs_recheck": {
+      "source": "lvs",
+      "pointer": "/runs/2/counts/devices_layout",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustLVS"
+      ],
+      "tier": "historical",
+      "scope": "Two layout hashes. The December comparison uses the recheck.",
+      "exclude": []
+    },
+    "standard": {
+      "source": "drc",
+      "pointer": "/ihp-sg13g2-drc-deck.json",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustDRC",
+        "rules"
+      ],
+      "tier": "fixture",
+      "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
+      "exclude": []
+    },
+    "maximal": {
+      "source": "drc",
+      "pointer": "/ihp-sg13g2-maximal-drc-deck.json",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustDRC",
+        "rules"
+      ],
+      "tier": "fixture",
+      "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
+      "exclude": []
+    },
+    "sky": {
+      "source": "drc",
+      "pointer": "/sky130A-drc-deck.json",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustDRC",
+        "rules"
+      ],
+      "tier": "fixture",
+      "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
+      "exclude": []
+    },
+    "gf": {
+      "source": "drc",
+      "pointer": "/gf180mcuD-drc-deck.json",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustDRC",
+        "rules"
+      ],
+      "tier": "fixture",
+      "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
+      "exclude": []
+    },
+    "matched": {
+      "source": "ihp_ids",
+      "pointer": "/matched",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustDRC",
+        "rules"
+      ],
+      "tier": "limited",
+      "scope": "Literal comparison to the IHP maximal reference. Unvalidated semantics.",
+      "exclude": []
+    },
+    "audited": {
+      "source": "ihp_ids",
+      "pointer": "/audited",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustDRC",
+        "rules"
+      ],
+      "tier": "limited",
+      "scope": "Literal comparison to the IHP maximal reference. Unvalidated semantics.",
+      "exclude": []
+    },
+    "period": {
+      "source": "dec22",
+      "pointer": "/methodology/clock_period_ns",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "comparison",
+        "summary",
+        "RustROAD"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    },
+    "strict": {
+      "source": "dec22",
+      "pointer": "/designs",
+      "formula": "strict_count",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "comparison",
+        "summary",
+        "RustROAD"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    },
+    "submitted": {
+      "source": "dec22",
+      "pointer": "/designs",
+      "formula": "count",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "comparison",
+        "summary",
+        "RustROAD"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    },
+    "ems_version": {
+      "source": "ems2",
+      "pointer": "/version",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustEMS"
+      ],
+      "tier": "quarantined",
+      "scope": "Modified source. Stored Palace observations and a simulated calibration target.",
+      "exclude": []
+    },
+    "ems_binary": {
+      "source": "ems2",
+      "pointer": "/binary/version",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustEMS"
+      ],
+      "tier": "quarantined",
+      "scope": "Modified source. Stored Palace observations and a simulated calibration target.",
+      "exclude": []
+    },
+    "ems_date": {
+      "source": "ems2",
+      "pointer": "/date",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustEMS"
+      ],
+      "tier": "quarantined",
+      "scope": "Modified source. Stored Palace observations and a simulated calibration target.",
+      "exclude": []
+    },
+    "lec_status": {
+      "source": "dec22",
+      "pointer": "/designs/ihp_picorv32_top/rusteda/flow_ok_note",
+      "formula": "diagnostic",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustSys"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    },
+    "partial": {
+      "source": "coverage",
+      "pointer": "/runs",
+      "formula": "partial_corners",
+      "denominator": null,
+      "decimal_places": 0,
+      "surfaces": [
+        "RustSTA",
+        "summary"
+      ],
+      "tier": "historical",
+      "scope": "Timing coverage projection verified against the raw step output digests.",
+      "exclude": []
+    },
+    "native": {
+      "source": "dec22",
+      "pointer": "/designs/*/rusteda/e2e_wall_s_auto",
+      "formula": "series",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "comparison",
+        "summary",
+        "RustROAD"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    },
+    "reference": {
+      "source": "dec22",
+      "pointer": "/designs/*/oss_native_m6/e2e_wall_s",
+      "formula": "series",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "comparison",
+        "summary",
+        "RustROAD"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    },
+    "memory": {
+      "source": "dec22",
+      "pointer": "/designs/*/rusteda/peak_rss_mib",
+      "formula": "mib_to_gib",
+      "denominator": 1024,
+      "decimal_places": 1,
+      "surfaces": [
+        "comparison",
+        "summary",
+        "RustROAD"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    },
+    "ref_memory": {
+      "source": "dec22",
+      "pointer": "/designs/*/oss_native_m6/peak_rss_mib",
+      "formula": "mib_to_gib",
+      "denominator": 1024,
+      "decimal_places": 1,
+      "surfaces": [
+        "comparison",
+        "summary",
+        "RustROAD"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    },
+    "area": {
+      "source": "dec22",
+      "pointer": "/designs/*/rusteda/non_filler_area_um2",
+      "formula": "delta_percent",
+      "denominator": "/designs/*/oss_native_m6/non_filler_area_um2",
+      "decimal_places": 1,
+      "surfaces": [
+        "comparison",
+        "summary",
+        "RustROAD"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    },
+    "wire": {
+      "source": "dec22",
+      "pointer": "/designs/*/rusteda/routed_wirelength_um",
+      "formula": "delta_percent",
+      "denominator": "/designs/*/oss_native_m6/routed_wirelength_um",
+      "decimal_places": 1,
+      "surfaces": [
+        "comparison",
+        "summary",
+        "RustROAD"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    },
+    "vias": {
+      "source": "dec22",
+      "pointer": "/designs/*/rusteda/routed_vias",
+      "formula": "delta_percent",
+      "denominator": "/designs/*/oss_native_m6/routed_vias",
+      "decimal_places": 1,
+      "surfaces": [
+        "comparison",
+        "summary",
+        "RustROAD"
+      ],
+      "tier": "historical",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "exclude": []
+    }
+  },
+  "templates": {
+    "RustSys": "The historical PicoRV32 run returned `{lec_status}`. A completed physical run cannot override an inconclusive proof.",
+    "RustSim": "The mixed-signal bridge case recorded {idle}% idle overhead and {active}% active overhead. A separate stress workload processed {events} events in {stress_ms} ms. These are measurements of the combined simulator and bridge.",
+    "RustROAD": "In the December campaign, cell area increased by {area} and via counts increased by {vias}. Wire length changed by {wire}. The two recipes differed and timing coverage was partial. See the [complete comparison](https://lab-emi.github.io/RustEDA/benchmarks/multi-design/).",
+    "RustSTA": "All {partial} retained timing reports across the two December implementation batches have `drv_status=partial`. Examine unconstrained endpoints, missing limits and unevaluated checks before using the reported slack.",
+    "RustRCX": "The RC profiles depend on particular technology files. Compare source hashes before using a profile with another installation. Review error against a reference network for the same geometry and layer stack.",
+    "RustDRC": "IHP SG13G2 has {standard} standard and {maximal} maximal checks. The maximal profile shares {matched} of {audited} literal IDs with the IHP audit at `cc9afba5`. Shared IDs do not establish rule equivalence. SKY130A has {sky} native entries and GF180MCU D has {gf}. GF180MCU D remains a preview for the complete flow.",
+    "RustLVS": "The original SKY130A SHA-256 layout matched {lvs_old} devices per side. The recheck used a different layout and matched {lvs_recheck} per side. CPU and automatic selection agreed within each batch.",
+    "RustLayout": "The rendering test used {fixtures} fixtures on {backends} backends for {pairs} comparisons with a one-pixel tolerance. The lowest raw intersection over union was {iou}. Compare the exported integer geometry separately.",
+    "RustSchem": "Check the imported pin locations, exported net names and electrical diagnostics before running a circuit. Symbol packs must identify their source and terms. A missing attribution field triggers `RSCHEM_MISSING_ATTRIBUTION`.",
+    "RustSpice": "The historical compact-model comparison reports a nonzero deviation from ngspice. Compare against the declared numerical tolerance. Repeatability within one backend and agreement between simulators are separate tests.",
+    "RustEMS": "The v{ems_version} campaign is dated {ems_date} in the payload. It ran `{ems_binary}` with `source_modified=true` and used stored Palace results. The calibration target was a held-out simulated corner. The RF examples demonstrate gradient co-design.",
+    "RustSRAM": "In the IHP macro scoreboards, {sram1_better} of {sram1_total} single-port comparisons and {sram2_better} of {sram2_total} two-port comparisons favored RustSRAM. The remaining {sram1_unmeasured} and {sram2_unmeasured} entries were unmeasured. These are metric comparisons on specific macro configurations.",
+    "RustEDA-Common": "The shared manifest checks canonical source and specification hashes. A matching revision does not establish support for every language feature in each consumer.",
+    "bridge": "The recorded `G2_ams_overhead_and_scale` case measured **{idle}% idle** and **{active}% active** overhead. A separate stress workload processed **{events} events in {stress_ms} ms**. These measurements depend on the stimulus and crossing density.",
+    "rules": "| Process | Available native checks | Boundary |\n| --- | --- | --- |\n| IHP SG13G2 | {standard} standard, {maximal} maximal | The standard flow does not run the maximal profile. The maximal audit matched {matched} of {audited} literal IDs. |\n| SKY130A | {sky} | Limited native rule set. Equivalent reference coverage is unmeasured. |\n| GF180MCU D | {gf} | Preview for the complete flow. Standalone component results remain useful. |"
+  },
+  "headline": "Chip design with the checks inside the loop.",
+  "description": "Open-source chip design tools in Rust, built for engineers and automated design loops.",
+  "thesis": "Fast, deterministic verification inside the design loop. Independent reference checks outside it.",
+  "faq": {
+    "question": "Can I accept a layout based on native checks alone?",
+    "answer": "No. Native checks cover a subset of the rules. Confirm final candidates with independent reference tools."
+  }
+}

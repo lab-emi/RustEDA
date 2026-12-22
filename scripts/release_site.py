@@ -1,0 +1,228 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Validate the exported site, including the search index and retrieval digests."""
+from __future__ import annotations
+
+import gzip
+from html import unescape
+import json
+from pathlib import Path
+import re
+from urllib.parse import unquote, urljoin, urlsplit
+import xml.etree.ElementTree as ET
+
+from bs4 import BeautifulSoup
+import yaml
+
+from release_data import DOMAIN, ROOT, digest, local, read, require
+
+HOME = re.compile(
+    r'(?i)/(?:users|home|root|mnt|volumes|private/(?:tmp|var)|var/(?:folders|tmp)|opt/homebrew|tmp)/'
+    r'|[a-z]:/+users/|file:///'
+)
+RETIRED = re.compile(
+    r'(?i)\b(?:clean[- ]room|independent implementation|pure[- ]rust|(?:0|zero)[- ]python|drop[- ]in|'
+    r'(?:signoff|foundry)[- ]grade|certified|verified silicon|0 false negatives|IC3|Fmax|VF2|'
+    r'apple m6 verified|beating Amdahl|306 (?:total|geometric|rule))\b|'
+    r'(?:51\.6|2\.86|11\.92)\s*%|351\.7\s*ms|89,051|21\.1[×x]?[–-]28\.9|28\.93×'
+)
+BANNED = re.compile(r'(?i)claude|anthropic|co-authored-by')
+MATH = re.compile(r'\\(?:begin\{|frac\{|sqrt\{|times\b|[([])|\$\$|\$[^ $\n][^$\n]*?\$')
+LINKS = re.compile(r'\]\(([^\s)]+)\)|(?:href|src|srcset)="([^"\s]+)"')
+
+
+def privacy(text, name):
+    s = text
+    for _ in range(3):
+        s = unquote(unescape(s))
+        s = re.sub(r'\\u00([0-9a-f]{2})', lambda m: chr(int(m[1], 16)), s, flags=re.I)
+    s = re.sub(r'\\+/', '/', s).replace('\\', '/')
+    require(not HOME.search(s.replace('https://api.github.com/users/', '')), f'{name} contains a local path')
+
+
+def claims(text, name):
+    # This retained URL names the original campaign. It is not a product claim.
+    text = text.replace('phase10-pure-rust-campaign', 'historical-url')
+    match = RETIRED.search(text)
+    if match:
+        raise ValueError(f'{name} contains retired language: {match[0]}')
+    if 'rustdrc' in str(name).lower():
+        require('hilbert' not in text.lower(), f'{name} scheduler description')
+
+
+def markdown_links(text):
+    text = re.sub(r'(?ms)^```.*?^```|^~~~.*?^~~~|`[^`\n]*`', '', text)
+    return [a or b for a, b in LINKS.findall(text)]
+
+
+def check_sources(publication):
+    for v in publication['files']:
+        p = local(v['source'])
+        if v['kind'] == 'page':
+            text = p.read_text()
+            if text.startswith('---'):
+                parts = text.split('\n---\n', 1)
+                require(len(parts) == 2, f'unclosed frontmatter {p.name}')
+                meta = yaml.safe_load(parts[0][3:])
+                require(isinstance(meta, dict) and meta.get('archive', False) is v['archive'],
+                        f'metadata mismatch {p.name}')
+            else:
+                require(not v['archive'], f'missing archive flag {p.name}')
+        if p.suffix in {'.svg', '.md', '.txt', '.html'}:
+            claims(p.read_text(), v['source'])
+    for filename in ['generate_diagrams.py', 'generate_brand.py', 'publish_facts.py', 'build_docs.py']:
+        claims((ROOT / 'scripts' / filename).read_text(), filename)
+
+
+def check_readmes(publication):
+    logos = set()
+    links = []
+    require(len(publication['readmes']) == 14, 'missing README')
+    for source in publication['readmes']:
+        path = local(source)
+        name = path.parent.name if path.parent != ROOT else 'RustEDA'
+        slug = name.lower()
+        body = path.read_text()
+        claims(body, name)
+        privacy(body, name)
+        require(not BANNED.search(body), f'prohibited attribution in {name}')
+        doc = BeautifulSoup(body, 'html.parser')
+        for end, width in [('banner.gif', '1200'), ('wordmark.svg', '360')]:
+            images = [i for i in doc.select('img[src]') if i['src'].endswith(f'{slug}-{end}')]
+            require(len(images) == 1 and images[0].get('width') == width and 'height' not in images[0].attrs
+                    and images[0].get('alt', '').strip(), f'{name} image dimensions and description')
+        require(doc.select_one('picture source[media="(prefers-reduced-motion: reduce)"]'), name)
+        assets = path.parent / 'docs/assets'
+        logo = assets / f'{slug}-logo.svg'
+        logos.add(digest(logo))
+        require(ET.parse(logo).getroot().get('viewBox') == '0 0 256 256', name + ' logo')
+        gif = (assets / f'{slug}-banner.gif').read_bytes()
+        require(gif[:3] == b'GIF' and gif[6:10] == b'\xb0\x04\x90\x01' and len(gif) < 750000,
+                f'{name} banner')
+        require(ET.parse(assets / f'{slug}-banner.svg').getroot().get('viewBox') == '0 0 1200 400',
+                name + ' static banner')
+        for href in markdown_links(body):
+            url = urlsplit(href)
+            if href.startswith(DOMAIN):
+                links.append(('index.html', href))
+            elif not url.scheme and url.path:
+                target = (path.parent / unquote(url.path)).resolve()
+                require(target.is_relative_to(path.parent) and target.exists(), f'{name} dead link {href}')
+            elif not url.scheme and url.fragment:
+                ids = {re.sub(r'[^\w -]', '', m.lower()).replace(' ', '-')
+                       for m in re.findall(r'(?m)^#+ (.*)', body)}
+                require(unquote(url.fragment) in ids, f'{name} dead anchor {href}')
+    require(len(logos) == 14, 'logo reuse')
+    return links
+
+
+def check_link(name, href, allowed, anchors):
+    if href.startswith(('mailto:', 'tel:', 'data:')):
+        return
+    url = urlsplit(urljoin(DOMAIN + name, href))
+    require(url.scheme in ('http', 'https') and url.netloc and not re.search(r'\s', href), f'URL {href}')
+    domain = urlsplit(DOMAIN)
+    if url.netloc != domain.netloc:
+        return
+    path = unquote(url.path)
+    require(path.startswith(domain.path), f'{name} out-of-scope link {href}')
+    target = path.removeprefix(domain.path)
+    if not target or target.endswith('/'):
+        target += 'index.html'
+    require(target in allowed, f'{name} broken link {href}')
+    if url.fragment and target in anchors:
+        fragment = unquote(url.fragment)
+        require(fragment in anchors[target], f'{name} missing anchor {href}')
+
+
+def check_html(name, text, anchors, links, contents, publication):
+    page = BeautifulSoup(text, 'html.parser')
+    if name != '404.html':
+        links.extend((name, v[attr]) for attr in ('src', 'href', 'srcset')
+                     for v in page.select(f'[{attr}]') if v[attr])
+    canonical = [link['href'] for link in page.select('link[rel=canonical][href]')]
+    if name in publication['redirects']:
+        dest = publication['redirects'][name]
+        refresh = page.select_one('meta[http-equiv=refresh]')
+        require(refresh and canonical == [DOMAIN + dest.removesuffix('index.html')]
+                and urljoin(DOMAIN + name, refresh['content'].split('url=')[-1]) == DOMAIN + dest,
+                f'invalid redirect {name}')
+        return
+    if name == '404.html':
+        return
+    require(canonical == [DOMAIN + name.removesuffix('index.html')], f'canonical URL {name}')
+    anchors[name] = {node['id'] for node in page.select('[id]')}
+    article = page.select_one('article')
+    require(article is not None, f'no article in {name}')
+    plain = article.get_text(' ', strip=True)
+    require(plain and plain not in contents, f'{name} duplicates {contents.get(plain)}')
+    contents[plain] = name
+    require(not re.search(r'---\s*(?:title|description):', plain), f'raw frontmatter {name}')
+    claims(plain, name)
+    require(not BANNED.search(text), f'prohibited metadata in {name}')
+    for code in article.select('code, pre'):
+        code.decompose()
+    match = MATH.search(article.get_text(' ', strip=True))
+    if match:
+        raise ValueError(f'{name} raw formula {match[0][:50]}')
+    meta = [json.loads(t.string) for t in page.select('script[type="application/ld+json"]')]
+    if name == 'index.html':
+        require(any(m['@type'] == 'SoftwareApplication' for m in meta), 'missing product metadata')
+        require(page.select_one('meta[property="og:image"]')['content'] ==
+                DOMAIN + 'assets/rusteda-og-card.png', 'preview image')
+    if name == 'faq/index.html':
+        require(any(m['@type'] == 'FAQPage' for m in meta), 'missing FAQ metadata')
+
+
+def audit_site(site, publication):
+    check_sources(publication)
+    links = check_readmes(publication)
+    entries = publication['files']
+    files = {f.get('url', f['destination']) for f in entries}
+    require(len(files) == len(entries), 'duplicate output')
+    allowed = files | set(publication['redirects']) | set(publication['generated']) | set(publication['theme_assets'])
+    found = set()
+    for path in site.rglob('*'):
+        require(not path.is_symlink(), f'symlink in export {path.name}')
+        if path.is_file():
+            found.add(path.relative_to(site).as_posix())
+    require(allowed == found, f'unapproved or missing outputs: {sorted(allowed ^ found)[:5]}')
+    for name, fingerprint in publication['theme_assets'].items():
+        require(digest(local(name, site)) == fingerprint, f'changed theme asset {name}')
+    for entry in entries:
+        if entry['kind'] != 'page':
+            require(digest(local(entry['destination'], site)) == entry['sha256'],
+                    f'changed asset {entry["source"]}')
+    anchors, contents = {}, {}
+    total = 0
+    for name in sorted(found):
+        path = local(name, site)
+        size = path.stat().st_size
+        total += size
+        require(size <= 8 * 1024**2 and total <= 256 * 1024**2, 'export budget exceeded')
+        if name == 'sitemap.xml.gz':
+            with gzip.open(path) as f:
+                require(f.read(8 * 1024**2) == (site / 'sitemap.xml').read_bytes(), 'invalid sitemap')
+            continue
+        if path.suffix in ('.gif', '.png', '.jpg', '.woff2'):
+            continue
+        text = path.read_text()
+        privacy(text, name)
+        if path.suffix == '.html':
+            check_html(name, text, anchors, links, contents, publication)
+    for name in ['llms.txt', 'llms-full.txt']:
+        text = (site / name).read_text()
+        require(len(text) > (10000 if name == 'llms-full.txt' else 1000), f'truncated {name}')
+        require(name != 'llms.txt' or len(text.splitlines()) < 100, 'retrieval index length')
+        for href in markdown_links(text):
+            require(href.startswith('https://'), f'{name} non-absolute link {href}')
+            links.append((name, href))
+    require('Sitemap:' in (site / 'robots.txt').read_text(), 'missing sitemap')
+    archive = {f['url'].removesuffix('index.html') for f in entries if f.get('archive')}
+    for url in archive:
+        require('noindex' in (site / url / 'index.html').read_text(), f'indexed archive {url}')
+    for row in read(site / 'search/search_index.json')['docs']:
+        require(row['location'].split('#')[0] not in archive, 'historical entry in search')
+        links.append(('index.html', DOMAIN + row['location']))
+    for name, href in links:
+        check_link(name, href, allowed, anchors)
+    return dict(pages=len(contents), redirects=len(publication['redirects']), links=len(links), files=len(found))

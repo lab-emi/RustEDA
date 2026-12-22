@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           submodules: recursive
           persist-credentials: false
       - name: Check repository boundaries
@@ -27,14 +28,29 @@ jobs:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: docs/requirements.txt
-      - run: python -m pip install -r docs/requirements.txt
+      - run: python -m pip install --require-hashes -r docs/requirements.txt
+      - name: Verify the positioning series before publication
+        if: (github.head_ref || github.ref_name) == 'codex/docs-positioning'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python scripts/audit_release.py commits --base 21b6650ab0d0b9dd332c024e4d556ba2f0511e01 --head "$HEAD_SHA"
+      - name: Recompute historical projections and reject planted faults
+        run: |
+          python scripts/project_historical_baselines.py --check
+          python scripts/publish_facts.py --check
+          python -O scripts/publish_facts.py --check
+          python scripts/test_publication.py
+          python -O scripts/test_publication.py
       - name: Build the unified site within resource limits
         run: |
           free -h
           ulimit -v 2097152
           timeout --kill-after=5s 180s python scripts/measure.py --output .work/docs-resources.json -- python scripts/build_docs.py
       - name: Check published claims and rendered links
-        run: timeout 60s python scripts/check_publication.py
+        run: |
+          timeout 120s python scripts/check_publication.py
+          timeout 120s python -O scripts/check_publication.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .work/docs-site

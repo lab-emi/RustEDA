@@ -1,0 +1,29 @@
+# RustEDA
+
+> Open-source chip design tools in Rust, built for engineers and automated design loops.
+
+GF180MCU D is a preview. Confirm final candidates with independent reference tools.
+Reject missing, skipped or partial required checks. Keep unavailable metrics unknown.
+
+## Start here
+- [Run a design](https://lab-emi.github.io/RustEDA/flows/)
+- [Technology data](https://lab-emi.github.io/RustEDA/pdks/)
+- [Coverage and limits](https://lab-emi.github.io/RustEDA/verification/)
+- [Mixed-signal simulation](https://lab-emi.github.io/RustEDA/mixed-signal/)
+- [What Changed in Our Numbers](https://lab-emi.github.io/RustEDA/errata/)
+- [Sources and independence](https://lab-emi.github.io/RustEDA/independence-and-sources/)
+
+## Engines and foundation
+- [RustEDA-Common](https://lab-emi.github.io/RustEDA/modules/rusteda-common/) — Shared foundation
+- [RustSys](https://lab-emi.github.io/RustEDA/modules/rustsys/) — Synthesis and equivalence
+- [RustSim](https://lab-emi.github.io/RustEDA/modules/rustsim/) — Digital simulation
+- [RustROAD](https://lab-emi.github.io/RustEDA/modules/rustroad/) — Physical implementation
+- [RustSTA](https://lab-emi.github.io/RustEDA/modules/ruststa/) — Static timing
+- [RustRCX](https://lab-emi.github.io/RustEDA/modules/rustrcx/) — Parasitic extraction
+- [RustDRC](https://lab-emi.github.io/RustEDA/modules/rustdrc/) — Layout rule checks
+- [RustLVS](https://lab-emi.github.io/RustEDA/modules/rustlvs/) — Layout comparison
+- [RustLayout](https://lab-emi.github.io/RustEDA/modules/rustlayout/) — Layout inspection
+- [RustSchem](https://lab-emi.github.io/RustEDA/modules/rustschem/) — Schematic capture
+- [RustSpice](https://lab-emi.github.io/RustEDA/modules/rustspice/) — Circuit simulation
+- [RustEMS](https://lab-emi.github.io/RustEDA/modules/rustems/) — Electromagnetics
+- [RustSRAM](https://lab-emi.github.io/RustEDA/modules/rustsram/) — Memory generation

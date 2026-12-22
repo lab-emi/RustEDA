@@ -10,12 +10,14 @@ Apple M6 with twelve logical cores. Both flows used a 50 ns constraint.
 The times are single observations of different recipes. They include work
 after routing. Treat the status as part of each result.
 
+<!-- facts:comparison -->
 | Design | RustEDA (s) | Our OpenROAD-based recipe (s) | Cell area | Wire length | Vias | Historical flow result |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | IHP SHA-256 | 8.691 | 241.518 | +10.2% | −7.0% | +15.3% | Passed |
 | IHP PicoRV32 | 15.303 | 442.658 | +6.2% | +46.7% | +30.5% | Failed, `LEC004` |
 | IHP AES | 18.749 | 526.560 | +3.7% | +6.5% | +9.2% | Passed |
-| SKY130A SHA-256 | 12.289 | 259.209 | +13.9% | +8.6% | +79.2% | Passed, recheck |
+| SKY130A SHA-256 | 12.289 | 259.209 | +13.9% | +8.6% | +79.2% | Passed |
+<!-- /facts:comparison -->
 
 Each delta is the RustEDA value divided by the reference value, minus one,
 expressed as a percentage. Area excludes fillers. RustEDA used more area and

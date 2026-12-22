@@ -6,21 +6,12 @@ from html import escape
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "docs/assets"
-MODULES = [
-    ("RustEDA-Common", "Shared foundation"),
-    ("RustSys", "Synthesis and equivalence"),
-    ("RustSim", "Digital simulation"),
-    ("RustROAD", "Physical implementation"),
-    ("RustSTA", "Static timing"),
-    ("RustRCX", "Parasitic extraction"),
-    ("RustDRC", "Layout rule checks"),
-    ("RustLVS", "Layout comparison"),
-    ("RustLayout", "Layout inspection"),
-    ("RustSchem", "Schematic capture"),
-    ("RustSpice", "Circuit simulation"),
-    ("RustEMS", "Electromagnetics"),
-    ("RustSRAM", "Memory generation")
-]
+from release_data import manifest
+
+
+def modules():
+    return [(v['name'], v['title']) for v in manifest('claims')['modules']]
+
 
 FLOW = [
     ("Import", "RTL, constraints and cell libraries"),
@@ -72,14 +63,21 @@ def diagram(title, subtitle, cards):
     return "\n".join([*lines, '</svg>', ''])
 
 
-def main():
-    ASSETS.mkdir(parents=True, exist_ok=True)
+def outputs():
+    result = {}
     for slug, title, subtitle, cards in [
-        ("ecosystem", "RustEDA tools", "Choose an engine by task. Check its supported input formats.", MODULES),
+        ("ecosystem", "RustEDA tools", "Choose an engine by task. Check its supported input formats.", modules()),
         ("rtl2gds-flow", "From RTL to layout", "After an edit, repeat affected checks. GF180MCU D is a preview.", FLOW),
         ("amdahl-breakdown", "How to read a benchmark", "Compare time only after checking the work each tool performed.", REVIEW),
     ]:
-        (ASSETS / f"rusteda-{slug}.svg").write_text(diagram(title, subtitle, cards), encoding="utf-8")
+        result[ASSETS / f"rusteda-{slug}.svg"] = diagram(title, subtitle, cards)
+    return result
+
+
+def main():
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    for path, body in outputs().items():
+        path.write_text(body, encoding="utf-8")
 
 
 if __name__ == "__main__":

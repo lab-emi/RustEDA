@@ -1,0 +1,30 @@
+{% if page and page.file.src_uri == "index.md" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "RustEDA",
+  "url": "https://lab-emi.github.io/RustEDA/",
+  "description": "Open-source chip design tools in Rust, built for engineers and automated design loops.",
+  "applicationCategory": "DeveloperApplication",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0"
+}
+</script>
+{% elif page and page.file.src_uri == "faq.md" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I accept a layout based on native checks alone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Native checks cover a subset of the rules. Confirm final candidates with independent reference tools."
+      }
+    }
+  ]
+}
+</script>
+{% endif %}

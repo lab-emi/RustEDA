@@ -1,4 +1,6 @@
 # Documentation tooling only; the Rust CLI has no Python dependency.
 mkdocs==1.6.1
-mkdocs-material==9.7.7
+mkdocs-material==9.8.3
 pymdown-extensions==12.3
+beautifulsoup4==4.14.3
+jsonschema>=4.22,<5

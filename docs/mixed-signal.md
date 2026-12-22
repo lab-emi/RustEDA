@@ -24,10 +24,9 @@ during exploration. It cannot establish physical completion.
 
 ## Measured bridge cost
 
-The recorded `G2_ams_overhead_and_scale` case measured **3.82% idle**
-and **11.11% active** overhead. A separate stress workload processed
-**5,440,063 events in 357.5 ms**. These measurements depend on the stimulus
-and crossing density. They do not predict the cost of a new circuit.
+<!-- facts:bridge -->
+The recorded `G2_ams_overhead_and_scale` case measured **3.82% idle** and **11.11% active** overhead. A separate stress workload processed **5,440,063 events in 357.5 ms**. These measurements depend on the stimulus and crossing density.
+<!-- /facts:bridge -->
 
 ## Simulated waveforms
 

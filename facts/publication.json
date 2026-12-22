@@ -1,0 +1,1724 @@
+{
+  "schema": "rusteda.facts.publication.v1",
+  "files": [
+    {
+      "source": "docs/application-integration.md",
+      "destination": "application-integration.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "4840356641524a2b5a9096e80cd16e88982bada4e03092521e7d6ff2cb97d0bf",
+      "url": "application-integration/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/benchmarks/multi-design.md",
+      "destination": "benchmarks/multi-design.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "696f32c39d3578be3614e43474cf6df173a965dd8fa901eace9997db4ad05fd3",
+      "url": "benchmarks/multi-design/index.html",
+      "archive": true
+    },
+    {
+      "source": "docs/benchmarks/phase10-pure-rust-campaign.md",
+      "destination": "benchmarks/phase10-pure-rust-campaign.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "799159f75d6f914ea185ab1f5af3436f6a498f44eb89214dac3dc2b8076b86fc",
+      "url": "benchmarks/phase10-pure-rust-campaign/index.html",
+      "archive": true
+    },
+    {
+      "source": "docs/benchmarks.md",
+      "destination": "benchmarks.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "5b040b7f0f493d6bd701c9dfb6bd2d10e0ffb6d43f51005da6903ec2f3c2da7a",
+      "url": "benchmarks/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/brand.md",
+      "destination": "brand.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "6a3f8b3a3c22c2b1b00346fde732f8d6b68277c6d647d8bdb7bafb9b98b3bc82",
+      "url": "brand/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/comparisons.md",
+      "destination": "comparisons.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "6c5b5e817ed2dfc88319818b25faaf8b77b63e23f6f933c8710e912593484c69",
+      "url": "comparisons/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/development.md",
+      "destination": "development.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "e145d750362592cb235f3da5a572cafb0a3681ed8aa4e6027a9b042b93866efb",
+      "url": "development/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/engine-status.md",
+      "destination": "engine-status.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "6a8d5aace9c291453a900b7fd5cfb2629142e2960afb262273e6708e9f0787eb",
+      "url": "engine-status/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/errata.md",
+      "destination": "errata.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "867f462cd06477b64d4d6341479140d15c7f2e2e49f8b0b3c9ab4b03d179627d",
+      "url": "errata/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/faq.md",
+      "destination": "faq.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "927d01e49f86e2faab253a1c4bc43fc66677a5a5960d09b7d5ca2694987c960e",
+      "url": "faq/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/flows.md",
+      "destination": "flows.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "1e7459cd1c4fd534380559ec17878d675edd502680c518725d35a1ca3d36737c",
+      "url": "flows/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/independence-and-sources.md",
+      "destination": "independence-and-sources.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "3bcab7e40dde5138384efe5bd16beb16f43c5fb05939120dfd3e9b58da949144",
+      "url": "independence-and-sources/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/index.md",
+      "destination": "index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "f0f7a4d0ae00764c004fdfd8f92cebae45cad36a653e76f6f1cde58144d3445d",
+      "url": "index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/mixed-signal.md",
+      "destination": "mixed-signal.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "249818aa70ba314f3eb2e537656aa14f4d53add64a5b3cb88adf7600f987f9b6",
+      "url": "mixed-signal/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/modules.md",
+      "destination": "modules.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "5f5f2cce349cc09c652a6804c1f762076c9fde9bf5b8c71a993d276749565dec",
+      "url": "modules/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/pdks.md",
+      "destination": "pdks.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "85e0ed98bdb83dd0bc843121f248e3ea41cd521c5aa0ebc97384bb7795d7b85a",
+      "url": "pdks/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/provenance.md",
+      "destination": "provenance.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "0573aa4e684863d1ba7d8576fb79dc62dbcdc72edd928a6dd8edefe2d70093fd",
+      "url": "provenance/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/shared-foundation.md",
+      "destination": "shared-foundation.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "a82399c990299ff0a66ab232ad998beb40a564752c7a500ee33c4552eb2f0fe1",
+      "url": "shared-foundation/index.html",
+      "archive": false
+    },
+    {
+      "source": "docs/verification.md",
+      "destination": "verification.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "0f139e20e0c97c2f4ff40e3973735271f76ef8d250a61a538d7e037d07073f75",
+      "url": "verification/index.html",
+      "archive": false
+    },
+    {
+      "source": "apps/docs/index.md",
+      "destination": "workbench/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "9418c1bae86ea2c150ce4638a4567bcb5c116b37c1cc1c9b9f13877e06c0e653",
+      "url": "workbench/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustEDA-Common/docs/index.md",
+      "destination": "modules/rusteda-common/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "4c16e2d7f373eb0e02fa7f03f883d6bdfb54b3408ab61616f60b653b6b0e2c8c",
+      "url": "modules/rusteda-common/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustEDA-Common/docs/development-status.md",
+      "destination": "modules/rusteda-common/development-status.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "08d41f44d697d70bb72e44fe02ae9c926ca76ed72862dd07a5f4a6ce63778d9e",
+      "url": "modules/rusteda-common/development-status/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSys/docs/index.md",
+      "destination": "modules/rustsys/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "c8d7a861e0c9835185ad3bb136a4593c6c5b74726e8ded03bbc705d9f7812291",
+      "url": "modules/rustsys/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSys/docs/guide/quickstart.md",
+      "destination": "modules/rustsys/guide/quickstart.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "11c1c1bed7cb10985ee32e6e1f7f9425f669d8de04d91645c5641957130ad9fe",
+      "url": "modules/rustsys/guide/quickstart/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSim/docs/index.md",
+      "destination": "modules/rustsim/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "e0dfe9b5274c912975e46fe930745b1a34c12f73556ec274a891ed6549ce908b",
+      "url": "modules/rustsim/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSim/docs/cli.md",
+      "destination": "modules/rustsim/cli.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "ef2689f2d27e58ffbd33732662bbac2d61c78d1a1e2a02c81db1e73fde89083a",
+      "url": "modules/rustsim/cli/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustROAD/docs/index.md",
+      "destination": "modules/rustroad/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "cb0d55c1b2c90c019ecdc8b39aff82837833ea5276fa59f8fc5ad238eb9a9880",
+      "url": "modules/rustroad/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustROAD/docs/architecture.md",
+      "destination": "modules/rustroad/architecture.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "2d8ec7dd73a89ad00f0e757ec98f7ba2cb90b537576cfe25c842547d533e7b9f",
+      "url": "modules/rustroad/architecture/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSTA/docs/index.md",
+      "destination": "modules/ruststa/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "8bdf2739aa44fb575a0ae743bcae6d1a27c0c48a223cc3fc9a955e713fd3108d",
+      "url": "modules/ruststa/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSTA/docs/guide/quickstart.md",
+      "destination": "modules/ruststa/guide/quickstart.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "3b8169307cb5d8dd63a8a03321575cf33d5412bad3d69c400bc361c84e8fee24",
+      "url": "modules/ruststa/guide/quickstart/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustRCX/docs/index.md",
+      "destination": "modules/rustrcx/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "aa1220d29242c23d73c6d68b4bc6a95dd6af956855083344c1509cb6da36b79e",
+      "url": "modules/rustrcx/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustRCX/docs/cli.md",
+      "destination": "modules/rustrcx/cli.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "30b5430283a9e40de31c9fa99f06499124b004fe15007af9392d76802735d63b",
+      "url": "modules/rustrcx/cli/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustDRC/docs/index.md",
+      "destination": "modules/rustdrc/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "628aa5904a975915644aea2abc460cdbbee758fa02b26ebc5c21e929cc106212",
+      "url": "modules/rustdrc/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustDRC/docs/cli.md",
+      "destination": "modules/rustdrc/cli.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "82f02f5b2020a1d223e6c477ee4b887525c1da32f2b1da39da36321e09522b76",
+      "url": "modules/rustdrc/cli/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustLVS/docs/index.md",
+      "destination": "modules/rustlvs/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "8a3d3e34abe743d3cc6c2cde00210acb4ebe7d29dd4ef69b8f95c1e204296cf2",
+      "url": "modules/rustlvs/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustLVS/docs/cli.md",
+      "destination": "modules/rustlvs/cli.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "a0635214599f8d7b4c181c007bfa9734a25bfaf13fb0f221ee92ac760d022974",
+      "url": "modules/rustlvs/cli/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustLayout/docs/index.md",
+      "destination": "modules/rustlayout/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "b7f1c96f5046a3dae17bb0757e8072250bb0c9b11157831a1dacd41bbd559a35",
+      "url": "modules/rustlayout/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustLayout/docs/architecture.md",
+      "destination": "modules/rustlayout/architecture.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "00b5985a0d927b1bda6cc825f861ea435b6438cf8add14fb9b2211ac94101164",
+      "url": "modules/rustlayout/architecture/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSchem/docs/index.md",
+      "destination": "modules/rustschem/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "73f78e89b2741032d5268f6d7a1a881807802a17c2a4d48f5bc52eef42a844e6",
+      "url": "modules/rustschem/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSchem/docs/cli-and-agents.md",
+      "destination": "modules/rustschem/cli-and-agents.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "c750734a1c364075397f2d969e0a171de699f6ebeede2e2ada5db0773a6625c9",
+      "url": "modules/rustschem/cli-and-agents/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSpice/docs/index.md",
+      "destination": "modules/rustspice/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "43ef4e53dbc95584979e24240b4b1e2a105444365d48e5e817fb11b52c248e92",
+      "url": "modules/rustspice/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSpice/docs/foundry-qualification.md",
+      "destination": "modules/rustspice/foundry-qualification.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "94124d1c0ce3e8180fad2903e1b0a6f8750b8e0a37dd46a161fdc3d929d1f149",
+      "url": "modules/rustspice/foundry-qualification/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustEMS/docs/index.md",
+      "destination": "modules/rustems/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "606b6b77a853aa777e2ff9eafd36989f86800f295b39c3c2bd435cef740172a7",
+      "url": "modules/rustems/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustEMS/docs/cli.md",
+      "destination": "modules/rustems/cli.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "ff1ba88e686471cf4801dc4a6f3834153bc0a149fc3d3a619f77205114a3f2ae",
+      "url": "modules/rustems/cli/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSRAM/docs/index.md",
+      "destination": "modules/rustsram/index.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "ab70598ed56a330435f31aa750b1a69d68ab5786fe09a7eddad9564b25fce15d",
+      "url": "modules/rustsram/index.html",
+      "archive": false
+    },
+    {
+      "source": "modules/RustSRAM/docs/cli.md",
+      "destination": "modules/rustsram/cli.md",
+      "kind": "page",
+      "status": "approved",
+      "sha256": "daae60770f5937dfa312dfcea384ff5e7b84ee2cb96447e505cf171c597fc6c0",
+      "url": "modules/rustsram/cli/index.html",
+      "archive": false
+    },
+    {
+      "source": "LICENSE",
+      "destination": "license.txt",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "source": "docs/assets/favicon.svg",
+      "destination": "assets/favicon.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "0fa83f420d965f216111c5f3a8d960fef89dfc6c75a51a2a59758dbee4aa6630"
+    },
+    {
+      "source": "docs/assets/rusteda-amdahl-breakdown.svg",
+      "destination": "assets/rusteda-amdahl-breakdown.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "f61519d43b3fdf6a126a26eb362bba16f4b6c99daea982a50334bb2017fbda95"
+    },
+    {
+      "source": "docs/assets/rusteda-banner.gif",
+      "destination": "assets/rusteda-banner.gif",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "71933f583492dc5183fd52e2802147f9815a12ed8c387e04c332820da6a65ca1"
+    },
+    {
+      "source": "docs/assets/rusteda-banner.svg",
+      "destination": "assets/rusteda-banner.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "9f803a4b9c5cb531f1095caa501ee283d5336dba4022143f24196afc9bb86b50"
+    },
+    {
+      "source": "docs/assets/rusteda-ecosystem.svg",
+      "destination": "assets/rusteda-ecosystem.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "b2ea33351dacd8731069e136d042f54f1330674873cdf9bb7d318b6d2ef285eb"
+    },
+    {
+      "source": "docs/assets/rusteda-logo.svg",
+      "destination": "assets/rusteda-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "f56f82437de1020673f7609c54b5170d11aac020a6c48ae6b7e1c8d48c11b2cd"
+    },
+    {
+      "source": "docs/assets/rusteda-og-card.png",
+      "destination": "assets/rusteda-og-card.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "67506c17a8c41bbf1d95d958c3bd1b4e550fdf3ee89dbc8abbb79d86594b5e53"
+    },
+    {
+      "source": "docs/assets/rusteda-preview.svg",
+      "destination": "assets/rusteda-preview.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "537bfa26232ffdfc2106b8de51cfea45b4edee10a93237e8f28a1834a0e2fc89"
+    },
+    {
+      "source": "docs/assets/rusteda-rtl2gds-flow.svg",
+      "destination": "assets/rusteda-rtl2gds-flow.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "e2f732f6234d572761b254033057ed57b34f38c5fa9c9f2870131afcfea4928b"
+    },
+    {
+      "source": "docs/assets/rusteda-wordmark.svg",
+      "destination": "assets/rusteda-wordmark.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "89051c37454f86bb06e3b6729baf3577798d44f5eb047241bcdcb96fcc441f2f"
+    },
+    {
+      "source": "docs/benchmarks/ldo-mixed-waveform.png",
+      "destination": "benchmarks/ldo-mixed-waveform.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "d5600d9c9919e1cffb8b2650a5110f74199564a4c751365e3884e8ed3af564dd"
+    },
+    {
+      "source": "docs/benchmarks/sar-adc-mixed-waveform.png",
+      "destination": "benchmarks/sar-adc-mixed-waveform.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "147c3897442b9c69c044ac603069ae2a83fdfaa8106547ec2245abc44b733314"
+    },
+    {
+      "source": "docs/llms-full.txt",
+      "destination": "llms-full.txt",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "6b3f3de7b2ed1bef3fe244c9540c8838e0731f65aa8e4afe00e544b7dd8843b1"
+    },
+    {
+      "source": "docs/llms.txt",
+      "destination": "llms.txt",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "7daecf8524a2a90837adedf4325ac659bed7e80a04b65ea8569521b79e2ab020"
+    },
+    {
+      "source": "docs/stylesheets/rusteda.css",
+      "destination": "stylesheets/rusteda.css",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "d021bfe52d746a382c398c5ef24154e78584ea2b773721d1ef04a8eee354ceae"
+    },
+    {
+      "source": "modules/RustEDA-Common/docs/assets/rusteda-common-logo.svg",
+      "destination": "modules/rusteda-common/assets/rusteda-common-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "0291e5441aca01f025bb49a134ae45fb940b5c149e724eaea0286f1b047553b9"
+    },
+    {
+      "source": "modules/RustSys/docs/assets/rustsys-logo.svg",
+      "destination": "modules/rustsys/assets/rustsys-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "f23ea4cf2a0426a485bf795319096d57ab31f0d758161052286be32d869f0e4d"
+    },
+    {
+      "source": "modules/RustSim/docs/assets/rustsim-logo.svg",
+      "destination": "modules/rustsim/assets/rustsim-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "f8225c5947f28e6dacb14d14bebe4975b3d9d7ef06d5b1c98fc86f6feaf06610"
+    },
+    {
+      "source": "modules/RustROAD/docs/assets/rustroad-logo.svg",
+      "destination": "modules/rustroad/assets/rustroad-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "4ed5bed2721ded9b3beaca8fe1656387bb34eb6fb4096824876c99cd0c304336"
+    },
+    {
+      "source": "modules/RustSTA/docs/assets/ruststa-logo.svg",
+      "destination": "modules/ruststa/assets/ruststa-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "1c939b6472b25d85b7f85ac0aa0c94443ea9212a6db08ab01bc65835e628417d"
+    },
+    {
+      "source": "modules/RustRCX/docs/assets/rustrcx-logo.svg",
+      "destination": "modules/rustrcx/assets/rustrcx-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "73756d7fe44f53a3f003da2f39fc484f96b7962891063e13b7118721ee0608e9"
+    },
+    {
+      "source": "modules/RustDRC/docs/assets/rustdrc-logo.svg",
+      "destination": "modules/rustdrc/assets/rustdrc-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "bab6cf32728685ee8f749c38e08b81cd8d55f4d34773c40020f5c0c820ed4e2d"
+    },
+    {
+      "source": "modules/RustLVS/docs/assets/rustlvs-logo.svg",
+      "destination": "modules/rustlvs/assets/rustlvs-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "86c81c4e30125fe764009183d71ad3b8f4d8a7e074a61f5a30c55800468329a9"
+    },
+    {
+      "source": "modules/RustLayout/docs/assets/rustlayout-logo.svg",
+      "destination": "modules/rustlayout/assets/rustlayout-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "8045506a941f2ef61ec2bbec984f8726574762fbb4a27fa714de47eb4a0f505c"
+    },
+    {
+      "source": "modules/RustSchem/docs/assets/bode_paper_light.png",
+      "destination": "modules/rustschem/assets/bode_paper_light.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "8cf6eedca43062e5deea1e3e76e42c695f679fa32e920224d026562425e137bd"
+    },
+    {
+      "source": "modules/RustSchem/docs/assets/diff_amp_paper_light.png",
+      "destination": "modules/rustschem/assets/diff_amp_paper_light.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "82b3de73050b8dc7d7bee5d39e82f9f04c3d6f585714b86996f291df10f92cf1"
+    },
+    {
+      "source": "modules/RustSchem/docs/assets/lna_28ghz_em_paper_light.png",
+      "destination": "modules/rustschem/assets/lna_28ghz_em_paper_light.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "647e73e4724f27a93a219ac4226ffe33fd5c9c9786503490a4c03ee64431895d"
+    },
+    {
+      "source": "modules/RustSchem/docs/assets/pa_a_load_pull.png",
+      "destination": "modules/rustschem/assets/pa_a_load_pull.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "b57de14e8ac7f6c777abaa0a7c0365ea608c578a4cd11b7dfef25c9f35489eb2"
+    },
+    {
+      "source": "modules/RustSchem/docs/assets/pa_b_power_sweep.png",
+      "destination": "modules/rustschem/assets/pa_b_power_sweep.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "c62206c3a41f16a8e2ee962cd41c5b0bc2885700699084f3583f155d36d6ca6e"
+    },
+    {
+      "source": "modules/RustSchem/docs/assets/pa_c_load_line.png",
+      "destination": "modules/rustschem/assets/pa_c_load_line.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "18f03b9cc9f2fc311e038c7d8e7a6a3cd98c86ecf28fba256bc5146af69e6c74"
+    },
+    {
+      "source": "modules/RustSchem/docs/assets/pa_d_power_sweep.png",
+      "destination": "modules/rustschem/assets/pa_d_power_sweep.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "3fff3c1091b5078f93dc5629a93ec0da14705d826e3a9f0844605ff5fe7952dd"
+    },
+    {
+      "source": "modules/RustSchem/docs/assets/rustschem-logo.svg",
+      "destination": "modules/rustschem/assets/rustschem-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "e60022e0854c27522a22699f4fad43b4eb6c572732104515194e368d01750370"
+    },
+    {
+      "source": "modules/RustSchem/docs/assets/smith_28ghz_paper_light.png",
+      "destination": "modules/rustschem/assets/smith_28ghz_paper_light.png",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "72b08a1a3730aaa0295fbdbc327a63c2cb10b3cc8465124bbdfedb77877a9a25"
+    },
+    {
+      "source": "modules/RustSpice/docs/assets/rustspice-logo.svg",
+      "destination": "modules/rustspice/assets/rustspice-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "e1efb242d1eb6788a4256578ea2967aaa54cef8fc33b7cc810ea82f0b76ff5a0"
+    },
+    {
+      "source": "modules/RustEMS/docs/assets/rustems-logo.svg",
+      "destination": "modules/rustems/assets/rustems-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "3aa56535dcd53f43a956ed6f08092cf03889c4ef163c4000c1713bfc43ccb076"
+    },
+    {
+      "source": "modules/RustSRAM/docs/assets/rustsram-logo.svg",
+      "destination": "modules/rustsram/assets/rustsram-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "d5fec11f843d8d265cabecbfa807d5e2e481dea4e728347ba4d941f3e2195f7c"
+    },
+    {
+      "source": "apps/docs/assets/rusteda-studio-banner.svg",
+      "destination": "workbench/assets/rusteda-studio-banner.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "122e083a5f1974fcde33f9ef42de9bd8289a96063b74c7c5f0f071a85f78685d"
+    },
+    {
+      "source": "apps/docs/assets/rusteda-studio-banner.gif",
+      "destination": "workbench/assets/rusteda-studio-banner.gif",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "725a3043f8d190453d09e7df08735a6961adcdcbf8ff2a5982078fba256d2438"
+    },
+    {
+      "source": "apps/docs/assets/rusteda-studio-logo.svg",
+      "destination": "workbench/assets/rusteda-studio-logo.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "36682322fdf4dbd26a8e54854c2320262037a4754bdc44cc004642e6e6d74973"
+    },
+    {
+      "source": "apps/docs/assets/rusteda-studio-wordmark.svg",
+      "destination": "workbench/assets/rusteda-studio-wordmark.svg",
+      "kind": "asset",
+      "status": "approved",
+      "sha256": "74a78c46cfe7b149dd7e6401d5fd0e090c5b2d6e6e7257c8dcc3970adb791e12"
+    }
+  ],
+  "configuration": {
+    "docs/mkdocs.yml": "4dd711f7dc055d5ac457659a6daeb101eebe7bc16c58afe6577fb96c2c1e65b4",
+    "docs/overrides/generated-data.html": "0d2331bf9835265ffa4447aa91218fd9ab83d80202c342d9b38ea0f7c00e9906",
+    "docs/overrides/main.html": "40f55f5ca5050cfdecb7d76db695c366e98c33714775d1bf00f252be8f54703d"
+  },
+  "readmes": {
+    "README.md": "8cd7ef89a7157a49defda9f30262576bc512aee8c6ae21dda5cbb628379561ce",
+    "modules/RustDRC/README.md": "a1fdca3acb1941598b6aebf19141ce3f40ed9ab7aaec0d23ad46908802c0ddb1",
+    "modules/RustEDA-Common/README.md": "eac638be8c5cee133295dad90bc94a98ec56387a6a8409a03fc98525aa4feadd",
+    "modules/RustEMS/README.md": "ab2cd63b5747d89609781a149f428a2363d5e78b4e53cc76051adeafabf2ba97",
+    "modules/RustLVS/README.md": "759554638f7d59704ccc417a768ccc6aab72f810efd6c99c6527532f65f4454a",
+    "modules/RustLayout/README.md": "b34751e49edccb609cce5c232e8ce161c60bc59d234f5bd47c566d90faa07371",
+    "modules/RustRCX/README.md": "1c2851a70306b7fbb9a578b1898f699b04dbf5c1fde694aa7c45ff2f95cc2441",
+    "modules/RustROAD/README.md": "dc1afeae67ab5e8f06021df0d8d720363427c6f6a989249baa10bfb19d302338",
+    "modules/RustSRAM/README.md": "917a991f2ef34a28bfc68d61e60be9d5632037999b394f5aa44038e18b31acee",
+    "modules/RustSTA/README.md": "1e734a52f45a7d443344a5db3f9cd06b8e9bd06dc72c3a2d40a4130b3def116b",
+    "modules/RustSchem/README.md": "5be190e4eb3ef1fe3e12d3490dfd442b8a0c1f929f4697ab113dd5c0a134375b",
+    "modules/RustSim/README.md": "fcb64a9767b45d5f24bba3d4cb7761110e9462fda21092b7a6a4784e8a66269e",
+    "modules/RustSpice/README.md": "4ebb9d11f3a8e5d01bd44708f8184121d3b44e182af1ff9625744c4bdcb81da9",
+    "modules/RustSys/README.md": "c5a22026a245d684d8273bd768f13ea49b4418b3ad0a894efbb86bc1b67fb5b5"
+  },
+  "excluded": [
+    "apps/docs/_tools/foundation_paths.py",
+    "apps/docs/assets/favicon.svg",
+    "apps/docs/assets/rusteda-logo.svg",
+    "apps/docs/assets/rusteda-wordmark.svg",
+    "apps/docs/brand/README.md",
+    "apps/docs/flow/provenance/source-publication.json",
+    "apps/docs/flow/research/librelane-contracts.html",
+    "apps/docs/flow/research/provenance.json",
+    "apps/docs/flow/research/rea-librelane-summary.json",
+    "apps/docs/flow/verification/flow-results.json",
+    "apps/docs/flow/verification/local-checks.json",
+    "apps/docs/provenance/source-publication.json",
+    "apps/docs/references.bib",
+    "apps/docs/specs/aiger/README.md",
+    "apps/docs/specs/blif/README.md",
+    "apps/docs/specs/compute/README.md",
+    "apps/docs/specs/compute/decisions.md",
+    "apps/docs/specs/compute/timing.md",
+    "apps/docs/specs/core/README.md",
+    "apps/docs/specs/core/netlist.md",
+    "apps/docs/specs/liberty/liberty.md",
+    "apps/docs/specs/rusteda-cli/README.md",
+    "apps/docs/specs/rusteda-cli/connectivity.md",
+    "apps/docs/specs/rusteda-cli/spef.md",
+    "apps/docs/specs/sdc/sdc.md",
+    "apps/docs/specs/verilog/netlist.md",
+    "apps/docs/specs/verilog/verilog.md",
+    "apps/docs/specs/workspace/README.md",
+    "apps/docs/specs/workspace/netlist.md",
+    "apps/docs/specs/workspace/rlib.md",
+    "apps/docs/specs/workspace/sta.md",
+    "apps/docs/verification/requirements.md",
+    "docs/benchmarks/apple-m6-same-host-20261207.json",
+    "docs/benchmarks/apple-m6-same-host-20261222.json",
+    "docs/benchmarks/commit-map.json",
+    "docs/benchmarks/mixed-signal-receipt.json",
+    "docs/benchmarks/phase10-pure-rust-campaign.json",
+    "docs/benchmarks/rustems-apple-m6-20261207.json",
+    "docs/benchmarks/rustems-v02-apple-m6-20261208.json",
+    "docs/benchmarks/yosys-sby-audit-20261209.json",
+    "docs/javascripts/amdahl.js",
+    "docs/requirements.in",
+    "docs/requirements.txt",
+    "modules/RustDRC/docs/architecture.md",
+    "modules/RustDRC/docs/assets/favicon.svg",
+    "modules/RustDRC/docs/assets/rustdrc-banner.gif",
+    "modules/RustDRC/docs/assets/rustdrc-banner.svg",
+    "modules/RustDRC/docs/assets/rustdrc-wordmark.svg",
+    "modules/RustDRC/docs/assets/rusteda-logo.svg",
+    "modules/RustDRC/docs/assets/rusteda-wordmark.svg",
+    "modules/RustDRC/docs/benchmarks.md",
+    "modules/RustDRC/docs/mkdocs.yml",
+    "modules/RustEDA-Common/docs/assets/favicon.svg",
+    "modules/RustEDA-Common/docs/assets/rusteda-common-banner.gif",
+    "modules/RustEDA-Common/docs/assets/rusteda-common-banner.svg",
+    "modules/RustEDA-Common/docs/assets/rusteda-common-wordmark.svg",
+    "modules/RustEDA-Common/docs/assets/rusteda-logo.svg",
+    "modules/RustEDA-Common/docs/assets/rusteda-wordmark.svg",
+    "modules/RustEDA-Common/docs/references.bib",
+    "modules/RustEDA-Common/docs/specs/aiger/README.md",
+    "modules/RustEDA-Common/docs/specs/blif/README.md",
+    "modules/RustEDA-Common/docs/specs/compute/README.md",
+    "modules/RustEDA-Common/docs/specs/compute/decisions.md",
+    "modules/RustEDA-Common/docs/specs/compute/timing.md",
+    "modules/RustEDA-Common/docs/specs/core/README.md",
+    "modules/RustEDA-Common/docs/specs/core/netlist.md",
+    "modules/RustEDA-Common/docs/specs/liberty/liberty.md",
+    "modules/RustEDA-Common/docs/specs/rusteda-cli/README.md",
+    "modules/RustEDA-Common/docs/specs/rusteda-cli/connectivity.md",
+    "modules/RustEDA-Common/docs/specs/rusteda-cli/spef.md",
+    "modules/RustEDA-Common/docs/specs/sdc/sdc.md",
+    "modules/RustEDA-Common/docs/specs/verilog/netlist.md",
+    "modules/RustEDA-Common/docs/specs/verilog/verilog.md",
+    "modules/RustEDA-Common/docs/specs/workspace/README.md",
+    "modules/RustEDA-Common/docs/specs/workspace/netlist.md",
+    "modules/RustEDA-Common/docs/specs/workspace/rlib.md",
+    "modules/RustEDA-Common/docs/specs/workspace/sta.md",
+    "modules/RustEMS/docs/architecture.md",
+    "modules/RustEMS/docs/assets/favicon.svg",
+    "modules/RustEMS/docs/assets/rusteda-logo.svg",
+    "modules/RustEMS/docs/assets/rusteda-wordmark.svg",
+    "modules/RustEMS/docs/assets/rustems-banner.gif",
+    "modules/RustEMS/docs/assets/rustems-banner.svg",
+    "modules/RustEMS/docs/assets/rustems-wordmark.svg",
+    "modules/RustEMS/docs/benchmarks.md",
+    "modules/RustEMS/docs/kicad.md",
+    "modules/RustEMS/docs/physics.md",
+    "modules/RustLVS/docs/architecture.md",
+    "modules/RustLVS/docs/assets/favicon.svg",
+    "modules/RustLVS/docs/assets/rusteda-logo.svg",
+    "modules/RustLVS/docs/assets/rusteda-wordmark.svg",
+    "modules/RustLVS/docs/assets/rustlvs-banner.gif",
+    "modules/RustLVS/docs/assets/rustlvs-banner.svg",
+    "modules/RustLVS/docs/assets/rustlvs-wordmark.svg",
+    "modules/RustLVS/docs/benchmarks.md",
+    "modules/RustLVS/docs/mkdocs.yml",
+    "modules/RustLayout/docs/assets/favicon.svg",
+    "modules/RustLayout/docs/assets/rusteda-logo.svg",
+    "modules/RustLayout/docs/assets/rusteda-wordmark.svg",
+    "modules/RustLayout/docs/assets/rustlayout-banner.gif",
+    "modules/RustLayout/docs/assets/rustlayout-banner.svg",
+    "modules/RustLayout/docs/assets/rustlayout-ui-showcase.png",
+    "modules/RustLayout/docs/assets/rustlayout-wordmark.svg",
+    "modules/RustLayout/docs/benchmarks.md",
+    "modules/RustLayout/docs/benchmarks/receipt.json",
+    "modules/RustLayout/docs/mkdocs.yml",
+    "modules/RustRCX/docs/architecture.md",
+    "modules/RustRCX/docs/assets/favicon.svg",
+    "modules/RustRCX/docs/assets/rusteda-logo.svg",
+    "modules/RustRCX/docs/assets/rusteda-wordmark.svg",
+    "modules/RustRCX/docs/assets/rustrcx-banner.gif",
+    "modules/RustRCX/docs/assets/rustrcx-banner.svg",
+    "modules/RustRCX/docs/assets/rustrcx-wordmark.svg",
+    "modules/RustRCX/docs/benchmarks.md",
+    "modules/RustRCX/docs/benchmarks/results.json",
+    "modules/RustRCX/docs/mkdocs.yml",
+    "modules/RustRCX/docs/requirements.in",
+    "modules/RustRCX/docs/requirements.txt",
+    "modules/RustRCX/docs/solvers.md",
+    "modules/RustRCX/docs/stylesheets/rusteda.css",
+    "modules/RustROAD/docs/antenna-batch.md",
+    "modules/RustROAD/docs/antenna-groups.md",
+    "modules/RustROAD/docs/antenna-selected-reports.md",
+    "modules/RustROAD/docs/assets/favicon.svg",
+    "modules/RustROAD/docs/assets/rusteda-logo.svg",
+    "modules/RustROAD/docs/assets/rusteda-wordmark.svg",
+    "modules/RustROAD/docs/assets/rustroad-banner.gif",
+    "modules/RustROAD/docs/assets/rustroad-banner.svg",
+    "modules/RustROAD/docs/assets/rustroad-wordmark.svg",
+    "modules/RustROAD/docs/brand/README.md",
+    "modules/RustROAD/docs/c5-wide-layer.md",
+    "modules/RustROAD/docs/closeout-2026-10-25.md",
+    "modules/RustROAD/docs/closure.md",
+    "modules/RustROAD/docs/cts-routing.md",
+    "modules/RustROAD/docs/development-status.md",
+    "modules/RustROAD/docs/electrostatic-placement.md",
+    "modules/RustROAD/docs/evidence/build-release.time",
+    "modules/RustROAD/docs/evidence/clippy.time",
+    "modules/RustROAD/docs/evidence/critical-path.json",
+    "modules/RustROAD/docs/evidence/def-controls.json",
+    "modules/RustROAD/docs/evidence/def-name-contract.json",
+    "modules/RustROAD/docs/evidence/def-openrcx-pieces.json",
+    "modules/RustROAD/docs/evidence/def-segmentation.json",
+    "modules/RustROAD/docs/evidence/electrostatic-p1-20261031.json",
+    "modules/RustROAD/docs/evidence/electrostatic-p1-enabled-dual-20261031.json",
+    "modules/RustROAD/docs/evidence/electrostatic-p1-total-cap-20261031.json",
+    "modules/RustROAD/docs/evidence/extraction-campaign.time",
+    "modules/RustROAD/docs/evidence/extraction-clippy.time",
+    "modules/RustROAD/docs/evidence/extraction-comparison.json",
+    "modules/RustROAD/docs/evidence/extraction-oracles-hold-c407c742.json",
+    "modules/RustROAD/docs/evidence/extraction-oracles-hold.json",
+    "modules/RustROAD/docs/evidence/extraction-oracles-mult.json",
+    "modules/RustROAD/docs/evidence/extraction-oracles-pre-c407c742.json",
+    "modules/RustROAD/docs/evidence/extraction-oracles-pre.json",
+    "modules/RustROAD/docs/evidence/extraction-oracles-regfile.json",
+    "modules/RustROAD/docs/evidence/extraction-r4-correctness-20261114.json",
+    "modules/RustROAD/docs/evidence/extraction-requalification.json",
+    "modules/RustROAD/docs/evidence/extraction-tests.time",
+    "modules/RustROAD/docs/evidence/gds-verification.json",
+    "modules/RustROAD/docs/evidence/hold-closure.json",
+    "modules/RustROAD/docs/evidence/logic-verification.json",
+    "modules/RustROAD/docs/evidence/pdk-clippy.time",
+    "modules/RustROAD/docs/evidence/pdk-corpus.time",
+    "modules/RustROAD/docs/evidence/pdk-import-gf180-opendb_master_geometry.json",
+    "modules/RustROAD/docs/evidence/pdk-import-gf180-opendb_negative_master_geometry.json",
+    "modules/RustROAD/docs/evidence/pdk-import-results.json",
+    "modules/RustROAD/docs/evidence/pdk-import-sky130-opendb_master_geometry.json",
+    "modules/RustROAD/docs/evidence/pdk-import-sky130-opendb_negative_master_geometry.json",
+    "modules/RustROAD/docs/evidence/pdk-import-sources.json",
+    "modules/RustROAD/docs/evidence/pdk-release.time",
+    "modules/RustROAD/docs/evidence/pdk-unit.time",
+    "modules/RustROAD/docs/evidence/pdk-validation.json",
+    "modules/RustROAD/docs/evidence/placement-benchmark-final.time",
+    "modules/RustROAD/docs/evidence/placement-benchmark-v2.time",
+    "modules/RustROAD/docs/evidence/placement-benchmark.json",
+    "modules/RustROAD/docs/evidence/postroute-timing.json",
+    "modules/RustROAD/docs/evidence/power-clippy.time",
+    "modules/RustROAD/docs/evidence/power-corpus.time",
+    "modules/RustROAD/docs/evidence/power-io-layout-gf180.json",
+    "modules/RustROAD/docs/evidence/power-io-layout-sky130.json",
+    "modules/RustROAD/docs/evidence/power-io-results.json",
+    "modules/RustROAD/docs/evidence/power-io-sources.json",
+    "modules/RustROAD/docs/evidence/power-release.time",
+    "modules/RustROAD/docs/evidence/power-tests.time",
+    "modules/RustROAD/docs/evidence/power-validation.json",
+    "modules/RustROAD/docs/evidence/rc-data-sources.json",
+    "modules/RustROAD/docs/evidence/rc-field-solver.json",
+    "modules/RustROAD/docs/evidence/rc-magic-controls.json",
+    "modules/RustROAD/docs/evidence/rc-structures.json",
+    "modules/RustROAD/docs/evidence/readiness.json",
+    "modules/RustROAD/docs/evidence/requalification.json",
+    "modules/RustROAD/docs/evidence/router-drc.json",
+    "modules/RustROAD/docs/evidence/routing-clippy.time",
+    "modules/RustROAD/docs/evidence/routing-corpus.time",
+    "modules/RustROAD/docs/evidence/routing-gf180.spef.gz",
+    "modules/RustROAD/docs/evidence/routing-integration.time",
+    "modules/RustROAD/docs/evidence/routing-layout-gf180.json",
+    "modules/RustROAD/docs/evidence/routing-layout-sky130.json",
+    "modules/RustROAD/docs/evidence/routing-legacy.time",
+    "modules/RustROAD/docs/evidence/routing-release.time",
+    "modules/RustROAD/docs/evidence/routing-results.json",
+    "modules/RustROAD/docs/evidence/routing-sky130.spef.gz",
+    "modules/RustROAD/docs/evidence/routing-sources.json",
+    "modules/RustROAD/docs/evidence/routing-tests.time",
+    "modules/RustROAD/docs/evidence/routing-validation.json",
+    "modules/RustROAD/docs/evidence/rtl2gds-antenna-serv.json",
+    "modules/RustROAD/docs/evidence/rtl2gds-antenna.json",
+    "modules/RustROAD/docs/evidence/rtl2gds-closeout-2026-10-25.json",
+    "modules/RustROAD/docs/evidence/rtl2gds-closure.json",
+    "modules/RustROAD/docs/evidence/rtl2gds-final.json",
+    "modules/RustROAD/docs/evidence/rtl2gds-final2.json",
+    "modules/RustROAD/docs/evidence/rtl2gds.json",
+    "modules/RustROAD/docs/evidence/scale-stretch.json",
+    "modules/RustROAD/docs/evidence/scale.json",
+    "modules/RustROAD/docs/evidence/signoff-results.json",
+    "modules/RustROAD/docs/evidence/source-pins.json",
+    "modules/RustROAD/docs/evidence/tap-clippy.time",
+    "modules/RustROAD/docs/evidence/tap-corpus.time",
+    "modules/RustROAD/docs/evidence/tap-gds-gf180.json",
+    "modules/RustROAD/docs/evidence/tap-gds-sky130.json",
+    "modules/RustROAD/docs/evidence/tap-integration.time",
+    "modules/RustROAD/docs/evidence/tap-layout-gf180.json",
+    "modules/RustROAD/docs/evidence/tap-layout-sky130.json",
+    "modules/RustROAD/docs/evidence/tap-release.time",
+    "modules/RustROAD/docs/evidence/tap-results.json",
+    "modules/RustROAD/docs/evidence/tap-sources.json",
+    "modules/RustROAD/docs/evidence/tap-unit.time",
+    "modules/RustROAD/docs/evidence/tap-validation.json",
+    "modules/RustROAD/docs/evidence/test.time",
+    "modules/RustROAD/docs/evidence/timing-baseline.json",
+    "modules/RustROAD/docs/evidence/tool-probe.json",
+    "modules/RustROAD/docs/evidence/validation.json",
+    "modules/RustROAD/docs/extraction-round-four.md",
+    "modules/RustROAD/docs/extraction.md",
+    "modules/RustROAD/docs/flow-integration.md",
+    "modules/RustROAD/docs/flow-steps.md",
+    "modules/RustROAD/docs/gds-budget.md",
+    "modules/RustROAD/docs/gds-export.md",
+    "modules/RustROAD/docs/hold-closure.md",
+    "modules/RustROAD/docs/ihp-sram.md",
+    "modules/RustROAD/docs/input-buffering.md",
+    "modules/RustROAD/docs/layout-verification.md",
+    "modules/RustROAD/docs/memory-budget.md",
+    "modules/RustROAD/docs/mpw-deviations.md",
+    "modules/RustROAD/docs/named-route-inventory.md",
+    "modules/RustROAD/docs/netlist-export.md",
+    "modules/RustROAD/docs/openroad-blackbox.md",
+    "modules/RustROAD/docs/p1-stage-diagnostic.md",
+    "modules/RustROAD/docs/pdk-import-budget.md",
+    "modules/RustROAD/docs/pdk-import.md",
+    "modules/RustROAD/docs/postroute-timing.md",
+    "modules/RustROAD/docs/power-io-budget.md",
+    "modules/RustROAD/docs/power-io-integration.md",
+    "modules/RustROAD/docs/power-pdk-notes.md",
+    "modules/RustROAD/docs/provenance/source-publication.json",
+    "modules/RustROAD/docs/requalification.md",
+    "modules/RustROAD/docs/router-drc.md",
+    "modules/RustROAD/docs/routing-budget-error-capture.md",
+    "modules/RustROAD/docs/routing-budget.md",
+    "modules/RustROAD/docs/routing-convergence.md",
+    "modules/RustROAD/docs/routing-query-indices.md",
+    "modules/RustROAD/docs/rtl2gds.md",
+    "modules/RustROAD/docs/scaling.md",
+    "modules/RustROAD/docs/signoff.md",
+    "modules/RustROAD/docs/tap-budget.md",
+    "modules/RustROAD/docs/tap-integration.md",
+    "modules/RustSRAM/docs/architecture.md",
+    "modules/RustSRAM/docs/assets/favicon.svg",
+    "modules/RustSRAM/docs/assets/rusteda-logo.svg",
+    "modules/RustSRAM/docs/assets/rusteda-wordmark.svg",
+    "modules/RustSRAM/docs/assets/rustsram-banner.gif",
+    "modules/RustSRAM/docs/assets/rustsram-banner.svg",
+    "modules/RustSRAM/docs/assets/rustsram-wordmark.svg",
+    "modules/RustSRAM/docs/benchmarks.md",
+    "modules/RustSRAM/docs/development-plan.md",
+    "modules/RustSRAM/docs/drawn-periphery.md",
+    "modules/RustSRAM/docs/mkdocs.yml",
+    "modules/RustSRAM/docs/phase0.md",
+    "modules/RustSRAM/docs/requirements.in",
+    "modules/RustSRAM/docs/requirements.txt",
+    "modules/RustSRAM/docs/scoreboard.md",
+    "modules/RustSRAM/docs/scoreboard_2p.md",
+    "modules/RustSRAM/docs/scoreboard_2p_standard_cell.md",
+    "modules/RustSRAM/docs/scoreboard_standard_cell.md",
+    "modules/RustSRAM/docs/stylesheets/rusteda.css",
+    "modules/RustSTA/docs/_tools/check_markdown.py",
+    "modules/RustSTA/docs/_tools/check_site.py",
+    "modules/RustSTA/docs/_tools/foundation_paths.py",
+    "modules/RustSTA/docs/_tools/generate_brand.py",
+    "modules/RustSTA/docs/_tools/rc_report.py",
+    "modules/RustSTA/docs/_tools/site_hooks.py",
+    "modules/RustSTA/docs/_tools/spef_report.py",
+    "modules/RustSTA/docs/about/maintaining-docs.md",
+    "modules/RustSTA/docs/adr/0001-gpu-runtimes-and-native-cuda.md",
+    "modules/RustSTA/docs/adr/0002-front-ends.md",
+    "modules/RustSTA/docs/adr/0004-timing-conventions.md",
+    "modules/RustSTA/docs/adr/0005-sdc-layer.md",
+    "modules/RustSTA/docs/adr/0007-sta-store.md",
+    "modules/RustSTA/docs/adr/0008-cli-on-workspace.md",
+    "modules/RustSTA/docs/architecture/index.md",
+    "modules/RustSTA/docs/assets/favicon.svg",
+    "modules/RustSTA/docs/assets/rusteda-logo.svg",
+    "modules/RustSTA/docs/assets/rusteda-wordmark.svg",
+    "modules/RustSTA/docs/assets/ruststa-banner.gif",
+    "modules/RustSTA/docs/assets/ruststa-banner.svg",
+    "modules/RustSTA/docs/assets/ruststa-wordmark.svg",
+    "modules/RustSTA/docs/brand/README.md",
+    "modules/RustSTA/docs/brand/requirements.txt",
+    "modules/RustSTA/docs/contributing.md",
+    "modules/RustSTA/docs/development-status.md",
+    "modules/RustSTA/docs/guide/agents.md",
+    "modules/RustSTA/docs/guide/backends.md",
+    "modules/RustSTA/docs/guide/checking.md",
+    "modules/RustSTA/docs/guide/installation.md",
+    "modules/RustSTA/docs/guide/performance.md",
+    "modules/RustSTA/docs/guide/spef.md",
+    "modules/RustSTA/docs/guide/timing.md",
+    "modules/RustSTA/docs/guide/troubleshooting.md",
+    "modules/RustSTA/docs/javascripts/banner.js",
+    "modules/RustSTA/docs/mkdocs.yml",
+    "modules/RustSTA/docs/reference/cli.md",
+    "modules/RustSTA/docs/reference/reports.md",
+    "modules/RustSTA/docs/reference/scope.md",
+    "modules/RustSTA/docs/references.bib",
+    "modules/RustSTA/docs/requirements.in",
+    "modules/RustSTA/docs/requirements.txt",
+    "modules/RustSTA/docs/specs/aiger/README.md",
+    "modules/RustSTA/docs/specs/blif/README.md",
+    "modules/RustSTA/docs/specs/cli/README.md",
+    "modules/RustSTA/docs/specs/cli/protocol.md",
+    "modules/RustSTA/docs/specs/cli/tables.md",
+    "modules/RustSTA/docs/specs/compute/README.md",
+    "modules/RustSTA/docs/specs/compute/decisions.md",
+    "modules/RustSTA/docs/specs/compute/timing.md",
+    "modules/RustSTA/docs/specs/core/README.md",
+    "modules/RustSTA/docs/specs/core/netlist.md",
+    "modules/RustSTA/docs/specs/liberty/liberty.md",
+    "modules/RustSTA/docs/specs/rusteda-cli/README.md",
+    "modules/RustSTA/docs/specs/rusteda-cli/connectivity.md",
+    "modules/RustSTA/docs/specs/rusteda-cli/spef.md",
+    "modules/RustSTA/docs/specs/sdc/sdc.md",
+    "modules/RustSTA/docs/specs/sta/README.md",
+    "modules/RustSTA/docs/specs/sta/checks.md",
+    "modules/RustSTA/docs/specs/sta/cli.md",
+    "modules/RustSTA/docs/specs/sta/constants.md",
+    "modules/RustSTA/docs/specs/sta/delay.md",
+    "modules/RustSTA/docs/specs/sta/exceptions.md",
+    "modules/RustSTA/docs/specs/sta/incremental.md",
+    "modules/RustSTA/docs/specs/sta/inputs.md",
+    "modules/RustSTA/docs/specs/sta/legacy.md",
+    "modules/RustSTA/docs/specs/sta/limits.md",
+    "modules/RustSTA/docs/specs/sta/lowering.md",
+    "modules/RustSTA/docs/specs/sta/parasitics.md",
+    "modules/RustSTA/docs/specs/sta/propagated-clock.md",
+    "modules/RustSTA/docs/specs/sta/rc-waveforms.md",
+    "modules/RustSTA/docs/specs/sta/store.md",
+    "modules/RustSTA/docs/specs/sta/verification.md",
+    "modules/RustSTA/docs/specs/verilog/netlist.md",
+    "modules/RustSTA/docs/specs/verilog/verilog.md",
+    "modules/RustSTA/docs/specs/workspace/README.md",
+    "modules/RustSTA/docs/specs/workspace/netlist.md",
+    "modules/RustSTA/docs/specs/workspace/rlib.md",
+    "modules/RustSTA/docs/specs/workspace/sta.md",
+    "modules/RustSTA/docs/stylesheets/rusteda.css",
+    "modules/RustSTA/docs/user/cli/README.md",
+    "modules/RustSTA/docs/user/sta/README.md",
+    "modules/RustSTA/docs/verification/index.md",
+    "modules/RustSTA/docs/verification/pdk.md",
+    "modules/RustSTA/docs/verification/rc-report.html",
+    "modules/RustSTA/docs/verification/rc-results.json",
+    "modules/RustSTA/docs/verification/rc-waveforms.md",
+    "modules/RustSTA/docs/verification/requirements.md",
+    "modules/RustSTA/docs/verification/spef-report.html",
+    "modules/RustSTA/docs/verification/spef-results.json",
+    "modules/RustSTA/docs/verification/spef.md",
+    "modules/RustSchem/docs/architecture.md",
+    "modules/RustSchem/docs/assets/favicon.svg",
+    "modules/RustSchem/docs/assets/rusteda-logo.svg",
+    "modules/RustSchem/docs/assets/rusteda-wordmark.svg",
+    "modules/RustSchem/docs/assets/rustschem-banner.gif",
+    "modules/RustSchem/docs/assets/rustschem-banner.svg",
+    "modules/RustSchem/docs/assets/rustschem-wordmark.svg",
+    "modules/RustSchem/docs/benchmarks.md",
+    "modules/RustSchem/docs/benchmarks/receipt.json",
+    "modules/RustSchem/docs/compatibility.md",
+    "modules/RustSchem/docs/mkdocs.yml",
+    "modules/RustSchem/docs/rfic-pa-flow.md",
+    "modules/RustSchem/docs/simulators.md",
+    "modules/RustSchem/docs/visual-style.md",
+    "modules/RustSim/docs/architecture.md",
+    "modules/RustSim/docs/assets/favicon.svg",
+    "modules/RustSim/docs/assets/rusteda-logo.svg",
+    "modules/RustSim/docs/assets/rusteda-wordmark.svg",
+    "modules/RustSim/docs/assets/rustsim-banner.gif",
+    "modules/RustSim/docs/assets/rustsim-banner.svg",
+    "modules/RustSim/docs/assets/rustsim-wordmark.svg",
+    "modules/RustSim/docs/benchmarks.md",
+    "modules/RustSim/docs/mkdocs.yml",
+    "modules/RustSpice/docs/architecture.md",
+    "modules/RustSpice/docs/assets/favicon.svg",
+    "modules/RustSpice/docs/assets/rusteda-logo.svg",
+    "modules/RustSpice/docs/assets/rusteda-wordmark.svg",
+    "modules/RustSpice/docs/assets/rustspice-banner.gif",
+    "modules/RustSpice/docs/assets/rustspice-banner.svg",
+    "modules/RustSpice/docs/assets/rustspice-wordmark.svg",
+    "modules/RustSpice/docs/benchmark_report.md",
+    "modules/RustSpice/docs/development-status.md",
+    "modules/RustSpice/docs/gpu_batch_report.md",
+    "modules/RustSpice/docs/large-signal-rf.md",
+    "modules/RustSpice/docs/ozaki_gpu_acceleration.md",
+    "modules/RustSys/docs/_tools/check_markdown.py",
+    "modules/RustSys/docs/_tools/check_site.py",
+    "modules/RustSys/docs/_tools/foundation_paths.py",
+    "modules/RustSys/docs/_tools/generate_brand.py",
+    "modules/RustSys/docs/_tools/site_hooks.py",
+    "modules/RustSys/docs/about/maintaining-docs.md",
+    "modules/RustSys/docs/adr/0001-bit-level-core.md",
+    "modules/RustSys/docs/adr/0002-gpu-runtimes-and-native-cuda.md",
+    "modules/RustSys/docs/adr/0003-front-ends.md",
+    "modules/RustSys/docs/adr/0004-rusteda-crate-map-and-shared-crates.md",
+    "modules/RustSys/docs/adr/0005-sdc-layer.md",
+    "modules/RustSys/docs/architecture/index.md",
+    "modules/RustSys/docs/assets/architecture.svg",
+    "modules/RustSys/docs/assets/favicon.svg",
+    "modules/RustSys/docs/assets/rusteda-logo.svg",
+    "modules/RustSys/docs/assets/rusteda-wordmark.svg",
+    "modules/RustSys/docs/assets/rustsys-banner.gif",
+    "modules/RustSys/docs/assets/rustsys-banner.svg",
+    "modules/RustSys/docs/assets/rustsys-wordmark.svg",
+    "modules/RustSys/docs/brand/README.md",
+    "modules/RustSys/docs/brand/requirements.txt",
+    "modules/RustSys/docs/contributing.md",
+    "modules/RustSys/docs/development-status.md",
+    "modules/RustSys/docs/guide/agents.md",
+    "modules/RustSys/docs/guide/benchmarks.md",
+    "modules/RustSys/docs/guide/checking.md",
+    "modules/RustSys/docs/guide/gpu-and-timing.md",
+    "modules/RustSys/docs/guide/installation.md",
+    "modules/RustSys/docs/guide/performance.md",
+    "modules/RustSys/docs/guide/synthesis.md",
+    "modules/RustSys/docs/guide/troubleshooting.md",
+    "modules/RustSys/docs/javascripts/banner.js",
+    "modules/RustSys/docs/llms.txt",
+    "modules/RustSys/docs/mkdocs.yml",
+    "modules/RustSys/docs/reference/cli.md",
+    "modules/RustSys/docs/reference/language-support.md",
+    "modules/RustSys/docs/reference/reports.md",
+    "modules/RustSys/docs/references.bib",
+    "modules/RustSys/docs/requirements.in",
+    "modules/RustSys/docs/requirements.txt",
+    "modules/RustSys/docs/specs/aiger/README.md",
+    "modules/RustSys/docs/specs/blif/README.md",
+    "modules/RustSys/docs/specs/check/synth.md",
+    "modules/RustSys/docs/specs/cli/README.md",
+    "modules/RustSys/docs/specs/cli/protocol.md",
+    "modules/RustSys/docs/specs/cli/tables.md",
+    "modules/RustSys/docs/specs/compute/README.md",
+    "modules/RustSys/docs/specs/compute/decisions.md",
+    "modules/RustSys/docs/specs/compute/timing.md",
+    "modules/RustSys/docs/specs/core/README.md",
+    "modules/RustSys/docs/specs/core/netlist.md",
+    "modules/RustSys/docs/specs/liberty/liberty.md",
+    "modules/RustSys/docs/specs/rusteda-cli/README.md",
+    "modules/RustSys/docs/specs/rusteda-cli/connectivity.md",
+    "modules/RustSys/docs/specs/rusteda-cli/spef.md",
+    "modules/RustSys/docs/specs/sdc/sdc.md",
+    "modules/RustSys/docs/specs/synth/README.md",
+    "modules/RustSys/docs/specs/synth/cli.md",
+    "modules/RustSys/docs/specs/synth/electrical.md",
+    "modules/RustSys/docs/specs/synth/frontend.md",
+    "modules/RustSys/docs/specs/synth/inputs.md",
+    "modules/RustSys/docs/specs/synth/mapping.md",
+    "modules/RustSys/docs/specs/synth/netlist.md",
+    "modules/RustSys/docs/specs/synth/optimization.md",
+    "modules/RustSys/docs/specs/synth/semantics.md",
+    "modules/RustSys/docs/specs/synth/sequential.md",
+    "modules/RustSys/docs/specs/synth/verification.md",
+    "modules/RustSys/docs/specs/verilog/netlist.md",
+    "modules/RustSys/docs/specs/verilog/verilog.md",
+    "modules/RustSys/docs/specs/workspace/README.md",
+    "modules/RustSys/docs/specs/workspace/netlist.md",
+    "modules/RustSys/docs/specs/workspace/rlib.md",
+    "modules/RustSys/docs/specs/workspace/sta.md",
+    "modules/RustSys/docs/stylesheets/rusteda.css",
+    "modules/RustSys/docs/user/cli/README.md",
+    "modules/RustSys/docs/user/synth/README.md",
+    "modules/RustSys/docs/user/synth/reset.md",
+    "modules/RustSys/docs/verification/index.md",
+    "modules/RustSys/docs/verification/pdk.md",
+    "modules/RustSys/docs/verification/requirements.md"
+  ],
+  "redirects": {
+    "modules/rustdrc/architecture/index.html": "modules/rustdrc/index.html",
+    "modules/rustdrc/benchmarks/index.html": "modules/rustdrc/index.html",
+    "modules/rusteda-common/specs/aiger/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/blif/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/compute/decisions/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/compute/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/compute/timing/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/core/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/core/netlist/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/liberty/liberty/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/rusteda-cli/connectivity/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/rusteda-cli/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/rusteda-cli/spef/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/sdc/sdc/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/verilog/netlist/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/verilog/verilog/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/workspace/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/workspace/netlist/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/workspace/rlib/index.html": "modules/rusteda-common/index.html",
+    "modules/rusteda-common/specs/workspace/sta/index.html": "modules/rusteda-common/index.html",
+    "modules/rustems/architecture/index.html": "modules/rustems/index.html",
+    "modules/rustems/benchmarks/index.html": "modules/rustems/index.html",
+    "modules/rustems/kicad/index.html": "modules/rustems/index.html",
+    "modules/rustems/physics/index.html": "modules/rustems/index.html",
+    "modules/rustlayout/benchmarks/index.html": "modules/rustlayout/index.html",
+    "modules/rustlvs/architecture/index.html": "modules/rustlvs/index.html",
+    "modules/rustlvs/benchmarks/index.html": "modules/rustlvs/index.html",
+    "modules/rustrcx/architecture/index.html": "modules/rustrcx/index.html",
+    "modules/rustrcx/benchmarks/index.html": "modules/rustrcx/index.html",
+    "modules/rustrcx/solvers/index.html": "modules/rustrcx/index.html",
+    "modules/rustroad/antenna-batch/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/antenna-groups/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/antenna-selected-reports/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/brand/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/c5-wide-layer/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/closeout-2026-10-25/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/closure/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/cts-routing/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/development-status/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/electrostatic-placement/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/extraction/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/extraction-round-four/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/flow-integration/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/flow-steps/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/gds-budget/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/gds-export/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/hold-closure/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/ihp-sram/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/input-buffering/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/layout-verification/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/memory-budget/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/mpw-deviations/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/named-route-inventory/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/netlist-export/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/openroad-blackbox/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/p1-stage-diagnostic/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/pdk-import/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/pdk-import-budget/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/postroute-timing/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/power-io-budget/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/power-io-integration/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/power-pdk-notes/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/requalification/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/router-drc/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/routing-budget/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/routing-budget-error-capture/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/routing-convergence/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/routing-query-indices/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/rtl2gds/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/scaling/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/signoff/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/tap-budget/index.html": "modules/rustroad/index.html",
+    "modules/rustroad/tap-integration/index.html": "modules/rustroad/index.html",
+    "modules/rustschem/architecture/index.html": "modules/rustschem/index.html",
+    "modules/rustschem/benchmarks/index.html": "modules/rustschem/index.html",
+    "modules/rustschem/compatibility/index.html": "modules/rustschem/index.html",
+    "modules/rustschem/rfic-pa-flow/index.html": "modules/rustschem/index.html",
+    "modules/rustschem/simulators/index.html": "modules/rustschem/index.html",
+    "modules/rustschem/visual-style/index.html": "modules/rustschem/index.html",
+    "modules/rustsim/architecture/index.html": "modules/rustsim/index.html",
+    "modules/rustsim/benchmarks/index.html": "modules/rustsim/index.html",
+    "modules/rustspice/architecture/index.html": "modules/rustspice/index.html",
+    "modules/rustspice/benchmark_report/index.html": "modules/rustspice/index.html",
+    "modules/rustspice/development-status/index.html": "modules/rustspice/index.html",
+    "modules/rustspice/gpu_batch_report/index.html": "modules/rustspice/index.html",
+    "modules/rustspice/large-signal-rf/index.html": "modules/rustspice/index.html",
+    "modules/rustspice/ozaki_gpu_acceleration/index.html": "modules/rustspice/index.html",
+    "modules/rustsram/architecture/index.html": "modules/rustsram/index.html",
+    "modules/rustsram/benchmarks/index.html": "modules/rustsram/index.html",
+    "modules/rustsram/development-plan/index.html": "modules/rustsram/index.html",
+    "modules/rustsram/drawn-periphery/index.html": "modules/rustsram/index.html",
+    "modules/rustsram/phase0/index.html": "modules/rustsram/index.html",
+    "modules/rustsram/scoreboard/index.html": "modules/rustsram/index.html",
+    "modules/rustsram/scoreboard_2p/index.html": "modules/rustsram/index.html",
+    "modules/rustsram/scoreboard_2p_standard_cell/index.html": "modules/rustsram/index.html",
+    "modules/rustsram/scoreboard_standard_cell/index.html": "modules/rustsram/index.html",
+    "modules/ruststa/about/maintaining-docs/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/adr/0001-gpu-runtimes-and-native-cuda/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/adr/0002-front-ends/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/adr/0004-timing-conventions/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/adr/0005-sdc-layer/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/adr/0007-sta-store/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/adr/0008-cli-on-workspace/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/architecture/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/brand/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/contributing/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/development-status/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/guide/agents/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/guide/backends/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/guide/checking/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/guide/installation/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/guide/performance/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/guide/spef/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/guide/timing/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/guide/troubleshooting/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/reference/cli/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/reference/reports/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/reference/scope/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/aiger/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/blif/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/cli/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/cli/protocol/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/cli/tables/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/compute/decisions/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/compute/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/compute/timing/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/core/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/core/netlist/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/liberty/liberty/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/rusteda-cli/connectivity/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/rusteda-cli/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/rusteda-cli/spef/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/sdc/sdc/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/sta/checks/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/cli/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/constants/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/delay/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/exceptions/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/incremental/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/inputs/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/legacy/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/limits/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/lowering/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/parasitics/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/propagated-clock/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/rc-waveforms/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/store/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/sta/verification/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/specs/verilog/netlist/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/verilog/verilog/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/workspace/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/workspace/netlist/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/workspace/rlib/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/specs/workspace/sta/index.html": "modules/rusteda-common/index.html",
+    "modules/ruststa/user/cli/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/user/sta/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/verification/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/verification/pdk/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/verification/rc-report.html": "modules/ruststa/index.html",
+    "modules/ruststa/verification/rc-waveforms/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/verification/requirements/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/verification/spef/index.html": "modules/ruststa/index.html",
+    "modules/ruststa/verification/spef-report.html": "modules/ruststa/index.html",
+    "modules/rustsys/about/maintaining-docs/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/adr/0001-bit-level-core/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/adr/0002-gpu-runtimes-and-native-cuda/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/adr/0003-front-ends/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/adr/0004-rusteda-crate-map-and-shared-crates/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/adr/0005-sdc-layer/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/architecture/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/brand/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/contributing/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/development-status/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/guide/agents/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/guide/benchmarks/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/guide/checking/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/guide/gpu-and-timing/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/guide/installation/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/guide/performance/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/guide/synthesis/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/guide/troubleshooting/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/reference/cli/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/reference/language-support/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/reference/reports/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/aiger/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/blif/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/check/synth/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/cli/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/cli/protocol/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/cli/tables/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/compute/decisions/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/compute/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/compute/timing/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/core/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/core/netlist/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/liberty/liberty/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/rusteda-cli/connectivity/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/rusteda-cli/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/rusteda-cli/spef/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/sdc/sdc/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/synth/cli/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/synth/electrical/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/synth/frontend/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/synth/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/synth/inputs/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/synth/mapping/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/synth/netlist/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/synth/optimization/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/synth/semantics/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/synth/sequential/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/synth/verification/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/specs/verilog/netlist/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/verilog/verilog/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/workspace/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/workspace/netlist/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/workspace/rlib/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/specs/workspace/sta/index.html": "modules/rusteda-common/index.html",
+    "modules/rustsys/user/cli/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/user/synth/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/user/synth/reset/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/verification/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/verification/pdk/index.html": "modules/rustsys/index.html",
+    "modules/rustsys/verification/requirements/index.html": "modules/rustsys/index.html",
+    "workbench/brand/index.html": "workbench/index.html",
+    "workbench/flow/research/librelane-contracts.html": "workbench/index.html",
+    "workbench/specs/aiger/index.html": "workbench/index.html",
+    "workbench/specs/blif/index.html": "workbench/index.html",
+    "workbench/specs/compute/decisions/index.html": "workbench/index.html",
+    "workbench/specs/compute/index.html": "workbench/index.html",
+    "workbench/specs/compute/timing/index.html": "workbench/index.html",
+    "workbench/specs/core/index.html": "workbench/index.html",
+    "workbench/specs/core/netlist/index.html": "workbench/index.html",
+    "workbench/specs/liberty/liberty/index.html": "workbench/index.html",
+    "workbench/specs/rusteda-cli/connectivity/index.html": "workbench/index.html",
+    "workbench/specs/rusteda-cli/index.html": "workbench/index.html",
+    "workbench/specs/rusteda-cli/spef/index.html": "workbench/index.html",
+    "workbench/specs/sdc/sdc/index.html": "workbench/index.html",
+    "workbench/specs/verilog/netlist/index.html": "workbench/index.html",
+    "workbench/specs/verilog/verilog/index.html": "workbench/index.html",
+    "workbench/specs/workspace/index.html": "workbench/index.html",
+    "workbench/specs/workspace/netlist/index.html": "workbench/index.html",
+    "workbench/specs/workspace/rlib/index.html": "workbench/index.html",
+    "workbench/specs/workspace/sta/index.html": "workbench/index.html",
+    "workbench/verification/requirements/index.html": "workbench/index.html"
+  },
+  "generated": {
+    "robots.txt": "retrieval",
+    "sitemap.xml": "metadata",
+    "sitemap.xml.gz": "metadata",
+    "search/search_index.json": "search",
+    "404.html": "error"
+  },
+  "nav": [
+    {
+      "Start": [
+        {
+          "Overview": "index.md"
+        },
+        {
+          "Technology data": "pdks.md"
+        },
+        {
+          "Check coverage": "verification.md"
+        },
+        {
+          "FAQ": "faq.md"
+        }
+      ]
+    },
+    {
+      "Guides": [
+        {
+          "Digital flow": "flows.md"
+        },
+        {
+          "Mixed signal": "mixed-signal.md"
+        },
+        {
+          "Workbench": "workbench/index.md"
+        },
+        {
+          "Integrated applications": "application-integration.md"
+        }
+      ]
+    },
+    {
+      "Tools": [
+        {
+          "Overview": "modules.md"
+        },
+        {
+          "Limits": "engine-status.md"
+        },
+        {
+          "RustEDA-Common": [
+            {
+              "Overview": "modules/rusteda-common/index.md"
+            },
+            {
+              "Guide": "modules/rusteda-common/development-status.md"
+            }
+          ]
+        },
+        {
+          "RustSys": [
+            {
+              "Overview": "modules/rustsys/index.md"
+            },
+            {
+              "Guide": "modules/rustsys/guide/quickstart.md"
+            }
+          ]
+        },
+        {
+          "RustSim": [
+            {
+              "Overview": "modules/rustsim/index.md"
+            },
+            {
+              "Guide": "modules/rustsim/cli.md"
+            }
+          ]
+        },
+        {
+          "RustROAD": [
+            {
+              "Overview": "modules/rustroad/index.md"
+            },
+            {
+              "Guide": "modules/rustroad/architecture.md"
+            }
+          ]
+        },
+        {
+          "RustSTA": [
+            {
+              "Overview": "modules/ruststa/index.md"
+            },
+            {
+              "Guide": "modules/ruststa/guide/quickstart.md"
+            }
+          ]
+        },
+        {
+          "RustRCX": [
+            {
+              "Overview": "modules/rustrcx/index.md"
+            },
+            {
+              "Guide": "modules/rustrcx/cli.md"
+            }
+          ]
+        },
+        {
+          "RustDRC": [
+            {
+              "Overview": "modules/rustdrc/index.md"
+            },
+            {
+              "Guide": "modules/rustdrc/cli.md"
+            }
+          ]
+        },
+        {
+          "RustLVS": [
+            {
+              "Overview": "modules/rustlvs/index.md"
+            },
+            {
+              "Guide": "modules/rustlvs/cli.md"
+            }
+          ]
+        },
+        {
+          "RustLayout": [
+            {
+              "Overview": "modules/rustlayout/index.md"
+            },
+            {
+              "Guide": "modules/rustlayout/architecture.md"
+            }
+          ]
+        },
+        {
+          "RustSchem": [
+            {
+              "Overview": "modules/rustschem/index.md"
+            },
+            {
+              "Guide": "modules/rustschem/cli-and-agents.md"
+            }
+          ]
+        },
+        {
+          "RustSpice": [
+            {
+              "Overview": "modules/rustspice/index.md"
+            },
+            {
+              "Guide": "modules/rustspice/foundry-qualification.md"
+            }
+          ]
+        },
+        {
+          "RustEMS": [
+            {
+              "Overview": "modules/rustems/index.md"
+            },
+            {
+              "Guide": "modules/rustems/cli.md"
+            }
+          ]
+        },
+        {
+          "RustSRAM": [
+            {
+              "Overview": "modules/rustsram/index.md"
+            },
+            {
+              "Guide": "modules/rustsram/cli.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Evidence": [
+        {
+          "Benchmarks": "benchmarks.md"
+        },
+        {
+          "Compare tools": "comparisons.md"
+        },
+        {
+          "What changed": "errata.md"
+        }
+      ]
+    },
+    {
+      "Project": [
+        {
+          "Sources and independence": "independence-and-sources.md"
+        },
+        {
+          "Development": "development.md"
+        },
+        {
+          "Shared foundation": "shared-foundation.md"
+        },
+        {
+          "Brand": "brand.md"
+        },
+        {
+          "Provenance": "provenance.md"
+        }
+      ]
+    }
+  ],
+  "theme_assets": {
+    "assets/images/favicon.png": "023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe",
+    "assets/javascripts/bundle.a5f9d56c.min.js": "b9a1ef14b5e91ad61fa8d7dd42e1f55e6af0ebd224bc8970dff0e7d7311b172f",
+    "assets/javascripts/bundle.a5f9d56c.min.js.map": "62a31dbb1fa1c1a02c3df1a7e13589f83d0df903677be858b45eb3b3f04c4b17",
+    "assets/javascripts/lunr/min/lunr.ar.min.js": "89a1dcb094a8491d968c151ab254a03195c87ff2adaa2408c769928284847125",
+    "assets/javascripts/lunr/min/lunr.da.min.js": "2a12734048eae74e0a05e5c108fdf24c2b71dfcd8da712336ca9e3d27ab92956",
+    "assets/javascripts/lunr/min/lunr.de.min.js": "bcaa7c5c19bc730c05bb91e22ae0e386e1ac4a0580c42b7d94f9b8757aadadab",
+    "assets/javascripts/lunr/min/lunr.du.min.js": "452da04fe449b9c65c61384fec582dc63824bd4e559fae2c3926a7790b68e976",
+    "assets/javascripts/lunr/min/lunr.el.min.js": "a6fd5cbbb21d127407bc31c6c4298bf92ec7e1496a1ea83d5e4add14325a0c21",
+    "assets/javascripts/lunr/min/lunr.es.min.js": "dec4ec90bd6f478ca3e65636a8e3fedf512b23d01a51a01d7e7822f67ebbaaf8",
+    "assets/javascripts/lunr/min/lunr.fi.min.js": "681541fcf5b1987ad8b00766e9c06389ecf99c3d7ae817fa891f923f691b8668",
+    "assets/javascripts/lunr/min/lunr.fr.min.js": "4dd56aa2551e770ad26ef4b85092cd31447671e0e84b39514278547f54177377",
+    "assets/javascripts/lunr/min/lunr.he.min.js": "3f7d5c28ada94d78c9bc8041e271c355800ba36dbab98ad95d57b6bc25993621",
+    "assets/javascripts/lunr/min/lunr.hi.min.js": "631fff52e3623f2dfba35af076c6b8b5a450eeffe30a5cfac7458dab77cbe0a6",
+    "assets/javascripts/lunr/min/lunr.hu.min.js": "876c969bbf4a2b84738f4e0a14922ee331cb7c2193a621f65db7f836fdd33a38",
+    "assets/javascripts/lunr/min/lunr.hy.min.js": "0efbcb902bdb7ec0dddffa5e2ba347b74c49ffc5f43fd73ffed83528eba12e95",
+    "assets/javascripts/lunr/min/lunr.it.min.js": "00a5073df2e922e5fded1c5a4d4011aec02472ab9d9182a7c6508d60b625c453",
+    "assets/javascripts/lunr/min/lunr.ja.min.js": "c4fded308f633681a6ed53b6c10d8ca5916fdfd50f6b82ec914d725be0cb8bd6",
+    "assets/javascripts/lunr/min/lunr.jp.min.js": "04114edc36dc114edce5afbb3c7f795f45c77d8673c1edcdca5675ddab5d5199",
+    "assets/javascripts/lunr/min/lunr.kn.min.js": "a064d0d7438334957a442b626140fb72f4ede8ebe17eb5c4e25682d87c88bbf8",
+    "assets/javascripts/lunr/min/lunr.ko.min.js": "73d1bdb1de4aef6c5920f516924c5ab1c440db50a6f5c6126bd0fb7cf5d37664",
+    "assets/javascripts/lunr/min/lunr.multi.min.js": "9761f475ae79f36420ff714df9950efb264effcf9230efd55b511a0de899e979",
+    "assets/javascripts/lunr/min/lunr.nl.min.js": "399ef26d61ed2d5806f58ea723dfaca09f4a7c9b51e315bdd17482c8e3013a3e",
+    "assets/javascripts/lunr/min/lunr.no.min.js": "57f9db9290f9ed36080755f53ee342a04f55a5954e4add915d1c301a37464573",
+    "assets/javascripts/lunr/min/lunr.pt.min.js": "3a25d2abaa23063cf13fc56c19ae4cc5050cb6215115e9d08f4a6f4b78780067",
+    "assets/javascripts/lunr/min/lunr.ro.min.js": "cfa26a8ea4293d81e8547ba2321d703a0fe9881f0721fca5f33a3f80bf156ee9",
+    "assets/javascripts/lunr/min/lunr.ru.min.js": "50ef3c0fab4a3f2d260e8973c63363aa0dcf02b559ea9d11d5f02b6197585c17",
+    "assets/javascripts/lunr/min/lunr.sa.min.js": "41c558a4355c3eae8f0a27ae870712738f14b0bd88038042ac8ab8b411e5817f",
+    "assets/javascripts/lunr/min/lunr.stemmer.support.min.js": "2e7213605846a18014ec750910cb18a8a4c60bb23200103b3fad9ef27b10c705",
+    "assets/javascripts/lunr/min/lunr.sv.min.js": "942b165bcc8218e3246fc4735af9b1c2f66514366d0000be051bf1bb896d413e",
+    "assets/javascripts/lunr/min/lunr.ta.min.js": "17a32dc49c27c9d27945625a7e8d066d42f64ea1ce5a5b34de427723fbf9ae2a",
+    "assets/javascripts/lunr/min/lunr.te.min.js": "079c8fcf028aeef388e98ec8607c8ea50ba9660c46797c8a119d05f8f8205838",
+    "assets/javascripts/lunr/min/lunr.th.min.js": "348461266843e316b26820004a96d3fd87a1579829d244ce510c17293eef0439",
+    "assets/javascripts/lunr/min/lunr.tr.min.js": "e8bf57b1033b8bd92ea04a94c533015aa1a7f0a8d6830194b974e94e1e4aca3c",
+    "assets/javascripts/lunr/min/lunr.vi.min.js": "2e39c3fd7305f6e66fc0424796a7696cb8e36dc0f5c3a83ea1bc44dfe3fecb56",
+    "assets/javascripts/lunr/min/lunr.zh.min.js": "d8c5b72c36ec9c3197602546e9ba5b57ada3f725d564a551bf16eabafb548e88",
+    "assets/javascripts/lunr/tinyseg.js": "1b044c239610ef65fceff6039567442bb1692d413f5ee8686fee81b1a3067761",
+    "assets/javascripts/lunr/wordcut.js": "3d38fde68af348915288e45eeb338af8256c8611fa2cfef307e6ab95808b3567",
+    "assets/javascripts/workers/search.a7633da7.min.js": "da1b3df5e5f00cc73083c9e21ff0ec28bde85cd247057bdd05b7a167e5903bd4",
+    "assets/javascripts/workers/search.a7633da7.min.js.map": "bcb8d79f2873cf66f17dcb6691f4ed3032dbf436a7b50339864da8910a55f694",
+    "assets/stylesheets/main.57a0d79d.min.css": "57a0d79d880c51fe0fa86e34640429eefc664e85f1906c885beed544fd00a9ed",
+    "assets/stylesheets/main.57a0d79d.min.css.map": "ca7866617d22173ceee1fb2e108f9b377ca7db4ab9abc5b5e5dedb20a41336b7",
+    "assets/stylesheets/palette.fb2fffe2.min.css": "fb2fffe2c525a359e29ee030c77ffdead459d9d73888c34213d4773262a832ab",
+    "assets/stylesheets/palette.fb2fffe2.min.css.map": "d88cac0538fcf659b76857c156825e274506a62df6109f1fdb4c830fa087f3ab"
+  }
+}

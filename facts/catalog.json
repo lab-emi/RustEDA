@@ -1,0 +1,253 @@
+{
+  "schema": "rusteda.facts.catalog.v1",
+  "unknown": "null means unavailable. Do not substitute zero or infer a date from a filename.",
+  "inputs": {
+    "dec07": {
+      "path": "docs/benchmarks/apple-m6-same-host-20261207.json",
+      "sha256": "4550c48dade941d214fc0c1f1c5e9a93e32a88d9958e70a176c330a4a9da2c67",
+      "format": "rusteda.apple-m6-same-host-benchmark.v1",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "date": "2026-12-07",
+      "host": "/host",
+      "tool_identity": {
+        "methodology": "/methodology"
+      },
+      "command": null,
+      "seed": null,
+      "timing_boundary": "Recorded native and reference process wall times. No sum of overlapping verification stages.",
+      "projections": [
+        "coverage",
+        "rtl"
+      ],
+      "class": "historical"
+    },
+    "dec22": {
+      "path": "docs/benchmarks/apple-m6-same-host-20261222.json",
+      "sha256": "191d0a19e53229af5d8132c31a2d86825ea9108eb14f5a959dae4189d736b594",
+      "format": "rusteda.apple-m6-same-host-benchmark.v1",
+      "scope": "Four designs at a relaxed period. Electrical checks incomplete. Reference settings differ.",
+      "date": "2026-12-22",
+      "host": "/host",
+      "tool_identity": {
+        "harness": "/harness",
+        "methodology": "/methodology"
+      },
+      "command": null,
+      "seed": null,
+      "timing_boundary": "Recorded native and reference process wall times. No sum of overlapping verification stages.",
+      "projections": [
+        "coverage",
+        "rtl"
+      ],
+      "class": "historical"
+    },
+    "phase10": {
+      "path": "docs/benchmarks/phase10-pure-rust-campaign.json",
+      "sha256": "30cb9e0102140fc57663d6d208a00396a577f52042b80fa0baaaf267998614cf",
+      "format": "rusteda.phase10-campaign.v1",
+      "scope": "Earlier integration campaign. A live LibreLane comparison is unverified.",
+      "date": "2026-12-06T01:23:05Z",
+      "host": "/host",
+      "tool_identity": {
+        "commits": "/commits"
+      },
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "ems1": {
+      "path": "docs/benchmarks/rustems-apple-m6-20261207.json",
+      "sha256": "399b7a6ec8070974739c7adb9c7e03e76a20b6369b1cf1ac78e4aa26f7983fba",
+      "format": "rustems.apple-m6-benchmark.v1",
+      "scope": "Simulation and kernel examples. No hardware validation.",
+      "date": "2026-12-07",
+      "host": "/host",
+      "tool_identity": {},
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "ems2": {
+      "path": "docs/benchmarks/rustems-v02-apple-m6-20261208.json",
+      "sha256": "f6f152684791ba533cad3ea9e2804f0524cf00db5846cccbb268fdbd9474ca80",
+      "format": "rustems.apple-m6-v02-benchmark.v1",
+      "scope": "Modified source. Stored Palace observations and a simulated calibration target.",
+      "date": "2026-12-22",
+      "host": "/host",
+      "tool_identity": {
+        "binary": "/binary"
+      },
+      "command": null,
+      "seed": null,
+      "timing_boundary": "See /method. Stored reference times may come from different runs.",
+      "projections": [],
+      "class": "quarantined"
+    },
+    "mixed": {
+      "path": "docs/benchmarks/mixed-signal-receipt.json",
+      "sha256": "0b883de13338f19d1830a0e660d72009e5e89186dd2cf1a7fdb9083f4265c9a4",
+      "format": "rusteda.v1",
+      "scope": "Lock-step bridge and stress workload on the recorded examples.",
+      "date": null,
+      "host": "/host",
+      "tool_identity": {
+        "binary_sha256": "/binary_sha256",
+        "engines": "/engines"
+      },
+      "command": null,
+      "seed": null,
+      "timing_boundary": "Elapsed milliseconds for the stress case. Active and idle measurements are separate.",
+      "projections": [],
+      "class": "limited"
+    },
+    "commits": {
+      "path": "docs/benchmarks/commit-map.json",
+      "sha256": "509d0d2393988f1bc2147894a32895e9c793f87fb407219898cac4a8b4b22607",
+      "format": "rusteda.commit-map.v1",
+      "scope": "Historical repository identities. No benchmark or new attestation.",
+      "date": "2026-11-06",
+      "host": null,
+      "tool_identity": {},
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "provenance"
+    },
+    "audit": {
+      "path": "docs/benchmarks/yosys-sby-audit-20261209.json",
+      "sha256": "8e006f789a5edf7589f6ce9095829f16793e2ea6500ca607749457e7121b4390",
+      "format": "rusteda.yosys-sby-audit.v1",
+      "scope": "SBY version contains a traceback. Tool identity is unverified.",
+      "date": "2026-12-09",
+      "host": "/host",
+      "tool_identity": {
+        "revisions": "/revisions",
+        "toolchain": "/toolchain"
+      },
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "quarantined"
+    },
+    "layout": {
+      "path": "modules/RustLayout/docs/benchmarks/receipt.json",
+      "sha256": "bb4cb073dcc3d45c0246504e564202716807a3365d00239f53586a8cd778abb8",
+      "format": "rusteda.v1",
+      "scope": "Visual tests of one renderer per fixture and backend with a one-pixel tolerance.",
+      "date": null,
+      "host": "/host",
+      "tool_identity": {
+        "rustlayout": "/rustlayout"
+      },
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "lvs": {
+      "path": "modules/RustLVS/benchmarks/sky130-history.json",
+      "sha256": "be7619d847909d6d2619858769dac0976aaaa881c1c024f42ed31cf54a025624",
+      "format": "rustlvs.sky130-history.v1",
+      "scope": "Two layout hashes. The December comparison uses the recheck.",
+      "date": null,
+      "host": null,
+      "tool_identity": {},
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "coverage": {
+      "path": "benchmarks/history/sta-coverage.json",
+      "sha256": "ddc732c2dc77cb65b3155d0f708396699b207fc3ae48dad6a5ce816a0a4b8751",
+      "format": "rusteda.history.sta-coverage.v1",
+      "scope": "Timing coverage projection verified against the raw step output digests.",
+      "date": null,
+      "host": null,
+      "tool_identity": {},
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "rtl": {
+      "path": "benchmarks/history/rtl-inputs.json",
+      "sha256": "ca6a7771ca76feac4996da3f0bc2a79bf56f34aae0a3af67ce9aaa07ce00b162",
+      "format": "rusteda.history.rtl-inputs.v1",
+      "scope": "Input revisions, netlist source and GDS and SPEF hashes.",
+      "date": null,
+      "host": null,
+      "tool_identity": {},
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "sram1": {
+      "path": "modules/RustSRAM/docs/scoreboard.md",
+      "sha256": "8d4d972c033d7e5a0e5c82eb2fd146dd8c6dc7301da186bb197606e44a7e6488",
+      "format": "scoreboard",
+      "scope": "IHP one-port metric cells. Prebuilt reference. Include unmeasured entries.",
+      "date": null,
+      "host": null,
+      "tool_identity": {},
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "sram2": {
+      "path": "modules/RustSRAM/docs/scoreboard_2p.md",
+      "sha256": "0a91d72f075a20b109df851de1d5c20ae49f70c4508375ef76a57a59159f2bab",
+      "format": "scoreboard",
+      "scope": "IHP two-port metric cells. Prebuilt reference. Include unmeasured entries.",
+      "date": null,
+      "host": null,
+      "tool_identity": {},
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "historical"
+    },
+    "drc": {
+      "path": "modules/RustDRC/third-party/deck-rules.csv",
+      "sha256": "423433e15330de81636afbd390c6c9befc3df173be451b61a330ddd2f5fb22d8",
+      "format": "rules",
+      "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
+      "date": null,
+      "host": null,
+      "tool_identity": {},
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "fixture"
+    },
+    "ihp_ids": {
+      "path": "modules/RustDRC/docs/cli.md",
+      "format": "id_audit",
+      "sha256": "82f02f5b2020a1d223e6c477ee4b887525c1da32f2b1da39da36321e09522b76",
+      "scope": "Literal comparison to the IHP maximal reference. Unvalidated semantics.",
+      "date": null,
+      "host": null,
+      "tool_identity": {},
+      "command": null,
+      "seed": null,
+      "timing_boundary": null,
+      "projections": [],
+      "class": "limited"
+    }
+  }
+}

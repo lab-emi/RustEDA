@@ -1,0 +1,776 @@
+{
+  "schema": "rusteda.facts.sources.v1",
+  "bibliographies": {
+    "apps/docs/references.bib": "e4778337f3392ec79971d06b238fd5000197e05018bbeafcaa4dd4e941cd1fae",
+    "modules/RustEDA-Common/docs/references.bib": "13507887c940e41aaac8cf945bc05e66230bed883581b1631cf9a7292c76bc20",
+    "modules/RustSTA/docs/references.bib": "c9d1330fd8e9e1243da73bc615ea029fbd51fa51bf1eb07c57d8d00cee9b2444",
+    "modules/RustSys/docs/references.bib": "d15c157c99fcf3f66af1de3294fe941ac7dd5e62a6080d4de861fa26c14808e0"
+  },
+  "entries": {
+    "ieee1800_2017": {
+      "kind": "standard",
+      "fields": {
+        "title": "IEEE Standard for SystemVerilog--Unified Hardware Design, Specification, and Verification Language",
+        "organization": "IEEE",
+        "number": "1800-2017",
+        "year": "2018"
+      },
+      "role": "consulted",
+      "origins": [
+        "apps/docs/references.bib",
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSTA/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "ieee1364_2005": {
+      "kind": "standard",
+      "fields": {
+        "title": "IEEE Standard for Verilog Hardware Description Language",
+        "organization": "IEEE",
+        "number": "1364-2005",
+        "year": "2006"
+      },
+      "role": "consulted",
+      "origins": [
+        "apps/docs/references.bib",
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSTA/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "liberty2017": {
+      "kind": "manual",
+      "fields": {
+        "title": "Liberty User Guides and Reference Manual Suite",
+        "organization": "Liberty Technical Advisory Board",
+        "year": "2017"
+      },
+      "role": "background",
+      "origins": [
+        "apps/docs/references.bib",
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSTA/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "pratt1973top": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Pratt, Vaughan R.",
+        "title": "Top Down Operator Precedence",
+        "booktitle": "Proceedings of the 1st Annual ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages",
+        "pages": "41--51",
+        "year": "1973"
+      },
+      "role": "background",
+      "origins": [
+        "apps/docs/references.bib",
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSTA/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "sdc2016": {
+      "kind": "manual",
+      "fields": {
+        "title": "Using the Synopsys Design Constraints Format: Application Note, Version 2.1",
+        "organization": "Synopsys",
+        "year": "2016"
+      },
+      "role": "background",
+      "origins": [
+        "apps/docs/references.bib",
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSTA/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "sugiyama1981methods": {
+      "kind": "article",
+      "fields": {
+        "author": "Sugiyama, Kozo and Tagawa, Shojiro and Toda, Mitsuhiko",
+        "title": "Methods for Visual Understanding of Hierarchical System Structures",
+        "journal": "IEEE Transactions on Systems, Man, and Cybernetics",
+        "volume": "11",
+        "number": "2",
+        "pages": "109--125",
+        "year": "1981",
+        "doi": "10.1109/TSMC.1981.4308636"
+      },
+      "role": "background",
+      "origins": [
+        "apps/docs/references.bib"
+      ]
+    },
+    "gansner1993technique": {
+      "kind": "article",
+      "fields": {
+        "author": "Gansner, Emden R. and Koutsofios, Eleftherios and North, Stephen C. and Vo, Kiem-Phong",
+        "title": "A Technique for Drawing Directed Graphs",
+        "journal": "IEEE Transactions on Software Engineering",
+        "volume": "19",
+        "number": "3",
+        "pages": "214--230",
+        "year": "1993",
+        "doi": "10.1109/32.221135"
+      },
+      "role": "background",
+      "origins": [
+        "apps/docs/references.bib"
+      ]
+    },
+    "eades1994edge": {
+      "kind": "article",
+      "fields": {
+        "author": "Eades, Peter and Wormald, Nicholas C.",
+        "title": "Edge Crossings in Drawings of Bipartite Graphs",
+        "journal": "Algorithmica",
+        "volume": "11",
+        "number": "4",
+        "pages": "379--403",
+        "year": "1994",
+        "doi": "10.1007/BF01187020"
+      },
+      "role": "background",
+      "origins": [
+        "apps/docs/references.bib"
+      ]
+    },
+    "kuehlmann2002robust": {
+      "kind": "article",
+      "fields": {
+        "author": "Kuehlmann, Andreas and Paruthi, Viresh and Krohm, Florian and Ganai, Malay K.",
+        "title": "Robust Boolean Reasoning for Equivalence Checking and Functional Property Verification",
+        "journal": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+        "volume": "21",
+        "number": "12",
+        "pages": "1377--1394",
+        "year": "2002"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "mishchenko2006dag": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Mishchenko, Alan and Chatterjee, Satrajit and Brayton, Robert",
+        "title": "{DAG}-Aware {AIG} Rewriting: A Fresh Look at Combinational Logic Synthesis",
+        "booktitle": "Proceedings of the 43rd Design Automation Conference",
+        "pages": "532--535",
+        "year": "2006"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "mishchenko2007combinational": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Mishchenko, Alan and Cho, Sungmin and Chatterjee, Satrajit and Brayton, Robert",
+        "title": "Combinational and Sequential Mapping with Priority Cuts",
+        "booktitle": "Proceedings of the IEEE/ACM International Conference on Computer-Aided Design",
+        "pages": "354--361",
+        "year": "2007"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "cong1999cut": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Cong, Jason and Wu, Chang and Ding, Yuzheng",
+        "title": "Cut Ranking and Pruning: Enabling a General and Efficient {FPGA} Mapping Solution",
+        "booktitle": "Proceedings of the ACM/SIGDA International Symposium on Field Programmable Gate Arrays",
+        "pages": "29--35",
+        "year": "1999"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "chen2004daomap": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Chen, Deming and Cong, Jason",
+        "title": "{DAOmap}: A Depth-Optimal Area Optimization Mapping Algorithm for {FPGA} Designs",
+        "booktitle": "Proceedings of the IEEE/ACM International Conference on Computer-Aided Design",
+        "pages": "752--759",
+        "year": "2004"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "manohararajah2006heuristics": {
+      "kind": "article",
+      "fields": {
+        "author": "Manohararajah, Valavan and Brown, Stephen D. and Vranesic, Zvonko G.",
+        "title": "Heuristics for Area Minimization in {LUT}-Based {FPGA} Technology Mapping",
+        "journal": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+        "volume": "25",
+        "number": "11",
+        "pages": "2331--2340",
+        "year": "2006"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "minato1992fast": {
+      "kind": "article",
+      "fields": {
+        "author": "Minato, Shin-ichi",
+        "title": "Fast Generation of Irredundant Sum-of-Products Forms from Binary Decision Diagrams",
+        "journal": "Proceedings of the Synthesis and Simulation Meeting and International Interchange (SASIMI)",
+        "pages": "64--73",
+        "year": "1992"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "brayton1987factoring": {
+      "kind": "article",
+      "fields": {
+        "author": "Brayton, Robert K.",
+        "title": "Factoring Logic Functions",
+        "journal": "IBM Journal of Research and Development",
+        "volume": "31",
+        "number": "2",
+        "pages": "187--198",
+        "year": "1987"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "wallace1964suggestion": {
+      "kind": "article",
+      "fields": {
+        "author": "Wallace, Christopher S.",
+        "title": "A Suggestion for a Fast Multiplier",
+        "journal": "IEEE Transactions on Electronic Computers",
+        "volume": "EC-13",
+        "number": "1",
+        "pages": "14--17",
+        "year": "1964"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "baugh1973twos": {
+      "kind": "article",
+      "fields": {
+        "author": "Baugh, Charles R. and Wooley, Bruce A.",
+        "title": "A Two's Complement Parallel Array Multiplication Algorithm",
+        "journal": "IEEE Transactions on Computers",
+        "volume": "C-22",
+        "number": "12",
+        "pages": "1045--1047",
+        "year": "1973"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "tseitin1968complexity": {
+      "kind": "incollection",
+      "fields": {
+        "author": "Tseitin, Grigori S.",
+        "title": "On the Complexity of Derivation in Propositional Calculus",
+        "booktitle": "Studies in Constructive Mathematics and Mathematical Logic, Part II",
+        "pages": "115--125",
+        "year": "1968"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "marquessilva1999grasp": {
+      "kind": "article",
+      "fields": {
+        "author": "Marques-Silva, Jo{\\~a}o P. and Sakallah, Karem A.",
+        "title": "{GRASP}: A Search Algorithm for Propositional Satisfiability",
+        "journal": "IEEE Transactions on Computers",
+        "volume": "48",
+        "number": "5",
+        "pages": "506--521",
+        "year": "1999"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "moskewicz2001chaff": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Moskewicz, Matthew W. and Madigan, Conor F. and Zhao, Ying and Zhang, Lintao and Malik, Sharad",
+        "title": "Chaff: Engineering an Efficient {SAT} Solver",
+        "booktitle": "Proceedings of the 38th Design Automation Conference",
+        "pages": "530--535",
+        "year": "2001"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "een2003extensible": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "E{\\'e}n, Niklas and S{\\\"o}rensson, Niklas",
+        "title": "An Extensible {SAT}-solver",
+        "booktitle": "Theory and Applications of Satisfiability Testing (SAT 2003)",
+        "series": "LNCS",
+        "volume": "2919",
+        "pages": "502--518",
+        "year": "2004"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "luby1993optimal": {
+      "kind": "article",
+      "fields": {
+        "author": "Luby, Michael and Sinclair, Alistair and Zuckerman, David",
+        "title": "Optimal Speedup of {Las Vegas} Algorithms",
+        "journal": "Information Processing Letters",
+        "volume": "47",
+        "number": "4",
+        "pages": "173--180",
+        "year": "1993"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "steele2014fast": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Steele, Guy L. and Lea, Doug and Flood, Christine H.",
+        "title": "Fast Splittable Pseudorandom Number Generators",
+        "booktitle": "Proceedings of the ACM International Conference on Object Oriented Programming Systems Languages and Applications (OOPSLA)",
+        "pages": "453--472",
+        "year": "2014"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "vaneijk2000sequential": {
+      "kind": "article",
+      "fields": {
+        "author": "van Eijk, C. A. J.",
+        "title": "Sequential Equivalence Checking Based on Structural Similarities",
+        "journal": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+        "volume": "19",
+        "number": "7",
+        "pages": "814--819",
+        "year": "2000"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "mishchenko2006scalable": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Mishchenko, Alan and Brayton, Robert K.",
+        "title": "Scalable Logic Synthesis using a Simple Circuit Structure",
+        "booktitle": "Proceedings of the International Workshop on Logic and Synthesis (IWLS)",
+        "year": "2006",
+        "pages": "15--22"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "liu2024gpulut": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Liu, Tianji and Chen, Lei and Li, Xing and Yuan, Mingxuan and Young, Evangeline F. Y.",
+        "title": "{FineMap}: A Fine-grained {GPU}-parallel {LUT} Mapping Engine",
+        "booktitle": "Proceedings of the 29th Asia and South Pacific Design Automation Conference (ASP-DAC)",
+        "year": "2024",
+        "doi": "10.1109/ASP-DAC58780.2024.10473941"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "xie2025parallel": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Xie, Zhenxuan and Liu, Lixin and Liu, Tianji and Young, Evangeline F. Y.",
+        "title": "Enhancing Delay Optimization in Parallel {ASIC} Technology Mapping",
+        "booktitle": "Proceedings of the IEEE/ACM International Conference on Computer-Aided Design (ICCAD)",
+        "year": "2025",
+        "doi": "10.1109/ICCAD66269.2025.11240698"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "brent1982regular": {
+      "kind": "article",
+      "fields": {
+        "author": "Richard P. Brent and H. T. Kung",
+        "title": "A Regular Layout for Parallel Adders",
+        "journal": "IEEE Transactions on Computers",
+        "volume": "C-31",
+        "number": "3",
+        "pages": "260--264",
+        "year": "1982",
+        "doi": "10.1109/TC.1982.1675982",
+        "url": "https://maths-people.anu.edu.au/~brent/pub/pub060.html"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "blif1992": {
+      "kind": "manual",
+      "fields": {
+        "title": "Berkeley Logic Interchange Format ({BLIF})",
+        "organization": "University of California, Berkeley",
+        "year": "1992"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "biere2007aiger": {
+      "kind": "techreport",
+      "fields": {
+        "author": "Biere, Armin",
+        "title": "The {AIGER} And-Inverter Graph ({AIG}) Format, Version 20071012",
+        "institution": "Institute for Formal Models and Verification, Johannes Kepler University Linz",
+        "number": "07/1",
+        "year": "2007"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "biere2011aiger": {
+      "kind": "techreport",
+      "fields": {
+        "author": "Biere, Armin and Heljanko, Keijo and Wieringa, Siert",
+        "title": "{AIGER} 1.9 and Beyond",
+        "institution": "Institute for Formal Models and Verification, Johannes Kepler University Linz",
+        "number": "11/2",
+        "year": "2011"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustEDA-Common/docs/references.bib",
+        "modules/RustSys/docs/references.bib"
+      ]
+    },
+    "hitchcock1982timing": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Hitchcock, Robert B.",
+        "title": "Timing Verification and the Timing Analysis Program",
+        "booktitle": "Proceedings of the 19th Design Automation Conference",
+        "pages": "594--604",
+        "year": "1982"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustSTA/docs/references.bib"
+      ]
+    },
+    "bhasker2009static": {
+      "kind": "book",
+      "fields": {
+        "author": "Bhasker, J. and Chadha, Rakesh",
+        "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
+        "publisher": "Springer",
+        "year": "2009"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustSTA/docs/references.bib"
+      ]
+    },
+    "sapatnekar2004timing": {
+      "kind": "book",
+      "fields": {
+        "author": "Sapatnekar, Sachin",
+        "title": "Timing",
+        "publisher": "Kluwer Academic Publishers",
+        "year": "2004"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustSTA/docs/references.bib"
+      ]
+    },
+    "sakallah1990checktc": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Sakallah, Karem A. and Mudge, Trevor N. and Olukotun, Oyekunle A.",
+        "title": "{checkTc} and {minTc}: Timing Verification and Optimal Clocking of Synchronous Digital Circuits",
+        "booktitle": "Proceedings of the IEEE/ACM International Conference on Computer-Aided Design",
+        "pages": "552--555",
+        "year": "1990"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustSTA/docs/references.bib"
+      ]
+    },
+    "dartu1996performance": {
+      "kind": "article",
+      "fields": {
+        "author": "Dartu, Florentin and Menezes, Noel and Pileggi, Lawrence T.",
+        "title": "Performance Computation for Precharacterized {CMOS} Gates with {RC} Loads",
+        "journal": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+        "year": "1996",
+        "volume": "15",
+        "number": "5",
+        "pages": "544--553",
+        "doi": "10.1109/43.506141"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustSTA/docs/references.bib"
+      ]
+    },
+    "elmore1948transient": {
+      "kind": "article",
+      "fields": {
+        "author": "Elmore, W. C.",
+        "title": "The Transient Response of Damped Linear Networks with Particular Regard to Wideband Amplifiers",
+        "journal": "Journal of Applied Physics",
+        "year": "1948",
+        "volume": "19",
+        "number": "1",
+        "pages": "55--63",
+        "doi": "10.1063/1.1697872"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustSTA/docs/references.bib"
+      ]
+    },
+    "dartu1994gate": {
+      "kind": "inproceedings",
+      "fields": {
+        "author": "Dartu, Florentin and Menezes, Noel and Qian, Jessica and Pillage, Lawrence T.",
+        "title": "A Gate-Delay Model for High-Speed CMOS Circuits",
+        "booktitle": "Proceedings of the 31st Design Automation Conference",
+        "year": "1994",
+        "pages": "576--580",
+        "doi": "10.1145/196244.196562",
+        "url": "https://www.cecs.uci.edu/~papers/compendium94-03/papers/1994/dac94/pdffiles/36_3.pdf"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustSTA/docs/references.bib"
+      ]
+    },
+    "woodbury1950inverting": {
+      "kind": "techreport",
+      "fields": {
+        "author": "Woodbury, Max A.",
+        "title": "Inverting Modified Matrices",
+        "institution": "Statistical Research Group, Princeton University",
+        "type": "Memorandum Report",
+        "number": "42",
+        "year": "1950"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustSTA/docs/references.bib"
+      ]
+    },
+    "golub2013matrix": {
+      "kind": "book",
+      "fields": {
+        "author": "Golub, Gene H. and Van Loan, Charles F.",
+        "title": "Matrix Computations",
+        "edition": "4",
+        "publisher": "Johns Hopkins University Press",
+        "year": "2013",
+        "isbn": "978-1-4214-0794-4"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustSTA/docs/references.bib"
+      ]
+    },
+    "mishchenko2005fraigs": {
+      "kind": "techreport",
+      "fields": {
+        "author": "Mishchenko, Alan and Chatterjee, Satrajit and Jiang, Roland and Brayton, Robert K.",
+        "title": "{FRAIGs}: A Unifying Representation for Logic Synthesis and Verification",
+        "institution": "EECS Department, University of California, Berkeley",
+        "type": "ERL Technical Report",
+        "year": "2005"
+      },
+      "role": "background",
+      "origins": [
+        "modules/RustSys/docs/references.bib"
+      ]
+    }
+  },
+  "credits": [
+    {
+      "name": "SERV",
+      "role": "redistributed",
+      "scope": "RustSys historical RTL archives with member-level terms"
+    },
+    {
+      "name": "epaint_default_fonts",
+      "role": "redistributed",
+      "scope": "GUI dependencies for RustLayout, RustROAD and RustSchem"
+    },
+    {
+      "name": "option-ext",
+      "role": "redistributed",
+      "scope": "Studio dependency"
+    },
+    {
+      "name": "LibreLane",
+      "role": "consulted",
+      "scope": "Public interface contracts at 3.0.16"
+    },
+    {
+      "name": "IHP Open PDK",
+      "role": "consulted",
+      "scope": "Published SG13G2 process data"
+    },
+    {
+      "name": "SkyWater",
+      "role": "consulted",
+      "scope": "SKY130 process data"
+    },
+    {
+      "name": "GlobalFoundries",
+      "role": "consulted",
+      "scope": "GF180MCU process data"
+    },
+    {
+      "name": "OpenROAD",
+      "role": "black-box reference",
+      "scope": "Physical implementation in the local recipe"
+    },
+    {
+      "name": "ABC",
+      "role": "black-box reference",
+      "scope": "External logic checking and PDR"
+    },
+    {
+      "name": "Yosys",
+      "role": "black-box reference",
+      "scope": "Logic synthesis"
+    },
+    {
+      "name": "KLayout",
+      "role": "black-box reference",
+      "scope": "Geometry, rule and device checks"
+    },
+    {
+      "name": "OpenSTA",
+      "role": "black-box reference",
+      "scope": "Timing"
+    },
+    {
+      "name": "Magic",
+      "role": "black-box reference",
+      "scope": "Layout checks and extraction"
+    },
+    {
+      "name": "Netgen",
+      "role": "black-box reference",
+      "scope": "Device comparison"
+    },
+    {
+      "name": "ngspice",
+      "role": "black-box reference",
+      "scope": "Circuit simulation"
+    },
+    {
+      "name": "Icarus Verilog",
+      "role": "black-box reference",
+      "scope": "Digital simulation"
+    },
+    {
+      "name": "AWS Palace",
+      "role": "black-box reference",
+      "scope": "Stored solver results"
+    },
+    {
+      "name": "OpenROAD-flow-scripts",
+      "role": "not measured",
+      "scope": "Related integration project"
+    },
+    {
+      "name": "OpenRAM",
+      "role": "not measured",
+      "scope": "Context for the IHP prebuilt macro comparison"
+    },
+    {
+      "name": "analog-canvas",
+      "role": "background",
+      "scope": "Connectivity-aware editing inspiration"
+    },
+    {
+      "name": "Behzad Razavi",
+      "role": "background",
+      "scope": "Analog drawing conventions"
+    }
+  ]
+}

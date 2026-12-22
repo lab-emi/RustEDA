@@ -3,9 +3,11 @@ title: RustEDA
 description: Open-source chip design tools in Rust, built for engineers and automated design loops.
 ---
 
+<!-- facts:intro -->
 # Chip design with the checks inside the loop.
 
 **Fast, deterministic verification inside the design loop. Independent reference checks outside it.**
+<!-- /facts:intro -->
 
 RustEDA helps engineers and automated design loops decide whether to keep
 an edit. Run a small design, inspect a failing step and compare candidates

@@ -6,11 +6,13 @@ claim of foundry approval or measured silicon performance.
 
 ## Native layout screening
 
+<!-- facts:rules -->
 | Process | Available native checks | Boundary |
 | --- | --- | --- |
 | IHP SG13G2 | 148 standard, 668 maximal | The standard flow does not run the maximal profile. The maximal audit matched 666 of 903 literal IDs. |
 | SKY130A | 97 | Limited native rule set. Equivalent reference coverage is unmeasured. |
 | GF180MCU D | 103 | Preview for the complete flow. Standalone component results remain useful. |
+<!-- /facts:rules -->
 
 Counts describe entries in [RustDRC decks](../modules/RustDRC/fixtures/pdk).
 The IHP identifier audit used revision `cc9afba5`. The installation guide

@@ -1,0 +1,391 @@
+# RustEDA
+
+> Open-source chip design tools in Rust, built for engineers and automated design loops.
+
+GF180MCU D is a preview. Confirm final candidates with independent reference tools.
+Reject missing, skipped or partial required checks. Keep unavailable metrics unknown.
+
+## Start here
+- [Run a design](https://lab-emi.github.io/RustEDA/flows/)
+- [Technology data](https://lab-emi.github.io/RustEDA/pdks/)
+- [Coverage and limits](https://lab-emi.github.io/RustEDA/verification/)
+- [Mixed-signal simulation](https://lab-emi.github.io/RustEDA/mixed-signal/)
+- [What Changed in Our Numbers](https://lab-emi.github.io/RustEDA/errata/)
+- [Sources and independence](https://lab-emi.github.io/RustEDA/independence-and-sources/)
+
+## Engines and foundation
+- [RustEDA-Common](https://lab-emi.github.io/RustEDA/modules/rusteda-common/) — Shared foundation
+- [RustSys](https://lab-emi.github.io/RustEDA/modules/rustsys/) — Synthesis and equivalence
+- [RustSim](https://lab-emi.github.io/RustEDA/modules/rustsim/) — Digital simulation
+- [RustROAD](https://lab-emi.github.io/RustEDA/modules/rustroad/) — Physical implementation
+- [RustSTA](https://lab-emi.github.io/RustEDA/modules/ruststa/) — Static timing
+- [RustRCX](https://lab-emi.github.io/RustEDA/modules/rustrcx/) — Parasitic extraction
+- [RustDRC](https://lab-emi.github.io/RustEDA/modules/rustdrc/) — Layout rule checks
+- [RustLVS](https://lab-emi.github.io/RustEDA/modules/rustlvs/) — Layout comparison
+- [RustLayout](https://lab-emi.github.io/RustEDA/modules/rustlayout/) — Layout inspection
+- [RustSchem](https://lab-emi.github.io/RustEDA/modules/rustschem/) — Schematic capture
+- [RustSpice](https://lab-emi.github.io/RustEDA/modules/rustspice/) — Circuit simulation
+- [RustEMS](https://lab-emi.github.io/RustEDA/modules/rustems/) — Electromagnetics
+- [RustSRAM](https://lab-emi.github.io/RustEDA/modules/rustsram/) — Memory generation
+
+
+---
+
+# Run a digital design
+
+## Check the CLI without a PDK
+
+Use a recursive checkout and the repository's Rust toolchain. From the
+suite root, build the CLI and inspect the declarative input format.
+
+```sh
+(cd apps && CARGO_TARGET_DIR="$PWD/../.work/target/RustEDA" cargo build --locked --release --no-default-features --bin rusteda)
+cli=.work/target/RustEDA/release/rusteda
+"$cli" flow schema
+"$cli" flow steps
+"$cli" flow init-config --help
+```
+
+`init-config` creates a starting configuration. Provide your own RTL,
+top module, clock, constraints and [installed library](https://lab-emi.github.io/RustEDA/pdks/). Check that
+every path resolves relative to the configuration. Select `resize`, `lint`
+and `lec` explicitly for a checked digital run. Choose a clock period for
+the design and review the electrical limits.
+
+## Plan, execute and inspect
+
+Build the [companion engines](https://lab-emi.github.io/RustEDA/modules/) before execution. Given a
+`rusteda.design.v1` file named `design.json`, use a separate output
+directory for each design.
+
+```sh
+cli=.work/target/RustEDA/release/rusteda
+"$cli" flow design-plan --config design.json -w .work/my-run
+"$cli" flow run --config design.json -w .work/my-run
+"$cli" flow status --output .work/my-run
+```
+
+The native executable needs no Python during flow execution. The
+`./rusteda` launcher, `./dev` and docs builds use Python. Run the compiled
+binary directly in an environment without Python.
+
+![Flow stages from RTL import to layout screening](https://lab-emi.github.io/RustEDA/assets/rusteda-rtl2gds-flow.svg)
+
+Review `flow-receipt.json` and the per-step reports. The run command can
+fail even if it produced GDS. A status query reads the existing result.
+Its exit code describes the query. Verify the run and its
+[required checks](https://lab-emi.github.io/RustEDA/verification/) before comparing any metrics.
+
+## Editing a revisioned workspace
+
+The revisioned commands have a separate contract. Read the current
+revision, then pass that revision as `--base-rev` on mutations that
+support it. If another writer committed first, reload and re-evaluate
+your edit. A stale revision must never authorize an overwrite.
+
+Some workspace operations, including `flow doctor`, still report
+`rustlane.v1`. Dispatch on the actual schema and command. Keep those
+responses separate from `rusteda.v1` design receipts until the migration
+is complete.
+
+---
+
+# PDK and SRAM setup
+
+Install PDKs separately. The repository includes selected rule definitions,
+RC profiles and synthetic test inputs. See [sources and licensing](https://lab-emi.github.io/RustEDA/independence-and-sources/).
+The table uses example installations under `~/pdks`:
+
+| Process | Root | Library selection |
+| --- | --- | --- |
+| SKY130A | `~/pdks/sky130A` | `./rusteda library sky130_fd_sc_hd --corner tt` |
+| GF180MCU-D | `~/pdks/gf180mcuD` | `./rusteda library gf180mcu_fd_sc_mcu7t5v0 --corner tt` |
+| IHP SG13G2 | `~/pdks/ihp-open-pdk` | `./rusteda library sg13g2_stdcell --corner tt` |
+| IHP SG13G2 / EZ130 8T | `~/pdks/ez130_8t_v1p1` | `./rusteda library ez130_8t --corner tt` |
+
+The SKY130 and GF180 installations use Ciel/open_pdks revision
+`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. IHP is v0.3.0 at commit
+`5cccb161f7492697cfa52eb14dc03beb00bdca9e`; EZ130 is v1.1. The selector
+checks [pinned Liberty hashes](https://lab-emi.github.io/RustEDA/benchmarks/). It covers
+TT/SS/FF for HD, HDLL, HS, MS, LS, GF180 7T and 9T, IHP and EZ130; SKY130 LP
+has SS/FF, and HVL has TT. A missing corner is an error, not a substituted model.
+Other voltage and temperature corners remain available in the PDK directories.
+
+The default roots can be changed with `--root` or `RUSTEDA_SKY130_ROOT`,
+`RUSTEDA_GF180_ROOT`, `RUSTEDA_IHP_ROOT`, and `RUSTEDA_EZ130_ROOT`, respectively.
+These commands select data for direct engine invocations; they do not alter the
+separately pinned RustEDA flow physical-flow manifest or its qualification.
+
+## SRAM collateral
+
+```sh
+./rusteda sram sky130 --corner tt
+./rusteda sram sky130 --source openram --corner tt
+./rusteda sram gf180 --corner ss
+./rusteda sram ihp --corner ff
+```
+
+Each command reports a representative macro's installed views and SHA-256
+identities. `--macro NAME` selects another macro in the same library, and
+`--root DIR` overrides that library's root. Missing views or corners are errors.
+The printed hashes identify files but are not independent verification.
+
+- SKY130: `~/pdks/sram-libraries/sram22-sky130` contains published SRAM22
+  macros. GDS files are compressed; decompress a selected `.gds.gz` before a
+  consumer requiring plain GDS. The provider reports silicon measurements for
+  named configurations at 1.8 V and 25 MHz; this does not certify new generated
+  configurations or other operating conditions. Its catalog also warns about
+  SPICE includes and some Verilog/LEF write-mask interface differences.
+  A freshly generated `sram22_64x32m4w8` GDS did not have the same SHA-256 as
+  the published catalog GDS, so its name alone does not bind it to the
+  provider's silicon-test evidence.
+  The Ciel PDK also contains prebuilt OpenRAM macros under
+  `sky130A/libs.ref/sky130_sram_macros`; the selector's TT/SS/FF choices for
+  these use their 1.8 V, 25°C models, which are not the same PVT points as
+  the selected standard-cell SS/FF corners.
+- GF180: `~/pdks/gf180mcuD/libs.ref/gf180mcu_fd_ip_sram` contains four
+  foundry prebuilt SRAM macros with multi-corner views.
+- IHP: `~/pdks/ihp-open-pdk/ihp-sg13g2/libs.ref/sg13g2_sram` contains prebuilt
+  one- and two-port macros. Functional simulation requires the companion
+  behavioral file reported by the selector. The open PDK is a preview.
+
+`~/pdks/sram-compilers/sram22-install/bin/sram22` is the open SRAM22 generator
+for SKY130. Its open build generates interpolated Liberty timing; commercial
+characterization and Calibre verification are separate. OpenRAM 1.2.48 is
+installed with the SKY130 SRAM build space and can be run through
+`~/pdks/sram-compilers/openram/bin/openram`; see its included README and
+`sky130-install.log`. The launcher sets `OPENRAM_HOME`, `OPENRAM_TECH`, and a
+default `PDK_ROOT`. OpenRAM's public
+documentation does not support GF180 SRAM generation, and the installed IHP and
+GF180 macro libraries are prebuilt IP rather than open SRAM compilers.
+
+Inspect macro pin consistency, timing, layout and connectivity separately.
+The selector identifies the chosen library. See [check coverage](https://lab-emi.github.io/RustEDA/verification/).
+GF180MCU D remains a preview.
+
+---
+
+# What the checks cover
+
+Use native checks to find problems as you edit. Confirm the final layout
+with independent tools and the applicable process data. RustEDA makes no
+claim of foundry approval or measured silicon performance.
+
+## Native layout screening
+
+| Process | Available native checks | Boundary |
+| --- | --- | --- |
+| IHP SG13G2 | 148 standard, 668 maximal | The standard flow does not run the maximal profile. The maximal audit matched 666 of 903 literal IDs. |
+| SKY130A | 97 | Limited native rule set. Equivalent reference coverage is unmeasured. |
+| GF180MCU D | 103 | Preview for the complete flow. Standalone component results remain useful. |
+
+Counts describe entries in [RustDRC decks](https://lab-emi.github.io/RustEDA/modules/rustdrc/).
+The IHP identifier audit used revision `cc9afba5`. The installation guide
+selects `5cccb161`. A shared identifier does not establish identical geometry,
+connectivity, exceptions or thresholds. Planted faults test the selected
+rules and input shapes. They cannot bound the number of missed defects
+in an unrelated layout.
+
+## How to evaluate a candidate
+
+1. Freeze the design, constraints, corners, switch settings and required checks.
+   Record the input and tool hashes before running the design.
+2. Require the run to succeed. Verify each required stage, including equivalence
+   before and after routing. A skipped check remains visible in the summary.
+3. Inspect the timing coverage at every corner. Account for unconstrained
+   endpoints, unavailable models, pins without limits and any declared
+   top-level I/O exceptions. Treat partial coverage as incomplete.
+4. Check DRC, antenna, LVS and power evidence against the same layout.
+   Investigate differences with [reference tools](https://lab-emi.github.io/RustEDA/comparisons/).
+5. Only then compare timing, area, routing cost, memory and elapsed time.
+   Keep the results for failed or timed-out candidates as well.
+
+A successful read-only query can retrieve a failed run. Reused evidence must
+match the same inputs and settings. The [historical corrections](https://lab-emi.github.io/RustEDA/errata/)
+show why a physical-check count alone can be misleading.
+
+---
+
+# Mixed-signal simulation
+
+Use RustSchem to prepare the circuit and digital connections. The
+`rusteda-ams` executable coordinates RustSpice and RustSim, exchanging
+threshold crossings and digital transitions. Declare the bridge thresholds,
+supply levels, time units and initialization explicitly.
+
+## Check the interface
+
+```sh
+.work/target/RustEDA/release/rusteda-ams --help
+.work/target/RustEDA/release/rusteda-ams run --help
+```
+
+The global controls include `--format` and `--threads`. This executable has
+no global `--device`, `-q` or `-v` option. Use a `rusteda.ams-run.v1`
+manifest and check that all referenced models and stimuli resolve locally.
+
+The [case directory](https://lab-emi.github.io/RustEDA/benchmarks/) contains
+project examples. Install process libraries, compact models and OSDI
+modules separately. Preserve their versions and hashes along with the
+waveforms. A virtual abstract can stand in for unfinished analog geometry
+during exploration. It cannot establish physical completion.
+
+## Measured bridge cost
+
+The recorded `G2_ams_overhead_and_scale` case measured **3.82% idle** and **11.11% active** overhead. A separate stress workload processed **5,440,063 events in 357.5 ms**. These measurements depend on the stimulus and crossing density.
+
+## Simulated waveforms
+
+![SAR ADC mixed-signal simulation](https://lab-emi.github.io/RustEDA/benchmarks/sar-adc-mixed-waveform.png)
+
+![Digitally assisted LDO load-step simulation](https://lab-emi.github.io/RustEDA/benchmarks/ldo-mixed-waveform.png)
+
+Compare the simulated response with the matching reference model and
+tolerances before using it in a design decision. See
+[what changed in the campaign summary](https://lab-emi.github.io/RustEDA/errata/).
+
+---
+
+# What Changed in Our Numbers
+
+Some earlier summaries treated a completed step as a complete check.
+Others compared runs with different work or described an estimate as a
+measurement. The original receipts remain in Git. These corrections
+explain which conclusions the data support.
+
+## Implementation and timing
+
+The [December comparison](https://lab-emi.github.io/RustEDA/benchmarks/multi-design/) used a 50 ns clock.
+The earlier frequency figure extrapolated from worst slack at that single
+constraint. We withdrew the frequency comparison. Establishing an operating
+limit requires a clock sweep, rerouting and checking each candidate.
+
+Three of four designs had `flow_ok=true` under the historical policy.
+PicoRV32 had a strict `LEC004` result even though its physical checks passed.
+The [timing reports](https://lab-emi.github.io/RustEDA/benchmarks/) for both
+December batches show `drv_status=partial` in all 24 corners. A reported
+zero on checked pins leaves pins without applicable limits unresolved.
+None of these runs establishes complete electrical coverage.
+
+The reference was our own OpenROAD-based recipe. It omitted post-route
+antenna repair, slew and capacitance margins and clock-net repair.
+We have withdrawn the general speed comparison. RustEDA used more cell
+area and vias on every design. Its routes were longer on three.
+
+## Automated edits
+
+The earlier interaction-count comparison used a single model and one trial
+with unequal prompts and budgets. The companion task took 35 turns, up
+from 32 and all ten retained flow receipts had `ok=false`.
+We withdrew the efficiency claim. A new experiment must report strict task
+completion and uncertainty before comparing the cost of successful runs.
+
+## Mixed signal and RF
+
+The [mixed-signal case](https://lab-emi.github.io/RustEDA/mixed-signal/) recorded **3.82% idle** and
+**11.11% active** bridge overhead. The stress run took **357.5 ms** for
+**5,440,063 events**. The filename of the second RustEMS campaign suggests
+December 8. Its payload says December 22, 2026. Campaign v0.2.0 used a
+v0.1.0 binary with `source_modified=true` and previously stored Palace
+results. Calibration used a held-out simulated corner. No physical VNA
+measurement was made in that example.
+
+## What the smaller comparisons measured
+
+| Tool | Correction |
+| --- | --- |
+| RustDRC | IHP has 148 standard and 668 maximal checks. Literal identifiers cover 666 of 903 audited IDs. A match by name does not prove equivalent semantics. |
+| RustLVS | The [SKY130A reports](https://lab-emi.github.io/RustEDA/modules/rustlvs/) belong to different GDS files. The original batch matched 89,043 devices and the recheck matched 89,053. The December table uses the recheck. |
+| RustSRAM | The single-port set measured 94 of 108 comparisons, leaving 14 unmeasured. The two-port set measured 58 of 60, leaving 2 unmeasured. |
+| RustLayout | Six fixtures on two backends gave twelve comparisons. Allowing one pixel of tolerance changes the interpretation. The lowest raw intersection over union was 0.75389. |
+| RustSpice | The compact-model comparison included a 0.089% deviation. Agreement within a tolerance does not imply identical floating-point results. |
+
+## Other evidence limits
+
+An exploratory GF180MCU D counter run reported 459 native flags, including 324
+`CO.6a` and 135 `V1.3b` findings. GF180MCU D remains a preview.
+The historical Yosys/SBY audit contains a traceback in a version field.
+That tool identity remains unverified. The
+[LibreLane projections](https://lab-emi.github.io/RustEDA/benchmarks/)
+preserve earlier measurements without establishing a current comparison.
+
+---
+
+# Sources and independence
+
+RustEDA is an open-source research project implemented in Rust.
+It is independent of the Rust Project, the Rust Foundation, the foundries
+and the other projects named in these pages. We use names descriptively
+to identify the language, tools and processes involved. We claim no
+affiliation, endorsement or trademark permission. We will review naming
+before broader promotion, trademark registration or commercial use.
+See the [Rust Foundation trademark policy](https://rustfoundation.org/policy/rust-trademark-policy/).
+
+AI tools assisted with development and documentation.
+
+## How to read a credit
+
+| Role | Meaning and example |
+| --- | --- |
+| Redistributed | A copy is present in a specific channel. RustSys historical archives contain SERV RTL. The member index records file-level notices and hard links. |
+| Consulted | A public interface or document informed the work. Examples include LibreLane 3.0.16 contracts and published IHP process rules. |
+| Background | A paper or textbook explains an algorithm or convention. Examples include placement literature and analog schematic conventions. |
+| Black-box reference | A separate executable evaluated a design. The comparison depends on its version, configuration and inputs. |
+| Not measured | A related project provides context. Mentioning it supplies no performance evidence. |
+
+A tool can play different roles in separate experiments. OpenROAD ran as
+an external executable in a local recipe. No result from that recipe
+measures OpenROAD-flow-scripts or LibreLane as a distribution.
+
+## Software, designs and processes
+
+We thank the contributors to Yosys, ABC, OpenROAD, OpenSTA, KLayout,
+Magic, Netgen, Icarus Verilog and ngspice for the tools used to check
+specific outputs. The [comparison guide](https://lab-emi.github.io/RustEDA/comparisons/) lists which
+questions a reference run addresses. Credit also goes to LibreLane for
+its documented flow interfaces and to IHP, SkyWater and GlobalFoundries
+for open process data.
+
+The [suite notices](https://lab-emi.github.io/RustEDA/independence-and-sources/) identify evaluation
+designs, their authors and terms. See [Studio source access](https://lab-emi.github.io/RustEDA/independence-and-sources/)
+for covered dependencies and the [SERV inventory](https://lab-emi.github.io/RustEDA/modules/rustsys/)
+for archive credits. Each module records its own inputs and licenses.
+Install process data and reference executables separately. Project
+licensing does not extend to independently installed dependencies.
+
+---
+
+# Frequently asked questions
+
+## Can I accept a layout based on native checks alone?
+
+No. Native checks cover a subset of the rules. Confirm final candidates with independent reference tools.
+
+## Can I start without process files?
+
+Yes. Inspect the input schema and flow stages with the [compiled CLI](https://lab-emi.github.io/RustEDA/flows/).
+To map gates, route a layout or evaluate models, install the matching [process data](https://lab-emi.github.io/RustEDA/pdks/).
+
+## Which designs can run end to end?
+
+Small digital examples have run on IHP SG13G2 and SKY130A. GF180MCU D is a
+preview for this flow. A component result, such as a memory view or an
+extracted network, has its own scope.
+
+## Does the flow need Python?
+
+The compiled native flow needs no Python during execution. The repository
+launcher, setup tools, benchmark scripts and documentation build use Python.
+Some external tools have their own runtime requirements.
+
+## Is an exit code of zero enough for an optimizer?
+
+No. A successful status query means it read the report. Require a successful
+run, the expected input identities and complete required checks.
+See [how to evaluate a candidate](https://lab-emi.github.io/RustEDA/verification/).
+
+## What happened to the speed and automation claims?
+
+The [corrections](https://lab-emi.github.io/RustEDA/errata/) explain the recipe differences, incomplete
+checks, simulated targets and unequal agent tasks. The project keeps the
+historical evidence for review.

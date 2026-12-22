@@ -1,5 +1,9 @@
 # Development
 
+Start with Git, Python 3.11 or newer and the Rust toolchain pinned in
+`rust-toolchain.toml`. The suite workspace lives in `apps/`. Its dependency on
+RustEDA-Common is pinned to the same revision as the submodule.
+
 ```sh
 git clone --recurse-submodules https://github.com/lab-emi/RustEDA.git
 cd RustEDA
@@ -10,11 +14,40 @@ cd RustEDA
 python3 scripts/check_repository_boundaries.py
 ```
 
-Baseline tools: Git, Python 3.11+, and Rust `>= 1.100.0` (`./dev` discovers `CARGO`, `PATH`, or `~/.cargo/bin/cargo`; `rustup` is optional). There is no root Cargo workspace; `apps/` consumes `modules/RustEDA-Common` at a pinned exact commit.
+## Reproduce the documentation
 
-Build docs locally into `.work/docs-site`:
+Use Python 3.13 for the documentation environment. Run the following in a
+recursive checkout with the full Git history available for historical data.
 
 ```sh
-python3 -m pip install -r docs/requirements.txt
-python3 scripts/build_docs.py
+python3.13 -m venv .work/docs-env
+. .work/docs-env/bin/activate
+python -m pip install --require-hashes -r docs/requirements.txt
+python scripts/project_historical_baselines.py --check
+python scripts/publish_facts.py --check
+python scripts/test_publication.py
+python -O scripts/test_publication.py
+python scripts/build_docs.py
+python scripts/check_publication.py
+python -m http.server 8000 --directory .work/docs-site
 ```
+
+## Review a result or page
+
+1. Keep the original result immutable. Record its hash, scope, command,
+   hardware, timing boundary and any missing provenance in `facts/catalog.json`.
+   Use `null` for unavailable fields. Audit the measurement and its limits
+   before adding a formula or changing a denominator in `facts/claims.json`.
+2. Check input rights and notices against `facts/rights.json`. Record the role
+   of each reference or tool in `facts/sources.json`. Review redistributable
+   content separately for each channel.
+3. Run `python scripts/publish_facts.py` and inspect the diff, including the
+   disadvantages and failed runs. Generated regions have paired `facts` comments.
+   Commit module changes first, then update their Git links in the suite.
+4. Review the intended destination and content before recording each SHA-256
+   in `facts/publication.json`. Use `shasum -a 256 FILE` or `sha256sum FILE`.
+   Exclude working notes explicitly. New files and changed inputs fail the
+   build until classified. Keep redirects pointed at a current page.
+5. Repeat the checks above. The publication check builds a second copy and
+   compares the HTML and search index. Inspect the site at narrow widths,
+   in both color schemes and with reduced motion enabled.
