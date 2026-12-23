@@ -209,7 +209,9 @@ async function run(browser, origin, width, color, scale) {
   page.on('pageerror', e => issue(where, 'page error', e.message));
   page.on('response', r => { if (!r.ok()) issue(where, 'resource', [r.url(), r.status()]); });
   const sample = ['', 'flows/', 'benchmarks/', 'comparisons/', 'verification/', 'agents/contracts/', 'first-chip/', 'modules/'];
-  if (width === 1440 && color === 'light' && files.has('search/search_index.json')) {
+  // The suite's Zensical build also exports the legacy index for clients.
+  // Its search UI reads search.json and is exercised by checkSearch.
+  if (!pilot && width === 1440 && color === 'light' && files.has('search/search_index.json')) {
     where = 'search startup';
     await checkSearchStartup(page, origin, where);
   }
