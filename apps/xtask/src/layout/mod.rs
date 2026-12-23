@@ -99,13 +99,14 @@ fn top_ok(p: &str) -> bool {
         ".config",
         "LICENSES",
     ];
-    const TOPS: [&str; 19] = [
+    const TOPS: [&str; 20] = [
         "Cargo.toml",
         "Cargo.lock",
         "README.md",
         "LICENSE",
         "NOTICE",
         "THIRD_PARTY_NOTICES.md",
+        "third-party/MPL-2.0/LICENSE",
         "CHANGELOG.md",
         "CONTRIBUTING.md",
         "SECURITY.md",
@@ -323,6 +324,8 @@ mod tests {
     fn path_rules() {
         let t = Tree::new("layout-paths");
         t.file("stray.txt", "x")
+            .file("third-party/MPL-2.0/LICENSE", "text")
+            .file("third-party/MPL-2.0/extra.txt", "x")
             .file("crates/lonely.rs", &rs(""))
             .file("crates/engines/demo-engine/src/lib.rs", "fn main() {}\n")
             .file("crates/engines/demo-engine/src/ok.rs", &rs(""))
@@ -331,6 +334,10 @@ mod tests {
         let r = check(t.root(), &t.files());
         let has = |s: &str| r.errors.iter().any(|e| e.contains(s));
         assert!(has("stray.txt: not an allowed top-level location"));
+        assert!(has(
+            "third-party/MPL-2.0/extra.txt: not an allowed top-level location"
+        ));
+        assert!(!has("third-party/MPL-2.0/LICENSE"));
         assert!(has("crates/lonely.rs: crates live in"));
         assert!(has(
             "crates/engines/demo-engine/src/lib.rs: missing SPDX header"
