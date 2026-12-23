@@ -7,7 +7,7 @@
       "third-party/picorv32/LICENSE": "041ebc727233e5bf096dd41260cbb81014d3d29ca007a15f3b1807d4e9ff288e",
       "third-party/MPL-2.0/LICENSE": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
       "NOTICE": "1ecea6163f4922abf4f3a175c8376b317aaba0a7f79ac31d6df8c00fc2059dd9",
-      "THIRD_PARTY_NOTICES.md": "b2aaf29bb038c99b5fcd29a36c2ac6a6cb6261a83c235f61c4d15b4f8a642eae",
+      "THIRD_PARTY_NOTICES.md": "9d868e2dd1cfb7537229af9301c594a6aa53569bc571ea50c0d01d93488f9f5e",
       "third-party/secworks/aes/LICENSE": "81899e14798bc6a06e02f48959e1825b9e631f0415bccf5b74e589dabd7c7f80",
       "third-party/secworks/sha256/LICENSE": "943866e8c0449b472dfebe4d10f0641240abb37778165eb4e68200ce1180890d",
       "docs/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c",
@@ -31,7 +31,7 @@
       "third-party/cargo/gpu-alloc/LICENSE": "12121dfa588677007848ab922a45a1e3248868f6ff063598fceb3141d7897314",
       "third-party/cargo/xim-rs/LICENSE": "efa1224931b98468f5005f77285457f8d2eab0a77a15941aa10abbab1ae9a74e",
       "LICENSES/SHL-0.51.txt": "3a8703a66bc3ac9a0c001549499b2528b01bc0e5a12c6fd968f7551e5b320448",
-      "REUSE.toml": "d734dcf3a3391a4e1fdd0a427fe923fb44a7eddfb287534761764dd834b29cc1"
+      "REUSE.toml": "66712f024cc9501bacb01243eb25a1cf439a3ce3c1ed7981990499c19db5aa66"
     },
     "modules/RustDRC": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -56,9 +56,9 @@
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "71128960e7e695288330a41b874322cdd121d452fb74a3f6e40392a448fab916",
-      "THIRD_PARTY_NOTICES.md": "fb8136bd14b780f026b635c741b2e3c97fa64687463a6b90ea967ee2a17e2d09",
-      "third-party/inputs.csv": "4a67c60aaf17a6211a9b30d9288a9b10bb6921c410d663744675e6542cdb395f",
-      "REUSE.toml": "1864c03773c3534de8100f9eaa290134789cc019ae22f9097d32d61fab007714"
+      "THIRD_PARTY_NOTICES.md": "b060bbb5138b44b486bbe2d0ad9cc290023b0b7eeaba0a1af6af91c7fea4ded6",
+      "third-party/inputs.csv": "80137be7640e4162b3650caf0c01b5ffb2ded2d9d6d57b9f84afc03019a4fcb9",
+      "REUSE.toml": "fcc1707bd120a396f918c52f32fa5450a5f5818b22009a082eadc81dde1882e3"
     },
     "modules/RustLVS": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -171,9 +171,9 @@
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "77265d64d0d89b7c143af06116ccd8daea52d02d99fd306b5fbf484ac612a34a",
-      "THIRD_PARTY_NOTICES.md": "c291ba11b89416008663592b400aca8fb3959ad9bd3970c15e030f795d1e47af",
-      "third-party/inputs.csv": "3a0b68fed736524f2560cf04488d0476ac40b7b51ba19aa0d640bb2d3dfc7c6c",
-      "REUSE.toml": "f6634f58750ef34f828ac4fde12ae6969034be4e80c4003d6c0d944b116afbe8"
+      "THIRD_PARTY_NOTICES.md": "fdd6a19821ef2e5d327de4e61e5d7b285b37a7da7689adea28705dd1c7eaf09b",
+      "third-party/inputs.csv": "4a7bb4d9c20e2508f29bb552f9776c6194695094fd668380e90b895debba2ebd",
+      "REUSE.toml": "321468384d93f9aed571211ef128421ce7317389da2d3d7a50cee5e19fed1e7d"
     },
     "modules/RustSys": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -227,7 +227,7 @@
   "holds": {
     "RustSpice": [
       "PTX and libdevice audit",
-      "unmarked test decks and patch provenance"
+      "test decks, support libraries and CMOS example pending source and model clearance"
     ],
     "RustDRC": [
       "per-design redistribution",
@@ -243,19 +243,44 @@
       "source table redistribution"
     ],
     "RustEMS": [
-      "simulation outputs and geometry permissions"
+      "remaining solver outputs, unverified geometry, process and material permissions"
     ],
     "RustSRAM": [
       "external bitcells and reference views"
     ],
     "RustEDA": [
-      "IHP testbench origin",
       "per-target binary and linked artifact review",
       "open copyright and SDK reviews in the Cargo supplements",
-      "incomplete source attributions in the distribution inventory"
+      "incomplete source attributions in the distribution inventory",
+      "historical IHP testbench from 4728ad1 excluded from bundles"
     ],
     "RustLayout": [
       "process data for the RustEMS inductor fixture"
     ]
+  },
+  "rc_profiles": {
+    "open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "assets": {
+      "sky130/common.tar.zst": {
+        "url": "https://github.com/fossi-foundation/ciel-releases/releases/download/sky130-f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/common.tar.zst",
+        "bytes": 6608194,
+        "sha256": "5c7b29ca868346b3c6669db5251000f583f51372af66d56d895bf99e2fe7bc9f"
+      },
+      "sky130/sky130_fd_sc_hd.tar.zst": {
+        "url": "https://github.com/fossi-foundation/ciel-releases/releases/download/sky130-f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/sky130_fd_sc_hd.tar.zst",
+        "bytes": 127482228,
+        "sha256": "47ad968db10c1bd776ce1bff72f2f3103668b0a606e62f6f1d531d58d9646c79"
+      },
+      "gf180mcu/common.tar.zst": {
+        "url": "https://github.com/fossi-foundation/ciel-releases/releases/download/gf180mcu-f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/common.tar.zst",
+        "bytes": 170289990,
+        "sha256": "9d65fe256fbe78fb59db949dc0726b0eee5d1e71a40c14e58f1ec26f1bca9265"
+      },
+      "gf180mcu/gf180mcu_fd_sc_mcu7t5v0.tar.zst": {
+        "url": "https://github.com/fossi-foundation/ciel-releases/releases/download/gf180mcu-f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7/gf180mcu_fd_sc_mcu7t5v0.tar.zst",
+        "bytes": 180257575,
+        "sha256": "2b2ea8809ed20489227b20b46be3bec88cc107bad0e876a6f3d714cf455fadda"
+      }
+    }
   }
 }

@@ -30,14 +30,50 @@ The [PULPissimo harness](integration/pulpissimo_soc/README.md) uses the
 The local SoC wrapper keeps its [SHL-0.51](LICENSES/SHL-0.51.txt) header.
 The [SPDX license list](https://github.com/spdx/license-list-data/blob/8ef412df51e71cd92dafdf837676973375627222/text/SHL-0.51.txt)
 supplies the included text. For distribution of this wrapper we select the Apache-2.0 option offered
-by that license. This choice covers no upstream Bender dependencies. The IHP
-testbench entered this repository in commit `4728ad1` with no separate
-copyright notice. Hold it out of release bundles pending confirmation of origin.
+by that license. This choice covers no upstream Bender dependencies. The
+[SRAM testbench](integration/pulpissimo_soc/ihp/sim/tb.v) is a new
+Apache-2.0 implementation based on the [adapter interface](integration/pulpissimo_soc/ihp/tc_sram_ihp.v)
+and its documented behavior. Supply the IHP models separately.
+The original file from `4728ad1` had no separate copyright notice.
+Its origin remains unconfirmed. Exclude that historical version from
+bundles. Its SHA-256 is
+`51201e023b569befbfc62d5373db200e3f18b9f2e50331a41c3af03446fbe77e`.
 
 The [mixed-signal cases](benchmarks/mixed_signal/README.md) contain
 Apache-2.0 marked RTL, SPICE, CDL and Verilog-A inputs. Resolve standard
 includes, PDK models and OSDI modules from their providers. The case licenses
 do not grant rights to those dependencies.
+
+The project's [library catalog](integration/library-catalog.json) records
+paths and hashes for locally installed Liberty files. The four historical
+plans for the [paired benchmark harness](integration/paired_bench/bench.py)
+describe how the project selected inputs, allocated resources and ran
+comparisons. The project license covers the catalog and plans. Referenced
+libraries, tools and designs retain their own terms.
+
+## RC extraction profiles
+
+The [source register](modules/RustRCX/third-party/profiles.csv) ties the
+six profiles in RustRCX and RustROAD to ten data files. The [archive
+records](facts/rights.json) identify the corresponding Ciel releases for
+[SKY130](https://github.com/fossi-foundation/ciel-releases/releases/tag/sky130-f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7)
+and [GF180MCU](https://github.com/fossi-foundation/ciel-releases/releases/tag/gf180mcu-f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7).
+Use the listed versions for reproduction. Another technology file can
+change the extracted capacitances.
+
+To repeat the check, obtain the four archives listed in `rc_profiles.assets`
+under their respective terms. Save them under the listed relative names
+in a private directory. With Python 3.13 and `zstd` on the path, run
+
+```sh
+python3 scripts/check_rc_profiles.py "$ARCHIVE_DIR"
+```
+
+The [checker](scripts/check_rc_profiles.py) verifies the archive and
+member digests before running the RustROAD generator in a temporary
+directory. It compares all six profiles after accounting for the new
+source directory. Keep process inputs out of the distribution until
+their redistribution terms have been reviewed.
 
 ## Workbench
 

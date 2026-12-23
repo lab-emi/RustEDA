@@ -1,7 +1,10 @@
 # PULPissimo IHP SG13G2 / EZ130 SRAM test
 
-This directory adapts the prepared PULPissimo Verilog to the IHP SG13G2
-standard-cell and SRAM ecosystem. It is a **synthesis-only** full-SoC test.
+Start with the [adapter simulation](#adapter-simulation) to test the
+local memory interface. It runs independently of the SoC input conversion.
+The earlier [full-SoC measurements were withdrawn](../README.md) because
+the conversion changed AXI request packing. The synthesis procedure below
+is retained for diagnosis.
 
 ## Files
 
@@ -13,13 +16,11 @@ standard-cell and SRAM ecosystem. It is a **synthesis-only** full-SoC test.
   PULPissimo input, marks the macro Liberty cell `is_macro_cell`, and writes an
   input manifest with every hash. The PDK is never edited in place.
 - `simulate_ihp_sram.py` and `sim/tb.v` — Verilator smoke test of the adapter
-  against the official `-DFUNCTIONAL` macro model: two macros, read/write and a
-  byte-masked write.
+  against the official `-DFUNCTIONAL` macro model.
 
 ## Inputs
 
-- Prepared PULPissimo Verilog from `integration/pulpissimo_soc/prepare.py`
-  (SHA-256 `bbc8aac0…` for this run).
+- Freshly prepared PULPissimo Verilog from [the converter](../prepare.py).
 - EZ130 8T TT Liberty,
   `ez130_8t_tt_1p20v_25c.lib`.
 - Official IHP macro Liberty,
@@ -30,7 +31,7 @@ copy adds it so RustSys preserves the macro instead of trying to synthesize the
 Liberty memory model. RustSys records the macro as an opaque instance; its
 outputs are free cut points.
 
-## Run
+## Prepare and synthesize the diagnostic input
 
 ```sh
 python3 integration/pulpissimo_soc/ihp/prepare_ihp.py \
@@ -55,6 +56,12 @@ python3 integration/pulpissimo_soc/run_synthesis.py \
 
 ## Adapter simulation
 
+Run from the RustEDA root with Verilator on `PATH`. Point
+`IHP_SRAM_VERILOG` at the externally installed `libs.ref/sg13g2_sram/verilog`
+directory. It must contain `RM_IHPSG13_1P_1024x32_c2_bm_bist.v` and
+`RM_IHPSG13_1P_core_behavioral_bm_bist.v`. No PULPissimo checkout,
+Liberty library or synthesis result is needed.
+
 ```sh
 python3 integration/pulpissimo_soc/ihp/simulate_ihp_sram.py \
   --wrapper integration/pulpissimo_soc/ihp/tc_sram_ihp.v \
@@ -62,19 +69,19 @@ python3 integration/pulpissimo_soc/ihp/simulate_ihp_sram.py \
   --workdir .work/pulpissimo-soc-ihp/sim
 ```
 
-The test covers a 16384-word bank (16 macros): write/read slices 0 (address 5),
-1 (1029) and 11 (11269), plus a byte-masked write at address 7. It requires Verilator and the official
-`RM_IHPSG13_1P_1024x32_c2_bm_bist.v` plus
-`RM_IHPSG13_1P_core_behavioral_bm_bist.v` models.
+The [testbench](sim/tb.v) writes distinct values at row 5 of each
+of 16 macros, then reads them in reverse order. It also checks a
+disabled write at the last address and all 16 byte masks at address 7.
+The adapter ties `A_DLY` high. A model that checks this input can stop
+at time zero if it is low.
 
-## Result
+A successful built-in run prints `PASS tc_sram banks=16 masks=16 disabled_write=1`.
+Inspect `result.json` in the work directory for the adapter, testbench
+and model digests. With `--tb`, a custom testbench must print a line
+starting with the word `PASS` and exit successfully. Custom tests have
+no recorded built-in coverage. Local receipts include machine paths.
+Keep them private.
 
-One run: **426.343 s**, peak RSS **1,316,868 KiB**, 161,034 standard cells plus
-**80** SRAM macros, total area **13,259,619.34 µm²** (logic 2,045,003.79 µm²,
-macros 11,214,615.55 µm²), logic depth 78. Full phase and warning details are in
-[the benchmark page](../../../docs/benchmarks/pulpissimo-ihp.md).
-
-The adapter simulation passes (`integration/pulpissimo_soc/ihp/simulate_ihp_sram.py`).
-The `merge` pass hit its work budget; the result is bounded, not a quality
-sweep. No full-SoC simulation, equivalence, timing closure, placement, routing,
-DRC, LVS or GDS is claimed.
+The [project notice](../../../THIRD_PARTY_NOTICES.md) explains the scope
+of the replacement testbench. Its results address this adapter only.
+They provide no evidence of full-SoC equivalence, timing or physical checks.

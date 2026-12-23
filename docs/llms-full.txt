@@ -751,8 +751,8 @@ The amplifier took 106 iterations. Gain rose and the noise figure fell, while th
 The amplifier experiment couples passive geometry to a circuit model.
 The board experiment adjusts resonator dimensions in a KiCad band-pass
 filter. Compare the initial and final parameters in the
-[amplifier summary](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/examples/ihp_28ghz_lna_rsi/evolved/rsi_summary.json)
-and [filter summary](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/examples/kicad_28ghz_bpf_rsi/evolved/bpf_rsi_summary.json).
+[amplifier summary](https://github.com/lab-emi/RustEMS/blob/a1258ca95d357337c5c290105bb96103d2726b0a/examples/ihp_28ghz_lna_rsi/evolved/rsi_summary.json)
+and [filter summary](https://github.com/lab-emi/RustEMS/blob/a1258ca95d357337c5c290105bb96103d2726b0a/examples/kicad_28ghz_bpf_rsi/evolved/bpf_rsi_summary.json).
 
 ## Verify a proposed change
 
@@ -763,8 +763,8 @@ and [filter summary](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036
    the proposed gradient.
 3. Re-evaluate the adjusted geometry, including frequencies outside the
    target band. Keep the original and updated responses together.
-4. Review the [amplifier checks](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/examples/ihp_28ghz_lna_rsi/evolved/signoff_receipt.json)
-   and [filter checks](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/examples/kicad_28ghz_bpf_rsi/evolved/bpf_signoff_receipt.json)
+4. Review the [amplifier checks](https://github.com/lab-emi/RustEMS/blob/a1258ca95d357337c5c290105bb96103d2726b0a/examples/ihp_28ghz_lna_rsi/evolved/signoff_receipt.json)
+   and [filter checks](https://github.com/lab-emi/RustEMS/blob/a1258ca95d357337c5c290105bb96103d2726b0a/examples/kicad_28ghz_bpf_rsi/evolved/bpf_signoff_receipt.json)
    for the external comparisons actually recorded. Repeat on the same
    inputs before drawing a conclusion about a new design.
 
@@ -1109,7 +1109,7 @@ base=modules/RustEMS/fixtures/v02/kicad_28ghz_branchline_coupler
   --out "$job/coupler.s4p" --format json
 ```
 
-Use the [port map](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/fixtures/v02/kicad_28ghz_branchline_coupler.ports.json)
+Use the [port map](https://github.com/lab-emi/RustEMS/blob/a1258ca95d357337c5c290105bb96103d2726b0a/fixtures/v02/kicad_28ghz_branchline_coupler.ports.json)
 to identify the driven port and the order of the four terminals. Inspect
 the frequency units and reference impedance in the Touchstone file.
 
@@ -1496,6 +1496,16 @@ antenna repair, slew and capacitance margins and clock-net repair.
 We have withdrawn the general speed comparison. RustEDA used more cell
 area and vias on every design. Its routes were longer on three.
 
+## PULPissimo synthesis
+
+We withdrew the SKY130 and IHP full-SoC measurements. The old conversion
+removed width casts inside concatenations, shifting AXI request fields.
+The [input preparation script](https://github.com/lab-emi/RustEDA/blob/main/integration/pulpissimo_soc/prepare.py)
+now preserves the casts. The standalone Ibex core comparison remains
+unverified against the original RTL. The
+[SRAM adapter test](https://github.com/lab-emi/RustEDA/blob/main/integration/pulpissimo_soc/ihp/README.md) checks
+the memory interface independently. It cannot validate the SoC conversion.
+
 ## Automated edits
 
 The earlier interaction-count comparison used a single model and one trial
@@ -1684,8 +1694,8 @@ Material sites ship the same browser notices and their own project terms.
 | RustLVS | [Project](https://github.com/lab-emi/RustLVS/blob/511366097f00c7d39027ab5d55d93ff09d0e2621/NOTICE) · [Third parties](https://github.com/lab-emi/RustLVS/blob/511366097f00c7d39027ab5d55d93ff09d0e2621/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLVS/tree/511366097f00c7d39027ab5d55d93ff09d0e2621/LICENSES) |
 | RustLayout | [Project](https://github.com/lab-emi/RustLayout/blob/e1cbc4ecebdd951f304b9ee8ec69f25559b36864/NOTICE) · [Third parties](https://github.com/lab-emi/RustLayout/blob/e1cbc4ecebdd951f304b9ee8ec69f25559b36864/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLayout/tree/e1cbc4ecebdd951f304b9ee8ec69f25559b36864/LICENSES) |
 | RustSchem | [Project](https://github.com/lab-emi/RustSchem/blob/069296ce8d69ccb30a69b927d8bb466f3e2e7266/NOTICE) · [Third parties](https://github.com/lab-emi/RustSchem/blob/069296ce8d69ccb30a69b927d8bb466f3e2e7266/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSchem/tree/069296ce8d69ccb30a69b927d8bb466f3e2e7266/LICENSES) |
-| RustSpice | [Project](https://github.com/lab-emi/RustSpice/blob/b30c7a363107e766b529a807dede03983d987161/NOTICE) · [Third parties](https://github.com/lab-emi/RustSpice/blob/b30c7a363107e766b529a807dede03983d987161/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSpice/tree/b30c7a363107e766b529a807dede03983d987161/LICENSES) |
-| RustEMS | [Project](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/NOTICE) · [Third parties](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEMS/tree/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/LICENSES) |
+| RustSpice | [Project](https://github.com/lab-emi/RustSpice/blob/2ee675c7bc57cdbe563925d4187ac95af66a0322/NOTICE) · [Third parties](https://github.com/lab-emi/RustSpice/blob/2ee675c7bc57cdbe563925d4187ac95af66a0322/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSpice/tree/2ee675c7bc57cdbe563925d4187ac95af66a0322/LICENSES) |
+| RustEMS | [Project](https://github.com/lab-emi/RustEMS/blob/a1258ca95d357337c5c290105bb96103d2726b0a/NOTICE) · [Third parties](https://github.com/lab-emi/RustEMS/blob/a1258ca95d357337c5c290105bb96103d2726b0a/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEMS/tree/a1258ca95d357337c5c290105bb96103d2726b0a/LICENSES) |
 | RustSRAM | [Project](https://github.com/lab-emi/RustSRAM/blob/6703ae80f74e1db0a1d974118570f09e06aff31f/NOTICE) · [Third parties](https://github.com/lab-emi/RustSRAM/blob/6703ae80f74e1db0a1d974118570f09e06aff31f/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSRAM/tree/6703ae80f74e1db0a1d974118570f09e06aff31f/LICENSES) |
 
 [Studio](https://github.com/lab-emi/RustEDA/blob/main/apps/NOTICE) has a separate [dependency and source guide](https://github.com/lab-emi/RustEDA/blob/main/apps/THIRD_PARTY_NOTICES.md),
@@ -1700,7 +1710,7 @@ The [rights register](https://github.com/lab-emi/RustEDA/blob/main/facts/rights.
 export from source, package and binary decisions. A documentation build
 does not approve distribution of a binary, layout or technology bundle.
 Package and binary distribution remain on hold. The open items include
-technology inputs, a testbench of uncertain origin and GPU artifacts.
+technology inputs, unconfirmed circuit deck origins and GPU artifacts.
 
 For a new bundle, inventory the exact files and enabled features, include
 the relevant license texts and notices, record changes and verify source

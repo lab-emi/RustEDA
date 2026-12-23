@@ -2,18 +2,24 @@
 # SPDX-License-Identifier: Apache-2.0
 """Plant publication errors without modifying the checkout or creating test commits."""
 from copy import deepcopy
+from hashlib import sha256
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from bs4 import BeautifulSoup
+
 from audit_receipts import check_drc, check_ems, check_pilot, check_loop, DESIGNS, check_comparison, read_inputs
 from audit_release import IDENTITY, check_notices, fingerprints, validate_commit
 from build_docs import omit_unused_assets, redirects, repository_url, reviewed
+import check_rc_profiles as rc
 import publish_facts as facts
 from release_data import DOMAIN, ROOT, manifest, read
 import score_candidate as scorer
-from release_site import audit_site, check_community, check_link, check_nav, compare_search, privacy
+from release_site import (audit_site, check_community, check_html, check_link, check_nav, check_notes,
+                          compare_search, privacy)
 
 
 class PublicationTests(unittest.TestCase):
@@ -400,9 +406,80 @@ class PublicationTests(unittest.TestCase):
                 check_link('index.html', link, targets, targets)
 
     def test_redirect_loop(self):
-        config = {'files': [], 'redirects': {'index.html': 'old.html', 'old.html': 'index.html'}}
+        config = {'files': [], 'redirects': {'index.html': 'old.html#old', 'old.html': 'index.html#new'}}
         with self.assertRaisesRegex(ValueError, 'invalid redirect'):
             redirects(config, self.root)
+
+    def test_rc_inputs_and_archives_are_pinned(self):
+        record = manifest('rights')['rc_profiles']
+        groups = rc.inventory(record)
+        self.assertEqual(sum(map(len, groups.values())), 10)
+        key, entry = next(iter(record['assets'].items()))
+        entry['url'] += '.other'
+        with self.assertRaisesRegex(ValueError, 'RC archive identity'):
+            rc.inventory(record)
+        file = self.root / 'archive'
+        file.write_bytes(b'wrong')
+        with self.assertRaisesRegex(ValueError, 'RC archive checksum'):
+            rc.materialize(file, dict(entry, bytes=5), groups[key], self.root)
+
+    def test_rc_profile_relocation_cannot_change_coefficients_or_inputs(self):
+        original = rc.RCX / 'fixtures/pdk/sky130-rc-nom.json'
+        profile = read(original)
+        for source in profile['sources']:
+            suffix = source['path'].split('/' + profile['pdk_version'] + '/')[1]
+            source['path'] = str(self.root / 'sky130/versions' / profile['pdk_version'] / suffix)
+        rebuilt = self.root / 'rebuilt.json'
+        rebuilt.write_text(json.dumps(profile))
+        rc.compare(original, rebuilt, self.root)
+        for changed in ('path', 'digest', 'coefficient'):
+            data = deepcopy(profile)
+            if changed == 'path':
+                data['sources'][0]['path'] += '.other'
+            elif changed == 'digest':
+                data['sources'][0]['sha256'] = '0' * 64
+            else:
+                data['layers'][0]['area_cap_pf_per_um2'] += 1
+            rebuilt.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                rc.compare(original, rebuilt, self.root)
+
+    def test_retired_urls(self):
+        # Sorted routes in the pre-redesign export, minus pages that kept their URL.
+        names = sorted(manifest('publication')['redirects'])
+        self.assertEqual(len(names), 245)
+        self.assertEqual(sha256('\n'.join(names).encode()).hexdigest(),
+                         '4d303fc6af06513b49c9e0b7fd08b7eedd900e4684101cc2282a42923d4c37c5')
+
+    def test_redirect_needs_the_reviewed_fragment_in_both_links(self):
+        old = 'retired/index.html'
+        config = {'files': [{'kind': 'page', 'url': 'archive/index.html'}],
+                  'redirects': {old: 'archive/index.html'}}
+        with self.assertRaisesRegex(ValueError, 'invalid redirect'):
+            redirects(config, self.root)
+        config['redirects'][old] += '#note-source'
+        redirects(config, self.root)
+        page = (self.root / old).read_text()
+        check_html(old, page, {}, [], {}, config)
+        for damaged in (page.replace('#note-source', '', 1), page.replace('#note-source', '#other')):
+            with self.assertRaisesRegex(ValueError, 'invalid redirect'):
+                check_html(old, damaged, {}, [], {}, config)
+
+    def test_archive_rejects_missing_swapped_and_stale_sources(self):
+        revision = 'a' * 40
+        prefix = f'https://github.com/lab-emi/RustEDA/blob/{revision}/apps/docs/'
+        article = BeautifulSoup(f'<a id="note-one" href="{prefix}brand/README.md">Brand</a>'
+                                f'<a id="note-two" href="{prefix}page.html">Page</a>', 'html.parser')
+        routes = {'workbench/brand/index.html': 'archive/index.html#note-one',
+                  'workbench/page.html': 'archive/index.html#note-two'}
+        with patch('release_site.git', return_value=revision):
+            check_notes(article, routes)
+            for damaged in ({}, dict(zip(routes, reversed(routes.values())))):
+                with self.assertRaises(ValueError):
+                    check_notes(article, damaged)
+        with patch('release_site.git', return_value='b' * 40):
+            with self.assertRaisesRegex(ValueError, 'unpinned'):
+                check_notes(article, routes)
 
     def test_bad_metadata(self):
         signed = 'Signed-off-by: ' + IDENTITY

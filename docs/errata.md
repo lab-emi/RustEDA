@@ -26,6 +26,16 @@ antenna repair, slew and capacitance margins and clock-net repair.
 We have withdrawn the general speed comparison. RustEDA used more cell
 area and vias on every design. Its routes were longer on three.
 
+## PULPissimo synthesis
+
+We withdrew the SKY130 and IHP full-SoC measurements. The old conversion
+removed width casts inside concatenations, shifting AXI request fields.
+The [input preparation script](../integration/pulpissimo_soc/prepare.py)
+now preserves the casts. The standalone Ibex core comparison remains
+unverified against the original RTL. The
+[SRAM adapter test](../integration/pulpissimo_soc/ihp/README.md) checks
+the memory interface independently. It cannot validate the SoC conversion.
+
 ## Automated edits
 
 The earlier interaction-count comparison used a single model and one trial

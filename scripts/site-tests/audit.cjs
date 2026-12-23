@@ -39,7 +39,7 @@ const server = http.createServer((req, res) => {
 });
 
 const problems = [];
-let visited = 0, audits = 0, searches = 0, tableScrolls = 0, tallest = 0, minLabel = Infinity;
+let visited = 0, audits = 0, searches = 0, tableScrolls = 0, bookmarks = 0, tallest = 0, minLabel = Infinity;
 function issue(where, problem, detail) {
   problems.push({ where, problem, detail });
   if (problems.length < 12) console.error(where, problem, JSON.stringify(detail).slice(0, 330));
@@ -149,6 +149,29 @@ async function checkSweep(page, where, width) {
   tableScrolls++;
 }
 
+async function checkBookmarks(page, base) {
+  for (const [old, dest] of Object.entries(publication.redirects)) {
+    // Exercise both old directory URLs and the three HTML downloads.
+    await page.goto(base + old.replace(/index\.html$/, '') + '#old-heading');
+    await page.waitForURL(base + dest, {timeout: 5000});
+    const result = await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const target = document.querySelector('article a[href]:target');
+      if (!target) return 'missing source';
+      const rects = [...target.getClientRects()].filter(r => r.width > 0);
+      if (!rects.length || rects.some(r => r.right > innerWidth || r.left < 0 ||
+          !target.contains(document.elementFromPoint(r.left + 2, r.top + r.height / 2))))
+        return 'source hidden or off screen';
+      if (getComputedStyle(target).outlineStyle === 'none') return 'missing highlight';
+      if (!(target.querySelector('span')?.getBoundingClientRect().width > 1)) return 'missing module';
+      return null;
+    });
+    if (result) issue(old, result, dest);
+    bookmarks++;
+  }
+}
+
 async function run(browser, origin, width, color, scale) {
   const context = await browser.newContext({ viewport: {width, height: scale === 2 ? 450 : 860},
     colorScheme: color, reducedMotion: 'reduce', deviceScaleFactor: scale });
@@ -161,6 +184,7 @@ async function run(browser, origin, width, color, scale) {
   page.on('pageerror', e => issue(where, 'page error', e.message));
   page.on('response', r => { if (!r.ok()) issue(where, 'resource', [r.url(), r.status()]); });
   const sample = ['', 'flows/', 'benchmarks/', 'comparisons/', 'verification/', 'agents/contracts/', 'first-chip/', 'modules/'];
+  if (!trial && all && width === 390 && color === 'light') await checkBookmarks(page, origin + prefix);
   const routes = trial ? trial.routes : (all && scale === 1 ? pages : sample);
   for (const route of routes) {
     where = [color, width, scale, route || '/'].join(' ');
@@ -236,7 +260,7 @@ async function main() {
       return;
     }
     if (!Number.isFinite(minLabel)) issue('charts', 'missing diagrams', []);
-    const summary = { browser:browser.version(), visited, audits, searches, tableScrolls, tallest, minLabel,
+    const summary = { browser:browser.version(), visited, audits, searches, tableScrolls, bookmarks, tallest, minLabel,
       failures:problems.length };
     console.log(JSON.stringify(summary));
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({summary, problems}, null, 2));

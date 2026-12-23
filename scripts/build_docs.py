@@ -125,13 +125,15 @@ def materialize(files, stage):
 
 def redirects(publication, site):
     pages = {f['url'] for f in publication['files'] if f['kind'] == 'page'}
-    for old, new in publication['redirects'].items():
+    for old, destination in publication['redirects'].items():
+        new, _, anchor = destination.partition('#')
         target = local(old, site)
-        require(old.endswith('.html') and not target.exists() and new in pages,
-                f'invalid redirect {old} to {new}')
+        require(old.endswith('.html') and not target.exists() and new in pages
+                and re.fullmatch(r'[a-z][a-z0-9-]+', anchor),
+                f'invalid redirect {old} to {destination}')
         target.parent.mkdir(parents=True, exist_ok=True)
         canonical = escape(DOMAIN + new.removesuffix('index.html'), quote=True)
-        relative = escape(os.path.relpath(local(new, site), target.parent), quote=True)
+        relative = escape(os.path.relpath(local(new, site), target.parent) + '#' + anchor, quote=True)
         target.write_text(
             '<!doctype html><html lang="en"><meta charset="utf-8"><title>Page moved</title>'
             '<meta name="robots" content="noindex,follow">'

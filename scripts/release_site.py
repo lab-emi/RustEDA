@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from bs4 import BeautifulSoup
 import yaml
 
-from release_data import DOMAIN, ROOT, digest, local, read, require
+from release_data import DOMAIN, ROOT, digest, git, local, read, require
 
 HOME = re.compile(
     r'(?i)/(?:users|home|root|mnt|volumes|private/(?:tmp|var)|var/(?:folders|tmp)|opt/homebrew|tmp)/'
@@ -231,6 +231,35 @@ def check_link(name, href, allowed, anchors):
         require(fragment in anchors[target], f'{name} missing anchor {href}')
 
 
+def check_notes(article, redirects):
+    """Reconstruct retired routes from the file links, independently of fragment names."""
+    routes, revisions = {}, {}
+    for link in article.select('a[id^="note-"][href]'):
+        source = re.fullmatch(r'https://github\.com/lab-emi/(Rust[\w-]+)/blob/([0-9a-f]{40})/'
+                              r'(apps/)?docs/(.+)', link['href'])
+        require(source and link.get_text(strip=True), f'invalid archive link {link["id"]}')
+        repo, revision, apps, name = source.groups()
+        require(bool(apps) == (repo == 'RustEDA'), f'wrong archive repository {name}')
+        if repo not in revisions:
+            path = ROOT if apps else local('modules/' + repo)
+            revisions[repo] = git('rev-parse', 'HEAD', repo=path)
+        require(revision == revisions[repo], f'unpinned archive link {name}')
+        if name.endswith('.md'):
+            path = Path(name)
+            folder = path.parent if path.name in ('README.md', 'index.md') else path.with_suffix('')
+            name = str(folder / 'index.html')
+        route = ('workbench' if apps else 'modules/' + repo.lower()) + '/' + name
+        require(route not in routes, f'duplicate archive link {route}')
+        routes[route] = 'archive/index.html#' + link['id']
+    require(len(set(routes.values())) == len(routes), 'ambiguous archive anchor')
+    require(set(routes.values()) == set(redirects.values()), 'missing archive anchor')
+    for old, dest in redirects.items():
+        # Consumer copies of shared specs now use the Common specification.
+        original = re.sub(r'^(?:modules/rust(?:sta|sys)|workbench)/specs/',
+                          'modules/rusteda-common/specs/', old)
+        require(dest == routes.get(original, routes.get(old)), f'wrong archive source for {old}')
+
+
 def check_html(name, text, anchors, links, contents, publication):
     page = BeautifulSoup(text, 'html.parser')
     if name != '404.html':
@@ -239,9 +268,12 @@ def check_html(name, text, anchors, links, contents, publication):
     canonical = [link['href'] for link in page.select('link[rel=canonical][href]')]
     if name in publication['redirects']:
         dest = publication['redirects'][name]
+        path, _, anchor = dest.partition('#')
         refresh = page.select_one('meta[http-equiv=refresh]')
-        require(refresh and canonical == [DOMAIN + dest.removesuffix('index.html')]
-                and urljoin(DOMAIN + name, refresh['content'].split('url=')[-1]) == DOMAIN + dest,
+        fallback = page.select('a[href]')
+        require(anchor and canonical == [DOMAIN + path.removesuffix('index.html')]
+                and len(fallback) == 1 and refresh and refresh['content'] == '0;url=' + fallback[0]['href']
+                and urljoin(DOMAIN + name, fallback[0]['href']) == DOMAIN + dest,
                 f'invalid redirect {name}')
         return
     if name == '404.html':
@@ -250,6 +282,8 @@ def check_html(name, text, anchors, links, contents, publication):
     anchors[name] = {node['id'] for node in page.select('[id]')}
     article = page.select_one('article')
     require(article is not None, f'no article in {name}')
+    if name == 'archive/index.html':
+        check_notes(article, publication['redirects'])
     plain = article.get_text(' ', strip=True)
     require(plain and plain not in contents, f'{name} duplicates {contents.get(plain)}')
     contents[plain] = name
