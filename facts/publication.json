@@ -60,7 +60,7 @@
       "destination": "development.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "4126cf7a3ae12435c819f50d1a975e7f451ecda051a01d112a82965dda5d7c58",
+      "sha256": "e6eae325628eda9a6f7a4ae57fbaad0fab5e50044f7713f2f5ed913b0950deb1",
       "url": "development/index.html",
       "archive": false
     },
@@ -2264,7 +2264,8 @@
   "community": {
     "CONTRIBUTING.md": "6d1b134c77c4b0dc85c54951c4eae68fb727926c57a9578a3d6b6c6cc5746284",
     "SECURITY.md": "8d83cc3949c9a2801d193c82bb230182da7bf5853aafd51604df1a66e3c1c2e0",
-    "CODE_OF_CONDUCT.md": "b0d12a59657ec1d20f0a2d8233d669d208f276a92ec4fd73c66a14eb3aff9c15"
+    "CODE_OF_CONDUCT.md": "b0d12a59657ec1d20f0a2d8233d669d208f276a92ec4fd73c66a14eb3aff9c15",
+    "RELEASING.md": "401c21a005cf959cd739adf2d9e2b38357b474cabdc05418a097d167420f6cc4"
   },
   "zensical": {
     "version": "0.1.7",

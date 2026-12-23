@@ -1,0 +1,82 @@
+# Preparing a RustEDA release
+
+Use one suite revision and its exact module commits for the review. The
+documentation can ship independently of source archives, packages and
+binaries. A successful build covers only the channels it actually checks.
+
+## Reproduce the candidate
+
+Start from a clean recursive checkout with full history. Use the
+[development guide](docs/development.md) to install the locked documentation
+tools, build the site and check both renderers. Record `git rev-parse HEAD`,
+`git submodule status --recursive`, workflow URLs, failures and explicit
+skips. A green check on a different commit cannot cover this revision.
+Check the series in each repository against its own starting commit.
+
+```sh
+python3 ./dev shared
+python3 scripts/check_repository_boundaries.py
+python3 scripts/audit_release.py inventory --recursive
+python3 scripts/audit_release.py receipts --check
+python3 scripts/audit_release.py site --all-targets
+```
+
+Keep the original site artifact and its digest for recovery. Only
+`.work/docs-site/` is the approved export. See the [trial and rollback
+procedure](scripts/zensical/README.md) for the alternative build.
+
+## Observe first use
+
+For a volunteer who has never used the suite, provide a fresh checkout
+and the public README. Give the task in plain language. Ask them to build
+a counter layout, inspect the result, run the documented negative example
+and restore full checking. Do not supply commands, a prepared output
+directory or hints. Record interruptions, requests for help and failed
+attempts as well as successes. Keep any personal information and raw logs
+private. Use the following record only with the participant's consent.
+
+| Record | What to keep |
+| --- | --- |
+| Starting point | Suite revision, platform, process, installed tools, available process data and whether the output directory was empty |
+| Timings | Setup or download time, time from ready tools to finding the first layout and time through recovery. Compare the second interval with the five-minute target. CLI elapsed time alone cannot establish this. |
+| Observations | Exit codes, whether the participant found the layout, identified the omitted check and explained one timing exclusion |
+| Outcome | Completed unaided, completed with help, stopped or unobserved, plus the first confusing instruction and any missing prerequisite |
+
+As the observer, preserve a copy of `flow-receipt.json` outside the output
+directory immediately after the first command that produces a layout and
+again after the deliberate omission. Use `.work/cold.json` and
+`.work/skipped.json`. Leave the restored output in place. On the machine
+that ran the test, inspect a local summary after the session.
+
+```sh
+python3 examples/first-chip/walkthrough.py --pdk ihp --cold .work/cold.json --skipped .work/skipped.json --output .work/counter
+```
+
+Adjust the output path and process for the participant's run. The checker
+verifies the receipts, restored step records, fixture inputs, layout digest
+and reported timing scope. It always leaves independent observation unset.
+An automated replay or a missing observation cannot establish an unaided
+first run. Retain the outcome even if there are no receipts.
+
+## Review distribution and citation
+
+- Compare each proposed artifact with the [rights register](facts/rights.json)
+  and its own file inventory. Collect the [target notices](THIRD_PARTY_NOTICES.md)
+  for each selected binary and inspect the actual linked and bundled files.
+  Keep unresolved inputs out of the bundle. A target manifest alone does
+  not clear redistribution. Review automatically generated source archives
+  before publishing a tag.
+- Prepare the release description from [verified results](facts/catalog.json).
+  Link the [corrections](docs/errata.md), coverage limits and failed runs.
+  Check the author, committer, sign-off and release text against the same
+  attribution rules used for the series.
+- For a citable software release, obtain a version-specific DOI through the
+  project's authorized archive. Verify its title, creators, repository,
+  version and deposited files. Set the version, release date and DOI in
+  [CITATION.cff](CITATION.cff) when available. Validate the citation, refresh
+  the reviewed download hash and repeat the checks on the final revision.
+  Never substitute a paper identifier or a placeholder for a software DOI.
+- Match the annotated tag to that revision. Verify the archive record and
+  DOI resolution before announcing the release. Preserve the release notes,
+  checksums, module pins and known limitations with the record. No script
+  here creates a tag, deposits files or publishes a release.

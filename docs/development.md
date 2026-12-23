@@ -2,7 +2,8 @@
 
 Read the [contribution guide](../CONTRIBUTING.md) and
 [code of conduct](../CODE_OF_CONDUCT.md). Report potential security
-issues [privately](security.md).
+issues [privately](security.md). The [release checklist](../RELEASING.md)
+covers the independent walkthrough, distribution review and software citation.
 
 Start with Git, Python 3.11 or newer and the Rust toolchain pinned in
 `rust-toolchain.toml`. The suite workspace lives in `apps/`. Its dependency on

@@ -267,9 +267,11 @@ class PublicationTests(unittest.TestCase):
         publication['files'] = [f for f in publication['files'] if f['source'] != 'CITATION.cff']
         with self.assertRaisesRegex(ValueError, 'missing citation'):
             check_community(publication)
-        del publication['community']['SECURITY.md']
-        with self.assertRaisesRegex(ValueError, 'community guide set'):
-            check_community(publication)
+        for name in ('SECURITY.md', 'RELEASING.md'):
+            damaged = deepcopy(publication)
+            del damaged['community'][name]
+            with self.assertRaisesRegex(ValueError, 'community guide set'):
+                check_community(damaged)
 
     def test_path_leaks(self):
         privacy('project/test.v', 'example')

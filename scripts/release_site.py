@@ -105,7 +105,7 @@ def check_sources(publication):
 
 def check_community(publication):
     files = publication['community']
-    require(set(files) == {'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md'}, 'community guide set')
+    require(set(files) == {'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md', 'RELEASING.md'}, 'community guide set')
     for name, fingerprint in files.items():
         guide = local(name)
         require(digest(guide) == fingerprint, f'changed guide {name}')
