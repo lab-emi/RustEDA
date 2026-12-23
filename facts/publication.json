@@ -168,7 +168,7 @@
       "destination": "verification.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "a57d416ac76262fffde8117c04020642f506ef6d3418eb70a980ee7902171217",
+      "sha256": "d0501a15697db2e7426dbaa18cbfb4cf7ec7f2c3d48aedabfb01d19b11711945",
       "url": "verification/index.html",
       "archive": false
     },
@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "606836de309dcacac392e7d0e1e0dcc3dab57c6212eabcac63ff5b303b0c28fd"
+      "sha256": "663d1294cd882a5c7d499aa41c492d7d0677264b778941cc4cddc062d41b4947"
     },
     {
       "source": "docs/llms.txt",

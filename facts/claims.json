@@ -1263,6 +1263,32 @@
       "tier": "limited",
       "scope": "Three tools, four RTL designs, three periods. Diagnostic summaries and all failed attempts on a shared host.",
       "exclude": []
+    },
+    "p21_standard": {
+      "source": "p21_standard",
+      "pointer": "/rows",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "full_replay"
+      ],
+      "tier": "limited",
+      "scope": "Full P2.1 replay. Case counts include repeated inputs at distinct settings.",
+      "exclude": []
+    },
+    "p21_maximal": {
+      "source": "p21_maximal",
+      "pointer": "/rows",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 3,
+      "surfaces": [
+        "full_replay"
+      ],
+      "tier": "limited",
+      "scope": "Full P2.1 replay. Case counts include repeated inputs at distinct settings.",
+      "exclude": []
     }
   },
   "templates": {

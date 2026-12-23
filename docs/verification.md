@@ -62,6 +62,30 @@ trend or agreement with an independent checker.
 [Replay procedure](../benchmarks/drc/README.md) ·
 [Historical inventory](../modules/RustDRC/benchmarks/p21-history.json)
 
+#### Full IHP replay
+
+We then ran every recorded P2.1 case from the same clean checkout. Each
+case fixes a layout, rule suite, profile, device setting and thread count.
+Repeated settings and GDS/OASIS views make these correlated measurements.
+An exact match requires the same exit code, outcome, rules evaluated,
+marker count, ordered marker digest and counts by rule. A case that
+reproduces violations still fails the layout check.
+
+<!-- facts:full_replay -->
+| Profile | Suite | Cases | No markers | With markers | Unverified | Exact matches |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| standard | all | 10 | 0 | 10 | 0 | 10 |
+| standard | antenna | 6 | 0 | 6 | 0 | 6 |
+| standard | density | 12 | 8 | 4 | 0 | 12 |
+| standard | latchup | 6 | 6 | 0 | 0 | 6 |
+| standard | main | 10 | 5 | 5 | 0 | 10 |
+| maximal | all | 6 | 0 | 6 | 0 | 6 |
+<!-- /facts:full_replay -->
+
+See the [standard cases](../benchmarks/drc/p21-standard.json) and
+[maximal cases](../benchmarks/drc/p21-maximal.json) for individual
+outcomes, resource use and raw digests.
+
 Run the matching KLayout decks separately and compare markers and devices.
 Review the I/O timing exclusions even if the native counter passes.
 

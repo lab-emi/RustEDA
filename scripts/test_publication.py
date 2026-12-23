@@ -244,6 +244,26 @@ class PublicationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'stale derived content'):
                     facts.publish(True)
 
+    def test_full_drc_replay(self):
+        config = manifest('claims')
+        config['metrics']['p21_standard']['source'] = 'p21_maximal'
+        with self.assertRaisesRegex(ValueError, 'incomplete replay table'):
+            facts.render_blocks(config, self.data)
+        data = deepcopy(self.data)
+        rows = data['p21_standard']['rows']
+        rows[1] = rows[0]
+        with self.assertRaisesRegex(ValueError, 'missing P2.1 case'):
+            check_drc(data)
+        data = deepcopy(self.data)
+        match = data['p21_maximal']['rows'][0]['matched']
+        match['status'] = not match['status']
+        with self.assertRaisesRegex(ValueError, 'wrong replay match status'):
+            check_drc(data)
+        data = deepcopy(self.data)
+        data['p21_standard']['rows'][0]['stop'] = 'timeout'
+        with self.assertRaisesRegex(ValueError, 'unverified markers'):
+            check_drc(data)
+
     def test_replay_needs_complete_measurements(self):
         data = deepcopy(self.data)
         data['drc_standard']['rows'].pop()

@@ -487,6 +487,58 @@
       "input_manifest": "benchmarks/fair/protocol.json",
       "projection": "benchmarks/fair/project.py",
       "projection_sha256": "065a32803b4a738a073ece9f9d49c914339940389861c811c0bc4a65ead101ab"
+    },
+    "p21_standard": {
+      "path": "benchmarks/drc/p21-standard.json",
+      "sha256": "b441ffc942a6aa03c30fc4b1bdd037fcc89203441ea5855f234f5368eece1699",
+      "format": "rustdrc.ihp.p21.replay.v1",
+      "date": "2026-12-23",
+      "host": "/host",
+      "class": "limited",
+      "raw_sha256": "f5857eb576f06a7daca6d9b35b22cf85b237626796a823c34e4e362865cd54b5",
+      "seed": null,
+      "tool_identity": {
+        "native": "/rows/0/binary_sha256",
+        "deck": "/deck_sha256"
+      },
+      "command": "python3 benchmarks/bench_ihp_tapeouts.py --phase p21 --design-dir \"$DESIGNS\" --output-dir \"$OUTPUT\" --deck-profile standard",
+      "timing_boundary": "Individual processes, including layout load and reporting. No build time. Host shared.",
+      "projections": [
+        "/rows"
+      ],
+      "scope": "Full P2.1 replay. Case counts include repeated inputs at distinct settings.",
+      "source_commit": "2414d8d7c1d42bf1d50fac24f31f0e6ce18c6828",
+      "module_commit": "32ca9744fe5e806e6301f9d3a7e79f469846d4d1",
+      "input_manifest": "modules/RustDRC/benchmarks/ihp_tapeouts.json",
+      "runner": "modules/RustDRC/benchmarks/bench_ihp_tapeouts.py",
+      "projection": "modules/RustDRC/benchmarks/project_p21.py",
+      "projection_sha256": "d09d3bd25193c7be2c19728951709c37a07f815f487a9a4ad36b01e1685e78d9"
+    },
+    "p21_maximal": {
+      "path": "benchmarks/drc/p21-maximal.json",
+      "sha256": "ce933d0604eed0c21b172eaf4ce5866fe54699fc53070f1b3e766194c76d4817",
+      "format": "rustdrc.ihp.p21.replay.v1",
+      "date": "2026-12-23",
+      "host": "/host",
+      "class": "limited",
+      "raw_sha256": "ddda1299fa32e39fb9953a405ea66fdf01cacfcf71c5be3cfddfa96630595aca",
+      "seed": null,
+      "tool_identity": {
+        "native": "/rows/0/binary_sha256",
+        "deck": "/deck_sha256"
+      },
+      "command": "python3 benchmarks/bench_ihp_tapeouts.py --phase p21 --design-dir \"$DESIGNS\" --output-dir \"$OUTPUT\" --deck-profile maximal",
+      "timing_boundary": "Individual processes, including layout load and reporting. No build time. Host shared.",
+      "projections": [
+        "/rows"
+      ],
+      "scope": "Full P2.1 replay. Case counts include repeated inputs at distinct settings.",
+      "source_commit": "2414d8d7c1d42bf1d50fac24f31f0e6ce18c6828",
+      "module_commit": "32ca9744fe5e806e6301f9d3a7e79f469846d4d1",
+      "input_manifest": "modules/RustDRC/benchmarks/ihp_tapeouts.json",
+      "runner": "modules/RustDRC/benchmarks/bench_ihp_tapeouts.py",
+      "projection": "modules/RustDRC/benchmarks/project_p21.py",
+      "projection_sha256": "d09d3bd25193c7be2c19728951709c37a07f815f487a9a4ad36b01e1685e78d9"
     }
   }
 }

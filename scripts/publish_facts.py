@@ -222,6 +222,19 @@ def render_blocks(config, data):
             rows.append(f"| {profile} | {r['flags'][-1]} | {r['rules_evaluated']} | {r['total_violations']} "
                         f"| {r['exit_code']} | {r['wall_s']:.2f} | {r['peak_rss_bytes']/1024**3:.2f} |")
     result['profiles'] = '\n'.join(rows)
+    full = ['| Profile | Suite | Cases | No markers | With markers | Unverified | Exact matches |',
+            '| --- | --- | ---: | ---: | ---: | ---: | ---: |']
+    for profile in ('standard', 'maximal'):
+        replay = evidence('p21_' + profile, 'full_replay')
+        require(replay == data['p21_' + profile]['rows'], 'incomplete replay table')
+        for suite in sorted({r['suite'] for r in replay}):
+            cases = [r for r in replay if r['suite'] == suite]
+            clean = sum(r['status'] == 'clean' for r in cases)
+            errors = sum(r['status'] == 'violations' for r in cases)
+            same = sum(all(r['matched'].values()) for r in cases)
+            full.append(f'| {profile} | {suite} | {len(cases)} | {clean} | {errors} | '
+                        f'{len(cases)-clean-errors} | {same} |')
+    result['full_replay'] = '\n'.join(full)
     def rerun(k):
         return evidence('rerun_' + k, 'ems_replay')
     live = rerun('live')
@@ -353,7 +366,7 @@ def outputs():
         'docs/receipts.md': ['grid'], 'docs/agents/pilot.md': ['pilot'], 'docs/benchmarks.md': ['summary'],
         'docs/agents/rf.md': ['rf'], 'docs/first-chip.md': ['first', 'counter_limits'],
         'docs/benchmarks/multi-design.md': ['comparison'], 'docs/mixed-signal.md': ['bridge'],
-        'docs/verification.md': ['rules', 'suites', 'profiles'],
+        'docs/verification.md': ['rules', 'suites', 'profiles', 'full_replay'],
         'docs/how-we-test.md': ['ems_replay'], 'docs/comparisons.md': ['clock_sweep'],
         'docs/acknowledgements.md': ['credits'], 'docs/licenses.md': ['notice_links'],
         'docs/lineage.md': ['reading'],

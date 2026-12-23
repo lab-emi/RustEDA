@@ -21,6 +21,12 @@ do
 done
 ```
 
+For the complete P2.1 batch, use a fresh output directory and omit
+`--design ocdcpro_poc --suite all` from the same command. Check
+[all standard cases](p21-standard.json) and [all maximal cases](p21-maximal.json).
+The raw run date in the catalog is the UTC completion date. Results
+include separate views of the same layout and repeated thread counts.
+
 Review every `matched` field, exit and marker digest. The historical
 inventory supplies the selected thread counts. A successful replay of a
 violation report still describes a failing layout. The recorded elapsed
