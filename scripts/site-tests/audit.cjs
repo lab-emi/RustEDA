@@ -109,6 +109,31 @@ async function checkKeys(page, where) {
     issue(where, 'keyboard', reached);
 }
 
+async function checkSearchStartup(page, origin, where) {
+  // Enter a query before Material gets the index, then replace it without
+  // sending a key release, as a paste from a context menu would do.
+  let resume;
+  const held = new Promise(resolve => { resume = resolve; });
+  await page.route('**/search/search_index.json*', async route => {
+    await held;
+    await route.continue();
+  }, { times: 1 });
+  const input = page.locator('[data-md-component="search-query"]');
+  try {
+    await page.goto(origin + prefix, {waitUntil:'domcontentloaded'});
+    await input.fill(trial ? trial.module : 'your first chip');
+    if (!await input.evaluate(box => box.getAttribute('aria-busy') === 'true'
+      && box.placeholder === document.querySelector('.md-search-result__meta').textContent.trim()))
+      issue(where, 'missing search loading state', []);
+  } finally {
+    resume();
+  }
+  await page.locator('.md-search-result a[href]').first().waitFor({timeout: 6500});
+  if (await input.getAttribute('aria-busy')) issue(where, 'search stuck loading', []);
+  await input.fill('nomatchingdocumentxyzzy');
+  await page.locator('.md-search-result__meta').filter({hasText:'No matching documents'}).waitFor({timeout: 6500});
+}
+
 async function checkSearch(page, origin, where) {
   await page.goto(origin + prefix);
   const query = page.locator('input[aria-label="Search"]:visible');
@@ -184,6 +209,10 @@ async function run(browser, origin, width, color, scale) {
   page.on('pageerror', e => issue(where, 'page error', e.message));
   page.on('response', r => { if (!r.ok()) issue(where, 'resource', [r.url(), r.status()]); });
   const sample = ['', 'flows/', 'benchmarks/', 'comparisons/', 'verification/', 'agents/contracts/', 'first-chip/', 'modules/'];
+  if (width === 1440 && color === 'light' && files.has('search/search_index.json')) {
+    where = 'search startup';
+    await checkSearchStartup(page, origin, where);
+  }
   if (!trial && all && width === 390 && color === 'light') await checkBookmarks(page, origin + prefix);
   const routes = trial ? trial.routes : (all && scale === 1 ? pages : sample);
   for (const route of routes) {

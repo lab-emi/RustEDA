@@ -159,6 +159,24 @@ def check_outline(name, body, repo):
                 require(line[2:] in ci, f'{name} missing CI command {line}')
 
 
+def check_readme_links(path, repo, body):
+    """Check repository-relative links and pass site URLs to the rendered-site audit."""
+    links = []
+    for href in markdown_links(body):
+        url = urlsplit(href)
+        if href.startswith(DOMAIN):
+            links.append(('index.html', href))
+        elif not url.scheme and not url.netloc:
+            target = (path.parent / unquote(url.path)).resolve() if url.path else path
+            require(target.is_relative_to(repo) and target.exists(), f'{path} dead link {href}')
+            if url.fragment and target.suffix.lower() == '.md' and target.is_file():
+                text = body if target == path else target.read_text()
+                ids = {re.sub(r'[^\w -]', '', m.lower()).replace(' ', '-')
+                       for m in re.findall(r'(?m)^#+ (.*)', text)}
+                require(unquote(url.fragment) in ids, f'{path} dead anchor {href}')
+    return links
+
+
 def check_readmes(publication):
     logos = set()
     links = []
@@ -187,17 +205,11 @@ def check_readmes(publication):
                 f'{name} banner')
         require(ET.parse(assets / f'{slug}-banner.svg').getroot().get('viewBox') == '0 0 1200 400',
                 name + ' static banner')
-        for href in markdown_links(body):
-            url = urlsplit(href)
-            if href.startswith(DOMAIN):
-                links.append(('index.html', href))
-            elif not url.scheme and url.path:
-                target = (path.parent / unquote(url.path)).resolve()
-                require(target.is_relative_to(path.parent) and target.exists(), f'{name} dead link {href}')
-            elif not url.scheme and url.fragment:
-                ids = {re.sub(r'[^\w -]', '', m.lower()).replace(' ', '-')
-                       for m in re.findall(r'(?m)^#+ (.*)', body)}
-                require(unquote(url.fragment) in ids, f'{name} dead anchor {href}')
+        links.extend(check_readme_links(path, path.parent, body))
+        for item in git('ls-files', '-z', '--', '*/README.md', repo=path.parent).split('\0'):
+            if item:
+                nested = local(item, path.parent)
+                links.extend(check_readme_links(nested, path.parent, nested.read_text()))
     require(len(logos) == 14, 'logo reuse')
     return links
 
