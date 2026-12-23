@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "f6f3eaac35bb7e66f75c4ac831ebf08a85291a7b8d8f4e76e65878691c4dd352"
+      "sha256": "606836de309dcacac392e7d0e1e0dcc3dab57c6212eabcac63ff5b303b0c28fd"
     },
     {
       "source": "docs/llms.txt",
@@ -1159,7 +1159,7 @@
       "destination": "javascripts/navigation.js",
       "kind": "asset",
       "status": "approved",
-      "sha256": "0fdec14f0e19022179ea45f69e7e609a8824dea48ae55a8a0dc907b29e75a2f8"
+      "sha256": "e84aabed40bcac8feb321272bd71b1663dd70541e380f2d96999b251a68f7ed4"
     },
     {
       "source": "docs/site-notices.txt",
@@ -1322,10 +1322,12 @@
     "modules/RustRCX/docs/assets/rustrcx-wordmark.svg",
     "modules/RustRCX/docs/benchmarks.md",
     "modules/RustRCX/docs/benchmarks/results.json",
+    "modules/RustRCX/docs/javascripts/navigation.js",
     "modules/RustRCX/docs/mkdocs.yml",
     "modules/RustRCX/docs/requirements.in",
     "modules/RustRCX/docs/requirements.txt",
     "modules/RustRCX/docs/solvers.md",
+    "modules/RustRCX/docs/stylesheets/accessibility.css",
     "modules/RustRCX/docs/stylesheets/rusteda.css",
     "modules/RustROAD/docs/antenna-batch.md",
     "modules/RustROAD/docs/antenna-groups.md",
@@ -1485,6 +1487,7 @@
     "modules/RustSRAM/docs/benchmarks.md",
     "modules/RustSRAM/docs/development-plan.md",
     "modules/RustSRAM/docs/drawn-periphery.md",
+    "modules/RustSRAM/docs/javascripts/navigation.js",
     "modules/RustSRAM/docs/mkdocs.yml",
     "modules/RustSRAM/docs/phase0.md",
     "modules/RustSRAM/docs/requirements.in",
@@ -1493,6 +1496,7 @@
     "modules/RustSRAM/docs/scoreboard_2p.md",
     "modules/RustSRAM/docs/scoreboard_2p_standard_cell.md",
     "modules/RustSRAM/docs/scoreboard_standard_cell.md",
+    "modules/RustSRAM/docs/stylesheets/accessibility.css",
     "modules/RustSRAM/docs/stylesheets/rusteda.css",
     "modules/RustSTA/docs/_tools/check_markdown.py",
     "modules/RustSTA/docs/_tools/check_site.py",
@@ -1531,6 +1535,7 @@
     "modules/RustSTA/docs/guide/timing.md",
     "modules/RustSTA/docs/guide/troubleshooting.md",
     "modules/RustSTA/docs/javascripts/banner.js",
+    "modules/RustSTA/docs/javascripts/navigation.js",
     "modules/RustSTA/docs/mkdocs.yml",
     "modules/RustSTA/docs/reference/cli.md",
     "modules/RustSTA/docs/reference/reports.md",
@@ -1575,6 +1580,7 @@
     "modules/RustSTA/docs/specs/workspace/netlist.md",
     "modules/RustSTA/docs/specs/workspace/rlib.md",
     "modules/RustSTA/docs/specs/workspace/sta.md",
+    "modules/RustSTA/docs/stylesheets/accessibility.css",
     "modules/RustSTA/docs/stylesheets/rusteda.css",
     "modules/RustSTA/docs/user/cli/README.md",
     "modules/RustSTA/docs/user/sta/README.md",
@@ -1656,6 +1662,7 @@
     "modules/RustSys/docs/guide/synthesis.md",
     "modules/RustSys/docs/guide/troubleshooting.md",
     "modules/RustSys/docs/javascripts/banner.js",
+    "modules/RustSys/docs/javascripts/navigation.js",
     "modules/RustSys/docs/llms.txt",
     "modules/RustSys/docs/mkdocs.yml",
     "modules/RustSys/docs/reference/cli.md",
@@ -1697,6 +1704,7 @@
     "modules/RustSys/docs/specs/workspace/netlist.md",
     "modules/RustSys/docs/specs/workspace/rlib.md",
     "modules/RustSys/docs/specs/workspace/sta.md",
+    "modules/RustSys/docs/stylesheets/accessibility.css",
     "modules/RustSys/docs/stylesheets/rusteda.css",
     "modules/RustSys/docs/user/cli/README.md",
     "modules/RustSys/docs/user/synth/README.md",

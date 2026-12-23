@@ -2,6 +2,10 @@
 // Only wide tables need an extra Tab stop. Observe the content and its
 // viewport so this also responds to changes in zoom, fonts and navigation.
 window.addEventListener('load', () => {
+  // Keep the addressable line IDs without tabbing through empty self-links.
+  for (const anchor of document.querySelectorAll('pre code a[id^="__codelineno-"]:empty')) {
+    if (anchor.getAttribute('href') === '#' + anchor.id) anchor.removeAttribute('href');
+  }
   for (const viewport of document.querySelectorAll('article .md-typeset__table')) {
     const table = viewport.querySelector('table');
     if (!table) continue;

@@ -84,13 +84,12 @@ jobs:
           "$RUNNER_TEMP/candidate/bin/python" -m pip install --require-hashes -r scripts/zensical/requirements.txt
       - name: Compare the unified site and standalone modules
         run: |
+          npm ci --prefix scripts/site-tests --ignore-scripts --no-audit --no-fund
           timeout 180s python scripts/build_docs.py
           timeout 180s "$RUNNER_TEMP/candidate/bin/python" scripts/zensical/pilot.py
-          timeout 180s "$RUNNER_TEMP/candidate/bin/python" scripts/zensical/modules.py --material-python "$(command -v python)"
+          timeout 360s "$RUNNER_TEMP/candidate/bin/python" scripts/zensical/modules.py --material-python "$(command -v python)" --browser sample
       - name: Exercise candidate search, layout and keyboard controls
-        run: |
-          npm ci --prefix scripts/site-tests --ignore-scripts --no-audit --no-fund
-          timeout 240s npm test --prefix scripts/site-tests -- --full --zensical
+        run: timeout 240s npm test --prefix scripts/site-tests -- --full --zensical
       - name: Verify the original site still reproduces independently
         if: always() && !cancelled()
         run: timeout 120s python scripts/audit_release.py site --all-targets

@@ -38,7 +38,23 @@ def stage_sources(module, work):
     (work/'mkdocs.yml').write_text(yaml.safe_dump(config, sort_keys=False))
 
 
-def compare_module(module, work, material_python, variant):
+def check_browser(name, site, files, pages, mode):
+    routes = sorted(pages)
+    if mode == 'sample':
+        selected = {'index.html'} | {p for p in routes if p.endswith('-report.html')}
+        for marker in (b'<table', b'__codelineno-'):
+            match = next((p for p in routes if p.endswith('index.html') and marker in (site/p).read_bytes()), None)
+            if match:
+                selected.add(match)
+        routes = sorted(selected)
+    payload = {'module': name, 'site': str(site), 'files': sorted(files),
+               'routes': [p.removesuffix('index.html') for p in routes]}
+    print(f'Inspecting {name} {site.name} in Chromium', flush=True)
+    subprocess.run(['node', ROOT/'scripts/site-tests/audit.cjs', '--standalone'],
+                   input=json.dumps(payload), text=True, timeout=600, check=True)
+
+
+def compare_module(module, work, material_python, variant, browser=None):
     stage_sources(module, work)
     cfg = work/'mkdocs.yml'
     config = yaml.safe_load(cfg.read_bytes())
@@ -87,12 +103,16 @@ def compare_module(module, work, material_python, variant):
         if not file.endswith(('.md', '.html')):
             require(old.get(file) == new.get(file) == sha, f'{name} changed asset {file}')
     count = compare_search(read(baseline/INDEX)['docs'], read(candidate/'search.json')['items'])
+    if browser:
+        for site, files in [(baseline, old), (candidate, new)]:
+            check_browser(name, site, files, pages, browser)
     return {'pages': len(pages), 'search_sections': count}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--material-python', type=Path, required=True)
+    parser.add_argument('--browser', choices=('sample', 'full'), help='check both themes with Chrome and axe')
     args = parser.parse_args()
     material_python = args.material_python.absolute()
     check = 'from importlib.metadata import version;print(version("mkdocs-material"))'
@@ -105,7 +125,7 @@ def main():
             continue
         module = ROOT/folder
         with tempfile.TemporaryDirectory() as temp:
-            result[module.name] = compare_module(module, Path(temp), material_python, pilot['variant'])
+            result[module.name] = compare_module(module, Path(temp), material_python, pilot['variant'], args.browser)
     print(json.dumps(result, sort_keys=True))
 
 

@@ -99,7 +99,7 @@
       "deny.toml": "7ab33b0bc0cd2e5abe86a69f07102c5f42d38e248b855f01e5ae8db3aa0aa391",
       "third-party/profiles.csv": "5e4c39704a3582e98720d0a20af811d5de946ac24105d473df84e99ea9698266",
       "docs/_tools/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c",
-      "REUSE.toml": "2e26512cfac4ca4656d15679aa3ce2ce93d44f79d4c743f41e4e7105f15c4ce3"
+      "REUSE.toml": "602417d9cda8104586d5123d15abbc0eb341ddbce4f5425877d905edb86fd82e"
     },
     "modules/RustROAD": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -129,7 +129,7 @@
       "THIRD_PARTY_NOTICES.md": "5b82bf2f9269ff3393f631b0efb7d97239b0bd1a6f6bffb220e718b19ca85e4c",
       "deny.toml": "ff6c79cadeab81a23199cf7b2c2c5771cee0885e11fd3c1651b5cadce7d52baa",
       "docs/_tools/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c",
-      "REUSE.toml": "870b470d73dbd9c9dd796606f4a0b85c62013f0f74670219dfbd26e49d1ba23f"
+      "REUSE.toml": "ed2981875f0064bf7a05a16678ad78baad9a6c53b9a45df70d24fa46d98c6ed1"
     },
     "modules/RustSTA": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",

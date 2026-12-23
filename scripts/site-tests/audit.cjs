@@ -7,10 +7,12 @@ const path = require('node:path');
 const { chromium } = require('playwright-core');
 const root = path.resolve(__dirname, '../..');
 const pilot = process.argv.includes('--zensical');
-const site = path.resolve(root, process.env.SITE_DIR || (pilot ? '.work/docs-zensical' : '.work/docs-site'));
+// The standalone comparison supplies the exact file list from its temporary build.
+const trial = process.argv.includes('--standalone') ? JSON.parse(fs.readFileSync(0, 'utf8')) : null;
+const site = path.resolve(root, trial?.site || process.env.SITE_DIR || (pilot ? '.work/docs-zensical' : '.work/docs-site'));
 const publication = require('../../facts/publication.json');
 const pages = publication.files.filter(f => f.kind === 'page').map(f => f.url.replace(/index\.html$/, ''));
-const prefix = '/RustEDA/';
+const prefix = trial ? '/' + trial.module + '/' : '/RustEDA/';
 const all = process.argv.includes('--full');
 const capture = process.argv.includes('--capture');
 const out = path.join(root, pilot ? '.work/zensical-checks' : '.work/site-checks');
@@ -19,7 +21,7 @@ const types = {
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.woff2': 'font/woff2', '.gif': 'image/gif'
 };
-const files = new Set(publication.files.map(f => f.url || f.destination)
+const files = new Set(trial ? trial.files : publication.files.map(f => f.url || f.destination)
   .concat(Object.keys(publication.redirects), Object.keys(pilot ? publication.zensical.theme_assets : publication.theme_assets),
     Object.keys(publication.generated)));
 if (pilot) files.add('search.json');
@@ -27,7 +29,8 @@ if (pilot) files.add('search.json');
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const rel = decodeURIComponent(url.pathname.slice(prefix.length)) + (url.pathname.endsWith('/') ? 'index.html' : '');
-  if (!url.pathname.startsWith(prefix) || !files.has(rel) || !fs.existsSync(path.join(site, rel))) {
+  if (!url.pathname.startsWith(prefix) || !files.has(rel) || !path.resolve(site, rel).startsWith(site + path.sep) ||
+      !fs.existsSync(path.join(site, rel))) {
     res.writeHead(404).end();
     return;
   }
@@ -88,6 +91,7 @@ async function checkKeys(page, where) {
       if (!await page.locator('.md-sidebar--primary a:focus').count()) issue(where, 'open drawer', []);
       await page.keyboard.press('Escape');
       if (!await page.locator('.eda-menu:focus[aria-expanded="false"]').count()) issue(where, 'close drawer', []);
+      if (trial) return;
     }
     const active = await page.evaluate(() => {
       const a = document.activeElement;
@@ -100,6 +104,7 @@ async function checkKeys(page, where) {
     if (active) reached.push(active);
   }
   if (page.viewportSize().width < 1000 && !drawer) issue(where, 'unreachable navigation menu', []);
+  if (trial) return;
   if (reached.length !== 2 || !reached.every(r => r.focused) || reached[0].title === reached[1].title)
     issue(where, 'keyboard', reached);
 }
@@ -156,7 +161,7 @@ async function run(browser, origin, width, color, scale) {
   page.on('pageerror', e => issue(where, 'page error', e.message));
   page.on('response', r => { if (!r.ok()) issue(where, 'resource', [r.url(), r.status()]); });
   const sample = ['', 'flows/', 'benchmarks/', 'comparisons/', 'verification/', 'agents/contracts/', 'first-chip/', 'modules/'];
-  const routes = all && scale === 1 ? pages : sample;
+  const routes = trial ? trial.routes : (all && scale === 1 ? pages : sample);
   for (const route of routes) {
     where = [color, width, scale, route || '/'].join(' ');
     await page.goto(origin + prefix + route);
@@ -164,7 +169,8 @@ async function run(browser, origin, width, color, scale) {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
-    const home = route === '';
+    const home = !trial && route === '';
+    const report = trial && route.endsWith('.html');
     const layout = await page.evaluate(() => {
       const box = document.documentElement;
       const actions = [...document.querySelectorAll('a.md-button')].map(a => a.getBoundingClientRect());
@@ -187,13 +193,13 @@ async function run(browser, origin, width, color, scale) {
     });
     visited++;
     if (home) tallest = Math.max(layout.h, tallest);
-    if (layout.w > width || layout.images.length || !layout.article || layout.overlap || layout.moving ||
-        layout.clipped || layout.tables.length ||
-        layout.theme !== (color === 'dark' ? 'slate' : 'default') || (home && layout.h >= 6000))
+    if (layout.w > width || layout.images.length || layout.overlap || layout.moving || layout.tables.length ||
+        (!report && (!layout.article || layout.theme !== (color === 'dark' ? 'slate' : 'default'))) ||
+        (home && (layout.clipped || layout.h >= 6000)))
       issue(where, 'layout', layout);
-    if (sample.includes(route)) await checkCharts(page, where, width);
+    if (!trial && sample.includes(route)) await checkCharts(page, where, width);
     if (home && capture) await page.screenshot({path: path.join(out, color + '-' + width + '.png'), fullPage:true});
-    if (home || (all && width === 1440) || (width === 390 && sample.includes(route))) {
+    if (trial || home || (all && width === 1440) || (width === 390 && sample.includes(route))) {
       audits++;
       await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
       const violations = await page.evaluate(async () => {
@@ -202,7 +208,8 @@ async function run(browser, origin, width, color, scale) {
       });
       for (const v of violations) issue(where, v.id, v.nodes);
     }
-    if (route === 'comparisons/') await checkSweep(page, where, width);
+    if (!trial && route === 'comparisons/') await checkSweep(page, where, width);
+    if (trial && route === '' && width === 390) await checkKeys(page, where);
     if (home) {
       await checkKeys(page, where);
       await checkSearch(page, origin, where);
@@ -212,14 +219,21 @@ async function run(browser, origin, width, color, scale) {
 }
 
 async function main() {
-  fs.mkdirSync(out, {recursive:true});
+  if (!trial) fs.mkdirSync(out, {recursive:true});
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch({channel:'chrome', headless:true});
   try {
     for (const color of ['light', 'dark']) {
       // A 1440-pixel screen at 200% page zoom has a 720 CSS-pixel viewport.
-      for (const width of [390, 320, 1440, 720]) await run(browser, origin, width, color, width === 720 ? 2 : 1);
+      for (const width of (trial ? [390, 1440] : [390, 320, 1440, 720]))
+        await run(browser, origin, width, color, width === 720 ? 2 : 1);
+    }
+    if (trial) {
+      if (!visited || visited !== 4 * trial.routes.length || audits !== visited) issue(prefix, 'incomplete run', []);
+      console.log(JSON.stringify({module:trial.module, visited, audits, failures:problems.length}));
+      if (problems.length) process.exitCode = 1;
+      return;
     }
     if (!Number.isFinite(minLabel)) issue('charts', 'missing diagrams', []);
     const summary = { browser:browser.version(), visited, audits, searches, tableScrolls, tallest, minLabel,

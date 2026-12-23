@@ -17,8 +17,8 @@ python3.13 -m venv .work/candidate
 .work/candidate/bin/python -m pip install --require-hashes -r scripts/zensical/requirements.txt
 .work/docs-env/bin/python scripts/build_docs.py
 .work/candidate/bin/python scripts/zensical/pilot.py
-.work/candidate/bin/python scripts/zensical/modules.py --material-python .work/docs-env/bin/python
 npm ci --prefix scripts/site-tests --ignore-scripts --no-audit --no-fund
+.work/candidate/bin/python scripts/zensical/modules.py --material-python .work/docs-env/bin/python --browser full
 npm test --prefix scripts/site-tests -- --full --capture
 npm test --prefix scripts/site-tests -- --full --capture --zensical
 .work/docs-env/bin/python scripts/audit_release.py site --all-targets
@@ -30,6 +30,15 @@ resolve repository links before rendering. RustSTA also rewrites links in
 two verification reports after rendering. All four sites retain their
 original home URLs. The comparison normalizes each tab to the first page
 in its declared group, including the RustSys benchmark guide.
+
+The standalone comparison checks every HTML file, section index and
+local asset before the browser step. CI uses `--browser sample` to open
+each home page, examples with tables and line anchors where available,
+and the two standalone timing reports. Use `--browser full` before the
+migration decision. Both modes use Chromium at 390 and 1440 pixels in
+light and dark mode. They check page width, tables, mobile keyboard
+navigation and axe findings in both builds. Omitting `--browser` runs
+only the static comparison.
 
 ## Decide at the review date
 
