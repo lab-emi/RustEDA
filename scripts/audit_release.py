@@ -14,6 +14,7 @@ import sys
 import tempfile
 import tomllib
 
+from check_repository_boundaries import public_guide
 from release_data import ROOT, SITE, digest, git, local, manifest, read, require
 
 IDENTITY = 'Chang Gao <gaochangw@outlook.com>'
@@ -167,7 +168,10 @@ def inventory():
         check_notices(repo, entries)
         if name != '.':
             dependency_pins(repo, pins['modules/RustEDA-Common'])
-        if name != 'apps':
+        if name == '.':
+            require(public_guide(ROOT, 'AGENTS.md') and '!/AGENTS.md' in (ROOT/'.gitignore').read_text().splitlines(),
+                    'missing or modified public pointer')
+        elif name != 'apps':
             require('AGENTS.md' in (repo / '.gitignore').read_text().splitlines()
                     and not git('ls-files', '--', 'AGENTS.md', repo=repo), f'{name} private instructions')
     files = git('ls-files', '--recurse-submodules').splitlines()
