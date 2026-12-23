@@ -91,12 +91,7 @@ fn find_companion(explicit: Option<&Path>, rel: &str, name: &str) -> Result<Path
     if let Some(p) = explicit {
         return engine::resolve_tool(p);
     }
-    let local = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .find_map(|dir| {
-            let candidate = dir.join(rel);
-            candidate.is_file().then_some(candidate)
-        });
+    let local = engine::checkout_tool(rel);
     engine::resolve_tool(&local.unwrap_or_else(|| PathBuf::from(name)))
 }
 
@@ -575,9 +570,7 @@ fn compile_region_ports_json(
 }
 
 fn default_cache_dir(output: &Path) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .find(|dir| dir.join("apps/Cargo.toml").is_file())
+    engine::checkout_root()
         .map(|root| root.join(".work/rusteda-cache/rf"))
         .unwrap_or_else(|| output.join(".rf-cache"))
 }

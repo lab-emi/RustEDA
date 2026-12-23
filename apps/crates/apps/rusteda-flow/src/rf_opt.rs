@@ -922,11 +922,7 @@ fn check_drc_guard(
         return Ok(true);
     }
     let rl_bin = guard.rustlayout_bin.clone().unwrap_or_else(|| {
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .ancestors()
-            .find(|d| d.join("apps/Cargo.toml").is_file())
-            .map(|r| r.join(".work/target/RustLayout/release/rustlayout"))
-            .filter(|p| p.is_file())
+        crate::engine::checkout_tool(".work/target/RustLayout/release/rustlayout")
             .unwrap_or_else(|| PathBuf::from("rustlayout"))
     });
     let trial_rl = scratch_dir.join(format!("eval_{seq:04}_drc.rlayout"));

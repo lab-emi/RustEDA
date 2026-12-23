@@ -762,12 +762,15 @@ fn tools(
     let choices = design.tools.clone().unwrap_or_default();
     let current = env::current_exe()?;
     let cwd = env::current_dir()?;
-    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let root = base
         .ancestors()
         .chain(cwd.ancestors())
         .chain(current.ancestors())
-        .chain(manifest.ancestors())
+        .chain(
+            engine::build_directory()
+                .into_iter()
+                .flat_map(Path::ancestors),
+        )
         .find(|path| path.join(".work/target").is_dir() && path.join("apps/Cargo.toml").is_file());
     let has_rustems = choices.rustems.is_some()
         || root.is_some_and(|r| {

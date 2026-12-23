@@ -235,12 +235,7 @@ fn negotiate(path: &Path, def: &Path, lefs: &[PathBuf], tool: Option<PathBuf>) -
         .parent()
         .ok_or_else(|| invalid("missing parent"))?
         .to_owned();
-    let local = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .find_map(|dir| {
-            let p = dir.join(".work/target/RustROAD/release/rustroad");
-            p.is_file().then_some(p)
-        });
+    let local = engine::checkout_tool(".work/target/RustROAD/release/rustroad");
     let tool = engine::resolve_tool(&tool.or(local).unwrap_or_else(|| PathBuf::from("rustroad")))?;
     let work = root.join(format!(".pin-plan-{}", std::process::id()));
     fs::create_dir(&work)?;

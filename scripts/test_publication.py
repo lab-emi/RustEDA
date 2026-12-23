@@ -51,6 +51,50 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unexpected theme exclusion'):
             omit_unused_assets(publication, self.root, ['en'])
 
+    def test_binary_markers_are_private_and_hold_ptx(self):
+        from check_binary_assets import inspect
+        file = self.root / 'program'
+        assets = {'example.ttf': b'font-data', 'batch_newton.ptx': b'gpu-data'}
+        build = 'private-build-location'
+        for enc in ('utf-8', 'utf-16le', 'utf-16be'):
+            file.write_bytes(b'\x01' + build.encode(enc) + b'\0')
+            record = inspect(file, [build], assets)
+            self.assertTrue(record['flagged'])
+            self.assertEqual(record['path_marker_indexes'], [0])
+            self.assertNotIn(build, json.dumps(record))
+        file.write_bytes(b'\0font-data\0')
+        record = inspect(file, [build], assets)
+        self.assertEqual(record['whole_assets'], ['example.ttf'])
+        self.assertFalse(record['flagged'])
+        file.write_bytes(b'\0font-data\0gpu-data\0')
+        self.assertTrue(inspect(file, [build], assets)['flagged'])
+        file.write_bytes(b'')
+        with self.assertRaises(ValueError):
+            inspect(file, [build], assets)
+        with self.assertRaises(ValueError):
+            inspect(self.root / 'missing', [build], assets)
+
+    def test_binary_font_reference_integrity(self):
+        import io
+        import tarfile
+        from check_binary_assets import font_bytes
+        archive = self.root / 'fixture.tar.gz'
+        body = b'font-data'
+        expected = {'font.ttf': sha256(body).hexdigest()}
+        for count in (1, 0, 2):
+            with tarfile.open(archive, 'w:gz') as stream:
+                for i in range(count):
+                    info = tarfile.TarInfo(f'fonts/{i}/font.ttf')
+                    info.size = len(body)
+                    stream.addfile(info, io.BytesIO(body))
+            if count == 1:
+                self.assertEqual(font_bytes(archive, expected), {'font.ttf': body})
+                with self.assertRaises(ValueError):
+                    font_bytes(archive, {'font.ttf': '0' * 64})
+            else:
+                with self.assertRaises(ValueError):
+                    font_bytes(archive, expected)
+
     def test_dependency_supplements_require_actual_text_and_archive(self):
         from collect_notices import SUPPLEMENTS, check_supplements
         rights = manifest('rights')
