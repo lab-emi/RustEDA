@@ -24,6 +24,41 @@ window.addEventListener('load', () => {
   }
 });
 
+// Material listens for key releases. Pasting from a menu, dictating a
+// query or accepting a mobile suggestion can produce only an input event.
+(() => {
+  const box = document.querySelector('[data-md-component="search-query"]');
+  const status = document.querySelector('.md-search-result__meta');
+  if (!box || !status) return;
+  const loading = status.textContent.trim();
+  let starting = loading === 'Initializing search';
+  let pending = false;
+  function notify() {
+    if (starting || !pending) return;
+    pending = false;
+    box.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+  }
+  box.addEventListener('input', event => {
+    pending = !event.isComposing;
+    if (pending && !starting) requestAnimationFrame(notify);
+  });
+  box.addEventListener('keyup', () => { if (!starting) pending = false; });
+
+  if (!starting) return;
+  const placeholder = box.placeholder;
+  box.placeholder = loading;
+  box.setAttribute('aria-busy', 'true');
+  const observer = new MutationObserver(() => {
+    if (status.textContent.trim() === loading) return;
+    observer.disconnect();
+    box.placeholder = placeholder;
+    box.removeAttribute('aria-busy');
+    starting = false;
+    requestAnimationFrame(notify);
+  });
+  observer.observe(status, { childList: true, characterData: true, subtree: true });
+})();
+
 // Material has a label. Zensical already provides a keyboard button.
 // Both should move focus into the open navigation and return it on close.
 (() => {

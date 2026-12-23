@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "11190e7a211d2955ca4950e14b7faf6505ab3c55d1aa27987919d1637e30e8d2"
+      "sha256": "399ee9d7d820e04330267b411fbeabe27b12d4babebcc28b55423a13d98884c7"
     },
     {
       "source": "docs/llms.txt",
@@ -1159,7 +1159,7 @@
       "destination": "javascripts/navigation.js",
       "kind": "asset",
       "status": "approved",
-      "sha256": "e84aabed40bcac8feb321272bd71b1663dd70541e380f2d96999b251a68f7ed4"
+      "sha256": "ea43912c99f112ab6eb4b12fff690738d0dcb22f9be748454e4a70738814dcd0"
     },
     {
       "source": "docs/site-notices.txt",

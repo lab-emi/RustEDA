@@ -12,6 +12,7 @@ enable resizing, lint and logic equivalence checking (LEC).
 Use a recursive RustEDA checkout on Linux or macOS with Git, Python 3.11+
 and the pinned Rust toolchain. Start at the suite root. Building and
 installing process data are separate setup tasks and can take several minutes.
+For a disposable checkout, see the [optional practice build](#optional-practice-build).
 
 ```sh
 sh examples/first-chip/build.sh cli
@@ -111,3 +112,30 @@ compiled Rust launcher at the same path to test cache invalidation.
 The local directory contains raw run logs, JSON receipts and a path-free
 projection. Keep raw logs private. Check the revision and hashes before
 sharing a projection.
+
+## Optional practice build
+
+To spend less time compiling on the first walkthrough, use a separate recursive
+checkout with the same prerequisites. Run this block once from its root. It builds
+the CLI and all seven companions. You can then skip the two regular build
+commands above and follow the same PDK and layout instructions.
+
+```sh
+(
+  set -e
+  if test -e .work/target; then
+    echo 'Use a fresh checkout for this exercise.' >&2
+    exit 1
+  fi
+  export CARGO_PROFILE_RELEASE_OPT_LEVEL=0 CARGO_PROFILE_RELEASE_LTO=off
+  export CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+  sh examples/first-chip/build.sh cli
+  python3 scripts/audit_release.py first-chip --fixtures
+  sh examples/first-chip/build.sh companions
+)
+```
+
+The parentheses limit the Cargo settings to the build. The resulting programs
+remain **unoptimized** in the usual `release` directories. Expect longer runs.
+Use the regular builds in your main checkout for benchmarks and release checks.
+Keep download and setup times separate from the time to find the first layout.
