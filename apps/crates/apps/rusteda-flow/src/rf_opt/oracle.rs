@@ -350,11 +350,7 @@ fn resolve_rustspice(spec: &NativeSpiceOracleSpec) -> PathBuf {
     if let Some(p) = &spec.rustspice_bin {
         return p.clone();
     }
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .find(|d| d.join("apps/Cargo.toml").is_file())
-        .map(|r| r.join(".work/target/RustSpice/release/rustspice"))
-        .filter(|p| p.is_file())
+    crate::engine::checkout_tool(".work/target/RustSpice/release/rustspice")
         .unwrap_or_else(|| PathBuf::from("rustspice"))
 }
 

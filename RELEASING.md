@@ -58,6 +58,52 @@ and reported timing scope. It always leaves independent observation unset.
 An automated replay or a missing observation cannot establish an unaided
 first run. Retain the outcome even if there are no receipts.
 
+## Inspect portable binaries
+
+For a distribution review, build in a private, empty Cargo target directory.
+Set `RUSTEDA_PORTABLE_BUILD=1` **at build time**. This omits the compile-time
+checkout fallback from RustEDA's companion and RF cache discovery and
+RustSchem's model search. Place companions in the documented checkout layout
+or configure them explicitly. Use `RUSTEDA_OSDI_DIR` for external models.
+RustSpice leaves the build-tree Git fields unknown in this mode. Its legacy
+source-tree string is empty. Keep the revision, dirty state and artifact
+hash in a separate build record. The benchmark corpus has its own identity.
+
+Remap compiler paths and strip debug information on the **review copy**.
+For example, from a clean checkout with the dependencies cached, use an
+isolated shell for the headless CLI.
+
+```sh
+(
+  set -eu
+  mkdir -p .work
+  CARGO_TARGET_DIR=$(mktemp -d "$PWD/.work/review.XXXXXXXX")
+  export CARGO_TARGET_DIR
+  export RUSTEDA_PORTABLE_BUILD=1 CARGO_PROFILE_RELEASE_STRIP=debuginfo
+  export CARGO_ENCODED_RUSTFLAGS="$(printf '%s\037%s' "--remap-path-prefix=$HOME=/build/deps" "--remap-path-prefix=$PWD=/build/source")"
+  (cd apps && cargo build --locked --offline --release --no-default-features --bin rusteda)
+  python3 scripts/check_binary_assets.py "$CARGO_TARGET_DIR/release/rusteda"
+)
+```
+
+The [binary check](scripts/check_binary_assets.py) needs the locked font
+crate in the Cargo cache and the RustSpice checkout. It reports each file
+in argument order. Path marker indexes start at zero for the current home
+and one for the checkout. Supply `--prefix` for each additional build root.
+A path or a full match for the held PTX makes the check fail. Exact font
+matches help select notices. Keep the full set of applicable notices even
+if the linker transformed the data.
+
+Check embedded resources separately. On macOS, a Studio build can retain
+source paths inside the compiled Metal library after the executable's
+debug symbols are stripped. In an isolated target directory, use
+`xcrun metal-dsymutil --remove-source` on the generated `shaders.metallib`
+before embedding it. Rebuild, confirm the new library bytes in the CLI,
+then test Metal loading and the workbench on the target device. Keep
+debug companions private. Inspect the final linked libraries, generated
+code, plugins and packed resources separately. A clean literal scan
+cannot establish that all paths or third-party assets are absent.
+
 ## Review distribution and citation
 
 - Run `python3 scripts/check_distribution.py` from a clean recursive

@@ -132,12 +132,7 @@ fn find_tool(explicit: Option<PathBuf>, work_rel: &str, fallback: &str) -> Optio
     if let Some(path) = explicit {
         return engine::resolve_tool(&path).ok();
     }
-    let local = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .find_map(|dir| {
-            let candidate = dir.join(work_rel);
-            candidate.is_file().then_some(candidate)
-        });
+    let local = engine::checkout_tool(work_rel);
     engine::resolve_tool(&local.unwrap_or_else(|| PathBuf::from(fallback))).ok()
 }
 

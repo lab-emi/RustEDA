@@ -15,6 +15,36 @@ use std::{
     path::{Path, PathBuf},
 };
 
+// Development builds can still locate their source checkout with an external
+// Cargo target directory. Portable builds must not embed or search that path.
+pub(crate) fn build_directory() -> Option<&'static Path> {
+    if option_env!("RUSTEDA_PORTABLE_BUILD") == Some("1") {
+        None
+    } else {
+        Some(Path::new(env!("CARGO_MANIFEST_DIR")))
+    }
+}
+
+fn checkout_containing(exe: &Path) -> Option<&Path> {
+    exe.parent()?
+        .ancestors()
+        .find(|dir| dir.join("apps/Cargo.toml").is_file())
+}
+
+pub(crate) fn checkout_root() -> Option<PathBuf> {
+    if let Some(source) = build_directory() {
+        return checkout_containing(source).map(Path::to_owned);
+    }
+    let exe = std::env::current_exe().ok()?;
+    checkout_containing(&exe).map(Path::to_owned)
+}
+
+pub(crate) fn checkout_tool(relative: &str) -> Option<PathBuf> {
+    checkout_root()
+        .map(|dir| dir.join(relative))
+        .filter(|candidate| candidate.is_file())
+}
+
 pub fn resolve_tool(program: &Path) -> Result<PathBuf> {
     let candidate = if program.components().count() > 1 || program.is_absolute() {
         program.to_path_buf()
@@ -651,4 +681,31 @@ fn expand(arg: &str, values: &BTreeMap<String, String>) -> Result<String> {
         ));
     }
     Ok(output)
+}
+
+#[cfg(test)]
+mod checkout_tests {
+    use super::{build_directory, checkout_containing};
+    use std::{fs, path::Path};
+
+    #[test]
+    fn portable_build_ignores_the_compiler_checkout() {
+        assert_eq!(
+            build_directory().is_none(),
+            option_env!("RUSTEDA_PORTABLE_BUILD") == Some("1")
+        );
+    }
+
+    #[test]
+    fn tool_search_follows_the_moved_executable() {
+        let temp = tempfile::tempdir().unwrap();
+        for name in ["original", "relocated"] {
+            let root = temp.path().join(name);
+            fs::create_dir_all(root.join("apps")).unwrap();
+            fs::write(root.join("apps/Cargo.toml"), "").unwrap();
+            let exe = root.join(".work/target/RustEDA/release/rusteda");
+            assert_eq!(checkout_containing(&exe), Some(root.as_path()));
+        }
+        assert!(checkout_containing(Path::new("/")).is_none());
+    }
 }
