@@ -1,0 +1,4020 @@
+{
+  "attempts": [
+    {
+      "antenna_nets": [
+        5,
+        0
+      ],
+      "area_um2": 129857.0,
+      "arm": "openroad",
+      "checks": {
+        "cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 0.913
+        },
+        "drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 22.839,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 75.768,
+          "peak_rss_mib": 1326.56,
+          "total_wall_s": 98.607
+        },
+        "lvs": {
+          "klayout_wall_s": 33.237,
+          "passed": true,
+          "peak_rss_mib": 634.14,
+          "rc": 0,
+          "wall_s": 33.767,
+          "yosys_rc": 0
+        }
+      },
+      "config_sha256": "ce395ed2a46be841976d3b2b4851decb852df377170385bf4bdd2a3b781f39c4",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1883455488.0,
+        "stderr_sha256": "2f63862cb67cf1b92b01aa72de8fd01d64ed46f8d030e43a98d6a5903afd3d37",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 44.31,
+        "timed_out": false,
+        "user_s": 1308.49,
+        "wall_s": 334.56701283401344
+      },
+      "design": "ihp_sha256_core",
+      "gds_sha256": "ee0de94378ca1a6363b0473899a7bf5e4bcf24b05dff766aec2d66aa03656dc2",
+      "lint_exit": 0,
+      "period_ns": 50,
+      "post_route_repair": true,
+      "raw_sha256": "728753dccf9b674be5c944dc70ed881201d525eb8744fb17835ce98080555416",
+      "reference_files": {
+        "cec.log": "e4f73a55f36dd8ed0ac22fe814f944071b775f85c5c72c33623a4b69cd4db0b9",
+        "klayout.lvsdb": "bbb14ded7f2cad66f9a475ad3b6db509fa056cc6e89ae506e8693d889234bb32",
+        "klayout_ant.lyrdb": "a6192b4d0bea33b47351ead323ac8e8565a3e63bfb1506b8791a6b1a9b4eb9cf",
+        "klayout_drc_ant.log": "cee08d02718679264726c30d359d3a821ed98444ca44ae37dd09c6b9b8ebbb90",
+        "klayout_drc_main.log": "bd7d041222e2b731efeeec7344430da6a4e371c1a77e3f78b9d9314fe0728f64",
+        "klayout_lvs_cmd.log": "1084cc706df80911e2bd0654319570ceb90d63968e57b5c590eae223ac630b97",
+        "klayout_main.log": "78092471da22debdb9dd8ff8737512e9a3eb7e691eaa4715aca0eb37b28db31d",
+        "klayout_main.lyrdb": "f5e0cd0ea45e25747e4e810e9fc7d65c001b1d9ebfdbf335782b7b7a220280f2"
+      },
+      "repair_warning": true,
+      "route_report_bytes": 0,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "83c77f33659dc7c57d3a2fdbb179501a01252c675398e54fdbffe6f675d7f1d7",
+          "script_sha256": "5ddc2affc14937b660f20107243c4753882c1d046e4d2eec5293a5241bf05bbe",
+          "violations": {
+            "cap_viol": 1279,
+            "fanout_viol": 1,
+            "slew_viol": 29
+          },
+          "warnings": {
+            "1648": 5,
+            "1650": 10,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.0719,
+          "wns_ns": 41.8638
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "d8777faf9c82dcd09018ef52f6668689099d8528b1278223c47b9176f81de66e",
+          "script_sha256": "4df23f29095d33e2b5eb7fc8045c2bb04c8a45da75d7b0c64216fcf8b38ceec2",
+          "violations": {
+            "cap_viol": 1189,
+            "fanout_viol": 1,
+            "slew_viol": 877
+          },
+          "warnings": {
+            "1648": 5,
+            "1650": 10,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.3095,
+          "wns_ns": 31.5363
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "a993b0b029a0f19a7cf0178e977fb7417d03493fdadccd94edbcbe4f24b77dce",
+          "script_sha256": "09e491f83af7d79e922cffc5f849b9f0c92ae8c466b93bdfa0fe9d10110be372",
+          "violations": {
+            "cap_viol": 1235,
+            "fanout_viol": 1,
+            "slew_viol": 177
+          },
+          "warnings": {
+            "1648": 5,
+            "1650": 10,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1588,
+          "wns_ns": 37.9866
+        }
+      },
+      "stage_files": {
+        "06_route.log": "393edb4c28cd1dbe62e78da1f71fabdf049f385cfe85a5a0faeff43201c0df44",
+        "06_route.tcl": "a1a8d60b2d43b7c4ab7991e0d2162b3e71e44072a0759040e24f471b48caf5b1",
+        "07_rcx_ir.log": "1be795cde06dafe3e08459c6f1935034c9275e7e5c1a129df630e8f5caa88012",
+        "08_gds.log": "fffc8b361c7de16dcc1d943872c9b973c02827053d0f56e2f5a4e5ab771af246",
+        "antennas.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "1f2554c4802d9e0fe57a3e215c300431496036ee0104fa4bc5646f08cdbc5516",
+        "routed.def": "aa82d9c2581393b6d0288f3776b17ba4b45011d8207b227148c79314a3be54b5"
+      },
+      "stages_s": {
+        "cec": 0.913,
+        "drc_and_antenna": 98.607,
+        "export_gds": 2.718,
+        "extract_and_ir": 2.902,
+        "fp_place_cts_resize": 2.815,
+        "lint": 0.066,
+        "lvs": 33.767,
+        "route_and_antenna": 188.668,
+        "signoff_total": 132.374,
+        "sta_3c": 3.127,
+        "synth": 0.668
+      },
+      "status": "reported",
+      "timing": {
+        "ff": {
+          "cap_viol": 1279,
+          "fanout_viol": 1,
+          "peak_rss_mib": 114.25,
+          "power_mw": 7.6,
+          "slew_viol": 29,
+          "wall_s": 1.019,
+          "whs_ns": 0.0719,
+          "wns_ns": 41.8638
+        },
+        "ss": {
+          "cap_viol": 1189,
+          "fanout_viol": 1,
+          "peak_rss_mib": 115.03,
+          "power_mw": 4.81,
+          "slew_viol": 877,
+          "wall_s": 1.087,
+          "whs_ns": 0.3095,
+          "wns_ns": 31.5363
+        },
+        "tt": {
+          "cap_viol": 1235,
+          "fanout_viol": 1,
+          "peak_rss_mib": 114.27,
+          "power_mw": 6.06,
+          "slew_viol": 177,
+          "wall_s": 1.021,
+          "whs_ns": 0.1588,
+          "wns_ns": 37.9866
+        }
+      },
+      "vias": 70943,
+      "wire_um": 628194.7
+    },
+    {
+      "area_um2": 137422.7,
+      "arm": "native",
+      "checks": {
+        "klayout_drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 47.072,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 146.806,
+          "peak_rss_mib": 1210.38,
+          "total_wall_s": 193.878
+        },
+        "klayout_lvs": {
+          "klayout_wall_s": 39.404,
+          "passed": true,
+          "peak_rss_mib": 677.22,
+          "rc": 0,
+          "wall_s": 40.655,
+          "yosys_rc": 0
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 0.934
+        }
+      },
+      "config_sha256": "ce395ed2a46be841976d3b2b4851decb852df377170385bf4bdd2a3b781f39c4",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1269170176.0,
+        "stderr_sha256": "515518dda27e5d07bc323bd11fc1885a45155e039177c06d9b4986aeef348891",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 52.76,
+        "timed_out": false,
+        "user_s": 318.31,
+        "wall_s": 269.0091581250308
+      },
+      "coverage": {
+        "failed_or_blocked": 1,
+        "missing": 0,
+        "partial": 0,
+        "passed": 16,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "ihp_sha256_core",
+      "errors": [
+        "sta",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "87c518bfca6356681629956aa9fcf1057414e963fa3074e784844dd49ca0c7ca",
+      "ok": false,
+      "period_ns": 50,
+      "raw_sha256": "85b6f58215dc364eed141378f14da5bd9efdd66d0265d81ede0310f8b8723e29",
+      "receipt_sha256": "90dc354361c87f05d5ad85bd9c58318640568d3705c9aca36e6daa8e41a1d017",
+      "reference_files": {
+        "cec.log": "50871fca73a29815771dbfdc78238dfe35b9c076ffb4caa55ad822619eae182f",
+        "klayout.lvsdb": "490f8cf1e53fdd14d1f6aaa7020dc572c1647e017cc05718633852240d2d0837",
+        "klayout_ant.lyrdb": "a6192b4d0bea33b47351ead323ac8e8565a3e63bfb1506b8791a6b1a9b4eb9cf",
+        "klayout_drc_ant.log": "b9d38a8931a3c7f90782ee8a103afbf95cb780b5a3f9741a208481a70444fd38",
+        "klayout_drc_main.log": "97e80a4faae40357436637bef7aaa91cdc565724a2b7cea737132ef69ecf07f4",
+        "klayout_lvs_cmd.log": "f2eb3c54dd705e7db7fc4bfb1c5d3f3dc4146a40f3aa639a8bef724dba513850",
+        "klayout_main.log": "14249ffc384a2fc8e06315bf2f224f5cdbcdbfaf3a9540f5a57ea0cdb3f470b9",
+        "klayout_main.lyrdb": "f5e0cd0ea45e25747e4e810e9fc7d65c001b1d9ebfdbf335782b7b7a220280f2"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "slack_observations": {
+        "ff_1p65v": {
+          "exit_code": 0,
+          "log_sha256": "0cb640a87a6d698f946ec52a92eec80993d25d2d15b84200d27b973aa83c844d",
+          "script_sha256": "ee100e5bc2ab1ab28260b283e32e29c8991541cf9476e29ef421130a303ae5f8",
+          "violations": {
+            "cap_viol": 944,
+            "fanout_viol": 0,
+            "slew_viol": 76
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.0864,
+          "wns_ns": 42.2913
+        },
+        "ss_1p35v": {
+          "exit_code": 0,
+          "log_sha256": "6c67a9b7d5478e0d341e120326b84c656be35dc8ed392233c5947bb5b4567c24",
+          "script_sha256": "7c2f6a658cc84625ac11c88e2413e546dcedb4d88ff4f2215be761547e9905bb",
+          "violations": {
+            "cap_viol": 860,
+            "fanout_viol": 0,
+            "slew_viol": 691
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1971,
+          "wns_ns": 35.5269
+        },
+        "tt_1p50v": {
+          "exit_code": 0,
+          "log_sha256": "9775782e0ebc4f62b9eea911d702ce77cc22093fbc0761c118adf238c0c7d164",
+          "script_sha256": "ba317ee6f19f12018238e629cd26eb6ff92c6bef8862982130ac33180f7d850a",
+          "violations": {
+            "cap_viol": 894,
+            "fanout_viol": 0,
+            "slew_viol": 252
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1193,
+          "wns_ns": 40.5495
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff_1p65v": {
+          "cap_viol": 944,
+          "fanout_viol": 0,
+          "peak_rss_mib": 107.55,
+          "power_mw": 6.8,
+          "slew_viol": 76,
+          "wall_s": 2.627,
+          "whs_ns": 0.0864,
+          "wns_ns": 42.2913
+        },
+        "ss_1p35v": {
+          "cap_viol": 860,
+          "fanout_viol": 0,
+          "peak_rss_mib": 129.3,
+          "power_mw": 4.29,
+          "slew_viol": 691,
+          "wall_s": 1.722,
+          "whs_ns": 0.1971,
+          "wns_ns": 35.5269
+        },
+        "tt_1p50v": {
+          "cap_viol": 894,
+          "fanout_viol": 0,
+          "peak_rss_mib": 129.91,
+          "power_mw": 5.41,
+          "slew_viol": 252,
+          "wall_s": 2.131,
+          "whs_ns": 0.1193,
+          "wns_ns": 40.5495
+        }
+      },
+      "vias": 79771,
+      "wire_um": 580916.0
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "0742051d56111f56d18e27452ddcb1dcbe55f5e8f291d5aab050f216c12cd329",
+      "corner_api_error": true,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 106577920.0,
+        "stderr_sha256": "e6b3c8bce2cb162cc46a7e07494d5addb48b3371d444308d91ab09bcf2a0ac01",
+        "stdout_sha256": "e3c9242ade18508f42665a41aebb4ea83ac541c995ce23bada242579081576b7",
+        "system_s": 0.35,
+        "timed_out": false,
+        "user_s": 4.08,
+        "wall_s": 4.6203335000318475
+      },
+      "design": "ihp_sha256_core",
+      "gds_sha256": null,
+      "last_stage": "12-openroad-staprepnr",
+      "missing_liberty_option": false,
+      "period_ns": 50,
+      "raw_sha256": "0229f00122830b7dd1e015c884e11bc55d0a80121c96fe9563e0499b72226b93",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "status": "failed"
+    },
+    {
+      "area_um2": 241391.4,
+      "arm": "native",
+      "checks": {
+        "klayout_drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 81.302,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 191.63,
+          "peak_rss_mib": 1736.41,
+          "total_wall_s": 272.932
+        },
+        "klayout_lvs": {
+          "klayout_wall_s": 84.689,
+          "passed": true,
+          "peak_rss_mib": 592.16,
+          "rc": 0,
+          "wall_s": 86.44,
+          "yosys_rc": 0
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 2.06
+        }
+      },
+      "config_sha256": "fc60d53fbafc98b2732133fb176f21b07fa0992df01cd5d57d02c15657a564a4",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1820753920.0,
+        "stderr_sha256": "6f3e9e6dd4510e00949921d2e74242186dd96fe4f9eaa7b338b7aec6fcdcd184",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 64.09,
+        "timed_out": false,
+        "user_s": 472.82,
+        "wall_s": 407.4617032079841
+      },
+      "coverage": {
+        "failed_or_blocked": 3,
+        "missing": 0,
+        "partial": 0,
+        "passed": 14,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "ihp_picorv32_top",
+      "errors": [
+        "lec",
+        "lec_routed",
+        "sta",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "5fd090f39c28bb627da4afff1fbbce9f0f53c2c5efb70eee8812d13790ab5358",
+      "ok": false,
+      "period_ns": 50,
+      "raw_sha256": "147262794d41e727dc156af9c2b3a8b3558bd9622b4177d13699ddfa7a71507a",
+      "receipt_sha256": "133396bfd30afb00497a44ee46f7333fdf8188882058f664c5a27b3d26753dcd",
+      "reference_files": {
+        "cec.log": "884a2b26f64338ca5eebad63e1cea700101825df72669477f3a6ab5828fe4746",
+        "klayout.lvsdb": "fa3c4666cb10354bef0164f65d47e6eb9571b04447ee48d9c0939d2267baba54",
+        "klayout_ant.lyrdb": "7f7e0e9f50d5e6062176a8c1ceb2a8af3dab5c6daa3a57dbdd72ec33e461fce4",
+        "klayout_drc_ant.log": "f14c6fbda9c93d32a212289dd283d7aed89ecee45c604cbd33c63b31ab7f6956",
+        "klayout_drc_main.log": "69a9a06db0bf326ac4a0ca1358269004f0c5bb02963bd02af64eed2b95ccfdc0",
+        "klayout_lvs_cmd.log": "bfa286ba6892ee1fcf204d452c8000db1cac8c483074dc73e73e1f97469891bf",
+        "klayout_main.log": "2062f6c944ca5edbd1d2f436d5e5b167d58eb20feb29e0ca3720bd8309304f8d",
+        "klayout_main.lyrdb": "67452d5dc28ca61e830833208ecd8d03f2ed912bde9e36437fb2a36525bdae30"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "slack_observations": {
+        "ff_1p65v": {
+          "exit_code": 0,
+          "log_sha256": "cab0e1b893866fd9984785136ebab3911d2b2b159464863d9904cc9ebb65cea0",
+          "script_sha256": "ad5d7ea756cc02d748bdee8dd5bf4b84acc7fac62c54ddd8d9ab6236ec2debf0",
+          "violations": {
+            "cap_viol": 2097,
+            "fanout_viol": 0,
+            "slew_viol": 458
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.098,
+          "wns_ns": 33.8543
+        },
+        "ss_1p35v": {
+          "exit_code": 0,
+          "log_sha256": "ea31679378dd1ba7585b365b9e0dbc49c4556181f3ef0182620895bfaafb0fb9",
+          "script_sha256": "9db368c6da4221c42a77e3db6d7731721d6f255caa919260b90dbe22e73fddd8",
+          "violations": {
+            "cap_viol": 2027,
+            "fanout_viol": 0,
+            "slew_viol": 2082
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2026,
+          "wns_ns": 26.2424
+        },
+        "tt_1p50v": {
+          "exit_code": 0,
+          "log_sha256": "2cf2b1951fdc86a7561d0188e6fe5704f6f6ee9c721ba5c63c9a4f43c66239d2",
+          "script_sha256": "1f751635fad65c0c3271fee21f1b6a335ddeec7cc6a3a965e4fd23fea47e6033",
+          "violations": {
+            "cap_viol": 2054,
+            "fanout_viol": 0,
+            "slew_viol": 917
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1366,
+          "wns_ns": 30.9671
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff_1p65v": {
+          "cap_viol": 2097,
+          "fanout_viol": 0,
+          "peak_rss_mib": 197.61,
+          "power_mw": 10.0,
+          "slew_viol": 458,
+          "wall_s": 3.008,
+          "whs_ns": 0.098,
+          "wns_ns": 33.8543
+        },
+        "ss_1p35v": {
+          "cap_viol": 2027,
+          "fanout_viol": 0,
+          "peak_rss_mib": 196.92,
+          "power_mw": 6.51,
+          "slew_viol": 2082,
+          "wall_s": 2.666,
+          "whs_ns": 0.2026,
+          "wns_ns": 26.2424
+        },
+        "tt_1p50v": {
+          "cap_viol": 2054,
+          "fanout_viol": 0,
+          "peak_rss_mib": 196.56,
+          "power_mw": 8.15,
+          "slew_viol": 917,
+          "wall_s": 2.734,
+          "whs_ns": 0.1366,
+          "wns_ns": 30.9671
+        }
+      },
+      "vias": 143198,
+      "wire_um": 1089671.4
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "3e290370fdbdf1281765f20434cdd16096231352fec23aa7c7fdba108e157e5e",
+      "corner_api_error": true,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 135610368.0,
+        "stderr_sha256": "2f1080fbcfdf6d6963a26064cbf8491a4a528a67ad24bbae6fe71b1b1c7b0c96",
+        "stdout_sha256": "ab5a935810aa9fc034e6f8a18e2b1227c8e1e771f7dcf9b09fba6ecddcc9b17e",
+        "system_s": 1.09,
+        "timed_out": false,
+        "user_s": 10.53,
+        "wall_s": 8.15625108400127
+      },
+      "design": "ihp_picorv32_top",
+      "gds_sha256": null,
+      "last_stage": "12-openroad-staprepnr",
+      "missing_liberty_option": false,
+      "period_ns": 50,
+      "raw_sha256": "0229f00122830b7dd1e015c884e11bc55d0a80121c96fe9563e0499b72226b93",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "status": "failed"
+    },
+    {
+      "antenna_nets": [
+        13,
+        0
+      ],
+      "arm": "openroad",
+      "config_sha256": "fc60d53fbafc98b2732133fb176f21b07fa0992df01cd5d57d02c15657a564a4",
+      "cost": {
+        "exit_code": -9,
+        "peak_rss_bytes": null,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": null,
+        "timed_out": true,
+        "user_s": null,
+        "wall_s": 900.0066464169649
+      },
+      "design": "ihp_picorv32_top",
+      "gds_sha256": "98f0b3040b57eeea704713d2907aa4328451bdefc15d824ef19af6d2e6fe87d6",
+      "partial_route": {
+        "area_um2": 234905.0,
+        "vias": 112983,
+        "wire_um": 752716.9
+      },
+      "period_ns": 50,
+      "post_route_repair": true,
+      "raw_sha256": null,
+      "reference_files": {
+        "klayout_main.log": "c559dbea2d83ae77c94826957384577924ad4b87fb91c9c380f3f19ac32f67f8"
+      },
+      "repair_warning": true,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "28d9a6eb355ca7100ff4144e4ce10b9640040ade7aaab2d703b6c9698636ad73",
+          "script_sha256": "e0fc1be89f41c3f1c6db49e76883f351f7d5633383c0e71668aef89daa8d5b27",
+          "violations": {
+            "cap_viol": 1308,
+            "fanout_viol": 1,
+            "slew_viol": 2015
+          },
+          "warnings": {
+            "1648": 28,
+            "1650": 56,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1281,
+          "wns_ns": 34.4384
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "c37d6ce8bfd41e6569c48bb3d0f8bae71c1d2ef82d9b675a9702f22abc92a3ed",
+          "script_sha256": "8699d7244310ee0709f24fe43e9e699c4d8dccfb33241b444da34c17ab532cd0",
+          "violations": {
+            "cap_viol": 1247,
+            "fanout_viol": 1,
+            "slew_viol": 2833
+          },
+          "warnings": {
+            "1648": 28,
+            "1650": 56,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2806,
+          "wns_ns": 27.7355
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "e5f5a6f040037539ae33d677679e86a6e17882b80912fac821010c53e714f52c",
+          "script_sha256": "14fd5b87fac5a750885708950e275c13829f1794e5ad1601203b9a1e5be22ced",
+          "violations": {
+            "cap_viol": 1277,
+            "fanout_viol": 1,
+            "slew_viol": 2167
+          },
+          "warnings": {
+            "1648": 28,
+            "1650": 56,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1869,
+          "wns_ns": 31.9742
+        }
+      },
+      "stage_files": {
+        "06_route.log": "659777cad23e291e49a1dbb13790158c45f05115f2c1e2262c4a1188155ab841",
+        "06_route.tcl": "2e0f8b13792b8b4ae44528774612aa26ca1cc39192d727018f4fe7b30a590530",
+        "07_rcx_ir.log": "455ffb0989d53778faf92dafc3ccc3dabca6bf96284a1a0f27ffcb95edf57e50",
+        "08_gds.log": "b5abc1e637dab45f8bc8d204747697c7d4f225f94236e19a63469ec226551bb6",
+        "antennas.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "6a4a98523f9f04101a360321628de4a50bc5342374551f0cc6b9d38f07b90ea8",
+        "routed.def": "b10d367c3cf94ddf2a3694cf5d71580f14c9f92171c332e951712a09bd8efe74"
+      },
+      "status": "timeout"
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "c9d77da23c9e7bc9ed489008cf3114dc2071f1870cbc6dc2bd6396cec9c09b14",
+      "corner_api_error": true,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 728498176.0,
+        "stderr_sha256": "11ff1f253b6f80772f3e64e3fb2fd3563429d716ce7787f895ddd6ef4cb55fc2",
+        "stdout_sha256": "b3ba7b0dafaac1266f65acf17ce54dbc9329c6241996eb796fbaaeaf40938a65",
+        "system_s": 1.49,
+        "timed_out": false,
+        "user_s": 25.82,
+        "wall_s": 24.823597833979875
+      },
+      "design": "ihp_aes_core",
+      "gds_sha256": null,
+      "last_stage": "12-openroad-staprepnr",
+      "missing_liberty_option": false,
+      "period_ns": 50,
+      "raw_sha256": "0229f00122830b7dd1e015c884e11bc55d0a80121c96fe9563e0499b72226b93",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "status": "failed"
+    },
+    {
+      "antenna_nets": [
+        22,
+        0
+      ],
+      "arm": "openroad",
+      "config_sha256": "07f4fce9623777a923a40fc6feca21257d8ae873803a8c9fedd2039911c750c3",
+      "cost": {
+        "exit_code": -9,
+        "peak_rss_bytes": null,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": null,
+        "timed_out": true,
+        "user_s": null,
+        "wall_s": 900.0097269169637
+      },
+      "design": "ihp_aes_core",
+      "gds_sha256": "580b3d0ca0ade1c3b69d9f9c902c3d4681a1a6b05af03a0b0b7401f691a2b69d",
+      "partial_route": {
+        "area_um2": 297135.0,
+        "vias": 161420,
+        "wire_um": 1295058.9
+      },
+      "period_ns": 50,
+      "post_route_repair": true,
+      "raw_sha256": null,
+      "reference_files": {
+        "klayout_main.log": "5d7e7934e12f87d8853131459b0cd6bb489d71ae21efba8f6da8dd283f6676c4"
+      },
+      "repair_warning": true,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "b8758755a0056226bbbe4cc133e9b412934b6ba2063eafd629f9ccbfcb586c4b",
+          "script_sha256": "61cad825c981b1c6da437c607a7d139e80dc1d6818713793082a69a955a56b7c",
+          "violations": {
+            "cap_viol": 2883,
+            "fanout_viol": 4,
+            "slew_viol": 93
+          },
+          "warnings": {
+            "1648": 70,
+            "1650": 142,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1125,
+          "wns_ns": 38.4381
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "5ab6126f14a43de2037687f175a6ce98974fb6e5d77e5450b34866587440a016",
+          "script_sha256": "a195b22d0bdcf56a161686a473a04fe6872fd177d931f94ba209996339545561",
+          "violations": {
+            "cap_viol": 2711,
+            "fanout_viol": 4,
+            "slew_viol": 2981
+          },
+          "warnings": {
+            "1648": 70,
+            "1650": 142,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2664,
+          "wns_ns": 31.1909
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "94c8fee5a3ef4343a41b7e77292532fc623e2bb53a678a68173bbb700158cfe4",
+          "script_sha256": "6bccda4c84993f04c56bad6ed52b31e1b2163bf548375811ca38f3a31ea5ceca",
+          "violations": {
+            "cap_viol": 2792,
+            "fanout_viol": 4,
+            "slew_viol": 597
+          },
+          "warnings": {
+            "1648": 70,
+            "1650": 142,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1699,
+          "wns_ns": 35.8198
+        }
+      },
+      "stage_files": {
+        "06_route.log": "9155061ccc2b93b253e21daf270f9941ad194cafb3384a1fb6722efa85ba38a8",
+        "06_route.tcl": "474a2545e74bb06a12d9414fb0a84b381c8cc86a52fe9ee841bd8445c74ef1fe",
+        "07_rcx_ir.log": "78fb43d42c4a26721a114cacc58d7e501871197b26d6bfe1ac3727735c7b6339",
+        "08_gds.log": "57d93eee5bc2ad1ee8802da249cb7e9bd350f1d56994a3d23afb81a5cdd1d57e",
+        "antennas.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "8668641c5953c607901c6f1a9197bbba0fbe2631e1157bac493035e6c2de0144",
+        "routed.def": "b991f59b864de5153ef5f7632b3a764e675518451d7b42294d4516ab880cda43"
+      },
+      "status": "timeout"
+    },
+    {
+      "area_um2": 306526.6,
+      "arm": "native",
+      "checks": {
+        "klayout_drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 73.092,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 206.28,
+          "peak_rss_mib": 2521.44,
+          "total_wall_s": 279.372
+        },
+        "klayout_lvs": {
+          "klayout_wall_s": 83.513,
+          "passed": true,
+          "peak_rss_mib": 1069.94,
+          "rc": 0,
+          "wall_s": 85.371,
+          "yosys_rc": 0
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 1.957
+        }
+      },
+      "config_sha256": "07f4fce9623777a923a40fc6feca21257d8ae873803a8c9fedd2039911c750c3",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2643918848.0,
+        "stderr_sha256": "b8c6fe97ce1127d2846775c3de1edd998ca708ac1074895d179d88b0d43b5209",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 86.95,
+        "timed_out": false,
+        "user_s": 558.84,
+        "wall_s": 424.76458349998575
+      },
+      "coverage": {
+        "failed_or_blocked": 2,
+        "missing": 0,
+        "partial": 0,
+        "passed": 15,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "ihp_aes_core",
+      "errors": [
+        "sta",
+        "drc_antenna",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "a02866ca325edba5e79658c1e06f113f65157678674745c6b9d3e88c1dd26421",
+      "ok": false,
+      "period_ns": 50,
+      "raw_sha256": "c9bb0ab3b1e93ac76d6826fd21458ff2e936f596a4c5c257efd9c10a7e98bd85",
+      "receipt_sha256": "8912b97d438ef2562c861905a34164fae58f7acb06c71db02a5a6004e149be64",
+      "reference_files": {
+        "cec.log": "295f1c72e678db03b31a9169c0d9ffe7c17300ed6ecbec9ba760e8f14b172ef9",
+        "klayout.lvsdb": "894593d9f40cd3d54f0e8cff75e554b49116b131e02dcde746fed0999a723f16",
+        "klayout_ant.lyrdb": "5e5d1cb53149e0b4ab83b175b12a8df6fe082e38faa024675bbfdf1ab942d909",
+        "klayout_drc_ant.log": "267a0334560f9f650f95ea2d17b70e53e0f2d82456add3b94895a74d0edbe2a6",
+        "klayout_drc_main.log": "c9c07186fe6c1393855a59716b1a165dc41028de764d478d0759d01da77248e7",
+        "klayout_lvs_cmd.log": "62b3d15de4f04c7e21301b095443fd924cedc974d28baf3cb2379e90e2196a07",
+        "klayout_main.log": "7fdd908683f03e07da67dff390b16c9dd6c5fe740f5b188efb162b63e4a64da4",
+        "klayout_main.lyrdb": "e895f3bb8f145d28ae5ffd584dbd4489425536593b3d99818575ddd6d81e710e"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "slack_observations": {
+        "ff_1p65v": {
+          "exit_code": 0,
+          "log_sha256": "3ba5e5aa1a8551f76a0a9a1f3545dfda6e60def59d4defb19d87cb139f1d0d98",
+          "script_sha256": "a5fa8b30c5bf270d0626faf3108006c46fa2494cec808e6a125d6e352723e564",
+          "violations": {
+            "cap_viol": 2885,
+            "fanout_viol": 0,
+            "slew_viol": 856
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1193,
+          "wns_ns": 37.9781
+        },
+        "ss_1p35v": {
+          "exit_code": 0,
+          "log_sha256": "80f859ba263a61c6f3bf076474d822b1bedb67b44a1cc92c976a4ef02f592d28",
+          "script_sha256": "ca24bc1eb611fb23506a7642e657ca2cb4164e811bc09a9996a303766ec52927",
+          "violations": {
+            "cap_viol": 2753,
+            "fanout_viol": 0,
+            "slew_viol": 3468
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2614,
+          "wns_ns": 29.6863
+        },
+        "tt_1p50v": {
+          "exit_code": 0,
+          "log_sha256": "f2a878501a6a2426e4efc1ee19bf39412aa3a1a3b85c7d0f74231f6258db783d",
+          "script_sha256": "7ac71fb3497df0d7fc318543927cb0805d80e5478585e6493349d0245999e998",
+          "violations": {
+            "cap_viol": 2810,
+            "fanout_viol": 0,
+            "slew_viol": 1619
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.172,
+          "wns_ns": 35.1423
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff_1p65v": {
+          "cap_viol": 2885,
+          "fanout_viol": 0,
+          "peak_rss_mib": 236.08,
+          "power_mw": 18.1,
+          "slew_viol": 856,
+          "wall_s": 3.484,
+          "whs_ns": 0.1193,
+          "wns_ns": 37.9781
+        },
+        "ss_1p35v": {
+          "cap_viol": 2753,
+          "fanout_viol": 0,
+          "peak_rss_mib": 239.22,
+          "power_mw": 11.5,
+          "slew_viol": 3468,
+          "wall_s": 3.248,
+          "whs_ns": 0.2614,
+          "wns_ns": 29.6863
+        },
+        "tt_1p50v": {
+          "cap_viol": 2810,
+          "fanout_viol": 0,
+          "peak_rss_mib": 235.7,
+          "power_mw": 14.4,
+          "slew_viol": 1619,
+          "wall_s": 3.774,
+          "whs_ns": 0.172,
+          "wns_ns": 35.1423
+        }
+      },
+      "vias": 172536,
+      "wire_um": 1383665.2
+    },
+    {
+      "antenna_nets": [
+        16,
+        1
+      ],
+      "area_um2": 77775.0,
+      "arm": "openroad",
+      "checks": {
+        "cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 0.899
+        },
+        "drc": {
+          "drc_ant_violations": 125,
+          "drc_main_violations": 0,
+          "magic_rc": 0,
+          "peak_rss_mib": 552.08,
+          "total_wall_s": 194.182
+        },
+        "lvs": {
+          "final_result": "Netlists do not match.",
+          "passed": false,
+          "peak_rss_mib": 730.09,
+          "wall_s": 5.752
+        }
+      },
+      "config_sha256": "2d52ceb4e1a002c9ddefed4524bab65727c29a0052262d6c8e3b94c0b3554699",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2271477760.0,
+        "stderr_sha256": "f025d83efe1b1677af97778f679eb76b6de78e36ffa29ce588e1df4a76dae9b0",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 12.04,
+        "timed_out": false,
+        "user_s": 1157.83,
+        "wall_s": 514.8216173750116
+      },
+      "design": "sky130_sha256_core",
+      "gds_sha256": "e6db0de72f4ee5c72211b782e17650aba3e2dea36d0c94862455185818d2b051",
+      "lint_exit": 0,
+      "period_ns": 50,
+      "post_route_repair": true,
+      "raw_sha256": "13e3a817948d4516141047aaf0abd32c16bae5fca090ca32d5ab9940d23b465e",
+      "reference_files": {
+        "cec.log": "aea32d9659e6b372afa3865e4922f59b945a851eff9b0c7da42de35e2f3bb541",
+        "magic_drc_ext.log": "7aabf1a465f14b381da60c917e26932d1be454f7404089c51b448d20a23c4037",
+        "netgen_lvs.log": "3e580610b7b8ff44c11d84b85c7b8fe0e30a9fc8d13c563d4eaf3928aa430305"
+      },
+      "repair_warning": true,
+      "route_report_bytes": 0,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "e8e220b2ec87466fd89856877735f02d7ecbab795d4726198634d3b67661eae5",
+          "script_sha256": "9b64974a0b4f7105c80da5e1acce18118fcfa9ebae31772197e3c487b384ef06",
+          "violations": {
+            "cap_viol": 106,
+            "fanout_viol": 0,
+            "slew_viol": 0
+          },
+          "warnings": {
+            "1648": 93,
+            "1650": 203,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.3194,
+          "wns_ns": 39.6048
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "2d07a2bcf5b9df5a033d5b77670f5a1ce83ffc066e22041d5e68cbe25fa287ca",
+          "script_sha256": "9819d0aa221cf64b3aa78ab81e6dcb9d57350552075ff2b00a78e0f920a5ca8f",
+          "violations": {
+            "cap_viol": 99,
+            "fanout_viol": 0,
+            "slew_viol": 1059
+          },
+          "warnings": {
+            "1648": 93,
+            "1650": 203,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 1.0092,
+          "wns_ns": 16.6235
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "4666f6c967bc666e972953fec79ead3418ea19cb127ed59e4bf20ad3a7f96bf2",
+          "script_sha256": "3859b135682e40ac2482c3a9b7198d62842ff0fb643070c49498fe86f433071e",
+          "violations": {
+            "cap_viol": 103,
+            "fanout_viol": 0,
+            "slew_viol": 6
+          },
+          "warnings": {
+            "1648": 93,
+            "1650": 203,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.5035,
+          "wns_ns": 33.0316
+        }
+      },
+      "stage_files": {
+        "06_route.log": "f936900cf8254830709d5215972149bdff8dd3d81c4030ce7c7aa05628edc5cc",
+        "06_route.tcl": "4d92c580dcda9dd7cdcca83d17e1a74bf4cbf9f763b748a0e6ad86d4fc538237",
+        "07_rcx_ir.log": "cdd9970406dfd9f9d0f70c134e29a2f302a17ae21d66d1560ed7f511080cbcf8",
+        "08_gds.log": "d6502dc765590a56cd5646c84eba470b0b5d07cc5a2fef4ae1e1603ba762ab4e",
+        "antennas.rpt": "ad3f0937ba176fb82884f9fb62809d649d0468b3316378e2ca1ecf37770725cd",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "bf5c594d27dc5de91183ed65f069c3e9f694394d0284ad9786b8aa8217db57e4",
+        "routed.def": "c57887bf4629b2890e8388c55a19d7a5613eb431b1a5389c195e506ccfcf764a"
+      },
+      "stages_s": {
+        "cec": 0.899,
+        "drc_and_antenna": 194.182,
+        "export_gds": 139.206,
+        "extract_and_ir": 6.38,
+        "fp_place_cts_resize": 5.278,
+        "lint": 0.103,
+        "lvs": 5.752,
+        "route_and_antenna": 155.371,
+        "signoff_total": 199.934,
+        "sta_3c": 6.585,
+        "synth": 0.813
+      },
+      "status": "reported",
+      "timing": {
+        "ff": {
+          "cap_viol": 106,
+          "fanout_viol": 0,
+          "peak_rss_mib": 120.09,
+          "power_mw": 4.05,
+          "slew_viol": 0,
+          "wall_s": 1.95,
+          "whs_ns": 0.3194,
+          "wns_ns": 39.6048
+        },
+        "ss": {
+          "cap_viol": 99,
+          "fanout_viol": 0,
+          "peak_rss_mib": 118.64,
+          "power_mw": 2.78,
+          "slew_viol": 1059,
+          "wall_s": 2.396,
+          "whs_ns": 1.0092,
+          "wns_ns": 16.6235
+        },
+        "tt": {
+          "cap_viol": 103,
+          "fanout_viol": 0,
+          "peak_rss_mib": 119.25,
+          "power_mw": 3.48,
+          "slew_viol": 6,
+          "wall_s": 2.239,
+          "whs_ns": 0.5035,
+          "wns_ns": 33.0316
+        }
+      },
+      "vias": 65311,
+      "wire_um": 594660.3
+    },
+    {
+      "area_um2": 80278.2,
+      "arm": "native",
+      "checks": {
+        "magic_netgen": {
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "lvs": {
+            "final_result": "Netlists do not match.",
+            "has_property_errors": false,
+            "passed": false
+          },
+          "magic_peak_rss_mib": 925.0,
+          "magic_rc": 0,
+          "magic_wall_s": 136.46,
+          "netgen_peak_rss_mib": 687.34,
+          "netgen_rc": 0,
+          "netgen_wall_s": 6.938
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 1.1
+        }
+      },
+      "config_sha256": "2d52ceb4e1a002c9ddefed4524bab65727c29a0052262d6c8e3b94c0b3554699",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1111998464.0,
+        "stderr_sha256": "218f468f6805f41f5758594bb1a31fe0e19c901131f20c1d9dde1dffee2f19df",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 8.29,
+        "timed_out": false,
+        "user_s": 235.02,
+        "wall_s": 174.184518791968
+      },
+      "coverage": {
+        "failed_or_blocked": 1,
+        "missing": 0,
+        "partial": 0,
+        "passed": 16,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "sky130_sha256_core",
+      "errors": [
+        "sta",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "721723f1240865e0106a9b1ed5117686a5de52099b6910c5319ba13ee7dcef04",
+      "ok": false,
+      "period_ns": 50,
+      "raw_sha256": "1621d3229d0903b074a0c61d25fdcac4f7628795d37bf27ffd790de34a415bdc",
+      "receipt_sha256": "dc2963fa7688618e9be27880c7ca9ea6f2d091d74df61a1fadf27f2272aa4537",
+      "reference_files": {
+        "cec.log": "b929b31163b930bc7c0b8cdba8a794151d2b546875fe39deb955a367df2c0a82",
+        "magic_drc_ext.log": "425dba9a0617bc71438a7844ec774b78d4e66342924657cc64fe6e905ac20cff",
+        "netgen_lvs.log": "3b19f34323642bb93184a7a1bd6d57f537a1a369debf891eda4b26ea5de61c0c"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "5c05173e046ca8d24313e3c4ee89dfedb00dc13587147377f7f0b7f7a4c2f4c5",
+          "script_sha256": "c3ab632b2e481d80344ce7775c5c82eb026ab9d766b51ed59c7320d6b11f4677",
+          "violations": {
+            "cap_viol": 137,
+            "fanout_viol": 1,
+            "slew_viol": 25
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2315,
+          "wns_ns": 41.0695
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "5b241a1e6f8a34eff4a2984fe178b905e8ce7bbb0edc0a185daf80f6df475407",
+          "script_sha256": "5b9b89918f2c2e11068df6f80fe677998ecf1e6604391e8555bcb74a371d75d8",
+          "violations": {
+            "cap_viol": 242,
+            "fanout_viol": 1,
+            "slew_viol": 2895
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.928,
+          "wns_ns": 22.0699
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "f9f058794b5b3fed7d1196b7ecdf20d26ae65f31d246ce57d4488620dd997fa4",
+          "script_sha256": "dcaccd4092ba0ce98de3a284568e085611dc26f4b1969cf05cc94a5d3c38d3ab",
+          "violations": {
+            "cap_viol": 139,
+            "fanout_viol": 1,
+            "slew_viol": 385
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.3975,
+          "wns_ns": 35.5329
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff": {
+          "cap_viol": 137,
+          "fanout_viol": 1,
+          "peak_rss_mib": 138.55,
+          "power_mw": 3.8,
+          "slew_viol": 25,
+          "wall_s": 1.872,
+          "whs_ns": 0.2315,
+          "wns_ns": 41.0695
+        },
+        "ss": {
+          "cap_viol": 242,
+          "fanout_viol": 1,
+          "peak_rss_mib": 137.03,
+          "power_mw": 2.6,
+          "slew_viol": 2895,
+          "wall_s": 2.112,
+          "whs_ns": 0.928,
+          "wns_ns": 22.0699
+        },
+        "tt": {
+          "cap_viol": 139,
+          "fanout_viol": 1,
+          "peak_rss_mib": 136.58,
+          "power_mw": 3.26,
+          "slew_viol": 385,
+          "wall_s": 1.79,
+          "whs_ns": 0.3975,
+          "wns_ns": 35.5329
+        }
+      },
+      "vias": 113308,
+      "wire_um": 638629.0
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "9bdd5182f1eb63030bf4f0afa58ba5b5d624f4c3329ceaf0a516f1bc142626f2",
+      "corner_api_error": false,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 92585984.0,
+        "stderr_sha256": "cf507a87bdc8784bfc7c70ef01889e15329cc8804c1c219aa83f77f2c21a93dc",
+        "stdout_sha256": "71c0031c4f91391f81010c5a6087d4c8415f948c7543e45a0b5bdeb5d2f8cae3",
+        "system_s": 0.23,
+        "timed_out": false,
+        "user_s": 1.87,
+        "wall_s": 1.9023473749984987
+      },
+      "design": "sky130_sha256_core",
+      "gds_sha256": null,
+      "last_stage": "06-yosys-synthesis",
+      "missing_liberty_option": true,
+      "period_ns": 50,
+      "raw_sha256": "f63e6540aec1ec233c89212b24032adb0c12dfa1a83b47f45d77f55fb4923593",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "8ff554f5a4d0608e4243b42fccc37b38b57c6121b0998b173f95d9bf790e7e4b",
+      "status": "failed"
+    },
+    {
+      "area_um2": 137422.7,
+      "arm": "native",
+      "checks": {
+        "klayout_drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 34.055,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 146.702,
+          "peak_rss_mib": 1440.58,
+          "total_wall_s": 180.757
+        },
+        "klayout_lvs": {
+          "klayout_wall_s": 36.757,
+          "passed": true,
+          "peak_rss_mib": 709.3,
+          "rc": 0,
+          "wall_s": 37.663,
+          "yosys_rc": 0
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 1.008
+        }
+      },
+      "config_sha256": "d623d9c8a53cdc7628b0369a72c7789188f12bdb5f5d00b6de997f45ad4201c5",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1510555648.0,
+        "stderr_sha256": "2e03803b84c5252bb9d27b3eea90f97aea5f7119f1e69a2163b60deb777bcbf2",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 68.21,
+        "timed_out": false,
+        "user_s": 305.42,
+        "wall_s": 251.6198328329483
+      },
+      "coverage": {
+        "failed_or_blocked": 3,
+        "missing": 0,
+        "partial": 0,
+        "passed": 14,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "ihp_sha256_core",
+      "errors": [
+        "sta",
+        "ir_drop",
+        "check_power_grid",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "87c518bfca6356681629956aa9fcf1057414e963fa3074e784844dd49ca0c7ca",
+      "ok": false,
+      "period_ns": 10,
+      "raw_sha256": "0918424964a71376a3e23fdf57b8f41787be551b2d704e6949f999bef5be4414",
+      "receipt_sha256": "245dab25a11dc9553cb40e00230583d76eaf765447fa04839f208cca0da7578c",
+      "reference_files": {
+        "cec.log": "17aba3557eed313d03c1d98f21d7b08f887a20c1da740c8dffe1ad350f31b165",
+        "klayout.lvsdb": "4d0af089847784428dc26d1ff6f4618c798e8839ba50bf47c551bc5793b824df",
+        "klayout_ant.lyrdb": "a6192b4d0bea33b47351ead323ac8e8565a3e63bfb1506b8791a6b1a9b4eb9cf",
+        "klayout_drc_ant.log": "25fdd0d60fe320a162cc6a4da4058540c3e135542eb67cd74df374c865616c0b",
+        "klayout_drc_main.log": "60782e64ddaa01749a3fc716fce61a8d6761b9541242c8a3b5dcea223a463d8d",
+        "klayout_lvs_cmd.log": "e22d14b41b82efd7c5a359a34484128acc596573ea4d47844b1c39c47f5c82f9",
+        "klayout_main.log": "0ee133f1ea414bb4b09bdf1127a9ee40704ab8fe02df0bd5a6c625a97aa9ffd1",
+        "klayout_main.lyrdb": "f5e0cd0ea45e25747e4e810e9fc7d65c001b1d9ebfdbf335782b7b7a220280f2"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "slack_observations": {
+        "ff_1p65v": {
+          "exit_code": 0,
+          "log_sha256": "ff2236d3a7f985783e6b117eedd47c7c7babcd72268c6159c5224da1cc43e5bf",
+          "script_sha256": "be1b179087751e947da7a1c26e7bf09bb1038c981a66f082a0183887bd84e937",
+          "violations": {
+            "cap_viol": 944,
+            "fanout_viol": 0,
+            "slew_viol": 76
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.0864,
+          "wns_ns": 3.545
+        },
+        "ss_1p35v": {
+          "exit_code": 0,
+          "log_sha256": "942a206973ab0a867722eaed5820a8e2e54c19c6e07122f0f4a481a299f1231e",
+          "script_sha256": "59c120ad700334f6494302e1ead94111b03d74107031947cb75465ce2a3f9c47",
+          "violations": {
+            "cap_viol": 860,
+            "fanout_viol": 0,
+            "slew_viol": 691
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1971,
+          "wns_ns": -4.4731
+        },
+        "tt_1p50v": {
+          "exit_code": 0,
+          "log_sha256": "e4b273a1cfe9ad5b34e5f3b6fbaccf6965681412a867766c8f95c055a1b705c6",
+          "script_sha256": "0edfb021f33fbde320c3a13929b0f8d4e74c4b442b3e6ccf4e9efd6a04b7a1de",
+          "violations": {
+            "cap_viol": 894,
+            "fanout_viol": 0,
+            "slew_viol": 252
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1193,
+          "wns_ns": 0.5495
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff_1p65v": {
+          "cap_viol": 944,
+          "fanout_viol": 0,
+          "peak_rss_mib": 129.98,
+          "power_mw": 33.9,
+          "slew_viol": 76,
+          "wall_s": 1.735,
+          "whs_ns": 0.0864,
+          "wns_ns": 3.545
+        },
+        "ss_1p35v": {
+          "cap_viol": 860,
+          "fanout_viol": 0,
+          "peak_rss_mib": 130.2,
+          "power_mw": 21.4,
+          "slew_viol": 691,
+          "wall_s": 1.944,
+          "whs_ns": 0.1971,
+          "wns_ns": -4.4731
+        },
+        "tt_1p50v": {
+          "cap_viol": 894,
+          "fanout_viol": 0,
+          "peak_rss_mib": 129.09,
+          "power_mw": 27.0,
+          "slew_viol": 252,
+          "wall_s": 1.737,
+          "whs_ns": 0.1193,
+          "wns_ns": 0.5495
+        }
+      },
+      "vias": 79771,
+      "wire_um": 580916.0
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "0e80d9dbca50367791adac1a724a4384479b8132aeeb81d37216d79eb39dcba2",
+      "corner_api_error": true,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 104169472.0,
+        "stderr_sha256": "9641acf4858a415356656a76a78a60f3a4ab48bb01eb6c61e8d9c1a32cc852c6",
+        "stdout_sha256": "d14453e5994438f9cf49b1ec8194a66ddff93a399aa26748116364bd6de9cd1e",
+        "system_s": 0.37,
+        "timed_out": false,
+        "user_s": 4.43,
+        "wall_s": 4.632842666003853
+      },
+      "design": "ihp_sha256_core",
+      "gds_sha256": null,
+      "last_stage": "12-openroad-staprepnr",
+      "missing_liberty_option": false,
+      "period_ns": 10,
+      "raw_sha256": "705a279234bc81c9b0289da215ba8cb3ba17ad4c2f0a8fe337f9ae0934ca7a84",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "status": "failed"
+    },
+    {
+      "antenna_nets": [
+        8,
+        1
+      ],
+      "area_um2": 129891.0,
+      "arm": "openroad",
+      "checks": {
+        "cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 0.972
+        },
+        "drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 30.297,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 91.093,
+          "peak_rss_mib": 1403.5,
+          "total_wall_s": 121.39
+        },
+        "lvs": {
+          "klayout_wall_s": 39.031,
+          "passed": true,
+          "peak_rss_mib": 678.0,
+          "rc": 0,
+          "wall_s": 39.669,
+          "yosys_rc": 0
+        }
+      },
+      "config_sha256": "d623d9c8a53cdc7628b0369a72c7789188f12bdb5f5d00b6de997f45ad4201c5",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2450456576.0,
+        "stderr_sha256": "0cca7f0b82047272333f2bf4f8ab78531b609c372543d50f4cc0a8fdccc78d6c",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 42.59,
+        "timed_out": false,
+        "user_s": 1306.58,
+        "wall_s": 347.33604137500515
+      },
+      "design": "ihp_sha256_core",
+      "gds_sha256": "952aa7cfce5edd81bea11f7585185a4a7c7c583ce7808288f780a3a212694548",
+      "lint_exit": 0,
+      "period_ns": 10,
+      "post_route_repair": true,
+      "raw_sha256": "317ad7e5531e088c89802e6ced7c7d1ec8959086de9a42cb0bb2adebb24af79e",
+      "reference_files": {
+        "cec.log": "7908b3a542566ec571c618b2884656a1fe623a0abf25629b40fd75e419ca5624",
+        "klayout.lvsdb": "2b55a58450ae6bdb331123e3a67c817b17e23ba10c130495ee47e6144180fec7",
+        "klayout_ant.lyrdb": "a6192b4d0bea33b47351ead323ac8e8565a3e63bfb1506b8791a6b1a9b4eb9cf",
+        "klayout_drc_ant.log": "afb8a19960dc993250373569eef219725d58c8414194348b9116ef32dc693f94",
+        "klayout_drc_main.log": "b668c54aa680d240d2bf070ce53b473bfcad73aa92b22ebe9ed5ce80a6547d9b",
+        "klayout_lvs_cmd.log": "8202602eba37968f7caa741f22409f57d019450e1bab7f8b552d3bcfd40c3ce8",
+        "klayout_main.log": "08a7cb0f632c7d340bd121a19896b173cf1182e70cda237bdd5cd31124f5af7c",
+        "klayout_main.lyrdb": "f5e0cd0ea45e25747e4e810e9fc7d65c001b1d9ebfdbf335782b7b7a220280f2"
+      },
+      "repair_warning": true,
+      "route_report_bytes": 0,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "b56fc4f3922c9528f9caa0a56c868a31de816a6557f63d819a01b169a5d93005",
+          "script_sha256": "898573ca93ae3bc16438779e8139a87d35126a3a01bf2dda2a1c02d07a7f20f4",
+          "violations": {
+            "cap_viol": 1297,
+            "fanout_viol": 1,
+            "slew_viol": 21
+          },
+          "warnings": {
+            "1648": 8,
+            "1650": 18,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1384,
+          "wns_ns": 1.9682
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "909b94df8eb7c448660330b9a7c93be7ae676091159c255d339a65afa180faa7",
+          "script_sha256": "0103db3face5f09075a0e13ae017e6872e3e50184aea7375b51a90556cf14f0c",
+          "violations": {
+            "cap_viol": 1204,
+            "fanout_viol": 1,
+            "slew_viol": 889
+          },
+          "warnings": {
+            "1648": 8,
+            "1650": 18,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.3341,
+          "wns_ns": -8.0855
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "83f4e06be2c3808f21ac0e1973a69d785af16abd1f498de5a3a91bcd996d5cbb",
+          "script_sha256": "6930a5d84a1f6b5d7bed387685516c9b65704c65336c8e5fadf49ae18d304025",
+          "violations": {
+            "cap_viol": 1256,
+            "fanout_viol": 1,
+            "slew_viol": 171
+          },
+          "warnings": {
+            "1648": 8,
+            "1650": 18,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2111,
+          "wns_ns": -1.7755
+        }
+      },
+      "stage_files": {
+        "06_route.log": "4be677f262cf991b85e2856144adb40ad08491482f4add0b39817e48db40e8ee",
+        "06_route.tcl": "195721f5b4057f8006498f1b97d6cde218afdeaf65ff52f3b8c45cc26b2963f3",
+        "07_rcx_ir.log": "589e12ca15267bf9733585b0f04e0e4e462427d0a5801e32d91e655a87f92118",
+        "08_gds.log": "95fb6914baecf191521ce1cd4ed1523f48c9403b4d20a635f42393692d0763b8",
+        "antennas.rpt": "10b1ca6ac2e684e04cd6bbe98ea6d66a5cd92376cc165168e8e014f6b1b66aef",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "3cf6728f5e1d637e04e53923f46461a797b1b31ae6a26061919117935d4a82a8",
+        "routed.def": "b5e28c626673f0251cbc51b52d36169dc61210afbf98b94366a82db1ca98e221"
+      },
+      "stages_s": {
+        "cec": 0.972,
+        "drc_and_antenna": 121.39,
+        "export_gds": 1.258,
+        "extract_and_ir": 3.093,
+        "fp_place_cts_resize": 3.099,
+        "lint": 0.057,
+        "lvs": 39.669,
+        "route_and_antenna": 173.044,
+        "signoff_total": 161.059,
+        "sta_3c": 3.601,
+        "synth": 0.787
+      },
+      "status": "reported",
+      "timing": {
+        "ff": {
+          "cap_viol": 1297,
+          "fanout_viol": 1,
+          "peak_rss_mib": 113.88,
+          "power_mw": 38.0,
+          "slew_viol": 21,
+          "wall_s": 1.178,
+          "whs_ns": 0.1384,
+          "wns_ns": 1.9682
+        },
+        "ss": {
+          "cap_viol": 1204,
+          "fanout_viol": 1,
+          "peak_rss_mib": 113.59,
+          "power_mw": 24.0,
+          "slew_viol": 889,
+          "wall_s": 1.255,
+          "whs_ns": 0.3341,
+          "wns_ns": -8.0855
+        },
+        "tt": {
+          "cap_viol": 1256,
+          "fanout_viol": 1,
+          "peak_rss_mib": 113.7,
+          "power_mw": 30.3,
+          "slew_viol": 171,
+          "wall_s": 1.168,
+          "whs_ns": 0.2111,
+          "wns_ns": -1.7755
+        }
+      },
+      "vias": 70936,
+      "wire_um": 628085.9
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "a4c23acb613d830857092cfa49af11b031437813fc64fdd4b1940165809efbe3",
+      "corner_api_error": true,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 134234112.0,
+        "stderr_sha256": "7351de22dec69b6ee55d2b2936b8d69ab3c6e7a0a2fcad900bdb3f540ebdc1dd",
+        "stdout_sha256": "3e2126394b45c8a7e3032b3237164b78a402f9c3aa8e792a0e0c4d388c2d1e46",
+        "system_s": 0.99,
+        "timed_out": false,
+        "user_s": 8.81,
+        "wall_s": 6.552521541016176
+      },
+      "design": "ihp_picorv32_top",
+      "gds_sha256": null,
+      "last_stage": "12-openroad-staprepnr",
+      "missing_liberty_option": false,
+      "period_ns": 10,
+      "raw_sha256": "5a82bf6d1bae35e3e838e2913fdd5a117514c8e388d3dd5a69899439e251e37f",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "status": "failed"
+    },
+    {
+      "antenna_nets": [
+        13,
+        0
+      ],
+      "area_um2": 234905.0,
+      "arm": "openroad",
+      "checks": {
+        "cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 1.041
+        },
+        "drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 42.828,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 140.03,
+          "peak_rss_mib": 1962.36,
+          "total_wall_s": 182.858
+        },
+        "lvs": {
+          "klayout_wall_s": 45.733,
+          "passed": true,
+          "peak_rss_mib": 851.47,
+          "rc": 0,
+          "wall_s": 46.64,
+          "yosys_rc": 0
+        }
+      },
+      "config_sha256": "41755b799b9291b28c2f92bacdd8aec6d7a22278354592ed311ce284a12df12a",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 3571695616.0,
+        "stderr_sha256": "69962d8ebfb14b46b0b29eb170d3d525e893e24cc7d7225723edca03ed2cc6b8",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 65.52,
+        "timed_out": false,
+        "user_s": 2248.52,
+        "wall_s": 626.2528204580303
+      },
+      "design": "ihp_picorv32_top",
+      "gds_sha256": "f349485ed5acde1b60eec86473d3af6793323b87a4d7281dc912184993572620",
+      "lint_exit": 1,
+      "period_ns": 10,
+      "post_route_repair": true,
+      "raw_sha256": "828290615ef3ea6675920853f88000ea504f494b3fcc230dbaa978f4238f48c7",
+      "reference_files": {
+        "cec.log": "9d41857494fbb03a0c4127eaf708e628e2ae6747f56c3db77af6143c6007239b",
+        "klayout.lvsdb": "779d277cfa7569f726d2369789b7d1515a1891fcb34c2aa08899e53aa3daf45b",
+        "klayout_ant.lyrdb": "7f7e0e9f50d5e6062176a8c1ceb2a8af3dab5c6daa3a57dbdd72ec33e461fce4",
+        "klayout_drc_ant.log": "ca97d2f44123cc4655343c8cf35ae292dfded8aedf44c4fb98e91a8abe6838f1",
+        "klayout_drc_main.log": "87c1b6dd9f46ce3740f372dfe17d0d7fcc30ce3d30d9db47c958859d112f963f",
+        "klayout_lvs_cmd.log": "f8cc766a00709637a07b070deb14070ed3b54b8b2f210da854dff446a53571a0",
+        "klayout_main.log": "96d363e689fd94909e6a5122e76de6e5e4d2f3d23408a6ac97da46595e17dbbf",
+        "klayout_main.lyrdb": "67452d5dc28ca61e830833208ecd8d03f2ed912bde9e36437fb2a36525bdae30"
+      },
+      "repair_warning": true,
+      "route_report_bytes": 0,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "1b96e76a390337fadefce492188b25efd6d4b6693ff75e2f1e1117c4397d9bdb",
+          "script_sha256": "93a1fa80198bdf13ddcd2cccc08b289d45718dc7dfaf69f79e28a2b5ee6a9c3c",
+          "violations": {
+            "cap_viol": 1308,
+            "fanout_viol": 1,
+            "slew_viol": 2015
+          },
+          "warnings": {
+            "1648": 28,
+            "1650": 56,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1281,
+          "wns_ns": 2.4384
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "31d664f3537ed93e3428adc25158fd3751c00d7336ca85e162df5dea02ba3b19",
+          "script_sha256": "38d309e0f8140f729e2781c024da1ac084c3d1aef26afc576477345982f28c13",
+          "violations": {
+            "cap_viol": 1247,
+            "fanout_viol": 1,
+            "slew_viol": 2833
+          },
+          "warnings": {
+            "1648": 28,
+            "1650": 56,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2806,
+          "wns_ns": -4.2645
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "97a16cf39efea6e36071d104a12ea1fec64087f58bf59aafb77e94d97c62c379",
+          "script_sha256": "b03b9596b5aef7d871fe1e2e1a9acf2888735f74c21d88ef1d4bf543206fe6b4",
+          "violations": {
+            "cap_viol": 1277,
+            "fanout_viol": 1,
+            "slew_viol": 2167
+          },
+          "warnings": {
+            "1648": 28,
+            "1650": 56,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1869,
+          "wns_ns": -0.0258
+        }
+      },
+      "stage_files": {
+        "06_route.log": "cd3e2405b34ac74dd4f013cc820bd5bac5cf3fda72e0d26067c36b15e0ab5dde",
+        "06_route.tcl": "f20b4fbee9d0c0c7dea80fdd4794d725e08a7af3087b675c106e813469c4a6a9",
+        "07_rcx_ir.log": "66c8adc64a37d3d3b2570fc58d6109489ac7f8c4bd50acd12c7e199d0a3200e9",
+        "08_gds.log": "b3357bad03efe7e6c87e6469220af5c3d69be4f5addae2ded09213fa1f2648bc",
+        "antennas.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "6a4a98523f9f04101a360321628de4a50bc5342374551f0cc6b9d38f07b90ea8",
+        "routed.def": "b10d367c3cf94ddf2a3694cf5d71580f14c9f92171c332e951712a09bd8efe74"
+      },
+      "stages_s": {
+        "cec": 1.041,
+        "drc_and_antenna": 182.858,
+        "export_gds": 1.319,
+        "extract_and_ir": 4.992,
+        "fp_place_cts_resize": 5.143,
+        "lint": 0.089,
+        "lvs": 46.64,
+        "route_and_antenna": 375.061,
+        "signoff_total": 229.498,
+        "sta_3c": 5.875,
+        "synth": 2.827
+      },
+      "status": "reported",
+      "timing": {
+        "ff": {
+          "cap_viol": 1308,
+          "fanout_viol": 1,
+          "peak_rss_mib": 156.17,
+          "power_mw": 43.3,
+          "slew_viol": 2015,
+          "wall_s": 2.002,
+          "whs_ns": 0.1281,
+          "wns_ns": 2.4384
+        },
+        "ss": {
+          "cap_viol": 1247,
+          "fanout_viol": 1,
+          "peak_rss_mib": 155.2,
+          "power_mw": 28.2,
+          "slew_viol": 2833,
+          "wall_s": 1.927,
+          "whs_ns": 0.2806,
+          "wns_ns": -4.2645
+        },
+        "tt": {
+          "cap_viol": 1277,
+          "fanout_viol": 1,
+          "peak_rss_mib": 157.97,
+          "power_mw": 35.3,
+          "slew_viol": 2167,
+          "wall_s": 1.946,
+          "whs_ns": 0.1869,
+          "wns_ns": -0.0258
+        }
+      },
+      "vias": 112983,
+      "wire_um": 752716.9
+    },
+    {
+      "area_um2": 241391.4,
+      "arm": "native",
+      "checks": {
+        "klayout_drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 37.228,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 132.743,
+          "peak_rss_mib": 2158.95,
+          "total_wall_s": 169.971
+        },
+        "klayout_lvs": {
+          "klayout_wall_s": 45.768,
+          "passed": true,
+          "peak_rss_mib": 899.38,
+          "rc": 0,
+          "wall_s": 46.91,
+          "yosys_rc": 0
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 1.336
+        }
+      },
+      "config_sha256": "41755b799b9291b28c2f92bacdd8aec6d7a22278354592ed311ce284a12df12a",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2263826432.0,
+        "stderr_sha256": "d7bf246d4b7c8e5f5f9b2c7dc52d13c98c1df01ee56db1c8b54a3675f977851a",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 54.61,
+        "timed_out": false,
+        "user_s": 394.89,
+        "wall_s": 264.391352207982
+      },
+      "coverage": {
+        "failed_or_blocked": 5,
+        "missing": 0,
+        "partial": 0,
+        "passed": 12,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "ihp_picorv32_top",
+      "errors": [
+        "lec",
+        "lec_routed",
+        "sta",
+        "ir_drop",
+        "check_power_grid",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "5fd090f39c28bb627da4afff1fbbce9f0f53c2c5efb70eee8812d13790ab5358",
+      "ok": false,
+      "period_ns": 10,
+      "raw_sha256": "13e0ac8044033eddf172e4c620a723e9fead234f8d9ea5838fb9f9f5732ff286",
+      "receipt_sha256": "2a607e8165ebd0c1bdd0710f467e019ddcdf4782097475701c817df197c0fd66",
+      "reference_files": {
+        "cec.log": "b26d7969c5d688c632f5a77cdcf5012171e7b021c006deb40258c8246c1d77ab",
+        "klayout.lvsdb": "c41c86261d4f662192399adc0f4fa4d19dfe0b14e52ae17775ba196df16b77c3",
+        "klayout_ant.lyrdb": "7f7e0e9f50d5e6062176a8c1ceb2a8af3dab5c6daa3a57dbdd72ec33e461fce4",
+        "klayout_drc_ant.log": "17963a2b97625c2cfb6164fe95870a3139da305da59165f35f5813eef815744e",
+        "klayout_drc_main.log": "9736a09aff1c54500ede5e63c4ab3d9ea450aff6a67e87c1911a419bbbece580",
+        "klayout_lvs_cmd.log": "150ffca07161f5f98ec7c55e438d34e9c60269a72fa79f081441b13d8ca74af8",
+        "klayout_main.log": "1616ef669598ad4259d418de411eca0b5efc163dbe13f707256f55dc9e3bc2cd",
+        "klayout_main.lyrdb": "67452d5dc28ca61e830833208ecd8d03f2ed912bde9e36437fb2a36525bdae30"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "slack_observations": {
+        "ff_1p65v": {
+          "exit_code": 0,
+          "log_sha256": "8c6d5efde98b98c82befe35d41323205cc622c867d84bbd23b29afd06c2546da",
+          "script_sha256": "11ac84438667614b1c74a274cc0d263108a4ef5c407fd739b789ed30327f42d6",
+          "violations": {
+            "cap_viol": 2097,
+            "fanout_viol": 0,
+            "slew_viol": 458
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.098,
+          "wns_ns": 1.8543
+        },
+        "ss_1p35v": {
+          "exit_code": 0,
+          "log_sha256": "d4163bd47871b984914db74d04cdc0b7628d96048cfe55caf354e65e1b241bb3",
+          "script_sha256": "94f5ff228e02455d3aaac8cdb2422e3164057731b7d6321f982f4170320763c6",
+          "violations": {
+            "cap_viol": 2027,
+            "fanout_viol": 0,
+            "slew_viol": 2082
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1803,
+          "wns_ns": -5.7576
+        },
+        "tt_1p50v": {
+          "exit_code": 0,
+          "log_sha256": "67903522f7d45d4f08ad5f182ed6ff74bc0db1428c164e3e93ef76da10c4ab19",
+          "script_sha256": "4d762d3ce83d1db2c081c853faf0f9e1f1f57afd61227b852b2340a4620b84e7",
+          "violations": {
+            "cap_viol": 2054,
+            "fanout_viol": 0,
+            "slew_viol": 917
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1366,
+          "wns_ns": -1.0329
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff_1p65v": {
+          "cap_viol": 2097,
+          "fanout_viol": 0,
+          "peak_rss_mib": 197.06,
+          "power_mw": 49.9,
+          "slew_viol": 458,
+          "wall_s": 3.158,
+          "whs_ns": 0.098,
+          "wns_ns": 1.8543
+        },
+        "ss_1p35v": {
+          "cap_viol": 2027,
+          "fanout_viol": 0,
+          "peak_rss_mib": 195.84,
+          "power_mw": 32.5,
+          "slew_viol": 2082,
+          "wall_s": 3.506,
+          "whs_ns": 0.1803,
+          "wns_ns": -5.7576
+        },
+        "tt_1p50v": {
+          "cap_viol": 2054,
+          "fanout_viol": 0,
+          "peak_rss_mib": 196.08,
+          "power_mw": 40.7,
+          "slew_viol": 917,
+          "wall_s": 3.241,
+          "whs_ns": 0.1366,
+          "wns_ns": -1.0329
+        }
+      },
+      "vias": 143198,
+      "wire_um": 1089671.4
+    },
+    {
+      "antenna_nets": [
+        22,
+        0
+      ],
+      "area_um2": 297135.0,
+      "arm": "openroad",
+      "checks": {
+        "cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 1.316
+        },
+        "drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 46.488,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 154.147,
+          "peak_rss_mib": 2526.39,
+          "total_wall_s": 200.635
+        },
+        "lvs": {
+          "klayout_wall_s": 51.9,
+          "passed": true,
+          "peak_rss_mib": 1085.91,
+          "rc": 0,
+          "wall_s": 53.036,
+          "yosys_rc": 0
+        }
+      },
+      "config_sha256": "f77da328c1635577cb8b5a492c0f66a2cc811656138a110bd46ca789ff1f4881",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 3721052160.0,
+        "stderr_sha256": "32184f24a6df15a3854b71f33936beb5e8a9f9adcec70981fd3ad2b2a07d6aa5",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 69.17,
+        "timed_out": false,
+        "user_s": 3187.67,
+        "wall_s": 608.3538640409824
+      },
+      "design": "ihp_aes_core",
+      "gds_sha256": "945364867ae402a67636bd8086c063833e6f1df6ad2fed1bebd3299eb7da27a3",
+      "lint_exit": 0,
+      "period_ns": 10,
+      "post_route_repair": true,
+      "raw_sha256": "7a3c9cbc94a0197ba43819f9a1ea468b875b3bf46475c1b46aa3832d1ba441f2",
+      "reference_files": {
+        "cec.log": "297f8486ea9330a708874261af97060b52f05607778d3c44d97b91acfe7699b6",
+        "klayout.lvsdb": "d5ed2c662ae6a5a455da7c0b94a85f1b0324caf3ebedec556a2019e2a7f46f94",
+        "klayout_ant.lyrdb": "5e5d1cb53149e0b4ab83b175b12a8df6fe082e38faa024675bbfdf1ab942d909",
+        "klayout_drc_ant.log": "ec83fcffdf04f43b95e768e341f87926fed5ffbdd35309d3c0a16d3746b0ffd3",
+        "klayout_drc_main.log": "57034127560563bff701f7a9db9f5d2e094762fdcb172d5e2851dc4520ea417b",
+        "klayout_lvs_cmd.log": "2e75c87b892a169a11409a17461cec03a1775bf81939530e667746cdd7ee50e3",
+        "klayout_main.log": "4e670b828ad1e3fc58dfbe8dfeeffed22a7a407f6d4ae14c71639e502841ad75",
+        "klayout_main.lyrdb": "e895f3bb8f145d28ae5ffd584dbd4489425536593b3d99818575ddd6d81e710e"
+      },
+      "repair_warning": true,
+      "route_report_bytes": 0,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "b928d2c5d8ceba5ee3804a9c1b32759cfcf2e5fb611f6a077cdb9478543af3cf",
+          "script_sha256": "90576088bfbd43fc221fa66bc0e0a1b26463dd56c377979197c9cdaa6982103f",
+          "violations": {
+            "cap_viol": 2883,
+            "fanout_viol": 4,
+            "slew_viol": 93
+          },
+          "warnings": {
+            "1648": 70,
+            "1650": 142,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1125,
+          "wns_ns": 2.8371
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "8328bb918cd4743f39964b2184babac3250a5a6216385791ffead62088989b60",
+          "script_sha256": "aaa1f3fd2b90bbed92fdef0720facfec02e6602882f7f46eb431d6d4cbc9d0f8",
+          "violations": {
+            "cap_viol": 2711,
+            "fanout_viol": 4,
+            "slew_viol": 2981
+          },
+          "warnings": {
+            "1648": 70,
+            "1650": 142,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2664,
+          "wns_ns": -5.3354
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "ee0164cca437434f41f6c5d213119617bf27d4a9863697db5fe75f0cd346513f",
+          "script_sha256": "6e5e3f687697bf6942dd3f81eeb607fab6d4ee18e54f63fe5fbef72bef43f605",
+          "violations": {
+            "cap_viol": 2792,
+            "fanout_viol": 4,
+            "slew_viol": 597
+          },
+          "warnings": {
+            "1648": 70,
+            "1650": 142,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1699,
+          "wns_ns": -0.1802
+        }
+      },
+      "stage_files": {
+        "06_route.log": "a4a7f4c5fadfd12ec7e577d5596dc6ba638abcccd502b73dd712b0b879b82622",
+        "06_route.tcl": "6cd83198e19e72a002af5e5976063b88eb9fa202bf61f50d49de610243fa9c51",
+        "07_rcx_ir.log": "642d246d15dbebc6de4879d88ef524402f1cb8067d48123b5114a392563be2fa",
+        "08_gds.log": "53f711de55dff23977ab011b644220541529c8264eec4b083a96b2ee89406a2f",
+        "antennas.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "8668641c5953c607901c6f1a9197bbba0fbe2631e1157bac493035e6c2de0144",
+        "routed.def": "b991f59b864de5153ef5f7632b3a764e675518451d7b42294d4516ab880cda43"
+      },
+      "stages_s": {
+        "cec": 1.316,
+        "drc_and_antenna": 200.635,
+        "export_gds": 3.264,
+        "extract_and_ir": 7.888,
+        "fp_place_cts_resize": 4.445,
+        "lint": 0.112,
+        "lvs": 53.036,
+        "route_and_antenna": 325.367,
+        "signoff_total": 253.671,
+        "sta_3c": 7.711,
+        "synth": 4.114
+      },
+      "status": "reported",
+      "timing": {
+        "ff": {
+          "cap_viol": 2883,
+          "fanout_viol": 4,
+          "peak_rss_mib": 210.72,
+          "power_mw": 80.3,
+          "slew_viol": 93,
+          "wall_s": 2.499,
+          "whs_ns": 0.1125,
+          "wns_ns": 2.8371
+        },
+        "ss": {
+          "cap_viol": 2711,
+          "fanout_viol": 4,
+          "peak_rss_mib": 211.2,
+          "power_mw": 50.8,
+          "slew_viol": 2981,
+          "wall_s": 2.634,
+          "whs_ns": 0.2664,
+          "wns_ns": -5.3354
+        },
+        "tt": {
+          "cap_viol": 2792,
+          "fanout_viol": 4,
+          "peak_rss_mib": 209.69,
+          "power_mw": 63.9,
+          "slew_viol": 597,
+          "wall_s": 2.578,
+          "whs_ns": 0.1699,
+          "wns_ns": -0.1802
+        }
+      },
+      "vias": 161420,
+      "wire_um": 1295058.9
+    },
+    {
+      "area_um2": 306526.6,
+      "arm": "native",
+      "checks": {
+        "klayout_drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 50.784,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 173.784,
+          "peak_rss_mib": 2488.47,
+          "total_wall_s": 224.568
+        },
+        "klayout_lvs": {
+          "klayout_wall_s": 73.7,
+          "passed": true,
+          "peak_rss_mib": 947.34,
+          "rc": 0,
+          "wall_s": 75.198,
+          "yosys_rc": 0
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 2.455
+        }
+      },
+      "config_sha256": "f77da328c1635577cb8b5a492c0f66a2cc811656138a110bd46ca789ff1f4881",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2609348608.0,
+        "stderr_sha256": "a6a99e4ddbc49b4bbb4a724703297d4d817d653be0321413a712b46dc356b49b",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 68.3,
+        "timed_out": false,
+        "user_s": 520.16,
+        "wall_s": 349.6854823330068
+      },
+      "coverage": {
+        "failed_or_blocked": 4,
+        "missing": 0,
+        "partial": 0,
+        "passed": 13,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "ihp_aes_core",
+      "errors": [
+        "sta",
+        "ir_drop",
+        "check_power_grid",
+        "drc_antenna",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "a02866ca325edba5e79658c1e06f113f65157678674745c6b9d3e88c1dd26421",
+      "ok": false,
+      "period_ns": 10,
+      "raw_sha256": "870d25f2e0588ff6f9d1fe1abe50677cce77eb7366a564d20180d7454605f9f7",
+      "receipt_sha256": "4a47af4ec31d50f66973b6069a6de7b6451fb3986ea2ccdd1adbe70d547053f9",
+      "reference_files": {
+        "cec.log": "0cdea4c8aaed86d752b3a48646134145060157293cc3884b0cde6627c17c4e80",
+        "klayout.lvsdb": "7cda944aee2da3623173e6a82b333a882c9abb598c804db90471652caa9551cd",
+        "klayout_ant.lyrdb": "5e5d1cb53149e0b4ab83b175b12a8df6fe082e38faa024675bbfdf1ab942d909",
+        "klayout_drc_ant.log": "26b1eee1392a32ab7738c8d78e67253288e0df7b335dc4c94999236c9bb5225d",
+        "klayout_drc_main.log": "d2a11c21314598b9537c4ba7b4ce64655ff88cbdbc55dadce735d447095c1579",
+        "klayout_lvs_cmd.log": "eba914ccd16385f9fb679457118c83b6cfe2c50fc0a27d9c176caf277442fa50",
+        "klayout_main.log": "d0b9dc874e76286c78a3837fd89c81d4a85f75e96af2bd83e7455eb4458807e5",
+        "klayout_main.lyrdb": "e895f3bb8f145d28ae5ffd584dbd4489425536593b3d99818575ddd6d81e710e"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "slack_observations": {
+        "ff_1p65v": {
+          "exit_code": 0,
+          "log_sha256": "ea4779fd63c7fe3b5d6d92634b4c5547229a5550c2d22ca1fe70b4dcc5042599",
+          "script_sha256": "29a229a0d5c73a20e3d75c2c33ce24884ecb54b7d56af29b173ffe99b13680de",
+          "violations": {
+            "cap_viol": 2885,
+            "fanout_viol": 0,
+            "slew_viol": 856
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1193,
+          "wns_ns": 2.1605
+        },
+        "ss_1p35v": {
+          "exit_code": 0,
+          "log_sha256": "49fc2c83580b7d14b9d982b3b3d839322912bb6794373a568b935bc6c73918d5",
+          "script_sha256": "d92b4df538df047517b7f086fe1f2bbd36e19992ebf305e402dcf1c6a53d696f",
+          "violations": {
+            "cap_viol": 2753,
+            "fanout_viol": 0,
+            "slew_viol": 3468
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2254,
+          "wns_ns": -6.3137
+        },
+        "tt_1p50v": {
+          "exit_code": 0,
+          "log_sha256": "b20c516b1abbfff4733662e5c52cc060dc5e28950601619719d0970b7d064bdd",
+          "script_sha256": "26a117f90ac523f6890e80916400526e1f4daa3b482b0a3b1207b7fce75a2cc2",
+          "violations": {
+            "cap_viol": 2810,
+            "fanout_viol": 0,
+            "slew_viol": 1619
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.172,
+          "wns_ns": -0.8577
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff_1p65v": {
+          "cap_viol": 2885,
+          "fanout_viol": 0,
+          "peak_rss_mib": 234.95,
+          "power_mw": 90.5,
+          "slew_viol": 856,
+          "wall_s": 2.7,
+          "whs_ns": 0.1193,
+          "wns_ns": 2.1605
+        },
+        "ss_1p35v": {
+          "cap_viol": 2753,
+          "fanout_viol": 0,
+          "peak_rss_mib": 235.59,
+          "power_mw": 57.2,
+          "slew_viol": 3468,
+          "wall_s": 2.852,
+          "whs_ns": 0.2254,
+          "wns_ns": -6.3137
+        },
+        "tt_1p50v": {
+          "cap_viol": 2810,
+          "fanout_viol": 0,
+          "peak_rss_mib": 234.48,
+          "power_mw": 72.2,
+          "slew_viol": 1619,
+          "wall_s": 2.685,
+          "whs_ns": 0.172,
+          "wns_ns": -0.8577
+        }
+      },
+      "vias": 172536,
+      "wire_um": 1383665.2
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "483507a5723ff3315c9e7bdc3887fd9fa19a22a4807f5d909f209ef15c7de0b8",
+      "corner_api_error": true,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 763789312.0,
+        "stderr_sha256": "46773123274bb599fb369dadceeea00cffad82aeaf67d186973e889e1979369c",
+        "stdout_sha256": "55519f3330cabe9ea84eee0bd783c759d5fb73398d56f10e5c50221854b50651",
+        "system_s": 1.15,
+        "timed_out": false,
+        "user_s": 23.45,
+        "wall_s": 21.337484499963466
+      },
+      "design": "ihp_aes_core",
+      "gds_sha256": null,
+      "last_stage": "12-openroad-staprepnr",
+      "missing_liberty_option": false,
+      "period_ns": 10,
+      "raw_sha256": "b659b1a7d6ef961b82d5761feb2c9e7acdd39a9fdad20c5377721330f34f5856",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "status": "failed"
+    },
+    {
+      "area_um2": 80028.0,
+      "arm": "native",
+      "checks": {
+        "magic_netgen": {
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "lvs": {
+            "final_result": "Circuits match uniquely.",
+            "has_property_errors": false,
+            "passed": true
+          },
+          "magic_peak_rss_mib": 836.62,
+          "magic_rc": 0,
+          "magic_wall_s": 145.347,
+          "netgen_peak_rss_mib": 674.95,
+          "netgen_rc": 0,
+          "netgen_wall_s": 6.03
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 0.997
+        }
+      },
+      "config_sha256": "dbe574d819e8ea1245ea69937bb3ec63dbe4c077f3b5a389fc6a38a3dbb7c9dc",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1138081792.0,
+        "stderr_sha256": "5afbd06e9142e38d33e312ba721f5dfc8bca96e9e640936ec2d353cc45d47050",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 8.5,
+        "timed_out": false,
+        "user_s": 281.93,
+        "wall_s": 194.07738070801133
+      },
+      "coverage": {
+        "failed_or_blocked": 3,
+        "missing": 0,
+        "partial": 0,
+        "passed": 14,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "sky130_sha256_core",
+      "errors": [
+        "sta",
+        "ir_drop",
+        "check_power_grid",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "14fad8f782fb323d45aa20184176816855391f35f2ea87473d8244644a79796e",
+      "ok": false,
+      "period_ns": 10,
+      "raw_sha256": "f210d7122e9ca9efc125f9362d665be8daeb6c275be41cf2398ddda35599b45c",
+      "receipt_sha256": "a5990ef1343d6af6e7cd47ea4024fa94d06306cb4b07cd8a8dbb795094d4ad26",
+      "reference_files": {
+        "cec.log": "6c35f67786fba984c5552f0568e1fa12242f8f84f618ad41fa1eeed56940cedf",
+        "magic_drc_ext.log": "388eeebfadd1b1c4afe758b46edfe4b44af014bf44095035d7307e9430e6d0ea",
+        "netgen_lvs.log": "5acb887e5e41529fabc9fbe40b625494ba5cf0fa0f7fcc1a242733d1a73afb05"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "b2655638cfd850eed263a09a7d5736938326db272e6f74bf51b2d6177b4bef42",
+          "script_sha256": "6cc3a12a24e2ea8a5203e27975b1f2ed42b77e1ecdf29a4761dbd0821d953a4d",
+          "violations": {
+            "cap_viol": 139,
+            "fanout_viol": 3,
+            "slew_viol": 194
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2186,
+          "wns_ns": 1.2611
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "6f44221e6fbb9b9e5288f6e1a1d1613ce7fcfe8b7490a693f866750565e865cf",
+          "script_sha256": "6e2e32ec65977897cb8607e59700fe05e709ca3e1239a3886c8304ce6cf961d9",
+          "violations": {
+            "cap_viol": 255,
+            "fanout_viol": 3,
+            "slew_viol": 3128
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.7412,
+          "wns_ns": -17.3181
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "061733652e5a6ceb69afd8a8e903a8fe3edfbd032fba03007d98bd03cff7c7f5",
+          "script_sha256": "32904e65232f2b0be9f9690ab1057cc78b5e196c8e680563291c0574f8753b0d",
+          "violations": {
+            "cap_viol": 143,
+            "fanout_viol": 3,
+            "slew_viol": 661
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.0265,
+          "wns_ns": -4.1474
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff": {
+          "cap_viol": 139,
+          "fanout_viol": 3,
+          "peak_rss_mib": 138.06,
+          "power_mw": 19.0,
+          "slew_viol": 194,
+          "wall_s": 1.567,
+          "whs_ns": 0.2186,
+          "wns_ns": 1.2611
+        },
+        "ss": {
+          "cap_viol": 255,
+          "fanout_viol": 3,
+          "peak_rss_mib": 137.75,
+          "power_mw": 12.8,
+          "slew_viol": 3128,
+          "wall_s": 1.784,
+          "whs_ns": -0.7412,
+          "wns_ns": -17.3181
+        },
+        "tt": {
+          "cap_viol": 143,
+          "fanout_viol": 3,
+          "peak_rss_mib": 138.02,
+          "power_mw": 16.3,
+          "slew_viol": 661,
+          "wall_s": 1.73,
+          "whs_ns": -0.0265,
+          "wns_ns": -4.1474
+        }
+      },
+      "vias": 113309,
+      "wire_um": 638489.8
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "58782f9edb1f29d3c316dd277c6880535abe567252dbc26cbb1f6194046d9c87",
+      "corner_api_error": false,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 93798400.0,
+        "stderr_sha256": "ed7224c0c93adedea84b06b676d0b73261274ccca8c1fbe7f385b2d8bc06e68a",
+        "stdout_sha256": "ff6abae9f8036797f4616a9e417c0373bfa45c6b81e21c26ea94156ba5a4637b",
+        "system_s": 0.21,
+        "timed_out": false,
+        "user_s": 1.84,
+        "wall_s": 1.684734667011071
+      },
+      "design": "sky130_sha256_core",
+      "gds_sha256": null,
+      "last_stage": "06-yosys-synthesis",
+      "missing_liberty_option": true,
+      "period_ns": 10,
+      "raw_sha256": "f63e6540aec1ec233c89212b24032adb0c12dfa1a83b47f45d77f55fb4923593",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "status": "failed"
+    },
+    {
+      "antenna_nets": [
+        16,
+        1
+      ],
+      "area_um2": 83200.0,
+      "arm": "openroad",
+      "checks": {
+        "cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 1.126
+        },
+        "drc": {
+          "drc_ant_violations": 116,
+          "drc_main_violations": 0,
+          "magic_rc": 0,
+          "peak_rss_mib": 596.47,
+          "total_wall_s": 192.651
+        },
+        "lvs": {
+          "final_result": "Netlists do not match.",
+          "passed": false,
+          "peak_rss_mib": 756.83,
+          "wall_s": 8.864
+        }
+      },
+      "config_sha256": "dbe574d819e8ea1245ea69937bb3ec63dbe4c077f3b5a389fc6a38a3dbb7c9dc",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2205761536.0,
+        "stderr_sha256": "d896949b4a652805fa07c31d3206a63d81485a6d0f5390d465c4aa191a47242e",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 25.57,
+        "timed_out": false,
+        "user_s": 1283.55,
+        "wall_s": 564.8668902079808
+      },
+      "design": "sky130_sha256_core",
+      "gds_sha256": "28333531bdb9c22156435628e336296fb84c5b127bb0defdc11ee983905219ab",
+      "lint_exit": 0,
+      "period_ns": 10,
+      "post_route_repair": true,
+      "raw_sha256": "54cfbfbd3a50d822dbfb397c129b2f66856ce37a41b9b51aad2f8c73edea7bc9",
+      "reference_files": {
+        "cec.log": "0435d806a47136c9f074e65bb3a2f5655f422c4fcb5fe261a82234edfd157aa0",
+        "magic_drc_ext.log": "27c7136768a4d9b224be6eea55eada3f35459f123de091fd64bca6f37ad0c393",
+        "netgen_lvs.log": "d6baacf090a89c058fe5cf430547620dfdad65040c96f85d4e46361a8058d104"
+      },
+      "repair_warning": true,
+      "route_report_bytes": 0,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "ecebb800b9baeccaa5251fcf9d421458ec293109d89339f88e5535f52cbaa412",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "3caa19f94c93ab734ac317824eb5090e330bb1804a77ef769fab5e9afc9fbdde",
+          "script_sha256": "97cdc2c93f111a904de8aa84497b0bc75c660535e43c3f33f819079dea2d72b3",
+          "violations": {
+            "cap_viol": 103,
+            "fanout_viol": 0,
+            "slew_viol": 0
+          },
+          "warnings": {
+            "1648": 90,
+            "1650": 199,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.3186,
+          "wns_ns": 2.1134
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "be9b6a47ff8807c41a8a41d6c3ed25930a4e10a23b7c24e84023c3d50164631a",
+          "script_sha256": "9d9625ce916a1c0a12dc95e7d2588ff35860ad1c3320c10b316bcfa9baf3638f",
+          "violations": {
+            "cap_viol": 101,
+            "fanout_viol": 0,
+            "slew_viol": 968
+          },
+          "warnings": {
+            "1648": 90,
+            "1650": 199,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.2975,
+          "wns_ns": -13.9383
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "8dda5de7f3d5c0b34260b5e7c401e78fdf6085cbd8235fb721d32c378e957da7",
+          "script_sha256": "d7f14cda8d1ff7f50b5b7987ae0c9c705df1511b954e192ebc86c4c0b5c3f8f3",
+          "violations": {
+            "cap_viol": 103,
+            "fanout_viol": 0,
+            "slew_viol": 32
+          },
+          "warnings": {
+            "1648": 90,
+            "1650": 199,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.2235,
+          "wns_ns": -2.6604
+        }
+      },
+      "stage_files": {
+        "06_route.log": "93fda342303d337769d9a068d566beae02f4a8533b874165c5913f129bb74cb4",
+        "06_route.tcl": "05cc08b856707cbb0db57f82cc82dccd1a2cef306243cffd93a5cbb3f7290a9a",
+        "07_rcx_ir.log": "d59fe94d42958db9429f7a6207d0337cb22f11c48261e13dcfdfcd6d63148b63",
+        "08_gds.log": "eb66139f17bbe9f0e915c488715b329aee7e59d0e6091b9d165465123bd9537f",
+        "antennas.rpt": "ab43e0990cb7487115ba5bd980fbb2f9bac0c85bc34670561eeb56e3dc547896",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "9052a12dc9e90550c36ec1767c4b80664d3e1ee3f5f5093ffe201a59edcfd2b9",
+        "routed.def": "94143202c34dca64691c32cbff837fe1cc561e4eac1651261a87894a9a031a43"
+      },
+      "stages_s": {
+        "cec": 1.126,
+        "drc_and_antenna": 192.651,
+        "export_gds": 170.94,
+        "extract_and_ir": 3.916,
+        "fp_place_cts_resize": 13.41,
+        "lint": 0.054,
+        "lvs": 8.864,
+        "route_and_antenna": 167.681,
+        "signoff_total": 201.515,
+        "sta_3c": 5.098,
+        "synth": 0.809
+      },
+      "status": "reported",
+      "timing": {
+        "ff": {
+          "cap_viol": 103,
+          "fanout_viol": 0,
+          "peak_rss_mib": 119.86,
+          "power_mw": 21.3,
+          "slew_viol": 0,
+          "wall_s": 1.739,
+          "whs_ns": 0.3186,
+          "wns_ns": 2.1134
+        },
+        "ss": {
+          "cap_viol": 101,
+          "fanout_viol": 0,
+          "peak_rss_mib": 120.25,
+          "power_mw": 14.5,
+          "slew_viol": 968,
+          "wall_s": 1.644,
+          "whs_ns": -0.2975,
+          "wns_ns": -13.9383
+        },
+        "tt": {
+          "cap_viol": 103,
+          "fanout_viol": 0,
+          "peak_rss_mib": 119.81,
+          "power_mw": 18.4,
+          "slew_viol": 32,
+          "wall_s": 1.715,
+          "whs_ns": 0.2235,
+          "wns_ns": -2.6604
+        }
+      },
+      "vias": 66803,
+      "wire_um": 599875.6
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "7aa5c05c993bcd366335f853b6a8497769ded0485a88ba6d6d68cff0b64202ab",
+      "corner_api_error": true,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 104251392.0,
+        "stderr_sha256": "d923aa47ed36a9facd1b09974d2deba20c8f598a7096a4106066bc6dfa4c85bf",
+        "stdout_sha256": "b4bf9c11e2eb4a770a98ddab58abf22c4505cd0cde3fa3cdbab3afb3946c0025",
+        "system_s": 0.61,
+        "timed_out": false,
+        "user_s": 6.23,
+        "wall_s": 6.735079624981154
+      },
+      "design": "ihp_sha256_core",
+      "gds_sha256": null,
+      "last_stage": "12-openroad-staprepnr",
+      "missing_liberty_option": false,
+      "period_ns": 5,
+      "raw_sha256": "b09bf9361b9d6ea13703efab6d964700259d038870a99cc524cb5e31ce54a4fb",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "status": "failed"
+    },
+    {
+      "antenna_nets": [
+        7,
+        0
+      ],
+      "area_um2": 136198.0,
+      "arm": "openroad",
+      "checks": {
+        "cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 0.886
+        },
+        "drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 31.115,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 105.412,
+          "peak_rss_mib": 1446.75,
+          "total_wall_s": 136.527
+        },
+        "lvs": {
+          "klayout_wall_s": 33.351,
+          "passed": true,
+          "peak_rss_mib": 697.25,
+          "rc": 0,
+          "wall_s": 34.053,
+          "yosys_rc": 0
+        }
+      },
+      "config_sha256": "c2b3ac7ae2beb9f5ebd31d6a4c1c29acb9800928bd10ed1d9fed50fcc7e323db",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2392162304.0,
+        "stderr_sha256": "cc77729a4f55054612cca83d08e928badcf8c8ef58f9b75c26fd972859e658ac",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 62.43,
+        "timed_out": false,
+        "user_s": 1378.9,
+        "wall_s": 397.4482387499884
+      },
+      "design": "ihp_sha256_core",
+      "gds_sha256": "15deb61f2a63662e00ae55030e0453bc5fa282e65ecbc8c156ad2ad9b8d63964",
+      "lint_exit": 0,
+      "period_ns": 5,
+      "post_route_repair": true,
+      "raw_sha256": "a7af6d18ac433dd9616c6653c37b7b1720976a8fe133d4db47ecf01502b8d936",
+      "reference_files": {
+        "cec.log": "f24305b56d14d65bb1c2656cd81fd2731f4f406a510f2aeb60f942d655387240",
+        "klayout.lvsdb": "3730e9ffd22da813956f3c3b7c972f7cc9fe230acf340413f2b3f0ee69882774",
+        "klayout_ant.lyrdb": "a6192b4d0bea33b47351ead323ac8e8565a3e63bfb1506b8791a6b1a9b4eb9cf",
+        "klayout_drc_ant.log": "c0251e1134d81caa2222bf77b200dd6f0d15d43a01b140c6e1cb54052ff09c46",
+        "klayout_drc_main.log": "be150381705511f8a476960923e2247c89f8a1fe0fd87a62cab3882e8bbc849e",
+        "klayout_lvs_cmd.log": "b4f12349f4101f953d20543fdf5b37d60b43e7f36764fff09aa0afb7f069f1df",
+        "klayout_main.log": "fea271ab0d0846d912f2469721161b3ad221f2ee8e4865a25271a89ff6113fbe",
+        "klayout_main.lyrdb": "f5e0cd0ea45e25747e4e810e9fc7d65c001b1d9ebfdbf335782b7b7a220280f2"
+      },
+      "repair_warning": true,
+      "route_report_bytes": 0,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "34facba3e3c856c64d655ca2aef102eae85e53f8f301d9d248bd50f7aa4ccd1f",
+          "script_sha256": "8110a9e33168a536124d075286198e86ca3879622bb743d77c66ced097692e1d",
+          "violations": {
+            "cap_viol": 1289,
+            "fanout_viol": 1,
+            "slew_viol": 8
+          },
+          "warnings": {
+            "1648": 7,
+            "1650": 14,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1321,
+          "wns_ns": -1.2605
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "426f3dcbbe6e12db14d72983f7bb66c7900e36801110a93c8dac7dcef8e21533",
+          "script_sha256": "ddfcba964a7d5c5f929ce18b30aadc5ea5dfa6c5f5c93c3792fd689c08b6dfe9",
+          "violations": {
+            "cap_viol": 1211,
+            "fanout_viol": 1,
+            "slew_viol": 703
+          },
+          "warnings": {
+            "1648": 7,
+            "1650": 14,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.0824,
+          "wns_ns": -9.0453
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "64769c24bdbe097c6a9f8df3d22453dc2ad0ac6f497c536f9064747acf97edca",
+          "script_sha256": "d97a20a19e903917b19979d4b016fb3501aad004e929e1ea90a0c86cda83260f",
+          "violations": {
+            "cap_viol": 1247,
+            "fanout_viol": 1,
+            "slew_viol": 72
+          },
+          "warnings": {
+            "1648": 7,
+            "1650": 14,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1976,
+          "wns_ns": -4.159
+        }
+      },
+      "stage_files": {
+        "06_route.log": "66081eb872e59ccddef9dfd1ea6e4626c7bebd393bfe9f3b31c8eb7d281eedf1",
+        "06_route.tcl": "96cf8f39d72202a7e66d7f5225134475b4b66d8c782ccf37b280c923f6f78725",
+        "07_rcx_ir.log": "9a73bb7f75a7bb9adbfd88688f160ef4fb79d18a22a6b0c7e77557ea8314af71",
+        "08_gds.log": "73f676c26ed17dea6416c73f41d1d724b508f632a5b56b28214cf3b2877a7a12",
+        "antennas.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "8ba59bef94e1b1c7d4ff6a01d38f9c30f77fe636eb1fa7979d9229a7652b33f1",
+        "routed.def": "95a83d4ed9d3317c6bbee6c210cdf2953bf6078a0977d8b7f83dd79b7ec4d33b"
+      },
+      "stages_s": {
+        "cec": 0.886,
+        "drc_and_antenna": 136.527,
+        "export_gds": 2.995,
+        "extract_and_ir": 3.775,
+        "fp_place_cts_resize": 16.368,
+        "lint": 0.063,
+        "lvs": 34.053,
+        "route_and_antenna": 197.256,
+        "signoff_total": 170.58,
+        "sta_3c": 4.246,
+        "synth": 0.921
+      },
+      "status": "reported",
+      "timing": {
+        "ff": {
+          "cap_viol": 1289,
+          "fanout_viol": 1,
+          "peak_rss_mib": 116.3,
+          "power_mw": 77.9,
+          "slew_viol": 8,
+          "wall_s": 1.407,
+          "whs_ns": 0.1321,
+          "wns_ns": -1.2605
+        },
+        "ss": {
+          "cap_viol": 1211,
+          "fanout_viol": 1,
+          "peak_rss_mib": 115.95,
+          "power_mw": 49.3,
+          "slew_viol": 703,
+          "wall_s": 1.53,
+          "whs_ns": 0.0824,
+          "wns_ns": -9.0453
+        },
+        "tt": {
+          "cap_viol": 1247,
+          "fanout_viol": 1,
+          "peak_rss_mib": 116.67,
+          "power_mw": 62.2,
+          "slew_viol": 72,
+          "wall_s": 1.309,
+          "whs_ns": 0.1976,
+          "wns_ns": -4.159
+        }
+      },
+      "vias": 73140,
+      "wire_um": 638375.0
+    },
+    {
+      "area_um2": 137440.8,
+      "arm": "native",
+      "checks": {
+        "klayout_drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 37.985,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 141.946,
+          "peak_rss_mib": 1264.73,
+          "total_wall_s": 179.931
+        },
+        "klayout_lvs": {
+          "klayout_wall_s": 54.569,
+          "passed": true,
+          "peak_rss_mib": 603.02,
+          "rc": 0,
+          "wall_s": 55.919,
+          "yosys_rc": 0
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 1.43
+        }
+      },
+      "config_sha256": "c2b3ac7ae2beb9f5ebd31d6a4c1c29acb9800928bd10ed1d9fed50fcc7e323db",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1326170112.0,
+        "stderr_sha256": "6a920a49f54910f48e6310dc0112c496d55c17ba669bcaa8fb66ad3972edbac7",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 67.52,
+        "timed_out": false,
+        "user_s": 760.31,
+        "wall_s": 345.7293453750317
+      },
+      "coverage": {
+        "failed_or_blocked": 3,
+        "missing": 0,
+        "partial": 0,
+        "passed": 14,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "ihp_sha256_core",
+      "errors": [
+        "sta",
+        "ir_drop",
+        "check_power_grid",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "697d9580f15e07c68b0ec08a312b7eadb5382a5a1b613ac2eab617c5862b6841",
+      "ok": false,
+      "period_ns": 5,
+      "raw_sha256": "60e5515dbb52247b195a7507840731d8d514d8f671c9d432c9cc3df575f4fbd5",
+      "receipt_sha256": "37078ef031bb9c1606118adeea5545d154d0a0ceeefe64cbe489cbbb40e24a80",
+      "reference_files": {
+        "cec.log": "42308a0baabe610cdf033326f11e4964ceca92519e5bd2eeb6f42c51d18b74ef",
+        "klayout.lvsdb": "37d2679c6df93d7526ebde9e53c3161008ffe772e08146ab363d4e2ecd71333f",
+        "klayout_ant.lyrdb": "a6192b4d0bea33b47351ead323ac8e8565a3e63bfb1506b8791a6b1a9b4eb9cf",
+        "klayout_drc_ant.log": "5cd9ddcf1e7da2cebddf329b0a9eef046e0e9c7bfb1e176e7cf88de08d6fa4c8",
+        "klayout_drc_main.log": "46a842d4cd069f603df12755a109d6d29673a58e2729dd77d30ac9839a22acd3",
+        "klayout_lvs_cmd.log": "55ac86f3600601ae46a6a53578ccfabd19f932179808751cd15b23d43943c1b5",
+        "klayout_main.log": "269a0bfc12a55cc9c514594b664adef11a4494cf3f517fbb7ba962cac997c8b9",
+        "klayout_main.lyrdb": "f5e0cd0ea45e25747e4e810e9fc7d65c001b1d9ebfdbf335782b7b7a220280f2"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "slack_observations": {
+        "ff_1p65v": {
+          "exit_code": 0,
+          "log_sha256": "55b3f8ab70f355242e1147c6b424643e66a6143a4ed1e1fbeb3d334cc6ab6510",
+          "script_sha256": "4694628239fa9b411e8b8215b499f4f6326b288806ff6789d5841cc079d6a9d6",
+          "violations": {
+            "cap_viol": 941,
+            "fanout_viol": 0,
+            "slew_viol": 73
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.086,
+          "wns_ns": -1.4186
+        },
+        "ss_1p35v": {
+          "exit_code": 0,
+          "log_sha256": "86a2abd7b5c9491dd72cda3d2d4761dca1d72c6bd80300e7cf2e4b676199e800",
+          "script_sha256": "177ae901450ceffd2f87078bd72e0b71d6dcd47392810c833d3f2783b8f45a6d",
+          "violations": {
+            "cap_viol": 859,
+            "fanout_viol": 0,
+            "slew_viol": 675
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.1869,
+          "wns_ns": -9.2275
+        },
+        "tt_1p50v": {
+          "exit_code": 0,
+          "log_sha256": "60b9e5ff51cef3f7ba8d96fdee4c79abb6777a28336c20bee680789d706b2fc8",
+          "script_sha256": "03804ab06ab5a3357a953f7fc3bb99a492f9f98f68a4fd5237a644ea43219101",
+          "violations": {
+            "cap_viol": 895,
+            "fanout_viol": 0,
+            "slew_viol": 275
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.04,
+          "wns_ns": -4.3194
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff_1p65v": {
+          "cap_viol": 941,
+          "fanout_viol": 0,
+          "peak_rss_mib": 131.47,
+          "power_mw": 67.9,
+          "slew_viol": 73,
+          "wall_s": 1.458,
+          "whs_ns": 0.086,
+          "wns_ns": -1.4186
+        },
+        "ss_1p35v": {
+          "cap_viol": 859,
+          "fanout_viol": 0,
+          "peak_rss_mib": 129.31,
+          "power_mw": 42.8,
+          "slew_viol": 675,
+          "wall_s": 1.605,
+          "whs_ns": -0.1869,
+          "wns_ns": -9.2275
+        },
+        "tt_1p50v": {
+          "cap_viol": 895,
+          "fanout_viol": 0,
+          "peak_rss_mib": 131.14,
+          "power_mw": 54.1,
+          "slew_viol": 275,
+          "wall_s": 1.474,
+          "whs_ns": 0.04,
+          "wns_ns": -4.3194
+        }
+      },
+      "vias": 79748,
+      "wire_um": 580718.1
+    },
+    {
+      "antenna_nets": [],
+      "arm": "openroad",
+      "config_sha256": "64a25042028c0896da85c7d3ae36e847237707ef217062281e4e10735aaff8da",
+      "cost": {
+        "exit_code": null,
+        "peak_rss_bytes": null,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": null,
+        "timed_out": null,
+        "user_s": null,
+        "wall_s": null
+      },
+      "design": "ihp_picorv32_top",
+      "gds_sha256": null,
+      "interrupted_files": {
+        "oss_native/ihp_picorv32_top/01_lint.log": "484404e002a390dea5a22cbfb204d3ef15ad8199df1071ebf3920d177d83c214",
+        "oss_native/ihp_picorv32_top/02_synth.log": "97682ac5be8f6c11b55dcccc5721bb5476e729ad6e7fe2ba34d3cbae904e808d",
+        "oss_native/ihp_picorv32_top/03_floorplan.log": "6cbc6b8578e0ed240aabbb9faaf9f7e597011e8ef3893d522a49faac9266378c",
+        "oss_native/ihp_picorv32_top/03_floorplan.tcl": "7397fecf3b6d34d325b8dcb385095fb50c665c1df672c21513f024a340615829",
+        "oss_native/ihp_picorv32_top/03_fp.odb": "8bc13d6325e0c8e1115062ba15ef46e1b2a971e232b1be7a6612e732c561ce2b",
+        "oss_native/ihp_picorv32_top/04_place.log": "8176ddba486de38f518cba79d5b581b291e39c2fa964a1abfdf4c09053fca038",
+        "oss_native/ihp_picorv32_top/04_place.odb": "e986bdfd14f7631ca7ddc33d9a5fd6b58ce0ae703e9c78abc61d87f41638761c",
+        "oss_native/ihp_picorv32_top/04_place.tcl": "cf12cad1eba66516d04750123f746253d7a8b2e6e90aa3ea40a09d92d0dfb504",
+        "oss_native/ihp_picorv32_top/05_cts.odb": "e69ce15e0cfa6c7c2fe81af699434ed5819325f4d47b5e9b65bdeb16517db362",
+        "oss_native/ihp_picorv32_top/05_cts_resize.log": "d72050f11f3af6cfd446334857d66a471df55724fdf55effbc4bdaa2a00b44d4",
+        "oss_native/ihp_picorv32_top/05_cts_resize.tcl": "516bab7d201cdfad1b2a4986fbf494484749e19e53fcbafb177784c47e43df57",
+        "oss_native/ihp_picorv32_top/06_route.tcl": "9014117c152cca52eafd5021b37f751be7de05c98b930f7e6843ca155d6a2c0d",
+        "oss_native/ihp_picorv32_top/design.sdc": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+        "oss_native/ihp_picorv32_top/mapped.v": "7a69ff0b9a673fd27a3db7b3f0814f0fbf810f46dc8b32568841ceab02fcb8ea",
+        "oss_native/ihp_picorv32_top/synth.ys": "5bf44d9f6a5025fd7b8e3203c23dc9590054fa7c760e4ec682c3d0f455438e5d",
+        "outer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "outer.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "period_ns": 5,
+      "post_route_repair": false,
+      "raw_sha256": null,
+      "reference_files": {},
+      "repair_warning": false,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "slack_observations": {},
+      "stage_files": {
+        "06_route.tcl": "9014117c152cca52eafd5021b37f751be7de05c98b930f7e6843ca155d6a2c0d"
+      },
+      "status": "interrupted"
+    },
+    {
+      "area_um2": 239633.3,
+      "arm": "native",
+      "checks": {
+        "klayout_drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 78.853,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 248.057,
+          "peak_rss_mib": 2200.98,
+          "total_wall_s": 326.91
+        },
+        "klayout_lvs": {
+          "klayout_wall_s": 81.482,
+          "passed": true,
+          "peak_rss_mib": 875.0,
+          "rc": 0,
+          "wall_s": 83.479,
+          "yosys_rc": 0
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 2.333
+        }
+      },
+      "config_sha256": "64a25042028c0896da85c7d3ae36e847237707ef217062281e4e10735aaff8da",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2307899392.0,
+        "stderr_sha256": "57bf109d4cc8197c09daabd2b977c9a717a0bef8a19d9c4097c9d03e482ee975",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 96.03,
+        "timed_out": false,
+        "user_s": 1292.51,
+        "wall_s": 613.321432125
+      },
+      "coverage": {
+        "failed_or_blocked": 6,
+        "missing": 0,
+        "partial": 0,
+        "passed": 11,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "ihp_picorv32_top",
+      "errors": [
+        "lec",
+        "lec_routed",
+        "sta",
+        "ir_drop",
+        "check_power_grid",
+        "drc_antenna",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "f85c3cbc5e61e66943092b0e9ef5dd9635e4a8c3422d1cebcd02ae3f1a585af8",
+      "ok": false,
+      "period_ns": 5,
+      "raw_sha256": "a4b4121a767b0a7ce022247053888b6ddbc75f73c8e50daa8cb81e41ede0d52c",
+      "receipt_sha256": "616591ed6552fa36375b9e4694caeb4ad3018cb60ab9873613dd235dcc3bde60",
+      "reference_files": {
+        "cec.log": "161b99d0871e5769324a2793aa660f44a6f5202abee1fc610fb2b575044476d2",
+        "klayout.lvsdb": "d5d4a423a6326ef0119a02efc134c85f6b4a119fc33aeb0529626202185589e0",
+        "klayout_ant.lyrdb": "7f7e0e9f50d5e6062176a8c1ceb2a8af3dab5c6daa3a57dbdd72ec33e461fce4",
+        "klayout_drc_ant.log": "f306f6707c42df0b9173704717d7f542c22f0774ab45294df13555f005a40c50",
+        "klayout_drc_main.log": "3ed31733c337498b60301df96a2adee0f71274a2453e4c76b53c0e4b0d679e0c",
+        "klayout_lvs_cmd.log": "fa66c584a711f89daee5c760f7df314f1a7433bb927f53ebf2b6bde5cf3cda7b",
+        "klayout_main.log": "80cb91fff46c6f6200c3622cdbd5e146f8766e3bfaafc68a32668fc830723862",
+        "klayout_main.lyrdb": "67452d5dc28ca61e830833208ecd8d03f2ed912bde9e36437fb2a36525bdae30"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "slack_observations": {
+        "ff_1p65v": {
+          "exit_code": 0,
+          "log_sha256": "dd8a6ac91e32a128165b125fa1b2ff9c16b444d881bc6fac931be0fd410234d3",
+          "script_sha256": "cbdbf9c203bda92a411614634a3db955433f2813636871e888b63054b8ce4a8a",
+          "violations": {
+            "cap_viol": 2104,
+            "fanout_viol": 0,
+            "slew_viol": 805
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1003,
+          "wns_ns": -1.8453
+        },
+        "ss_1p35v": {
+          "exit_code": 0,
+          "log_sha256": "a7569bd7a302a05635a5c6cd36af378263e84c9ef6bfd9cf119f50a1157e2bf4",
+          "script_sha256": "12e57fac3e9a807d8d9bfa03811127bb779a212b836bd5e81492e23db59dd56a",
+          "violations": {
+            "cap_viol": 2026,
+            "fanout_viol": 0,
+            "slew_viol": 2401
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.3047,
+          "wns_ns": -9.5941
+        },
+        "tt_1p50v": {
+          "exit_code": 0,
+          "log_sha256": "0ef58619a3f4a852b0c988c7801f07dc6f3465805cd663423d7d6de2bcff2388",
+          "script_sha256": "733c27683bace2214de075f5dda3ea72536fbaa4089e444391b092d01405fe98",
+          "violations": {
+            "cap_viol": 2065,
+            "fanout_viol": 0,
+            "slew_viol": 1329
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.0454,
+          "wns_ns": -4.7903
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff_1p65v": {
+          "cap_viol": 2104,
+          "fanout_viol": 0,
+          "peak_rss_mib": 197.77,
+          "power_mw": 99.8,
+          "slew_viol": 805,
+          "wall_s": 3.664,
+          "whs_ns": 0.1003,
+          "wns_ns": -1.8453
+        },
+        "ss_1p35v": {
+          "cap_viol": 2026,
+          "fanout_viol": 0,
+          "peak_rss_mib": 197.25,
+          "power_mw": 64.9,
+          "slew_viol": 2401,
+          "wall_s": 3.684,
+          "whs_ns": -0.3047,
+          "wns_ns": -9.5941
+        },
+        "tt_1p50v": {
+          "cap_viol": 2065,
+          "fanout_viol": 0,
+          "peak_rss_mib": 199.84,
+          "power_mw": 81.4,
+          "slew_viol": 1329,
+          "wall_s": 3.561,
+          "whs_ns": -0.0454,
+          "wns_ns": -4.7903
+        }
+      },
+      "vias": 142602,
+      "wire_um": 1087015.9
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "07c287a937ee7a6dd3b4640f08b6cc1f681aba716a3c9e8450844770f2de004c",
+      "corner_api_error": true,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 138166272.0,
+        "stderr_sha256": "63d522f60a9891fc68b3b4f7ed8da802100c893955ef046ccbbe7f38baa2bb82",
+        "stdout_sha256": "e70c317e21ab768fe82f4688ac1a1ae0548142787cdcd27b0f2e61ec9ffc445c",
+        "system_s": 0.96,
+        "timed_out": false,
+        "user_s": 10.72,
+        "wall_s": 8.727753958999983
+      },
+      "design": "ihp_picorv32_top",
+      "gds_sha256": null,
+      "last_stage": "12-openroad-staprepnr",
+      "missing_liberty_option": false,
+      "period_ns": 5,
+      "raw_sha256": "a4de10e412b61d747da9908d58d9385b7ef532bef56b226e6916c18ca1217d55",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "status": "failed"
+    },
+    {
+      "area_um2": 301059.8,
+      "arm": "native",
+      "checks": {
+        "klayout_drc": {
+          "ant_rc": 0,
+          "ant_wall_s": 67.851,
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "main_rc": 0,
+          "main_wall_s": 428.863,
+          "peak_rss_mib": 2602.56,
+          "total_wall_s": 496.714
+        },
+        "klayout_lvs": {
+          "klayout_wall_s": 86.991,
+          "passed": true,
+          "peak_rss_mib": 1068.48,
+          "rc": 0,
+          "wall_s": 88.743,
+          "yosys_rc": 0
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 2.317
+        }
+      },
+      "config_sha256": "1b953e9ba9d6b3d9e24297872436e072e4f90fa498e5003debddd770823b14fe",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 2728984576.0,
+        "stderr_sha256": "5904934bcc0dd0b7b1bece138f1d66fd6cfc8dc48fa3ee50cedcf69d26b9b75f",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 124.05,
+        "timed_out": false,
+        "user_s": 1566.47,
+        "wall_s": 874.4461069579997
+      },
+      "coverage": {
+        "failed_or_blocked": 3,
+        "missing": 0,
+        "partial": 0,
+        "passed": 14,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "ihp_aes_core",
+      "errors": [
+        "sta",
+        "ir_drop",
+        "check_power_grid",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "680b9643944b8035f9229938ec15a2772ca2bce0be119ff84362b3295bbbca85",
+      "ok": false,
+      "period_ns": 5,
+      "raw_sha256": "5f14f85a6b71b3b979676e568a0c2f9a1a8ad5d693c936f0b25da1d83366c6dd",
+      "receipt_sha256": "419837636ab50445f2e269dccf8647729c12aa93b3d3782bbf8e066c58902004",
+      "reference_files": {
+        "cec.log": "85dcb8f059899281e5e4f7f9c9c241cf16471bd228d82fa99b1ede12936da232",
+        "klayout.lvsdb": "e285499849a119bc39c1207d1c0f7c92de703015ec2073d476a5ee38c6c468c2",
+        "klayout_ant.lyrdb": "5e5d1cb53149e0b4ab83b175b12a8df6fe082e38faa024675bbfdf1ab942d909",
+        "klayout_drc_ant.log": "2402700304fe3e18c8d053b811596095302f725130fc20488b974cd5c3091601",
+        "klayout_drc_main.log": "4850b99308fc79d79e2bb9d7796a9cefd0e76b954ce5400507e5e7da4c0b7323",
+        "klayout_lvs_cmd.log": "7856ebe990b28ebae54efeb789a146d0178b3e25296d7de3da5ce34902d28acb",
+        "klayout_main.log": "5d9bfb9e85ed384f04e860035fc7a2e9cd3094c176e437753c5f96553729acdb",
+        "klayout_main.lyrdb": "e895f3bb8f145d28ae5ffd584dbd4489425536593b3d99818575ddd6d81e710e"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "slack_observations": {
+        "ff_1p65v": {
+          "exit_code": 0,
+          "log_sha256": "45703e3459efe148f9090c0f1eb79332253f9c8dbcd3d52dfc3c0a384525d344",
+          "script_sha256": "b750d877522b1ea87b6f064b1d7134055756c7dde95491a1f3eca7dfd2339333",
+          "violations": {
+            "cap_viol": 2885,
+            "fanout_viol": 0,
+            "slew_viol": 1019
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1119,
+          "wns_ns": -2.1127
+        },
+        "ss_1p35v": {
+          "exit_code": 0,
+          "log_sha256": "dfbe82dd5b7debcc2fefc5dbdc13f61ee46df0fa31fe6e87e5911e779f07bac3",
+          "script_sha256": "388bcbfe4f3eb71cad9df88395dacb942fd0ec831de7d6b70b874659642b986b",
+          "violations": {
+            "cap_viol": 2759,
+            "fanout_viol": 0,
+            "slew_viol": 3099
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.245,
+          "wns_ns": -10.7038
+        },
+        "tt_1p50v": {
+          "exit_code": 0,
+          "log_sha256": "ce18a919e33fe614e810e62601ed379b9a9d2dbf139df1ca75cf7bb0469f7f77",
+          "script_sha256": "c4af26410a61f2537fb606438d4f856fc7d344bc98fa9db3d8c4c6cb800faaa4",
+          "violations": {
+            "cap_viol": 2814,
+            "fanout_viol": 0,
+            "slew_viol": 1779
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.0164,
+          "wns_ns": -5.1517
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff_1p65v": {
+          "cap_viol": 2885,
+          "fanout_viol": 0,
+          "peak_rss_mib": 237.8,
+          "power_mw": 180.0,
+          "slew_viol": 1019,
+          "wall_s": 4.761,
+          "whs_ns": 0.1119,
+          "wns_ns": -2.1127
+        },
+        "ss_1p35v": {
+          "cap_viol": 2759,
+          "fanout_viol": 0,
+          "peak_rss_mib": 236.16,
+          "power_mw": 114.0,
+          "slew_viol": 3099,
+          "wall_s": 4.912,
+          "whs_ns": -0.245,
+          "wns_ns": -10.7038
+        },
+        "tt_1p50v": {
+          "cap_viol": 2814,
+          "fanout_viol": 0,
+          "peak_rss_mib": 238.94,
+          "power_mw": 143.0,
+          "slew_viol": 1779,
+          "wall_s": 4.598,
+          "whs_ns": -0.0164,
+          "wns_ns": -5.1517
+        }
+      },
+      "vias": 171628,
+      "wire_um": 1376593.3
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "bb39c0175b8daa58e92e46564925f823b36fd18680b25631bb647b2119421eb8",
+      "corner_api_error": true,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 755613696.0,
+        "stderr_sha256": "62e6758a57f4257c2eec150a11d16366e46cabe3ec2d3b37ee1609048c27b7be",
+        "stdout_sha256": "8b835153d92043a9bb62be7267626edd9202164ed92ddd582dc8848df1fef1d8",
+        "system_s": 0.91,
+        "timed_out": false,
+        "user_s": 22.18,
+        "wall_s": 19.484080084000198
+      },
+      "design": "ihp_aes_core",
+      "gds_sha256": null,
+      "last_stage": "12-openroad-staprepnr",
+      "missing_liberty_option": false,
+      "period_ns": 5,
+      "raw_sha256": "0229f00122830b7dd1e015c884e11bc55d0a80121c96fe9563e0499b72226b93",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "status": "failed"
+    },
+    {
+      "antenna_nets": [
+        26,
+        2
+      ],
+      "arm": "openroad",
+      "config_sha256": "1b953e9ba9d6b3d9e24297872436e072e4f90fa498e5003debddd770823b14fe",
+      "cost": {
+        "exit_code": -9,
+        "peak_rss_bytes": null,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": null,
+        "timed_out": true,
+        "user_s": null,
+        "wall_s": 900.008496083
+      },
+      "design": "ihp_aes_core",
+      "gds_sha256": "7e3752dce8104084683e71096355249ac0b730728084dac8e2b9b746996e4e3b",
+      "partial_route": {
+        "area_um2": 300642.0,
+        "vias": 161768,
+        "wire_um": 1299813.3
+      },
+      "period_ns": 5,
+      "post_route_repair": true,
+      "raw_sha256": null,
+      "reference_files": {
+        "klayout_ant.lyrdb": "8ad03dcb2703d7901163750ff949ad46f9a38f79c26fc8b624dd289426ac9302",
+        "klayout_drc_ant.log": "9fd9ee838a89c5e690c2c0b31dd5479e1aefbbb8e88dabeec544ff9d2f5938f0",
+        "klayout_drc_main.log": "54403b36abb749767e618e7ff747ec5940c26a3b632008b533572a0e9270fc25",
+        "klayout_main.log": "82110cb929842e188a4a966d05d70481f71c6382efaebd1c453580b40a0f7db0",
+        "klayout_main.lyrdb": "e895f3bb8f145d28ae5ffd584dbd4489425536593b3d99818575ddd6d81e710e"
+      },
+      "repair_warning": true,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "69fec6f079e044c5fdc92033610e3e52e159d9cc61f595fce2f8d1c9e1f99f4c",
+          "script_sha256": "223e59cd0e063f05f5f47df94e7aed88c3ecb741f2bd513298c64359cd6ae7c1",
+          "violations": {
+            "cap_viol": 2871,
+            "fanout_viol": 4,
+            "slew_viol": 30
+          },
+          "warnings": {
+            "1648": 93,
+            "1650": 195,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1268,
+          "wns_ns": -0.1462
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "58888391dd588b9c1b8d4eb2a39db7f7ad887446c946f5bc13b55c9d59742033",
+          "script_sha256": "bbf1f777abdfd9730e8f22a2ae4f67d4f343558b0eed6742e06467e053c16348",
+          "violations": {
+            "cap_viol": 2684,
+            "fanout_viol": 4,
+            "slew_viol": 2195
+          },
+          "warnings": {
+            "1648": 93,
+            "1650": 195,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.1796,
+          "wns_ns": -5.9098
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "8a7edfcb7d478926f67028d05ee1d80a203e2f3aefe1e28e6871a901ba63e1e9",
+          "script_sha256": "d6d02fa47f294a29db62eba19f89fff7a9a3190aebce8398307f6d7870def055",
+          "violations": {
+            "cap_viol": 2772,
+            "fanout_viol": 4,
+            "slew_viol": 317
+          },
+          "warnings": {
+            "1648": 93,
+            "1650": 195,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.0397,
+          "wns_ns": -2.3547
+        }
+      },
+      "stage_files": {
+        "06_route.log": "b98da275c705ccf057e1516be7f38a948f6b422f0e6ded15dccd52edf6a92dbf",
+        "06_route.tcl": "5f24d5c629de6ca5f471c05dc51014393f46acb6549e88dcbc45e2d90d09fad9",
+        "07_rcx_ir.log": "30448472801c9bc108348b044bcedd8592c4fd90516f5161f48504b5405c91a4",
+        "08_gds.log": "c3694b02348fe85f3a12885d67be45132b18a9098c3b073a15951bf272a8492c",
+        "antennas.rpt": "70fed887fef40c8a3f6558c0585a242f859ebb2904c500db55654a7e5b60f243",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "86fb9e755ea937b7163645f4d231a3bba912a2e83bae6745e4cae5cf31fa3238",
+        "routed.def": "630439700863077cbf513f3421a8b080d0c4a8933d24b08d9e9f31918b6540d6"
+      },
+      "status": "timeout"
+    },
+    {
+      "arm": "librelane",
+      "config_sha256": "5ad57034268cf7b87865eb85be299fb73cd81e0d4abc8c0a077d2f63a5ebbf86",
+      "corner_api_error": false,
+      "cost": {
+        "exit_code": 2,
+        "peak_rss_bytes": 91979776.0,
+        "stderr_sha256": "eaf03235d1dc344cc2b6687d452f50c35368b34e147e54d37cbc12ed34b50cdc",
+        "stdout_sha256": "3ce45160ebe17af7bafe9bab8ee572d48a76bcad7b07eaf5d8af8118a5928235",
+        "system_s": 0.2,
+        "timed_out": false,
+        "user_s": 1.78,
+        "wall_s": 1.6990655829999923
+      },
+      "design": "sky130_sha256_core",
+      "gds_sha256": null,
+      "last_stage": "06-yosys-synthesis",
+      "missing_liberty_option": true,
+      "period_ns": 5,
+      "raw_sha256": "f63e6540aec1ec233c89212b24032adb0c12dfa1a83b47f45d77f55fb4923593",
+      "score": null,
+      "sdc_matches": null,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "status": "failed"
+    },
+    {
+      "antenna_nets": [
+        14,
+        1
+      ],
+      "area_um2": 87227.0,
+      "arm": "openroad",
+      "checks": {
+        "cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 0.957
+        },
+        "drc": {
+          "drc_ant_violations": 56,
+          "drc_main_violations": 0,
+          "magic_rc": 0,
+          "peak_rss_mib": 713.97,
+          "total_wall_s": 168.878
+        },
+        "lvs": {
+          "final_result": "Netlists do not match.",
+          "passed": false,
+          "peak_rss_mib": 758.53,
+          "wall_s": 7.079
+        }
+      },
+      "config_sha256": "d693c7c6bced8b73b08e424ca2ace75ae4e808240774a45fbcf7a1e659ce6f77",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 3070902272.0,
+        "stderr_sha256": "5e962f539ad4c8e5af428d30af024ba24e35d75e4c687203def9d054525bd07e",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 25.9,
+        "timed_out": false,
+        "user_s": 1470.54,
+        "wall_s": 522.0979173330002
+      },
+      "design": "sky130_sha256_core",
+      "gds_sha256": "f24a4bc85d4b0a8fe066adcdf2297cb4121454c5357ed14e46f5f261c46245ab",
+      "lint_exit": 0,
+      "period_ns": 5,
+      "post_route_repair": true,
+      "raw_sha256": "f6e10905d008c89d522c3c010a6a6a9d1f71e4f2f5ddb28aaef07fc9964844da",
+      "reference_files": {
+        "cec.log": "76ccca69517880faae554dd05bd36fd5b5868f601e945ad89761096d7576f946",
+        "magic_drc_ext.log": "dda52e357347270ef8d3fa50a974d3ec2afc77e8986ad144e1f3f7771b7c02c4",
+        "netgen_lvs.log": "121fe409c63db2b9793bc8b438d29423a1046f2cb00997ca2f151bb9a49b2337"
+      },
+      "repair_warning": true,
+      "route_report_bytes": 0,
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "53d40b87cc3926c5a8671951e23bc90be06cf35c0b1effa79d01de700c0c105b",
+          "script_sha256": "f2c13dac5bbe731206501ef3b7368eaa85e3d03b78ecca80f2fb9496b7a147a2",
+          "violations": {
+            "cap_viol": 103,
+            "fanout_viol": 0,
+            "slew_viol": 0
+          },
+          "warnings": {
+            "1648": 50,
+            "1650": 113,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.1534,
+          "wns_ns": -2.8986
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "77100d6eea10318632664e89017178a295d78c6e4d776de639984620149aaf9b",
+          "script_sha256": "3b9f7c0d7fa36ae8f33201e066b5824ec475c23dc46db3f86b84389cd0acc600",
+          "violations": {
+            "cap_viol": 100,
+            "fanout_viol": 0,
+            "slew_viol": 1006
+          },
+          "warnings": {
+            "1648": 50,
+            "1650": 113,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.2251,
+          "wns_ns": -19.0377
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "50758b7e4136b01fadc20ecc15d7c7db0ef245cd10a85c44a1acb19346a359ea",
+          "script_sha256": "30ffce53f58f3bd5e1cafc43e3b54428adb7f87dfc0e7b4b050714e6e291d18a",
+          "violations": {
+            "cap_viol": 102,
+            "fanout_viol": 0,
+            "slew_viol": 23
+          },
+          "warnings": {
+            "1648": 50,
+            "1650": 113,
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": 0.0255,
+          "wns_ns": -7.6732
+        }
+      },
+      "stage_files": {
+        "06_route.log": "ddbd508204c391d0060bd72fc9ca9ffa27cbba6836f10ef15c8e475f9379990e",
+        "06_route.tcl": "7ca172c9bddc8e32a09a5fa822aa283a759fcb5de28cdedd14262bbbef5fa8cf",
+        "07_rcx_ir.log": "d100ce972c3deae464fc6628205717043437cc8ad332cc900db9dfd512ccb547",
+        "08_gds.log": "173855e06506bac2420859c82b5efbc0cccafe0e702e263bf6990224a853b3ac",
+        "antennas.rpt": "04c91b28afe99ee5d8986b4c7067567589ce68d4198bb17541545e9225e768bc",
+        "drt.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.drc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "pre_repair.rpt": "f4a4da9d0d335904ebf494b2ed9fad9e1a816f7634e173f8b0d31b3264dc06fa",
+        "routed.def": "920abb4f870209e886455dbbdaf8973cdbbbd59e127cd7ba22fcc857b2acc0a7"
+      },
+      "stages_s": {
+        "cec": 0.957,
+        "drc_and_antenna": 168.878,
+        "export_gds": 133.955,
+        "extract_and_ir": 3.827,
+        "fp_place_cts_resize": 15.56,
+        "lint": 0.047,
+        "lvs": 7.079,
+        "route_and_antenna": 185.316,
+        "signoff_total": 175.957,
+        "sta_3c": 5.211,
+        "synth": 0.974
+      },
+      "status": "reported",
+      "timing": {
+        "ff": {
+          "cap_viol": 103,
+          "fanout_viol": 0,
+          "peak_rss_mib": 127.22,
+          "power_mw": 43.3,
+          "slew_viol": 0,
+          "wall_s": 1.653,
+          "whs_ns": 0.1534,
+          "wns_ns": -2.8986
+        },
+        "ss": {
+          "cap_viol": 100,
+          "fanout_viol": 0,
+          "peak_rss_mib": 126.56,
+          "power_mw": 29.5,
+          "slew_viol": 1006,
+          "wall_s": 1.764,
+          "whs_ns": -0.2251,
+          "wns_ns": -19.0377
+        },
+        "tt": {
+          "cap_viol": 102,
+          "fanout_viol": 0,
+          "peak_rss_mib": 128.56,
+          "power_mw": 37.3,
+          "slew_viol": 23,
+          "wall_s": 1.794,
+          "whs_ns": 0.0255,
+          "wns_ns": -7.6732
+        }
+      },
+      "vias": 71556,
+      "wire_um": 603867.0
+    },
+    {
+      "area_um2": 80038.0,
+      "arm": "native",
+      "checks": {
+        "magic_netgen": {
+          "drc_ant_violations": 0,
+          "drc_main_violations": 0,
+          "lvs": {
+            "final_result": "Circuits match uniquely.",
+            "has_property_errors": false,
+            "passed": true
+          },
+          "magic_peak_rss_mib": 950.02,
+          "magic_rc": 0,
+          "magic_wall_s": 107.469,
+          "netgen_peak_rss_mib": 675.94,
+          "netgen_rc": 0,
+          "netgen_wall_s": 6.517
+        },
+        "yosys_cec": {
+          "passed": true,
+          "rc": 0,
+          "wall_s": 1.071
+        }
+      },
+      "config_sha256": "d693c7c6bced8b73b08e424ca2ace75ae4e808240774a45fbcf7a1e659ce6f77",
+      "cost": {
+        "exit_code": 0,
+        "peak_rss_bytes": 1101316096.0,
+        "stderr_sha256": "7e3683d798af4f24297e7b4a43ede0c9009a2dc65f101be986aa9afd3e1a04e9",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "system_s": 6.67,
+        "timed_out": false,
+        "user_s": 242.45,
+        "wall_s": 149.77404833299988
+      },
+      "coverage": {
+        "failed_or_blocked": 3,
+        "missing": 0,
+        "partial": 0,
+        "passed": 14,
+        "skipped": 0,
+        "skipped_checks": [],
+        "total": 17
+      },
+      "design": "sky130_sha256_core",
+      "errors": [
+        "sta",
+        "ir_drop",
+        "check_power_grid",
+        "report_manufacturability"
+      ],
+      "gds_sha256": "2ae510667a6495cad275bd5ce9696037ea0a08ecc27b6477e5f5984cbbb5d967",
+      "ok": false,
+      "period_ns": 5,
+      "raw_sha256": "dd6222de84295ca705ecc0df7c89dff4224e3062e175cfb8c7334b480631e8b1",
+      "receipt_sha256": "8205d0439d246b106dac38710f251dd6b778956b824a165fb125f24c6a30cc05",
+      "reference_files": {
+        "cec.log": "67940de27204a1e8af34b86b2e074ed66cee4ee941a6794673c19be5091161b6",
+        "magic_drc_ext.log": "6fccfd9b0f01b6e1fff837360fc81f7240e8f70a51b9bc7876eef2b095c44290",
+        "netgen_lvs.log": "1045b1fa7a965f6d35545055428112adef7799e6d14b4a5c4f62e25d0397ebc8"
+      },
+      "score": null,
+      "sdc_matches": true,
+      "sdc_sha256": "2902d3c0209baf2c47a3200341ba068d6f0134d1badaddc37ce40f7587b79724",
+      "slack_observations": {
+        "ff": {
+          "exit_code": 0,
+          "log_sha256": "d35358ed550258661d7dac7a9221398f437f1b42236e47e07fd2e17cad747384",
+          "script_sha256": "614298d2d62b2c8f9f4df0fd80711f26e16e282b7acc6f6e3ea9bf1d82500bb9",
+          "violations": {
+            "cap_viol": 140,
+            "fanout_viol": 2,
+            "slew_viol": 193
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.1998,
+          "wns_ns": -3.7443
+        },
+        "ss": {
+          "exit_code": 0,
+          "log_sha256": "1b2fd4154637ada7089852e5a23d0ce277cacbdd5e920cc99947e48840bc5746",
+          "script_sha256": "b9b5c39826d59eda92f551f2f82397220be1e41ce24d474ee30e9ceda61c81da",
+          "violations": {
+            "cap_viol": 256,
+            "fanout_viol": 2,
+            "slew_viol": 3119
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -1.2412,
+          "wns_ns": -22.3283
+        },
+        "tt": {
+          "exit_code": 0,
+          "log_sha256": "a3b123d195b5f4accb030e36ac767b22b387190a2c7b786da48f3b7a92de218a",
+          "script_sha256": "b07570e178ac9305cb163c242c7f8fbc26eb4d58549763ba9034c97a3d945391",
+          "violations": {
+            "cap_viol": 145,
+            "fanout_viol": 2,
+            "slew_viol": 645
+          },
+          "warnings": {
+            "2402": 1,
+            "441": 1
+          },
+          "whs_ns": -0.5265,
+          "wns_ns": -9.1518
+        }
+      },
+      "status": "failed",
+      "timing": {
+        "ff": {
+          "cap_viol": 140,
+          "fanout_viol": 2,
+          "peak_rss_mib": 139.94,
+          "power_mw": 37.9,
+          "slew_viol": 193,
+          "wall_s": 1.652,
+          "whs_ns": -0.1998,
+          "wns_ns": -3.7443
+        },
+        "ss": {
+          "cap_viol": 256,
+          "fanout_viol": 2,
+          "peak_rss_mib": 138.41,
+          "power_mw": 25.6,
+          "slew_viol": 3119,
+          "wall_s": 1.716,
+          "whs_ns": -1.2412,
+          "wns_ns": -22.3283
+        },
+        "tt": {
+          "cap_viol": 145,
+          "fanout_viol": 2,
+          "peak_rss_mib": 138.83,
+          "power_mw": 32.6,
+          "slew_viol": 645,
+          "wall_s": 1.644,
+          "whs_ns": -0.5265,
+          "wns_ns": -9.1518
+        }
+      },
+      "vias": 113290,
+      "wire_um": 638490.6
+    }
+  ],
+  "clean": true,
+  "commit": "1a6a8ddc3943d90c3d5b938192b5c4b579a02649",
+  "continuations": [
+    {
+      "checkpoint_sha256": "48a8e027003c67d04605ea83aa392abaff0ea67d6d54432efbf8ec1c4a34a40d",
+      "completed_before_stop": 27,
+      "date_utc": "2026-12-23",
+      "reason": "host-restart",
+      "script_sha256": "041c9b95460c5bc18523dbd0a76d4710d8a2c0437d48741cd11a017b2a0d080e"
+    }
+  ],
+  "date": "2026-12-22",
+  "hashes": {
+    "bench_m6_same_host.py": "d89dce7c4f84568cd77dae43ba727eb17626d5e240f68e0a9f9403767330e4ef",
+    "expected.json": "32601391f2e928be74cb39e3135631ad9f78cba9f2c399dcc623c3481c79de19",
+    "protocol.json": "5bbf13a09a35020880fe7a94a8f4eb763027c4d6ae9863da52df1711125994db",
+    "run.py": "a2c2a4c68efa0e94e97739d7bea0c9312cb57c958da742aef75c2c2444d34141",
+    "yosys": "5aac897412f9613a58520f18fde4adca81f53542bd18fa98f924845c9f2e4516"
+  },
+  "host": "Apple M6",
+  "native": {
+    "rustdrc": "e0fa719465a5d35d063c1b0d0a30d334ba7cc05b0777ab3c63462ca4a85158e6",
+    "rusteda": "96fc88c38ed3ff1339cf20ef0bca64568bc0feebf0fe7743d47673465588366f",
+    "rustems": "564a311fed4ed14b44a384251c7038388ae280e102959e82ba31b97d139604e3",
+    "rustlayout": "f6c876d6267954ac0f9cf9a0062a48106919c638893e43b2152fe6a581872065",
+    "rustlvs": "3160acd73f12d094adaf23a8f95e6a0756c1801d65ed6ea4057d36eb71c8b5de",
+    "rustrcx": "b34e91cbb62216ad726773143ce2b0085a02d8932150d4698300aace48800381",
+    "rustroad": "ba4f7c4ee4cf08ff03ccd756903c5f79ec12747ed34682d56609248179dc407a",
+    "ruststa": "979b734be954ccaa2d017b7f75ea0eed1e8ccaf873a8cefaf90110c4a0c31ade",
+    "rustsys": "21a9792a8e66612914d1c8c50abe157a7cd6af79e1a5f085235a15076ea7d6ab"
+  },
+  "pdk": {
+    "ihp": {
+      "commit": "cc9afba57e0ec1b5ba77e6bbb638ba9dbe5866b8",
+      "pdk_sha256": "1ff1f78cc5c19ab04b42f7d89d8adc06f89c2e8974cfa800bb462367dcdd04de",
+      "verification_tree_sha256": "3d9fd224ef88ab9f1fa3f11a53a12c4523ada230a7197e46cbfac87b9c427961"
+    },
+    "sky130": {
+      "commit": "e7a6777d157a9d94c7ac757457b9e4309e9e9000",
+      "pdk_sha256": "d78451b591d4fa9f2dfd535e37444c30d7ccb4fffcf47b0f2281877e3bdd692f",
+      "verification_tree_sha256": "83d7adca18ed35605966945b945bfb9200032e7663e1eff2e322520e5daff437"
+    }
+  },
+  "projection_sha256": "3b89043810a8fb999ebeb97379fb92c627594ccfdf9a3c7baf5359856f6462ee",
+  "schema": "rusteda.clock-sweep.v1",
+  "timer_sha256": "34d55fe50cbd58480a4d5dee0a0034cafc0bdf5a18c971d9bccd1a8fd9b7cb4a",
+  "tools": {
+    "LL_DRIVER": "8297a530412faf41bcb48bfeca5d34f8fbd1c8c2a1d250cb487c5fce0788ea48",
+    "LL_PYTHON": "b268d9eee13e33cbc544f2d39c2c1c1909606415e668a32952ef067bc2dbcdfd",
+    "klayout": "b2d2577b4dc4b45d1e1b042a4b5d4842e3038bbe4bd3cacad3d2a2144a3e8c45",
+    "magic": "3d69d023fde91233e9cf5513ca88aeef679c0bad025d3dfc8f731dbbb36b0e82",
+    "netgen": "257864f4061f689d61ca71cc33796d72cc059f58cedec506cb83d9fdc60ef003",
+    "openroad": "76fae8a5103fd8efd7faf09055ee92a4df11be34fe39b0b1c6fd4e2d8c5185ab",
+    "pyosys": "c1778fd5a9640894616806d4de02d1ed0e9f14b9f9d9715c94f4dd531efb2075",
+    "sta": "9df5b0958297a108218e52db65191e805330b0cadfc3f12d5896f64d10f33ae0",
+    "verilator": "d74a5f9cbe9665135fcdcfe2415894e26951d98eb5f01621c38955e6845003d9",
+    "yosys": "7ea50dc9192c02f22c755fcaf0f8ab21737fb37f3f7f34a526edd3176497a1aa",
+    "yosys-abc": "ccf835d548f6ffb8e6ff9b62ad4d31e6fdc1bb37b9143e31e1299b0fb95d7ccc"
+  }
+}

@@ -84,6 +84,7 @@ def check_nav(publication):
 
 
 def check_sources(publication):
+    check_community(publication)
     for v in publication['files']:
         p = local(v['source'])
         if v['kind'] == 'page':
@@ -100,6 +101,32 @@ def check_sources(publication):
             claims(p.read_text(), v['source'])
     for filename in ['generate_diagrams.py', 'generate_brand.py', 'publish_facts.py', 'build_docs.py']:
         claims((ROOT / 'scripts' / filename).read_text(), filename)
+
+
+def check_community(publication):
+    files = publication['community']
+    require(set(files) == {'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md', 'RELEASING.md'}, 'community guide set')
+    for name, fingerprint in files.items():
+        guide = local(name)
+        require(digest(guide) == fingerprint, f'changed guide {name}')
+        text = guide.read_text()
+        privacy(text, name)
+        claims(text, name)
+        require(not BANNED.search(text), f'attribution in {name}')
+        for href in markdown_links(text):
+            url = urlsplit(href)
+            if not url.scheme:
+                require(local(unquote(url.path)).exists(), f'broken link in {name}')
+    require(any(f['source'] == f['destination'] == 'CITATION.cff' and f['kind'] == 'download'
+                for f in publication['files']), 'missing citation download')
+    raw = local('CITATION.cff').read_text()
+    privacy(raw, 'CITATION.cff')
+    cite = yaml.safe_load(raw)
+    require(not BANNED.search(raw) and cite['title'] == 'RustEDA' and cite['license'] == 'Apache-2.0'
+            and cite['cff-version'] == '1.2.0' and cite['type'] == 'software'
+            and cite['repository-code'] == 'https://github.com/lab-emi/RustEDA'
+            and cite['url'] == DOMAIN and cite['authors'] == [{'name': 'RustEDA contributors'}],
+            'wrong citation identity')
 
 
 def check_outline(name, body, repo):
@@ -244,6 +271,21 @@ def check_html(name, text, anchors, links, contents, publication):
                 DOMAIN + 'assets/rusteda-og-card.png', 'preview image')
     if name == 'faq/index.html':
         require(any(m['@type'] == 'FAQPage' for m in meta), 'missing FAQ metadata')
+
+
+def compare_search(reference, candidate):
+    """Require the same searchable text per section across both renderers."""
+    def sections(rows):
+        result = {}
+        for row in rows:
+            location = row['location']
+            require(location not in result and row['title'].strip(), f'invalid search entry {location}')
+            text = BeautifulSoup(row['text'], 'html.parser').get_text(' ', strip=True)
+            result[location] = ' '.join(text.split())
+        return result
+    expected = sections(reference)
+    require(expected and expected == sections(candidate), 'search sections or text changed')
+    return len(expected)
 
 
 def audit_site(site, publication):

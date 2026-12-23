@@ -104,6 +104,8 @@
 }
 
 .md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -114,6 +116,7 @@
 
 .md-typeset .md-typeset__table {
   display: block;
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -176,11 +179,33 @@
   margin: 1.6rem auto;
 }
 .md-typeset :is(p, li, th, td, h1, h2, h3) { overflow-wrap: anywhere; }
-.md-typeset .md-typeset__table { max-width: 100%; }
 .md-typeset table:not([class]) th { background-color: var(--sf-tint); }
+.md-typeset .md-typeset__table:focus-visible { outline-offset: -3px; }
+/* Keep the period and recipe visible while reading the rightmost columns. */
+#matched-input-clock-sweep ~ .md-typeset__scrollwrap table {
+  overflow: visible;
+  font-variant-numeric: tabular-nums;
+  border-radius: 0;
+}
+#matched-input-clock-sweep ~ .md-typeset__scrollwrap :is(th, td) {
+  min-width: 0;
+  padding: .45rem;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+#matched-input-clock-sweep ~ .md-typeset__scrollwrap :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  background-color: var(--sf-tint);
+  border-right: 1px solid var(--sf-line);
+  min-width: 5.4rem;
+}
+#matched-input-clock-sweep ~ .md-typeset__scrollwrap td:last-child {
+  min-width: 6rem;
+  overflow-wrap: anywhere;
+}
 .md-typeset .eda-home table:not([class]) {
-  display: table;
-  width: 100%;
   border-color: var(--sf-line);
 }
 .md-typeset .eda-home table:not([class]) :is(th, td) {

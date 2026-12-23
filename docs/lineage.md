@@ -38,6 +38,40 @@ tests to establish its implemented subset.
 [Download the merged BibTeX file](references.bib). The [source register](../facts/sources.json)
 preserves each citation key, the originating bibliographies and the role of
 each entry. It primarily covers logic, languages, numerical methods and
-timing. Other topics above are reading directions. See the
+timing. See the
 [tool acknowledgements](acknowledgements.md) for executable references
 and [provenance](provenance.md) for revision history.
+
+## Further reading
+
+These articles and standards complement the merged bibliography. We list
+them as background to the engineering problems. A citation alone establishes
+neither implementation fidelity nor measured agreement with the authors.
+
+<!-- facts:reading -->
+| Tool | Background reading |
+| --- | --- |
+| RustSim | [IEEE 1497 and Standard Delay Format](https://standards.ieee.org/ieee/1497/2235/) |
+| RustSTA | [IEEE 1481 and library interchange](https://standards.ieee.org/ieee/1481/3339/) |
+| RustSTA | [UI-Timer and common-path pessimism removal](https://doi.org/10.1109/TCAD.2016.2524566) |
+| RustROAD | [Lu et al. on electrostatic placement with ePlace](https://cseweb.ucsd.edu/~jlu/papers/eplace-todaes14/paper.pdf) |
+| RustROAD | [Cheng et al. on RePlAce and routability](https://doi.org/10.1109/TCAD.2018.2859220) |
+| RustROAD | [Spindler et al. on legalization with Abacus](https://dblp.org/rec/conf/ispd/SpindlerSJ08.html) |
+| RustROAD | [Boese and Kahng on zero-skew clock trees](https://doi.org/10.1109/ASIC.1992.270316) |
+| RustROAD | [Hart et al. on heuristic shortest-path search](https://doi.org/10.1109/TSSC.1968.300136) |
+| RustLayout | [Kamel and Faloutsos on Hilbert ordering in spatial indexes](https://dblp.org/rec/conf/vldb/KamelF94.html) |
+| RustDRC | [He et al. on parallel design rule checking with X-Check](https://www.cse.cuhk.edu.hk/~byu/papers/C149-ICCAD2022-GPU-DRC.pdf) |
+| RustLVS | [Kiefer and Neuen on Weisfeiler–Leman refinement and graph structure](https://arxiv.org/abs/1908.05268) |
+| RustRCX | [Sheehan on realizable RC network reduction with TICER](https://doi.org/10.1109/ICCAD.1999.810649) |
+| RustSchem | [IEEE 315 and circuit drawing conventions](https://standards.ieee.org/ieee/315/515/) |
+| RustSpice | [Nagel on circuit simulation with SPICE2](https://www2.eecs.berkeley.edu/Pubs/TechRpts/1975/9602.html) |
+| RustSpice | [Davis and Palamadai Natarajan on sparse direct solves with KLU](https://dblp.org/rec/journals/toms/DavisN10.html) |
+| RustSpice | [Ozaki Scheme II for matrix products](https://arxiv.org/abs/2504.08009) |
+| RustEMS | [Ruehli on equivalent circuits for multiconductor systems](https://doi.org/10.1109/TMTT.1974.1128204) |
+| RustEMS | [Rao, Wilton and Glisson on scattering from arbitrary surfaces](https://doi.org/10.1109/TAP.1982.1142818) |
+| RustEMS | [Nakatsukasa et al. on adaptive rational approximation with AAA](https://arxiv.org/abs/1612.00337) |
+| RustEMS | [Gustavsen and Semlyen on vector fitting](https://doi.org/10.1109/61.772353) |
+| RustSRAM | [Seevinck et al. on static noise margin](https://doi.org/10.1109/JSSC.1987.1052809) |
+| RustSRAM | [Verma and Chandrakasan on eight-transistor SRAM](https://doi.org/10.1109/JSSC.2007.908005) |
+| RustSRAM | [Dual-port write assist under simultaneous access](https://scholars.nthu.edu.tw/esploro/outputs/journalArticle/A-45-nm-dual-port-SRAM-utilizing-write-assist/9957773602406774) |
+<!-- /facts:reading -->

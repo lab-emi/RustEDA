@@ -16,7 +16,9 @@ SPDX-License-Identifier = "Apache-2.0"
 path = [
     "crates/core/rusteda-core/**", "crates/core/rusteda-workspace/**",
     "crates/core/rusteda-compute/**", "crates/formats/rusteda-formats/**",
-    "crates/apps/rusteda-cli/**", "docs/specs/core/**", "docs/specs/workspace/**",
+    "crates/apps/rusteda-cli/**", "crates/apps/rusteda-flow/.gitignore",
+    "crates/apps/rusteda-flow/scripts/verify_*.py",
+    "docs/specs/core/**", "docs/specs/workspace/**",
     "docs/specs/compute/**", "docs/specs/verilog/**", "docs/specs/liberty/**", "docs/specs/sdc/**",
     "docs/specs/rusteda-cli/**", "verification/pdks.toml",
 ]

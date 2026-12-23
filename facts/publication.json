@@ -33,7 +33,7 @@
       "destination": "benchmarks.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "168eee62ce28877f60aaa6aca336d3d53d6dd354d01858d85b0a65ccc05fbfa4",
+      "sha256": "37ad0ffe373a95cabaed3b1611c6367e686f1145cf58669c0425415c383835c7",
       "url": "benchmarks/index.html",
       "archive": false
     },
@@ -51,7 +51,7 @@
       "destination": "comparisons.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "6c5b5e817ed2dfc88319818b25faaf8b77b63e23f6f933c8710e912593484c69",
+      "sha256": "a13e4eb6bdc2cf678010635de6d0b886ed0d9cc6cbe5f15ae704466faa12f8b8",
       "url": "comparisons/index.html",
       "archive": false
     },
@@ -60,7 +60,7 @@
       "destination": "development.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "1be86374625b84f5b1d924567ba091e9d91bd73f99e81ed1fece3a283f42730c",
+      "sha256": "e6eae325628eda9a6f7a4ae57fbaad0fab5e50044f7713f2f5ed913b0950deb1",
       "url": "development/index.html",
       "archive": false
     },
@@ -78,7 +78,7 @@
       "destination": "errata.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "867f462cd06477b64d4d6341479140d15c7f2e2e49f8b0b3c9ab4b03d179627d",
+      "sha256": "1ab655b82a702858033882b9317f7c02bb40d06e6bda0840ec1902b64fc2df6f",
       "url": "errata/index.html",
       "archive": false
     },
@@ -168,7 +168,7 @@
       "destination": "verification.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "a57d416ac76262fffde8117c04020642f506ef6d3418eb70a980ee7902171217",
+      "sha256": "d0501a15697db2e7426dbaa18cbfb4cf7ec7f2c3d48aedabfb01d19b11711945",
       "url": "verification/index.html",
       "archive": false
     },
@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "c6253006b34869f1e7f66338b2e6a8dc6cba1347e6d2ed6663cb5d302f1d1fad"
+      "sha256": "114d5482499aa22abdcec4ffcee0d6a1f11da8bb0d6910153a2fa45aa6e6f33c"
     },
     {
       "source": "docs/llms.txt",
@@ -525,7 +525,7 @@
       "destination": "stylesheets/rusteda.css",
       "kind": "asset",
       "status": "approved",
-      "sha256": "b4530452290f1d7f052ec716803f5accf04bd4aff099d5b0af50ffd21fd58e37"
+      "sha256": "5f457156c0c8b38e0cb5a0b6490f2750406ff025e63984cde3f6df9570b67a6e"
     },
     {
       "source": "modules/RustEDA-Common/docs/assets/rusteda-common-logo.svg",
@@ -716,7 +716,7 @@
       "destination": "agents/index.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "9fa1dd7b487ac6f427beff9d8259286ac6832679487f0e0b4e6f7045a8fe0e47",
+      "sha256": "fd76751d2824efc9d5963097ecbf943926881a2e5828b44735ada04e6dd50a49",
       "url": "agents/index.html",
       "archive": false
     },
@@ -1098,7 +1098,7 @@
       "destination": "acknowledgements.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "67a391daea62502d3bdd52b7d727136a193875d99ba412f9908c6b1abb8e87dc",
+      "sha256": "14dd30c35b467e2b8054f7419ecc6aca3b12b15132c47c5bbf3f0b636c340e1c",
       "url": "acknowledgements/index.html",
       "archive": false
     },
@@ -1107,7 +1107,7 @@
       "destination": "licenses.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "13c84179d8380d0ee28f6227091a5a121ef00fa1bf4a9adb1a670b9e45c40062",
+      "sha256": "8ece6dcffc0fc16a85648125658cabc89df6e04ab3549a4e66217b2ffa042d1c",
       "url": "licenses/index.html",
       "archive": false
     },
@@ -1116,7 +1116,7 @@
       "destination": "lineage.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "4ecd692e191c23ca939a1d914415e821ea6b4ec37862661cd7012913721d19fc",
+      "sha256": "3d0699aa954c2f51681dbf551ac3d85fa40da70bb8bc9474978e7b692705bed6",
       "url": "lineage/index.html",
       "archive": false
     },
@@ -1125,7 +1125,7 @@
       "destination": "security.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "43a1ebb8002f0f59fba1eeb465c8a0b1aa05cf4d9bf17eb786947dd861aeb275",
+      "sha256": "69bb182f3a59fb286408dac065f4aa92b6530fa572bd822b0ee90c56036acdba",
       "url": "security/index.html",
       "archive": false
     },
@@ -1134,7 +1134,7 @@
       "destination": "cite.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "0b4719bd686b6da0377f21b885f9cc5b21ac17cc0cf88b2a52f375af604f2046",
+      "sha256": "1ba55ff92424ed9ccf30d65ed39479edfd33062263457793563731ea89b7ec50",
       "url": "cite/index.html",
       "archive": false
     },
@@ -1159,16 +1159,37 @@
       "destination": "javascripts/navigation.js",
       "kind": "asset",
       "status": "approved",
-      "sha256": "512ca89fd7c19c069f8c0ae7ab8b73eb9c6779293ffbcadf870f5c516b638e9c"
+      "sha256": "e84aabed40bcac8feb321272bd71b1663dd70541e380f2d96999b251a68f7ed4"
+    },
+    {
+      "source": "docs/site-notices.txt",
+      "destination": "site-notices.txt",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c"
+    },
+    {
+      "source": "CITATION.cff",
+      "destination": "CITATION.cff",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "b4e685039e31c7e9e76a6579cc2b3a9e180e7a1c9bdb9bf917aa2b25a237de24"
+    },
+    {
+      "source": "NOTICE",
+      "destination": "notice.txt",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "1ecea6163f4922abf4f3a175c8376b317aaba0a7f79ac31d6df8c00fc2059dd9"
     }
   ],
   "configuration": {
     "docs/mkdocs.yml": "448f7e598d19fe56826701cbc1c452ac715eb84389d7bd69033c1f4d79b1b573",
-    "docs/overrides/generated-data.html": "0d2331bf9835265ffa4447aa91218fd9ab83d80202c342d9b38ea0f7c00e9906",
-    "docs/overrides/main.html": "40f55f5ca5050cfdecb7d76db695c366e98c33714775d1bf00f252be8f54703d"
+    "docs/overrides/generated-data.html": "a43e0c3ce58dd6c5bbfe7b6ef723753cda8e56557bc8aed420e50f8c14ad6e38",
+    "docs/overrides/main.html": "8379607021bbe4e971435402c8c8170a93c50a6922093b07b92bdf8280fa8de8"
   },
   "readmes": {
-    "README.md": "fa0533ef3124c0a328cafc8eefe3f5ad0c492ec26287f5b5b10c4aeb04ead05c",
+    "README.md": "9192d4c286f8c8404e1b8d91b0e509888158a033d6680d4bdda7d8dee9c7fec5",
     "modules/RustDRC/README.md": "b316f97393b5737d57523398ea480bdb3d1803f04fd82299be581b25bfee93b0",
     "modules/RustEDA-Common/README.md": "d58a00986b39ef749f13aca708cacad0f21240e8bba81898e8f42cbd92299c2b",
     "modules/RustEMS/README.md": "e06a0629fb2a01a026986f57a7fbc4c85c7fb0b630fab6ff072ca38204b3c793",
@@ -1290,6 +1311,8 @@
     "modules/RustLayout/docs/benchmarks.md",
     "modules/RustLayout/docs/benchmarks/receipt.json",
     "modules/RustLayout/docs/mkdocs.yml",
+    "modules/RustRCX/docs/_tools/package_material.py",
+    "modules/RustRCX/docs/_tools/site-notices.txt",
     "modules/RustRCX/docs/architecture.md",
     "modules/RustRCX/docs/assets/favicon.svg",
     "modules/RustRCX/docs/assets/rusteda-logo.svg",
@@ -1299,10 +1322,12 @@
     "modules/RustRCX/docs/assets/rustrcx-wordmark.svg",
     "modules/RustRCX/docs/benchmarks.md",
     "modules/RustRCX/docs/benchmarks/results.json",
+    "modules/RustRCX/docs/javascripts/navigation.js",
     "modules/RustRCX/docs/mkdocs.yml",
     "modules/RustRCX/docs/requirements.in",
     "modules/RustRCX/docs/requirements.txt",
     "modules/RustRCX/docs/solvers.md",
+    "modules/RustRCX/docs/stylesheets/accessibility.css",
     "modules/RustRCX/docs/stylesheets/rusteda.css",
     "modules/RustROAD/docs/antenna-batch.md",
     "modules/RustROAD/docs/antenna-groups.md",
@@ -1450,6 +1475,8 @@
     "modules/RustROAD/docs/signoff.md",
     "modules/RustROAD/docs/tap-budget.md",
     "modules/RustROAD/docs/tap-integration.md",
+    "modules/RustSRAM/docs/_tools/package_material.py",
+    "modules/RustSRAM/docs/_tools/site-notices.txt",
     "modules/RustSRAM/docs/architecture.md",
     "modules/RustSRAM/docs/assets/favicon.svg",
     "modules/RustSRAM/docs/assets/rusteda-logo.svg",
@@ -1460,6 +1487,7 @@
     "modules/RustSRAM/docs/benchmarks.md",
     "modules/RustSRAM/docs/development-plan.md",
     "modules/RustSRAM/docs/drawn-periphery.md",
+    "modules/RustSRAM/docs/javascripts/navigation.js",
     "modules/RustSRAM/docs/mkdocs.yml",
     "modules/RustSRAM/docs/phase0.md",
     "modules/RustSRAM/docs/requirements.in",
@@ -1468,13 +1496,17 @@
     "modules/RustSRAM/docs/scoreboard_2p.md",
     "modules/RustSRAM/docs/scoreboard_2p_standard_cell.md",
     "modules/RustSRAM/docs/scoreboard_standard_cell.md",
+    "modules/RustSRAM/docs/stylesheets/accessibility.css",
     "modules/RustSRAM/docs/stylesheets/rusteda.css",
     "modules/RustSTA/docs/_tools/check_markdown.py",
     "modules/RustSTA/docs/_tools/check_site.py",
     "modules/RustSTA/docs/_tools/foundation_paths.py",
     "modules/RustSTA/docs/_tools/generate_brand.py",
+    "modules/RustSTA/docs/_tools/package_material.py",
+    "modules/RustSTA/docs/_tools/post_build.py",
+    "modules/RustSTA/docs/_tools/pre_build.py",
     "modules/RustSTA/docs/_tools/rc_report.py",
-    "modules/RustSTA/docs/_tools/site_hooks.py",
+    "modules/RustSTA/docs/_tools/site-notices.txt",
     "modules/RustSTA/docs/_tools/spef_report.py",
     "modules/RustSTA/docs/about/maintaining-docs.md",
     "modules/RustSTA/docs/adr/0001-gpu-runtimes-and-native-cuda.md",
@@ -1503,6 +1535,7 @@
     "modules/RustSTA/docs/guide/timing.md",
     "modules/RustSTA/docs/guide/troubleshooting.md",
     "modules/RustSTA/docs/javascripts/banner.js",
+    "modules/RustSTA/docs/javascripts/navigation.js",
     "modules/RustSTA/docs/mkdocs.yml",
     "modules/RustSTA/docs/reference/cli.md",
     "modules/RustSTA/docs/reference/reports.md",
@@ -1547,6 +1580,7 @@
     "modules/RustSTA/docs/specs/workspace/netlist.md",
     "modules/RustSTA/docs/specs/workspace/rlib.md",
     "modules/RustSTA/docs/specs/workspace/sta.md",
+    "modules/RustSTA/docs/stylesheets/accessibility.css",
     "modules/RustSTA/docs/stylesheets/rusteda.css",
     "modules/RustSTA/docs/user/cli/README.md",
     "modules/RustSTA/docs/user/sta/README.md",
@@ -1598,7 +1632,9 @@
     "modules/RustSys/docs/_tools/check_site.py",
     "modules/RustSys/docs/_tools/foundation_paths.py",
     "modules/RustSys/docs/_tools/generate_brand.py",
-    "modules/RustSys/docs/_tools/site_hooks.py",
+    "modules/RustSys/docs/_tools/package_material.py",
+    "modules/RustSys/docs/_tools/pre_build.py",
+    "modules/RustSys/docs/_tools/site-notices.txt",
     "modules/RustSys/docs/about/maintaining-docs.md",
     "modules/RustSys/docs/adr/0001-bit-level-core.md",
     "modules/RustSys/docs/adr/0002-gpu-runtimes-and-native-cuda.md",
@@ -1626,6 +1662,7 @@
     "modules/RustSys/docs/guide/synthesis.md",
     "modules/RustSys/docs/guide/troubleshooting.md",
     "modules/RustSys/docs/javascripts/banner.js",
+    "modules/RustSys/docs/javascripts/navigation.js",
     "modules/RustSys/docs/llms.txt",
     "modules/RustSys/docs/mkdocs.yml",
     "modules/RustSys/docs/reference/cli.md",
@@ -1667,6 +1704,7 @@
     "modules/RustSys/docs/specs/workspace/netlist.md",
     "modules/RustSys/docs/specs/workspace/rlib.md",
     "modules/RustSys/docs/specs/workspace/sta.md",
+    "modules/RustSys/docs/stylesheets/accessibility.css",
     "modules/RustSys/docs/stylesheets/rusteda.css",
     "modules/RustSys/docs/user/cli/README.md",
     "modules/RustSys/docs/user/synth/README.md",
@@ -2200,9 +2238,17 @@
     }
   ],
   "theme_assets": {
-    "assets/images/favicon.png": "023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe",
     "assets/javascripts/bundle.a5f9d56c.min.js": "b9a1ef14b5e91ad61fa8d7dd42e1f55e6af0ebd224bc8970dff0e7d7311b172f",
     "assets/javascripts/bundle.a5f9d56c.min.js.map": "62a31dbb1fa1c1a02c3df1a7e13589f83d0df903677be858b45eb3b3f04c4b17",
+    "assets/javascripts/workers/search.a7633da7.min.js": "da1b3df5e5f00cc73083c9e21ff0ec28bde85cd247057bdd05b7a167e5903bd4",
+    "assets/javascripts/workers/search.a7633da7.min.js.map": "bcb8d79f2873cf66f17dcb6691f4ed3032dbf436a7b50339864da8910a55f694",
+    "assets/stylesheets/main.57a0d79d.min.css": "57a0d79d880c51fe0fa86e34640429eefc664e85f1906c885beed544fd00a9ed",
+    "assets/stylesheets/main.57a0d79d.min.css.map": "ca7866617d22173ceee1fb2e108f9b377ca7db4ab9abc5b5e5dedb20a41336b7",
+    "assets/stylesheets/palette.fb2fffe2.min.css": "fb2fffe2c525a359e29ee030c77ffdead459d9d73888c34213d4773262a832ab",
+    "assets/stylesheets/palette.fb2fffe2.min.css.map": "d88cac0538fcf659b76857c156825e274506a62df6109f1fdb4c830fa087f3ab"
+  },
+  "unused_theme_assets": {
+    "assets/images/favicon.png": "023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe",
     "assets/javascripts/lunr/min/lunr.ar.min.js": "89a1dcb094a8491d968c151ab254a03195c87ff2adaa2408c769928284847125",
     "assets/javascripts/lunr/min/lunr.da.min.js": "2a12734048eae74e0a05e5c108fdf24c2b71dfcd8da712336ca9e3d27ab92956",
     "assets/javascripts/lunr/min/lunr.de.min.js": "bcaa7c5c19bc730c05bb91e22ae0e386e1ac4a0580c42b7d94f9b8757aadadab",
@@ -2236,12 +2282,30 @@
     "assets/javascripts/lunr/min/lunr.vi.min.js": "2e39c3fd7305f6e66fc0424796a7696cb8e36dc0f5c3a83ea1bc44dfe3fecb56",
     "assets/javascripts/lunr/min/lunr.zh.min.js": "d8c5b72c36ec9c3197602546e9ba5b57ada3f725d564a551bf16eabafb548e88",
     "assets/javascripts/lunr/tinyseg.js": "1b044c239610ef65fceff6039567442bb1692d413f5ee8686fee81b1a3067761",
-    "assets/javascripts/lunr/wordcut.js": "3d38fde68af348915288e45eeb338af8256c8611fa2cfef307e6ab95808b3567",
-    "assets/javascripts/workers/search.a7633da7.min.js": "da1b3df5e5f00cc73083c9e21ff0ec28bde85cd247057bdd05b7a167e5903bd4",
-    "assets/javascripts/workers/search.a7633da7.min.js.map": "bcb8d79f2873cf66f17dcb6691f4ed3032dbf436a7b50339864da8910a55f694",
-    "assets/stylesheets/main.57a0d79d.min.css": "57a0d79d880c51fe0fa86e34640429eefc664e85f1906c885beed544fd00a9ed",
-    "assets/stylesheets/main.57a0d79d.min.css.map": "ca7866617d22173ceee1fb2e108f9b377ca7db4ab9abc5b5e5dedb20a41336b7",
-    "assets/stylesheets/palette.fb2fffe2.min.css": "fb2fffe2c525a359e29ee030c77ffdead459d9d73888c34213d4773262a832ab",
-    "assets/stylesheets/palette.fb2fffe2.min.css.map": "d88cac0538fcf659b76857c156825e274506a62df6109f1fdb4c830fa087f3ab"
+    "assets/javascripts/lunr/wordcut.js": "3d38fde68af348915288e45eeb338af8256c8611fa2cfef307e6ab95808b3567"
+  },
+  "community": {
+    "CONTRIBUTING.md": "6d1b134c77c4b0dc85c54951c4eae68fb727926c57a9578a3d6b6c6cc5746284",
+    "SECURITY.md": "8d83cc3949c9a2801d193c82bb230182da7bf5853aafd51604df1a66e3c1c2e0",
+    "CODE_OF_CONDUCT.md": "b0d12a59657ec1d20f0a2d8233d669d208f276a92ec4fd73c66a14eb3aff9c15",
+    "RELEASING.md": "c1853b719ef9d5e903f3cac282e46ad1249aadcbb7233673a21051fe461b36c8"
+  },
+  "zensical": {
+    "version": "0.1.7",
+    "variant": "classic",
+    "deployment": false,
+    "theme_assets": {
+      "assets/images/favicon.png": "023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe",
+      "assets/javascripts/LICENSE": "96e02c0a35f47e9bd44133a881d8db8c6713d6bf2e165dad33ed4bf598700fa4",
+      "assets/javascripts/bundle.40ef154a.min.js": "40ef154a1d2459489149b84a3900dc1b908f6b8db1057825d7bb883d461a5faa",
+      "assets/javascripts/git-revision-date-localized.592bf61f.min.js": "592bf61faa9934c9bef87479011680d1b235cdec659fe862a7042eb0bce3baf0",
+      "assets/javascripts/workers/search.719e0d91.min.js": "719e0d9135f44800ba08866a9161e2f799413d25981bcd500e54f55dbc1d19e9",
+      "assets/stylesheets/classic/main.8121bb91.min.css": "8121bb917c523c8bac30a9358d184e3dd54d55e4fe2ebf666b4790fcd78a43c1",
+      "assets/stylesheets/classic/palette.813d4b3f.min.css": "813d4b3f9620efdf6930ed127ee971069678d9a5cd3c6fb89520672c748f67af",
+      "assets/stylesheets/git-revision-date-localized.50f6a369.min.css": "50f6a369de31c15612ea96998ce9dfcd1cbed47cdeee11122e6a51f97ff3f4e6",
+      "assets/stylesheets/modern/main.eb881c21.min.css": "eb881c21a0233b90b052a47e7f33f8fe2273b7ef3183a1ce7e172541eea26d55",
+      "assets/stylesheets/modern/palette.b60ce83d.min.css": "b60ce83de5a200703da6ca8a1a3d388b6c69a39eceb45761ad65982b01af1007",
+      "zensical-license.txt": "ac044e6db7ba08069f635afc1759b0ae11a7d47f79144a4ccdd16fc94ba47d1e"
+    }
   }
 }

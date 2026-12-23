@@ -68,6 +68,12 @@ def source_credits():
     roles = {source['role'] for source in doc['credits']}
     require(roles == {'redistributed', 'consulted', 'background', 'black-box reference', 'not measured'},
             'credit roles')
+    reading = doc['further_reading']
+    require(len({r['url'] for r in reading}) == len(reading) and all(
+        r['role'] == 'background' and r['url'].startswith('https://') and r['title'].strip()
+        for r in reading), 'invalid background reading')
+    require({r['module'] for r in reading} == {m['name'] for m in manifest('claims')['modules']}
+            - {'RustSys', 'RustEDA-Common'}, 'missing reading for an engine')
 
 
 def rule_inventory():
@@ -92,8 +98,28 @@ def rule_inventory():
 
 
 def check_notices(repo, entries):
-    require({'LICENSE', 'LICENSES/Apache-2.0.txt', 'NOTICE', 'THIRD_PARTY_NOTICES.md'} <= entries.keys(),
+    require({'LICENSE', 'LICENSES/Apache-2.0.txt', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'REUSE.toml'} <= entries.keys(),
             f'{repo.name} incomplete project notices')
+    if repo == ROOT:
+        require({'LICENSES/SHL-0.51.txt', 'third-party/picorv32/LICENSE', 'third-party/MPL-2.0/LICENSE'} <= entries.keys(),
+                'missing hardware or dependency license')
+        require('docs/site-notices.txt' in entries, 'website notices missing')
+        files = manifest('publication')['files']
+        for src, dest in [('docs/site-notices.txt', 'site-notices.txt'), ('NOTICE', 'notice.txt'),
+                          ('LICENSE', 'license.txt')]:
+            require(any(f['source'] == src and f['destination'] == dest and f['sha256'] == entries[src]
+                        and f['kind'] == 'download' for f in files), f'website notices not delivered: {src}')
+    elif f'modules/{repo.name}' in LOCKED_DOCS:
+        require(entries.get('docs/_tools/site-notices.txt') == digest(ROOT/'docs/site-notices.txt'),
+                f'{repo.name} website notices missing or stale')
+        def export_check(module):
+            owner = module.name if module.name in ('RustSTA', 'RustSys') else 'RustEDA'
+            header = f'# SPDX-FileCopyrightText: 2026 {owner} contributors'
+            text = (module/'docs/_tools/package_material.py').read_text()
+            require(text.splitlines()[2] == header, f'{module.name} export checker attribution')
+            return text.replace(header, '', 1)
+        require(export_check(repo) == export_check(ROOT/'modules/RustSTA'),
+                f'{repo.name} standalone export checks differ')
     if repo.name in ('RustROAD', 'RustLayout', 'RustSchem'):
         require({'LICENSES/Ubuntu-font-1.0.txt', 'LICENSES/OFL-1.1.txt', 'LICENSES/MIT.txt',
                  'LICENSES/LicenseRef-Hack.txt', 'third-party/epaint_default_fonts/SHA256SUMS',
@@ -101,8 +127,10 @@ def check_notices(repo, entries):
     if repo.name == 'RustSys':
         require('LICENSES/ISC.txt' in entries and 'REUSE.toml' in entries, 'SERV licensing')
     if repo.name == 'apps':
-        require('LICENSES/MPL-2.0.txt' in entries and 'option-ext' in
+        require('third-party/MPL-2.0/LICENSE' in entries and 'option-ext' in
                 (repo / 'THIRD_PARTY_NOTICES.md').read_text(), 'Studio source access')
+        require(entries['third-party/MPL-2.0/LICENSE'] == digest(ROOT / 'third-party/MPL-2.0/LICENSE'),
+                'different Studio and suite MPL terms')
     fingerprints(entries, repo)
     for name in ('CITATION.cff', 'RELEASE.md'):
         path = repo / name
@@ -114,6 +142,8 @@ def check_notices(repo, entries):
 
 
 def inventory():
+    from collect_notices import check_supplements
+
     rights = manifest('rights')
     policy = rights['trademarks']
     require(policy['use'] == 'descriptive' and policy['authorization_claimed'] is False
@@ -143,6 +173,7 @@ def inventory():
     locks = {name for name in files if Path(name).name == 'Cargo.lock'}
     require(locks == rights['locks'].keys() and len(locks) == 15, 'lockfile inventory')
     fingerprints(rights['locks'])
+    supplements = check_supplements(rights)
     for name in locks:
         packages = tomllib.loads(local(name).read_text())['package']
         for package in packages:
@@ -162,6 +193,9 @@ def inventory():
                 if 'generator' in row:
                     fingerprints({row['generator']: row['generator_sha256']}, repo)
     rcx = ROOT / 'modules/RustRCX'
+    require(digest(ROOT / 'modules/RustLayout/crates/rustlayout-edit/tests/fixtures/L_b.gds') ==
+            digest(ROOT / 'modules/RustEMS/examples/ihp_28ghz_lna_rsi/evolved/L_b.gds'),
+            'layout editor fixture differs from the RustEMS input register')
     require(digest(rcx/'benchmarks/results.json') == digest(rcx/'docs/benchmarks/results.json'), 'RCX mirror')
     with (rcx / 'third-party/profiles.csv').open() as stream:
         for row in csv.DictReader(stream):
@@ -170,7 +204,8 @@ def inventory():
             fingerprints({row['rustroad_builder']: row['inspected_builder_sha256']}, ROOT / 'modules/RustROAD')
     source_credits()
     rule_inventory()
-    return dict(repositories=14, locks=len(locks), binary_distribution='hold', references=42)
+    return dict(repositories=14, locks=len(locks), binary_distribution='hold', references=42,
+                supplements=len(supplements), notice_reviews=sum('review' in r for r in supplements.values()))
 
 
 def validate_commit(sha, meta, raw, repo=ROOT):

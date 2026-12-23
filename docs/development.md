@@ -1,5 +1,10 @@
 # Development
 
+Read the [contribution guide](../CONTRIBUTING.md) and
+[code of conduct](../CODE_OF_CONDUCT.md). Report potential security
+issues [privately](security.md). The [release checklist](../RELEASING.md)
+covers the independent walkthrough, distribution review and software citation.
+
 Start with Git, Python 3.11 or newer and the Rust toolchain pinned in
 `rust-toolchain.toml`. The suite workspace lives in `apps/`. Its dependency on
 RustEDA-Common is pinned to the same revision as the submodule.
@@ -68,3 +73,10 @@ the rendered pages and saves a report and optional screenshots under
 `.work/site-checks/`. Omit `--full` for a shorter sample. Inspect the
 screenshots and use the site with a keyboard. Automated tests cover
 only some accessibility requirements.
+
+## Review the renderer migration
+
+The [Zensical trial](../scripts/zensical/README.md) runs alongside the
+Material build. It compares the unified site and four module sites in
+separate directories. Only the Material job can supply the Pages artifact.
+The trial guide lists the checks to repeat before switching or rolling back.

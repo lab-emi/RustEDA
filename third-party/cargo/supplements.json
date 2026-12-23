@@ -1,0 +1,775 @@
+{
+  "accesskit-0.25.2": {
+    "archive_sha256": "4e883d1d28c5fd5568c79ed2d2bd48d9f2fd3945c8974ed0f53690ceddb051be",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/AccessKit/accesskit/f3026222559c7f5f46d8f25cb7404de68eb149f0/LICENSE-APACHE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "blade-graphics-0.7.1": {
+    "archive_sha256": "e71cfb73b98eb9f58ee84048aa1bdf4e7497fd20c141b57523499fa066b48fed",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/kvark/blade/88b6c64cd7a32dd933acc4e5266808a07143ce84/LICENSE",
+    "texts": [
+      "third-party/cargo/blade/LICENSE"
+    ]
+  },
+  "blade-macros-0.3.0": {
+    "archive_sha256": "27142319e2f4c264581067eaccb9f80acccdde60d8b4bf57cc50cd3152f109ca",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/kvark/blade/875b9c87e15e83ed48414c094f9a2b3fb189925d/LICENSE",
+    "texts": [
+      "third-party/cargo/blade/LICENSE"
+    ]
+  },
+  "blade-util-0.3.0": {
+    "archive_sha256": "3a6be3a82c001ba7a17b6f8e413ede5d1004e6047213f8efaf0ffc15b5c4904c",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/kvark/blade/23e378613440513e1045f4e0f7c5979e67645d3b/LICENSE",
+    "texts": [
+      "third-party/cargo/blade/LICENSE"
+    ]
+  },
+  "block-0.1.6": {
+    "archive_sha256": "0d8c1fef690941d3e7788d328517591fecc684c084084702d6ff1641e993699a",
+    "license": "MIT",
+    "basis": "registry manifest",
+    "review": "Confirm upstream copyright notices. Only MIT terms are available.",
+    "texts": [
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "block2-0.5.1": {
+    "archive_sha256": "2c132eebf10f5cad5289222520a4a058514204aed6d791f1cf4fe8088b82d15f",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt",
+    "texts": [
+      "third-party/cargo/objc/LICENSE"
+    ]
+  },
+  "block2-0.6.2": {
+    "archive_sha256": "cdeb9d870516001442e364c5220d3574d2da8dc765554b4a617230d33fa58ef5",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/b4167b582b2f75f9a1be75495c41b765344fd03c/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "clipboard-win-5.4.3": {
+    "archive_sha256": "052af7878466feccda12ba7a6a67d019d712f296809559b47c12c8cc196d3a9a",
+    "license": "BSL-1.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/DoumanAsh/clipboard-win/ed27008ae5d1f10cfbb266de039f0fb35fd05a56/LICENSE",
+    "texts": [
+      "third-party/cargo/clipboard-win/LICENSE"
+    ]
+  },
+  "clipboard-win-5.5.0": {
+    "archive_sha256": "9b76efc7832e7f5d7c01ab24ca5cd8041a47dd58e2f6054bfb53a815a2b4bf6f",
+    "license": "BSL-1.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/DoumanAsh/clipboard-win/a71229f8eab05000491982a0e6b4b3e66b3e0c6c/LICENSE",
+    "texts": [
+      "third-party/cargo/clipboard-win/LICENSE"
+    ]
+  },
+  "convert_case-0.4.0": {
+    "archive_sha256": "6245d59a3e82a7fc217c5828a6692dbc6dfb63a0c8c90495621f7b9d79704a0e",
+    "license": "MIT",
+    "basis": "registry manifest",
+    "review": "Confirm upstream copyright notices. Only MIT terms are available.",
+    "vcs_commit": "300d9eef9e8c970e15f324afbc3df8b6a4ebbf71",
+    "texts": [
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "cranelift-bitset-0.115.1": {
+    "archive_sha256": "720b93bd86ebbb23ebfb2db1ed44d54b2ecbdbb2d034d485bc64aa605ee787ab",
+    "license": "Apache-2.0 WITH LLVM-exception",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/1bdf2c2b5d2126934bdc7d85b51540c70ada7be9/LICENSE",
+    "texts": [
+      "third-party/cargo/wasmtime/LICENSE"
+    ]
+  },
+  "dbgf-0.1.2": {
+    "archive_sha256": "e6ca96b45ca70b8045e0462f191bd209fcb3c3bfe8dbfb1257ada54c4dd59169",
+    "license": "MIT",
+    "basis": "registry manifest",
+    "review": "Confirm upstream copyright notices. Only MIT terms are available.",
+    "vcs_commit": "6b0d4dbd662d7c590beae7fd8b38afde55511c48",
+    "texts": [
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "dispatch-0.2.0": {
+    "archive_sha256": "bd0c93bb4b0c6d9b77f4435b0ae98c24d17f1c45b2ff844c6151a07256ca923b",
+    "license": "MIT",
+    "basis": "registry manifest",
+    "review": "Confirm upstream copyright notices. Only MIT terms are available.",
+    "vcs_commit": "82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748",
+    "texts": [
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "dispatch2-0.3.1": {
+    "archive_sha256": "1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/8852b424193ca41602281b3d7540d7c8ed51e49a/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "dtor-0.0.6": {
+    "archive_sha256": "97cbdf2ad6846025e8e25df05171abfb30e3ababa12ee0a0e44b9bbe570633a8",
+    "license": "Apache-2.0 OR MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/mmastrac/rust-ctor/e8c8b4a82de72311a5257db0502ced728081e745/LICENSE-APACHE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "dtor-proc-macro-0.0.5": {
+    "archive_sha256": "7454e41ff9012c00d53cf7f475c5e3afa3b91b7c90568495495e8d9bf47a1055",
+    "license": "Apache-2.0 OR MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/mmastrac/rust-ctor/b05136ac964049a1ee29de763d0b119c42258567/LICENSE-APACHE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "ecolor-0.37.0": {
+    "archive_sha256": "31bcbef0d4263a63eb32c4834e5d711613035ce1333468e107d928923e21e6e2",
+    "license": "MIT OR Apache-2.0",
+    "basis": "registry manifest",
+    "vcs_commit": "7c0b40402271e8d40cda69f87cf3c2617c2e4382",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "egui-0.37.0": {
+    "archive_sha256": "bec9144f49b7a28b5f395d3147e325b4fe3e77ba686eac11d1bdf0a7da3f375f",
+    "license": "MIT OR Apache-2.0",
+    "basis": "registry manifest",
+    "vcs_commit": "7c0b40402271e8d40cda69f87cf3c2617c2e4382",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "egui-wgpu-0.37.0": {
+    "archive_sha256": "0309cbe1febed48af5b974e4bcc424b35e9664863a4d402697147b57a488c864",
+    "license": "MIT OR Apache-2.0",
+    "basis": "registry manifest",
+    "vcs_commit": "7c0b40402271e8d40cda69f87cf3c2617c2e4382",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "egui-winit-0.37.0": {
+    "archive_sha256": "e4e449f4c4a2a60c7ccb4ba7fa4078417bfe1f9ddc03b5e05ce75748e33a70de",
+    "license": "MIT OR Apache-2.0",
+    "basis": "registry manifest",
+    "vcs_commit": "7c0b40402271e8d40cda69f87cf3c2617c2e4382",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "egui_extras-0.37.0": {
+    "archive_sha256": "def286cf47194f3fe45b8e37c503ada7a20a64b59a903b4bc704baec943b1827",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/emilk/egui/9d317be94fc96df23bd5d9316f357efa2d3631d8/LICENSE-APACHE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "emath-0.37.0": {
+    "archive_sha256": "e73ce90f54750be8672c02be0743fe47530e6f251e066f0ee2869b59eb297af5",
+    "license": "MIT OR Apache-2.0",
+    "basis": "registry manifest",
+    "vcs_commit": "7c0b40402271e8d40cda69f87cf3c2617c2e4382",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "enum-map-3.1.0": {
+    "archive_sha256": "d4532960034c15ba2f55e9eee631040ecc473c32e6c4b200828c759840f13a06",
+    "license": "MIT OR Apache-2.0",
+    "basis": "registry manifest",
+    "notice": "Copyright 2017 - 2023 Luna Borowska (crate README)",
+    "vcs_commit": "a09d924a4afde4e2864a1df7b1438a5e6cdf3e7e",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "enum-map-derive-1.0.1": {
+    "archive_sha256": "7127272f64b3e098f7d81f350d672081b879bff896d219c42370dc858b1af9ff",
+    "license": "MIT OR Apache-2.0",
+    "basis": "registry manifest",
+    "vcs_commit": "ccf562d340723530d54f7bdfeb1782b4ded803a7",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "epaint-0.37.0": {
+    "archive_sha256": "97bac86ae3dde93fc3951e790951caea739ff39a6c89d909cdaf1d9278dbb1bd",
+    "license": "MIT OR Apache-2.0",
+    "basis": "registry manifest",
+    "vcs_commit": "7c0b40402271e8d40cda69f87cf3c2617c2e4382",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "epaint_default_fonts-0.37.0": {
+    "archive_sha256": "cfc1cc505827f4c23eedc297975a0fd038268d41293f389dd8ff3b574aefab19",
+    "license": "(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0",
+    "basis": "registry manifest",
+    "font_notices": "modules/RustROAD/third-party/epaint_default_fonts",
+    "vcs_commit": "7c0b40402271e8d40cda69f87cf3c2617c2e4382",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "equator-0.2.2": {
+    "archive_sha256": "c35da53b5a021d2484a7cc49b2ac7f2d840f8236a286f84202369bd338d761ea",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/sarah-ek/equator/9d4107bdd6a75598aed4a60fe46200c9e9f4e653/LICENSE",
+    "texts": [
+      "third-party/cargo/equator/LICENSE"
+    ]
+  },
+  "equator-macro-0.2.1": {
+    "archive_sha256": "3bf679796c0322556351f287a51b49e48f7c4986e727b5dd78c972d30e2e16cc",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/sarah-ek/equator/c9061f3da9a7cc53b0d388f26ab6bb95422823c3/LICENSE",
+    "texts": [
+      "third-party/cargo/equator/LICENSE"
+    ]
+  },
+  "faer-macros-0.22.1": {
+    "archive_sha256": "2cc4b8cd876795d3b19ddfd59b03faa303c0b8adb9af6e188e81fc647c485bb9",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://codeberg.org/sarah-quinones/faer/raw/commit/3abde62e83ae0249d1e1eac88829c2d22711fd0e/LICENSE",
+    "texts": [
+      "third-party/cargo/faer/LICENSE"
+    ]
+  },
+  "faer-traits-0.23.2": {
+    "archive_sha256": "24b69235b5f54416286c485fb047f2f499fc935a4eee2caadf4757f3c94c7b62",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://codeberg.org/sarah-quinones/faer/raw/commit/7c35f2d82c874289a5e35a9c13654e15b2d24bd4/LICENSE",
+    "texts": [
+      "third-party/cargo/faer/LICENSE"
+    ]
+  },
+  "gpu-alloc-0.6.2": {
+    "archive_sha256": "45cf04b2726f02df5508c6de726acdc90cdf97ac771a9a0ffd8ba10a6e696bf9",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/zakarumych/gpu-alloc/61020bdcb4eb04fca6bbf748aeb9570e859236e0/COPYING",
+    "texts": [
+      "third-party/cargo/gpu-alloc/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "gpu-alloc-ash-0.7.1": {
+    "archive_sha256": "643756f08ef6def813c776199e4766596395a4c6530373c9a4374a64de2f53a1",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/zakarumych/gpu-alloc/7ddd1fe576fcfc503347eb97e476a47581479f22/COPYING",
+    "texts": [
+      "third-party/cargo/gpu-alloc/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "gpu-alloc-types-0.3.1": {
+    "archive_sha256": "b2bbed164dd10ed526c2e4fe3e721ca4a71c61730e5aafac6844b417b3227058",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/zakarumych/gpu-alloc/7ddd1fe576fcfc503347eb97e476a47581479f22/COPYING",
+    "texts": [
+      "third-party/cargo/gpu-alloc/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "hexf-parse-0.2.1": {
+    "archive_sha256": "dfa686283ad6dd069f105e5ab091b04c62850d3e4cf5d67debad1933f55023df",
+    "license": "CC0-1.0",
+    "basis": "CC0-1.0 in registry manifest, full terms also in imgref 1.12.3",
+    "vcs_commit": "4225763d744183d720f575ae96d04161b4d08ea0",
+    "texts": [
+      "third-party/cargo/CC0-1.0/LICENSE"
+    ]
+  },
+  "leak-0.1.2": {
+    "archive_sha256": "bd100e01f1154f2908dfa7d02219aeab25d0b9c7fa955164192e3245255a0c73",
+    "license": "Apache-2.0 OR MIT",
+    "basis": "registry manifest",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "leaky-cow-0.1.1": {
+    "archive_sha256": "40a8225d44241fd324a8af2806ba635fc7c8a7e9a7de4d5cf3ef54e71f5926fc",
+    "license": "MIT / Apache-2.0",
+    "basis": "registry manifest",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "lyon-1.0.19": {
+    "archive_sha256": "bd0578bdecb7d6d88987b8b2b1e3a4e2f81df9d0ece1078623324a567904e7b7",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-APACHE",
+    "texts": [
+      "third-party/cargo/lyon/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "lyon_algorithms-1.0.21": {
+    "archive_sha256": "cdfa8785f95e57914ddb35e3b59994aeba6f5e79e9cfd03da1c269f010f36009",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/nical/lyon/994526f2766c7e9bc5bb16687232fd7e8999dbdf/LICENSE-APACHE",
+    "texts": [
+      "third-party/cargo/lyon/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "lyon_geom-1.0.19": {
+    "archive_sha256": "4336502e29e32af93cf2dad2214ed6003c17ceb5bd499df77b1de663b9042b92",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-APACHE",
+    "texts": [
+      "third-party/cargo/lyon/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "lyon_path-1.0.19": {
+    "archive_sha256": "5c463f9c428b7fc5ec885dcd39ce4aa61e29111d0e33483f6f98c74e89d8621e",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-APACHE",
+    "texts": [
+      "third-party/cargo/lyon/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "lyon_tessellation-1.0.22": {
+    "archive_sha256": "43b8dcf906637ecef61b3c0740c7a4e7f27caeb31257cfac0cc579ce15be6005",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/nical/lyon/b456b143215a1942a617c4672776b68b9a30feee/LICENSE-APACHE",
+    "texts": [
+      "third-party/cargo/lyon/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "mac-0.1.1": {
+    "archive_sha256": "c41e0c4fef86961ac6d6f8a82609f55f31b05e4fce149ac5710e439df7619ba4",
+    "license": "MIT/Apache-2.0",
+    "basis": "registry manifest",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "malloc_buf-0.0.6": {
+    "archive_sha256": "62bb907fe88d54d8d9ce32a3cceab4218ed2f6b7d35617cafe9adf84e43919cb",
+    "license": "MIT",
+    "basis": "registry manifest",
+    "review": "Confirm upstream copyright notices. Only MIT terms are available.",
+    "texts": [
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "matrixcompare-core-0.1.0": {
+    "archive_sha256": "b0bdabb30db18805d5290b3da7ceaccbddba795620b86c02145d688e04900a73",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/Andlon/matrixcompare/d4517f8ecfaa15329652d50607be3f8f20772244/LICENSE",
+    "texts": [
+      "third-party/cargo/matrixcompare/LICENSE"
+    ]
+  },
+  "naga-25.0.1": {
+    "archive_sha256": "2b977c445f26e49757f9aca3631c3b8b836942cb278d69a92e7b80d3b24da632",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/gfx-rs/wgpu/060a779fc5f56560215ea84bda70278cbbd31e72/LICENSE.APACHE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "nano-gemm-0.1.3": {
+    "archive_sha256": "bb5ba2bea1c00e53de11f6ab5bd0761ba87dc0045d63b0c87ee471d2d3061376",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/0beb2d01293b8a9be5f94d65fd86cc6239cc163b/LICENSE",
+    "texts": [
+      "third-party/cargo/nano-gemm/LICENSE"
+    ]
+  },
+  "nano-gemm-c32-0.1.0": {
+    "archive_sha256": "a40449e57a5713464c3a1208c4c3301c8d29ee1344711822cf022bc91373a91b",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/3fd0899bcc450daccd9441c93d16213a753bccc2/LICENSE",
+    "texts": [
+      "third-party/cargo/nano-gemm/LICENSE"
+    ]
+  },
+  "nano-gemm-c64-0.1.0": {
+    "archive_sha256": "743a6e6211358fba85d1009616751e4107da86f4c95b24e684ce85f25c25b3bf",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/3fd0899bcc450daccd9441c93d16213a753bccc2/LICENSE",
+    "texts": [
+      "third-party/cargo/nano-gemm/LICENSE"
+    ]
+  },
+  "nano-gemm-core-0.1.0": {
+    "archive_sha256": "fe3fc4f83ae8861bad79dc3c016bd6b0220da5f9de302e07d3112d16efc24aa6",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/94fdd65f108a9459654b113d6723ad6c64bc9e50/LICENSE",
+    "texts": [
+      "third-party/cargo/nano-gemm/LICENSE"
+    ]
+  },
+  "nano-gemm-f32-0.1.0": {
+    "archive_sha256": "4e3681b7ce35658f79da94b7f62c60a005e29c373c7111ed070e3bf64546a8bb",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/d891c53a839db924309765a7c91e6bb6abec0123/LICENSE",
+    "texts": [
+      "third-party/cargo/nano-gemm/LICENSE"
+    ]
+  },
+  "nano-gemm-f64-0.1.0": {
+    "archive_sha256": "bc1e619ed04d801809e1f63e61b669d380c4119e8b0cdd6ed184c6b111f046d8",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/d891c53a839db924309765a7c91e6bb6abec0123/LICENSE",
+    "texts": [
+      "third-party/cargo/nano-gemm/LICENSE"
+    ]
+  },
+  "npyz-0.8.4": {
+    "archive_sha256": "9f0e759e014e630f90af745101b614f761306ddc541681e546649068e25ec1b9",
+    "license": "MIT",
+    "basis": "npyz and npy notices from crate README",
+    "vcs_commit": "1cdb39f4d2b167111b65d6f597398177a9a40a47",
+    "texts": [
+      "third-party/cargo/npyz/LICENSE"
+    ]
+  },
+  "objc-sys-0.3.5": {
+    "archive_sha256": "cdb91bdd390c7ce1a8607f35f3ca7151b65afc0ff5ff3b34fa350f7d7c7e4310",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt",
+    "texts": [
+      "third-party/cargo/objc/LICENSE"
+    ]
+  },
+  "objc2-0.5.3": {
+    "archive_sha256": "19d5490aaf8f1d7cf7688dfa9b0ce07900e168852c45cd2c03f534dfd27cfd0b",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/5237cbf081d04ef75a1f6a207b4018e7c1ae7438/LICENSE.txt",
+    "texts": [
+      "third-party/cargo/objc/LICENSE"
+    ]
+  },
+  "objc2-0.6.5": {
+    "archive_sha256": "08849bbd4767dfae9457696856ae1c84fe4e0281bbe4a7abff2d0e06fb7981f8",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/d7d2fa23ceaa5e6096c923b081040e5d81b3b9df/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "objc2-app-kit-0.2.2": {
+    "archive_sha256": "e4e89ad9e3d7d297152b17d39ed92cd50ca8063a89a9fa569046d41568891eff",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/LICENSE.txt",
+    "texts": [
+      "third-party/cargo/objc/LICENSE"
+    ]
+  },
+  "objc2-app-kit-0.3.2": {
+    "archive_sha256": "d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "objc2-core-foundation-0.3.2": {
+    "archive_sha256": "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "objc2-core-graphics-0.3.2": {
+    "archive_sha256": "e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "objc2-encode-4.1.0": {
+    "archive_sha256": "ef25abbcd74fb2609453eb695bd2f860d389e457f67dc17cafc8b8cbc89d0c33",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/8d214f5477365ffcbcbb7de058c86ed9a518efb7/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "objc2-foundation-0.2.2": {
+    "archive_sha256": "0ee638a5da3799329310ad4cfa62fbf045d5f56e3ef5ba4149e7452dcf89d5a8",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/LICENSE.txt",
+    "texts": [
+      "third-party/cargo/objc/LICENSE"
+    ]
+  },
+  "objc2-foundation-0.3.2": {
+    "archive_sha256": "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "objc2-metal-0.3.2": {
+    "archive_sha256": "a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "objc2-quartz-core-0.3.2": {
+    "archive_sha256": "96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "objc2-uniform-type-identifiers-0.3.2": {
+    "archive_sha256": "7902ac02859fc1f7045f8b598c63f1ae0cc7efeaa06a9bc9f3d9a3c955974fa4",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+    "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
+    "texts": [
+      "third-party/cargo/objc-sdk/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "pathfinder_geometry-0.5.1": {
+    "archive_sha256": "0b7b7e7b4ea703700ce73ebf128e1450eb69c3a8329199ffbfb9b2a0418e5ad3",
+    "license": "MIT/Apache-2.0",
+    "basis": "registry manifest",
+    "vcs_commit": "a5e98fac00f433fe2ff4b2135383d82491b8bfc5",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "pathfinder_simd-0.5.6": {
+    "archive_sha256": "4500030c302e4af1d423f36f3b958d1aecb6c04184356ed5a833bf6b60435777",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/servo/pathfinder/6c3c0466f451c5bd2007087728cd168798cd64e8/LICENSE-APACHE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "profiling-1.0.18": {
+    "archive_sha256": "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-APACHE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "profiling-procmacros-1.0.18": {
+    "archive_sha256": "4488a4a36b9a4ba6b9334a32a39971f77c1436ec82c38707bce707699cc3bbcb",
+    "license": "MIT OR Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-APACHE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "pulp-wasm-simd-flag-0.1.1": {
+    "archive_sha256": "1d8f70e07b9c3962945a74e59ca1c511bba65b6419468acc217c457d93f3c740",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/sarah-quinones/pulp/5eb07fd7b68edf0a5e19f71737d315f72a510295/LICENSE",
+    "texts": [
+      "third-party/cargo/pulp/LICENSE"
+    ]
+  },
+  "seahash-4.1.0": {
+    "archive_sha256": "1c107b6f4780854c8b126e228ea8869f4d7b71260f962fefb57b996b8959ba6b",
+    "license": "MIT",
+    "basis": "registry manifest",
+    "review": "Confirm upstream copyright notices. Only MIT terms are available.",
+    "vcs_commit": "94b632aeac099031c373599313d5b5f0acbbaec0",
+    "texts": [
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "simd_helpers-0.1.0": {
+    "archive_sha256": "95890f873bec569a0362c235787f3aca6e1e887302ba4840839bcc6459c42da6",
+    "license": "MIT",
+    "basis": "registry manifest",
+    "review": "Confirm upstream copyright notices. Only MIT terms are available.",
+    "vcs_commit": "ca1a2f84aa386d758e98f8a609d990263932fb85",
+    "texts": [
+      "third-party/cargo/mit-terms/LICENSE"
+    ]
+  },
+  "spirv-0.3.0+sdk-1.3.268.0": {
+    "archive_sha256": "eda41003dc44290527a59b13432d4a0379379fa074b70174882adfbdfd917844",
+    "license": "Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/gfx-rs/rspirv/e91a5debc10c395b36db7721dfff6326d697a1e2/LICENSE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "spirv-0.4.0+sdk-1.4.341.0": {
+    "archive_sha256": "d9571ea910ebd84c86af4b3ed27f9dbdc6ad06f17c5f96146b2b671e2976744f",
+    "license": "Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/gfx-rs/rspirv/8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4/LICENSE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "stacksafe-0.1.4": {
+    "archive_sha256": "1d9c1172965d317e87ddb6d364a040d958b40a1db82b6ef97da26253a8b3d090",
+    "license": "Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/fast/stacksafe/a5c029b7d3a5fe6771ecd79266b6e21313cfa174/LICENSE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "stacksafe-macro-0.1.4": {
+    "archive_sha256": "172175341049678163e979d9107ca3508046d4d2a7c6682bee46ac541b17db69",
+    "license": "Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/fast/stacksafe/a5c029b7d3a5fe6771ecd79266b6e21313cfa174/LICENSE",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "svg_fmt-0.4.5": {
+    "archive_sha256": "0193cc4331cfd2f3d2011ef287590868599a2f33c3e69bc22c1a3d3acf9e02fb",
+    "license": "MIT/Apache-2.0",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/nical/rust_debug/93f414cd572b5c2781df93dbdc068ed13443d05a/LICENSE",
+    "texts": [
+      "third-party/cargo/rust-debug/LICENSE",
+      "LICENSES/Apache-2.0.txt"
+    ]
+  },
+  "taffy-0.9.0": {
+    "archive_sha256": "a13e5d13f79d558b5d353a98072ca8ca0e99da429467804de959aa8c83c9a004",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/DioxusLabs/taffy/599b1b7d7410d97e13bafc4c01fbe6d7a9cf060a/LICENSE.md",
+    "texts": [
+      "third-party/cargo/taffy/LICENSE"
+    ]
+  },
+  "wasmtime-jit-icache-coherence-28.0.1": {
+    "archive_sha256": "9bedb677ca1b549d98f95e9e1f9251b460090d99a2c196a0614228c064bf2e59",
+    "license": "Apache-2.0 WITH LLVM-exception",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/1bdf2c2b5d2126934bdc7d85b51540c70ada7be9/LICENSE",
+    "texts": [
+      "third-party/cargo/wasmtime/LICENSE"
+    ]
+  },
+  "xim-ctext-0.3.0": {
+    "archive_sha256": "2ac61a7062c40f3c37b6e82eeeef835d5cc7824b632a72784a89b3963c33284c",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/Riey/xim-rs/65f77e44524ba487285a63aac4080faf2c05b4ed/LICENSE",
+    "texts": [
+      "third-party/cargo/xim-rs/LICENSE"
+    ]
+  },
+  "xim-parser-0.2.2": {
+    "archive_sha256": "5dcee45f89572d5a65180af3a84e7ddb24f5ea690a6d3aa9de231281544dd7b7",
+    "license": "MIT",
+    "basis": "repository license at crate revision",
+    "source": "https://raw.githubusercontent.com/Riey/xim-rs/7300de35a111de2df1a694bf70454532a8419685/LICENSE",
+    "texts": [
+      "third-party/cargo/xim-rs/LICENSE"
+    ]
+  },
+  "zune-inflate-0.2.54": {
+    "archive_sha256": "73ab332fe2f6680068f3582b16a24f90ad7096d5d39b974d1c0aff0125116f02",
+    "license": "MIT OR Apache-2.0 OR Zlib",
+    "basis": "registry manifest",
+    "vcs_commit": "69502ce83fdfecdd0beefd677e2abb3781b29d98",
+    "texts": [
+      "LICENSES/Apache-2.0.txt"
+    ]
+  }
+}

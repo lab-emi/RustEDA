@@ -7,12 +7,14 @@ import hashlib
 from collections import Counter
 import re
 
+from sweep_evidence import check_sweep
 from release_data import ROOT, digest, local, manifest, numeric, read, require
 
 DESIGNS = ('ihp_sha256_core', 'ihp_picorv32_top', 'ihp_aes_core', 'sky130_sha256_core')
 STAGES = ('lint', 'synth', 'fp_place_cts_resize', 'route_and_antenna', 'export_gds')
 QOR = ('non_filler_area_um2', 'routed_wirelength_um', 'routed_vias')
 BRIDGE = 'G2_ams_overhead_and_scale'
+DRC_FIELDS = ('exit_code', 'status', 'total_violations', 'violations_sha256', 'rule_counts', 'rules_evaluated')
 
 
 def equal(value, expected, key, tolerance=1e-8):
@@ -300,13 +302,53 @@ def check_record(meta, doc):
             and doc['host'], 'benchmark identity')
 
 
+def check_all_cases(profile, data, orig, binary):
+    catalog = manifest('catalog')['inputs']
+    first = data['drc_' + profile]
+    meta, doc = catalog['p21_' + profile], data['p21_' + profile]
+    check_record(meta, doc)
+    require(doc['profile'] == profile and doc['git'] == first['git'] and doc['source'] == first['source']
+            and meta['source_commit'] == doc['git']['RustEDA'] and meta['module_commit'] == doc['source']['commit']
+            and meta['input_manifest'] == catalog['drc_' + profile]['input_manifest']
+            and digest(local(meta['runner'])) == doc['source']['runner_sha256']
+            and doc['deck_sha256'] == first['deck_sha256'] and doc['layouts'] == orig['layouts'],
+            'full replay inputs')
+
+    def key(r):
+        return r['design'], r['suite'], r['case'], tuple(r['flags'])
+
+    reference = {key(r): r for r in orig['rows']}
+    require(len(reference) == len(doc['rows']) == {'standard': 44, 'maximal': 6}[profile]
+            and {key(r) for r in doc['rows']} == set(reference), 'missing P2.1 case')
+    for row in doc['rows']:
+        baseline = reference[key(row)]
+        binary.add(row['binary_sha256'])
+        require(row['timeout_s'] == baseline['timeout_s'] and numeric(row['wall_s'], 'wall') > 0
+                and re.fullmatch('[a-f0-9]{64}', row['binary_sha256'])
+                and all(re.fullmatch('[a-f0-9]{64}', row[k]) for k in ('stdout_sha256', 'stderr_sha256'))
+                and set(row['matched']) == set(DRC_FIELDS) and all(
+                    row['matched'][k] is (row[k] == baseline[k]) for k in DRC_FIELDS), 'wrong replay match status')
+        if row['status'] in {'clean', 'violations'}:
+            require(row['stop'] is None and type(row['exit_code']) is int
+                    and row['exit_code'] == int(row['status'] == 'violations')
+                    and type(row['total_violations']) is int
+                    and type(row['rules_evaluated']) is int and row['rules_evaluated'] > 0
+                    and all(type(n) is int and n >= 0 for n in row['rule_counts'].values())
+                    and row['total_violations'] == sum(row['rule_counts'].values())
+                    and (row['total_violations'] > 0) == (row['status'] == 'violations')
+                    and re.fullmatch('[a-f0-9]{64}', row['violations_sha256'])
+                    and numeric(row['peak_rss_bytes'], 'peak RSS') > 0, 'unverified markers')
+        else:
+            require(row['status'] == 'unverified' and row['total_violations'] is None
+                    and not all(row['matched'].values()), 'unreported interruption')
+
+
 def check_drc(data):
     catalog = manifest('catalog')['inputs']
     base = ROOT / 'modules/RustDRC'
     history = base / 'benchmarks/p21-history.json'
     profiles = read(history)['profiles']
     binary = set()
-    fields = ('exit_code', 'status', 'total_violations', 'violations_sha256', 'rule_counts', 'rules_evaluated')
     for profile, threads in [('standard', [1, 4, 12]), ('maximal', [12])]:
         name = 'drc_' + profile
         meta, doc = catalog[name], data[name]
@@ -331,10 +373,11 @@ def check_drc(data):
             require(row['design'] in doc['layouts'] and row['suite'] == 'all' and len(baseline) == 1
                     and row['status'] == 'violations' and row['exit_code'] == 1 and row['stop'] is None
                     and row['total_violations'] == sum(row['rule_counts'].values())
-                    and all(row['matched'][k] is True and row[k] == baseline[0][k] for k in fields)
+                    and all(row['matched'][k] is True and row[k] == baseline[0][k] for k in DRC_FIELDS)
                     and all(numeric(row[k], k) > 0 for k in ('wall_s', 'peak_rss_bytes', 'timeout_s'))
                     and all(re.fullmatch('[a-f0-9]{64}', row[k]) for k in
                             ('stdout_sha256', 'stderr_sha256', 'binary_sha256')), 'P2.1 marker mismatch')
+        check_all_cases(profile, data, orig, binary)
     require(len(binary) == 1, 'different DRC executables')
 
 
@@ -434,9 +477,11 @@ def check():
     check_loop(data['loop'])
     check_pilot(data['pilot'])
     check_drc(data)
+    check_sweep(data['clock_sweep'])
     check_ems(data['ems_live'])
     for key, count in [('lna', 106), ('filter', 52)]:
         require(data[key] == data[key + '_report']['rsi'] and data[key]['total_iterations'] == count,
                 f'{key} simulation record')
     return {**result, 'root_receipts': 8, 'locked_baselines': 5, 'counter_runs': 18, 'loop_attempts': len(data['loop']['attempts']),
-            'pilot_trials': len(data['pilot']['trials'])}
+            'drc_full_cases': sum(len(data[key]['rows']) for key in ('p21_standard', 'p21_maximal')),
+            'pilot_trials': len(data['pilot']['trials']), 'clock_sweep': len(data['clock_sweep']['attempts'])}

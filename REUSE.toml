@@ -1,0 +1,40 @@
+version = 1
+
+# Project code, documentation, reports and the compilation of site notices.
+# Referenced tools, PDK data and included notices retain their own terms.
+[[annotations]]
+path = [
+    ".github/workflows/*", ".gitignore", ".gitmodules", "dev", "rusteda",
+    "rust-toolchain.toml", "CITATION.cff", "*.md", "NOTICE", "facts/*.json",
+    "scripts/**/*.py", "scripts/distribution-deny.toml", "scripts/site-tests/.gitignore",
+    "scripts/site-tests/*.json", "scripts/site-tests/audit.cjs", "scripts/zensical/*",
+    "tests/*.py", "tests/fixtures/**/*.py", "tests/fixtures/**/*.json", "docs/**", "examples/first-chip/**",
+    "benchmarks/*.json", "benchmarks/**/README.md", "benchmarks/**/*.py", "benchmarks/fair/yosys",
+    "benchmarks/drc/*.json", "benchmarks/ems/*.json", "benchmarks/fair/*.json",
+    "benchmarks/loop/*.json", "benchmarks/pilot/*.json", "benchmarks/history/**/*.json",
+    "benchmarks/mixed_signal/**/*.sp", "benchmarks/mixed_signal/**/*.cdl",
+    "benchmarks/mixed_signal/**/*.sv", "benchmarks/mixed_signal/**/*.va",
+    "benchmarks/mixed_signal/**/*.json", "integration/**/*.md", "integration/**/*.py",
+    "integration/**/*.tcl", "integration/**/*.sh", "integration/ibex*/**/*.sv",
+    "integration/tools.example.toml", "integration/evidence/*.json", "integration/paired_bench/*.json",
+    "integration/ibex_host_benchmark/ez130/reconstructed.sha256", "integration/ibex*/**/*.sdc",
+    "integration/ibex*/**/config.json.in", "integration/ibex*/**/config.json",
+    "integration/ibex*/**/contract*.json", "integration/ibex*/**/*recipe-pins.json",
+    "integration/ibex*/**/gates.json", "integration/ibex*/**/*floorplan.json",
+    "integration/ibex*/**/*physical*.json", "integration/ibex*/**/*routing*.json",
+    "integration/ibex*/**/*interfaces.json", "integration/ibex*/**/*policy*.json",
+    "integration/ibex*/**/schedule.json", "integration/ibex*/**/scopes.json",
+    "integration/ibex*/**/selection.json",
+    "integration/ibex_pdks/gf180mcu/native/bringup/**/*.v",
+    "integration/pulpissimo_soc/ihp/tc_sram_ihp.v", "third-party/cargo/supplements.json",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 RustEDA contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Local benchmark wrapper. Upstream SoC sources and the IHP testbench are separate.
+[[annotations]]
+path = "integration/pulpissimo_soc/pulpissimo_soc_wrapper.sv"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 RustEDA contributors"
+SPDX-License-Identifier = "SHL-0.51"

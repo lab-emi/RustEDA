@@ -2,7 +2,17 @@
 
 Project code is covered by the [Apache License 2.0](LICENSES/Apache-2.0.txt).
 Retain [NOTICE](NOTICE) and all applicable upstream notices with copies.
-Dependencies and external inputs keep their own terms.
+Dependencies and external inputs keep their own terms. `LICENSES/`
+contains licenses used by files in this checkout. `third-party/` keeps
+separate texts for external components, including the [MPL terms](third-party/MPL-2.0/LICENSE)
+for Studio dependencies.
+
+## Documentation
+
+The [site notices](docs/site-notices.txt) accompany the exported documentation.
+They cover Material for MkDocs, the bundled search and interface components,
+and icons supplied with the theme. Keep these notices, the theme source maps
+and the project license with a copy of the site.
 
 ## Evaluation designs
 
@@ -13,12 +23,13 @@ The [input index](benchmarks/history/rtl-inputs.json) identifies the RTL by dige
 including the separately prepared PicoRV32 wrapper. The evaluation checkouts
 are external. See the [AES](third-party/secworks/aes/LICENSE) and
 [SHA-256](third-party/secworks/sha256/LICENSE) BSD terms and the
-[PicoRV32 ISC notice](LICENSES/ISC.txt).
+[PicoRV32 ISC notice](third-party/picorv32/LICENSE).
 
 The [PULPissimo harness](integration/pulpissimo_soc/README.md) uses the
 [PULP Platform](https://github.com/pulp-platform/pulpissimo) as an external input.
-The local SoC wrapper keeps its [SHL-0.51](https://spdx.org/licenses/SHL-0.51.html)
-header. For distribution of this wrapper we select the Apache-2.0 option offered
+The local SoC wrapper keeps its [SHL-0.51](LICENSES/SHL-0.51.txt) header.
+The [SPDX license list](https://github.com/spdx/license-list-data/blob/8ef412df51e71cd92dafdf837676973375627222/text/SHL-0.51.txt)
+supplies the included text. For distribution of this wrapper we select the Apache-2.0 option offered
 by that license. This choice covers no upstream Bender dependencies. The IHP
 testbench entered this repository in commit `4728ad1` with no separate
 copyright notice. Hold it out of release bundles pending confirmation of origin.
@@ -34,3 +45,37 @@ See [Studio's notice](apps/NOTICE) and [covered source](apps/THIRD_PARTY_NOTICES
 A release must include the notices and licenses of the components it ships,
 including each engine's own third-party notices. Git submodule links identify
 source revisions. They do not deliver a binary's license bundle.
+
+## Prepare a notice review
+
+Use the [collector](scripts/collect_notices.py) in a clean recursive
+checkout with the locked crate archives cached locally. For example, on
+Apple Silicon run
+
+```sh
+python3 scripts/collect_notices.py --target aarch64-apple-darwin
+```
+
+The private directory printed by the command contains `index.json`,
+project notices under `projects/` and license texts under `texts/` named
+by their SHA-256 digests. The index records Cargo normal dependencies and
+features for the suite CLI, the same CLI with Studio enabled, AMS and
+each engine CLI. The Common libraries appear as dependencies. The index
+retains the actual Git dependency revisions even when a workspace pins an
+earlier release of another engine. Project notices link to the source tree
+at the recorded revision.
+
+For registry crates the collector verifies the archive checksum before
+reading license and notice files. [Supplementary records](third-party/cargo/supplements.json)
+cover cases without a standalone license file in the Apple Silicon,
+Linux x86-64 and Windows MSVC x86-64 graphs. These are dependency
+inventories. They make no claim about build or runtime support on those
+platforms. The shared MIT terms preserve the permission and warranty text.
+They cannot supply a missing copyright notice. Review all flagged cases.
+
+This directory is for review only. The dependency list can include
+procedural macros. It omits build and test dependencies, external
+installations and files embedded outside Cargo. Before shipping, compare
+the actual artifacts and enabled features with this index, verify
+generated code and nested assets, attach the applicable texts and
+copyright notices, and resolve the [distribution holds](facts/rights.json).

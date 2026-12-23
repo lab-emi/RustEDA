@@ -4,12 +4,34 @@
     ".": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-      "LICENSES/ISC.txt": "041ebc727233e5bf096dd41260cbb81014d3d29ca007a15f3b1807d4e9ff288e",
-      "LICENSES/MPL-2.0.txt": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+      "third-party/picorv32/LICENSE": "041ebc727233e5bf096dd41260cbb81014d3d29ca007a15f3b1807d4e9ff288e",
+      "third-party/MPL-2.0/LICENSE": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
       "NOTICE": "1ecea6163f4922abf4f3a175c8376b317aaba0a7f79ac31d6df8c00fc2059dd9",
-      "THIRD_PARTY_NOTICES.md": "ab0764cd5ef2f1b303ab4b88cf02e5cd4392f4c141c9b8b1e4c4a748b63774c9",
+      "THIRD_PARTY_NOTICES.md": "b2aaf29bb038c99b5fcd29a36c2ac6a6cb6261a83c235f61c4d15b4f8a642eae",
       "third-party/secworks/aes/LICENSE": "81899e14798bc6a06e02f48959e1825b9e631f0415bccf5b74e589dabd7c7f80",
-      "third-party/secworks/sha256/LICENSE": "943866e8c0449b472dfebe4d10f0641240abb37778165eb4e68200ce1180890d"
+      "third-party/secworks/sha256/LICENSE": "943866e8c0449b472dfebe4d10f0641240abb37778165eb4e68200ce1180890d",
+      "docs/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c",
+      "third-party/cargo/CC0-1.0/LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "third-party/cargo/blade/LICENSE": "8e9e23a134d00ae1760811ca60482b2e98b2db9154ffda66e58791796aa24ca1",
+      "third-party/cargo/equator/LICENSE": "97d3424e347e8fa236806725ce9837bb453d4dfc9ce1d4733fd6023a8038000a",
+      "third-party/cargo/faer/LICENSE": "4263a9907c8e8d799f714d5cf2ec18663772f09e7eef3eeaaab074ea29ee1358",
+      "third-party/cargo/lyon/LICENSE": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06",
+      "third-party/cargo/matrixcompare/LICENSE": "e9306dd6396046f8e887952447e1a1276ba198d65351590d85d641a7181bdf48",
+      "third-party/cargo/mit-terms/LICENSE": "2feb73e4b4bf7b1f33dc94ad063e1ef76d417c335cdbf5dea061fdd6e59df96c",
+      "third-party/cargo/nano-gemm/LICENSE": "310b7323adcc27fc94c45d1155b6c89c17986576d790f766a04c855662428a7c",
+      "third-party/cargo/npyz/LICENSE": "30042beb9bc71e557fe6912339ec938ad168124f5f9c516a8535633bb3e39058",
+      "third-party/cargo/objc-sdk/LICENSE": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+      "third-party/cargo/objc/LICENSE": "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5",
+      "third-party/cargo/pulp/LICENSE": "d64f878c89bd5f1e5ada7e4aad57690b122727cf5229b7b87ea1980c188da1d9",
+      "third-party/cargo/rust-debug/LICENSE": "7e98bed7f100747aaae7d82ab94fbe6b76fd6b84b09a3aaa413bff8196d0fbb1",
+      "third-party/cargo/supplements.json": "004504878016736ca978704c4787a456c586ee03949597fc6cc7d21af3e5660a",
+      "third-party/cargo/taffy/LICENSE": "a7083ef3dd41a65eeb2162c2c091b0082e2724fb4c6ed029b363c7840d244ecd",
+      "third-party/cargo/wasmtime/LICENSE": "a6c48161a09acc75a0e25503bab66a731eb5fba5392ed4bb4743e4ba5085327a",
+      "third-party/cargo/clipboard-win/LICENSE": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+      "third-party/cargo/gpu-alloc/LICENSE": "12121dfa588677007848ab922a45a1e3248868f6ff063598fceb3141d7897314",
+      "third-party/cargo/xim-rs/LICENSE": "efa1224931b98468f5005f77285457f8d2eab0a77a15941aa10abbab1ae9a74e",
+      "LICENSES/SHL-0.51.txt": "3a8703a66bc3ac9a0c001549499b2528b01bc0e5a12c6fd968f7551e5b320448",
+      "REUSE.toml": "d734dcf3a3391a4e1fdd0a427fe923fb44a7eddfb287534761764dd834b29cc1"
     },
     "modules/RustDRC": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -20,27 +42,31 @@
       "fixtures/pdk/ihp-sg13g2-drc-deck.json.license": "37b404c25ac8ae48b27d07dd046d854ed9cba5f7487419fb50f7500ee6b327af",
       "fixtures/pdk/sky130A-drc-deck.json.license": "37b404c25ac8ae48b27d07dd046d854ed9cba5f7487419fb50f7500ee6b327af",
       "third-party/deck-rules.csv": "423433e15330de81636afbd390c6c9befc3df173be451b61a330ddd2f5fb22d8",
-      "third-party/layouts.md": "4a0b2cba3ef343549babd6f6c96cafc685326025e2d6401d12987dad16c3973b"
+      "third-party/layouts.md": "4a0b2cba3ef343549babd6f6c96cafc685326025e2d6401d12987dad16c3973b",
+      "REUSE.toml": "358368e0cdbd3c73ea5c9384a404c9e7cbfede834fbe7e13260fc55e181b6ed7"
     },
     "modules/RustEDA-Common": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "LICENSES/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "NOTICE": "aa22062770ac4c2a552a1bd6b89c3951ef18749bbb306af936ae122801b44851",
-      "THIRD_PARTY_NOTICES.md": "6b32f48a14debc789a479940db2f8eec7ab350d7d966b663380b4b1b46d8e547"
+      "THIRD_PARTY_NOTICES.md": "6b32f48a14debc789a479940db2f8eec7ab350d7d966b663380b4b1b46d8e547",
+      "REUSE.toml": "43cf0b00846d690d3f55784095d0b36499c7a57c17d7a9e7baed574c1e12bc8b"
     },
     "modules/RustEMS": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "71128960e7e695288330a41b874322cdd121d452fb74a3f6e40392a448fab916",
-      "THIRD_PARTY_NOTICES.md": "3cc83dbd3f9ae70a98536f0ae6400b6c4a3133ff686af6779314ee33362ae0aa",
-      "third-party/inputs.csv": "4a67c60aaf17a6211a9b30d9288a9b10bb6921c410d663744675e6542cdb395f"
+      "THIRD_PARTY_NOTICES.md": "fb8136bd14b780f026b635c741b2e3c97fa64687463a6b90ea967ee2a17e2d09",
+      "third-party/inputs.csv": "4a67c60aaf17a6211a9b30d9288a9b10bb6921c410d663744675e6542cdb395f",
+      "REUSE.toml": "1864c03773c3534de8100f9eaa290134789cc019ae22f9097d32d61fab007714"
     },
     "modules/RustLVS": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "e6762b6ae1176722ffa8232032a886a56c6e6307f8ff85638c555b9b23a880e1",
       "THIRD_PARTY_NOTICES.md": "dcb67cf72148c6c7b58058612dec2821e8627df40bbb094f0f14ef9e49adefbb",
-      "third-party/inputs.csv": "fe1578908ad12d26358465c71f527280cd1f66b87560cb0559084e683bee3eb7"
+      "third-party/inputs.csv": "fe1578908ad12d26358465c71f527280cd1f66b87560cb0559084e683bee3eb7",
+      "REUSE.toml": "1d213a6e0f9ffde9cf36353774d3abbeafce1a6018c5e525368a9be61cf2ed4b"
     },
     "modules/RustLayout": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -50,7 +76,7 @@
       "LICENSES/OFL-1.1.txt": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
       "LICENSES/Ubuntu-font-1.0.txt": "2f0015108d68627bd788d313f529c21ff4da2c2c42a5e1f3883acc83480f9002",
       "NOTICE": "8c041ac830fef6bb72f9acc460f0a9300bcffd0fca8d77d7bb0815cce6328267",
-      "THIRD_PARTY_NOTICES.md": "4e2df61e5e534bfa6c71e02733f51317a8016694bd09707d565783b850b4e42b",
+      "THIRD_PARTY_NOTICES.md": "71de9170a3c8dfdc1deca6a9b9aefdf2d9d99994653030fb1ab16f53426f06d0",
       "crates/rustlayout-tech/decks/gf180mcuD-drc-deck.json.license": "2301a1c0b63c679234829055fb0d79068181cb033b212c2cec462860a371b8f4",
       "crates/rustlayout-tech/decks/ihp-sg13g2-drc-deck.json.license": "80de516864f320f7bbd40e9bdbfc4d3a1f3bb7a26135259cc7c6e756c2fedf62",
       "crates/rustlayout-tech/decks/ihp-sg13g2-rf-layers.json.license": "e981cc413e0cb4740e0d42f07df6894efd6e58c30e2d9c3d3d79238e35d2f919",
@@ -62,15 +88,18 @@
       "third-party/epaint_default_fonts/SHA256SUMS": "4e14654cf117699a56d9115fa421e66d1826934bc21a59897cf1fe566fd36236",
       "third-party/epaint_default_fonts/UFL.txt": "2f0015108d68627bd788d313f529c21ff4da2c2c42a5e1f3883acc83480f9002",
       "third-party/epaint_default_fonts/egui-icons.txt": "36dbbfd79d73974f864116879c17dd11559e1340277385f1ac52d8d29a5f5c79",
-      "third-party/epaint_default_fonts/emoji-icon-font-mit-license.txt": "b9d2c1d909aa149996fd4c91dcb92b2362a04431640c1d200959da94caf8cde1"
+      "third-party/epaint_default_fonts/emoji-icon-font-mit-license.txt": "b9d2c1d909aa149996fd4c91dcb92b2362a04431640c1d200959da94caf8cde1",
+      "REUSE.toml": "749f25e5029ab20afdef788ea99ec85facbf485d65aa18b35b2bf601434392d8"
     },
     "modules/RustRCX": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "f583fccb367be0b1c6c9f71dbc294b5352173a0093bb7735262c607caedc24a4",
-      "THIRD_PARTY_NOTICES.md": "4b41399ecc027fb7db7eba4036063acadd66a4456ffa7093ae45d4c34c268fbc",
+      "THIRD_PARTY_NOTICES.md": "0c9cbb7799530b9724a60f6453aca719f271918e9bb65bf0e312dd60f9d87d55",
       "deny.toml": "7ab33b0bc0cd2e5abe86a69f07102c5f42d38e248b855f01e5ae8db3aa0aa391",
-      "third-party/profiles.csv": "5e4c39704a3582e98720d0a20af811d5de946ac24105d473df84e99ea9698266"
+      "third-party/profiles.csv": "5e4c39704a3582e98720d0a20af811d5de946ac24105d473df84e99ea9698266",
+      "docs/_tools/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c",
+      "REUSE.toml": "602417d9cda8104586d5123d15abbc0eb341ddbce4f5425877d905edb86fd82e"
     },
     "modules/RustROAD": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -81,7 +110,7 @@
       "LICENSES/OFL-1.1.txt": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
       "LICENSES/Ubuntu-font-1.0.txt": "2f0015108d68627bd788d313f529c21ff4da2c2c42a5e1f3883acc83480f9002",
       "NOTICE": "0c8298b8304ac1a8484213421b07276154feefa8f688b77fcdf7e07614058aa7",
-      "THIRD_PARTY_NOTICES.md": "48a56c12354df5fc5eae4abf343ac1f31b54f98bf3c5edaccbc70fb873fea6e7",
+      "THIRD_PARTY_NOTICES.md": "a0208167defa0d9f761b9aaebe7881561cf3415721b7f509702f0be9bba83b30",
       "deny.toml": "1178acba93ba5e7edabea0fc3ed0dc4e15bcfc399a4234ce388d1feeee149952",
       "third-party/epaint_default_fonts/FONT-SHA256SUMS": "473913f16b9dd2271cab105ee2051d179b45e6b2ae4d341e70b36d4d2b018d0e",
       "third-party/epaint_default_fonts/Hack-Regular.txt": "47c0cccbeec7e8614548cc485588b28149e7874188df5f41b36efebcee285c87",
@@ -90,22 +119,26 @@
       "third-party/epaint_default_fonts/UFL.txt": "2f0015108d68627bd788d313f529c21ff4da2c2c42a5e1f3883acc83480f9002",
       "third-party/epaint_default_fonts/egui-icons.txt": "36dbbfd79d73974f864116879c17dd11559e1340277385f1ac52d8d29a5f5c79",
       "third-party/epaint_default_fonts/emoji-icon-font-mit-license.txt": "b9d2c1d909aa149996fd4c91dcb92b2362a04431640c1d200959da94caf8cde1",
-      "third-party/pdk-fixtures.csv": "98310ba08d9142038b75517f60db3f0db897be1ba163fdc6eaec075a727369de"
+      "third-party/pdk-fixtures.csv": "98310ba08d9142038b75517f60db3f0db897be1ba163fdc6eaec075a727369de",
+      "REUSE.toml": "a331ccd704fb53f749356a51ee4b912079e4cc74e5fad1a95110c25ae3f98d51"
     },
     "modules/RustSRAM": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "8960945c8053dffd9b7ccc617f4e54e45be572f13100cc99cba8440754e2fe47",
-      "THIRD_PARTY_NOTICES.md": "c431e10d7680bdcc3e8699a3048de1dbdecb1258cda43d9f469be6c6d95e4f19",
-      "deny.toml": "ff6c79cadeab81a23199cf7b2c2c5771cee0885e11fd3c1651b5cadce7d52baa"
+      "THIRD_PARTY_NOTICES.md": "5b82bf2f9269ff3393f631b0efb7d97239b0bd1a6f6bffb220e718b19ca85e4c",
+      "deny.toml": "ff6c79cadeab81a23199cf7b2c2c5771cee0885e11fd3c1651b5cadce7d52baa",
+      "docs/_tools/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c",
+      "REUSE.toml": "ed2981875f0064bf7a05a16678ad78baad9a6c53b9a45df70d24fa46d98c6ed1"
     },
     "modules/RustSTA": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "1d229f303b57daefabb1630a915fd913622b407090620518732a7855910bb197",
       "REUSE.toml": "69799dda61ba4213c7b45aab1a3c3fbbdf4ba7e4cd0fa43020b270ee47f05c18",
-      "THIRD_PARTY_NOTICES.md": "e253fca8c9406ef33e76b742fd87c657817e05003d0a020ae4e65fc3e5172c0e",
-      "deny.toml": "aba118a7b2ccc5e43243c73cf060d3e904c8fea797e355c8af015b94f3f6e0f2"
+      "THIRD_PARTY_NOTICES.md": "1b8518b4c5d01292d528be992a4bba3d532c994ecfb8c8ed5c31814ab678f698",
+      "deny.toml": "aba118a7b2ccc5e43243c73cf060d3e904c8fea797e355c8af015b94f3f6e0f2",
+      "docs/_tools/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c"
     },
     "modules/RustSchem": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -131,14 +164,16 @@
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "126955032a2f069fc320459d180fe938dd4744540cb94d7ddaef2f2339d24a12",
       "THIRD_PARTY_NOTICES.md": "fa02b97328eb5b6d4bea925b0b72d0f7eb709d208ec621d7b5c1f85c7590372e",
-      "third-party/inputs.csv": "6f10738a723211538a3bd9b9531da88e7b9317e7e80de661099e33ff2a95a7fa"
+      "third-party/inputs.csv": "6f10738a723211538a3bd9b9531da88e7b9317e7e80de661099e33ff2a95a7fa",
+      "REUSE.toml": "3e63b3733d6c68a4fa4e8f244999a184ebb62d1486cbce9ab8eaffdd22d2954b"
     },
     "modules/RustSpice": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "77265d64d0d89b7c143af06116ccd8daea52d02d99fd306b5fbf484ac612a34a",
       "THIRD_PARTY_NOTICES.md": "c291ba11b89416008663592b400aca8fb3959ad9bd3970c15e030f795d1e47af",
-      "third-party/inputs.csv": "3a0b68fed736524f2560cf04488d0476ac40b7b51ba19aa0d640bb2d3dfc7c6c"
+      "third-party/inputs.csv": "3a0b68fed736524f2560cf04488d0476ac40b7b51ba19aa0d640bb2d3dfc7c6c",
+      "REUSE.toml": "f6634f58750ef34f828ac4fde12ae6969034be4e80c4003d6c0d944b116afbe8"
     },
     "modules/RustSys": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -146,36 +181,37 @@
       "LICENSES/ISC.txt": "d9a1bd691f04280a8369a4aa69b6be20c0e2ee6d164a17ad8a8ef49da8ea0ea9",
       "NOTICE": "85d7cc8db15330daf42a7d6f1a197dbb78f4a021d74af1597495d47d10089b5f",
       "REUSE.toml": "15ab5e02d6722d94609fa981993f3ab814643915fda9d5d15f72ab2fd82cffc7",
-      "THIRD_PARTY_NOTICES.md": "137bfe4ab84ee23e3bd4c539eb573779590efb076a50e00706aba835ea0ff7b7",
+      "THIRD_PARTY_NOTICES.md": "848b0dbb15e54d751c161df10a0acf51e2107f6dff4e5eef5aebc704baf69aec",
       "deny.toml": "aba118a7b2ccc5e43243c73cf060d3e904c8fea797e355c8af015b94f3f6e0f2",
-      "verification/benchmarks/open-hardware/serv-members.json": "4c6e137a7a19fd70a236f2f9623c1f6021cfb05f3d26a6fd819da4259001b545"
+      "verification/benchmarks/open-hardware/serv-members.json": "4c6e137a7a19fd70a236f2f9623c1f6021cfb05f3d26a6fd819da4259001b545",
+      "docs/_tools/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c"
     },
     "apps": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-      "LICENSES/MPL-2.0.txt": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+      "third-party/MPL-2.0/LICENSE": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
       "NOTICE": "d26c7a7d2e1077132ec8fa1b120a43c0f9869bcdc7cc593f110947cdca0f1b9c",
-      "REUSE.toml": "69923d832273e4d0e113f84c3acee33688e52817ece87608bd43f8371abfda40",
-      "THIRD_PARTY_NOTICES.md": "e75a0cfe13d3ea645d3addd729a557e697dacbe5544ecb211c1807d75579c473",
+      "REUSE.toml": "22931a0fed1225d219511f356c350897392d0e16c96e03407a84a0ca106bca99",
+      "THIRD_PARTY_NOTICES.md": "05600c1aedd01096579e753d1cdb010ff2359cc94783d3c1fe23f4c3765bf776",
       "deny.toml": "73ca788591f12786f8e822b8f1cc10f7cc51460464cb3f3bb3a26c5c22f3a34c"
     }
   },
   "locks": {
-    "apps/Cargo.lock": "5d01e2a8b1e5b9feac46ea47b8dd70b3076657b411eb432414f7783830855574",
-    "modules/RustDRC/Cargo.lock": "022d38e4c76a773ab1280076b264d7825b4b3a956297ca796ded7d72e1cd5732",
+    "apps/Cargo.lock": "3e6c09bf7885074694e107aa7f01a5e73c3ae072d0db1f9a79fda2b7e46a33bc",
+    "modules/RustDRC/Cargo.lock": "00c86d6a2e37d1a7ff279e6863884c51e56b09a5b3230ce7bcf71295d7fd475f",
     "modules/RustEDA-Common/Cargo.lock": "35bdce677f320b8ddf9e5fd5ed69d2d2a7f56b6b7d86472918ca0a89637155c7",
-    "modules/RustEMS/Cargo.lock": "d213a73a844be01deb51db583b3a26d79be3d60c460f9d4f439bea1405e7f87d",
-    "modules/RustLVS/Cargo.lock": "4b31739f5e26062c034f79155eb9ffa676b8f2fea621abd65c6b51ee526be175",
-    "modules/RustLayout/Cargo.lock": "0761ea0de5598d462d5c0f1d58e1ff3e84b3bdc8d7fbd239337b8af5b4310713",
-    "modules/RustRCX/Cargo.lock": "c3d32973fe9226b0c69053434fee5c417037cdc0b3ca9f07cf4cbec40091bc90",
-    "modules/RustROAD/Cargo.lock": "53c8c0fd8482508dabcc2ec5e1161f00f28629f4f878954b1f3cb4ce85f48ad8",
-    "modules/RustSRAM/Cargo.lock": "6c6488e32e27836d8e0c8e11f80bd159e7ef5e4bb903c9338582e62389c3bd64",
-    "modules/RustSTA/Cargo.lock": "054a6185c53c7086e43290ce61f96313e6c4897294dca2725165a5712dfc2a82",
-    "modules/RustSchem/Cargo.lock": "baac2aa54610d8729271dbb4e16ca2b48ca317c2a88114150ccbf3b3e10bc7a1",
-    "modules/RustSim/Cargo.lock": "4e1c27937d6fc42b9c16626db327e4f77e6e7b440be585807451a87556e8d78d",
-    "modules/RustSpice/Cargo.lock": "7fe9ec4db9629abb77bccdd9143bdb78eaee519a6ca884235baa5361150d6885",
+    "modules/RustEMS/Cargo.lock": "bd46a72bac5d5d169dd4136494a8b8560dcb6020f1481d420f10557336618068",
+    "modules/RustLVS/Cargo.lock": "e06217b36adeff84c90cb728ccf3dafd87286858c1c26f0202f332f5779bf4f3",
+    "modules/RustLayout/Cargo.lock": "b82990ff88c9041ee401cac2511c94af9e9fa8b90f4176d7215df99d71f866e4",
+    "modules/RustRCX/Cargo.lock": "f5b324a41841d65c06b407776f8c55c3444614909292b17d649872c6eb2f7b05",
+    "modules/RustROAD/Cargo.lock": "dc4c05133821646b8ad5e9feb2d0766d23c0bad2b5a66614b1778d0d67007b02",
+    "modules/RustSRAM/Cargo.lock": "059eccdf020ee3d7862a281677ecbfd745130c45f842db5637724d49eb07703a",
+    "modules/RustSTA/Cargo.lock": "e49510b59a816510f03e70171eb71b0b5c8756d4d035af4d40406a2fafe0a1ff",
+    "modules/RustSchem/Cargo.lock": "d6c65d4762c441a8904e04dd2170ac7dbaa40998a87e1f87cb4911ddbc6bed85",
+    "modules/RustSim/Cargo.lock": "d57663f35e7ac7b6e61b110ffa50df443e318c418efd38ed1c1400d70fea3d74",
+    "modules/RustSpice/Cargo.lock": "50a446f3401c71c23ed1fc97ce0671004c6cd64522cdf1c696625c56b4961ff7",
     "modules/RustSpice/crates/rustspice-backend-cuda-simt/kernels/gpu/Cargo.lock": "e02fe8e15737270adbdedea3ca11d8051dd22f99b88552232304f6a6578a2777",
-    "modules/RustSys/Cargo.lock": "5a2538d3a5312db39659ab344feb8f9da866e3a65d76e7afb8a032512af24251"
+    "modules/RustSys/Cargo.lock": "df6495e4e7d02f67de4f6439f30fe856e728a9cd144c6e7bd025253cd17754d9"
   },
   "trademarks": {
     "use": "descriptive",
@@ -214,7 +250,12 @@
     ],
     "RustEDA": [
       "IHP testbench origin",
-      "per-target binary license bundle"
+      "per-target binary and linked artifact review",
+      "open copyright and SDK reviews in the Cargo supplements",
+      "incomplete source attributions in the distribution inventory"
+    ],
+    "RustLayout": [
+      "process data for the RustEMS inductor fixture"
     ]
   }
 }

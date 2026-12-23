@@ -44,3 +44,16 @@ Coordinate [concurrent edits](concurrency.md), then exercise the
 The [pilot protocol](pilot.md) measures whether a controller can follow
 a bounded task. The [throughput experiment](../receipts.md#counter-throughput)
 measures how many designs a fixed script can process.
+
+## Why keep the intermediate results?
+
+[Deng and colleagues](https://arxiv.org/abs/2607.17528) found that tool
+interface errors can derail an RTL-to-GDS task even when an agent can
+perform individual steps. A [DAC session on verification
+debugging](https://dac.com/2026/towards-a-fully-ai-native-eda-stack)
+describes the need to query waveforms and design data during diagnosis.
+Both are background reading. Neither evaluated RustEDA.
+
+For example, retain the requested checks, revision, tool exit and step
+verdict when an agent retries a run. Those fields tell you whether it
+fixed the design, reused an earlier proof or dropped a requirement.

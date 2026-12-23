@@ -58,6 +58,41 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .work/docs-site
+  zensical:
+    name: Compare Zensical without deploying
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            docs/requirements.txt
+            scripts/zensical/requirements.txt
+      - name: Install isolated renderers
+        run: |
+          python -m pip install --require-hashes -r docs/requirements.txt
+          python -m venv "$RUNNER_TEMP/candidate"
+          "$RUNNER_TEMP/candidate/bin/python" -m pip install --require-hashes -r scripts/zensical/requirements.txt
+      - name: Compare the unified site and standalone modules
+        run: |
+          npm ci --prefix scripts/site-tests --ignore-scripts --no-audit --no-fund
+          timeout 180s python scripts/build_docs.py
+          timeout 180s "$RUNNER_TEMP/candidate/bin/python" scripts/zensical/pilot.py
+          timeout 360s "$RUNNER_TEMP/candidate/bin/python" scripts/zensical/modules.py --material-python "$(command -v python)" --browser sample
+      - name: Exercise candidate search, layout and keyboard controls
+        run: timeout 240s npm test --prefix scripts/site-tests -- --full --zensical
+      - name: Verify the original site still reproduces independently
+        if: always() && !cancelled()
+        run: timeout 120s python scripts/audit_release.py site --all-targets
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build

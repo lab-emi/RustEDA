@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+type: software
+title: RustEDA
+message: >-
+  Cite RustEDA and the exact suite and engine revisions used in your work.
+  For a measurement, include the corresponding receipt and its digest.
+authors:
+  - name: RustEDA contributors
+repository-code: "https://github.com/lab-emi/RustEDA"
+url: "https://lab-emi.github.io/RustEDA/"
+abstract: >-
+  RustEDA provides chip design tools implemented in Rust for engineers
+  and automated design loops. It records inputs, tool versions, selected
+  checks and their outcomes for inspection and independent verification.
+keywords:
+  - electronic design automation
+  - physical design
+  - circuit simulation
+  - verification
+license: Apache-2.0

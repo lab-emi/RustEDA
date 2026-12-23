@@ -9,6 +9,7 @@ import re
 import sys
 from urllib.parse import unquote, urljoin, urlsplit
 
+from sweep_evidence import render as render_sweep
 from audit_receipts import DESIGNS, read_inputs
 from generate_diagrams import outputs as diagrams
 from release_data import DOMAIN, ROOT, git, local, manifest, numeric, pointer, require
@@ -200,6 +201,9 @@ def render_blocks(config, data):
         require(surface in metrics[key]['surfaces'], f'unapproved placement of {key}')
         return values[key]
 
+    sweep = evidence('sweep_attempts', 'clock_sweep')
+    require(sweep == data['clock_sweep']['attempts'], 'incomplete sweep')
+    result['clock_sweep'] = render_sweep(sweep, dict(zip(DESIGNS, LABELS, strict=True)))
     decks = evidence('process_suites', 'profiles')
     suites = ('main', 'antenna', 'density', 'latchup')
     rows = ['| Native deck | Main | Antenna | Density | Latch-up |',
@@ -218,6 +222,19 @@ def render_blocks(config, data):
             rows.append(f"| {profile} | {r['flags'][-1]} | {r['rules_evaluated']} | {r['total_violations']} "
                         f"| {r['exit_code']} | {r['wall_s']:.2f} | {r['peak_rss_bytes']/1024**3:.2f} |")
     result['profiles'] = '\n'.join(rows)
+    full = ['| Profile | Suite | Cases | No markers | With markers | Unverified | Exact matches |',
+            '| --- | --- | ---: | ---: | ---: | ---: | ---: |']
+    for profile in ('standard', 'maximal'):
+        replay = evidence('p21_' + profile, 'full_replay')
+        require(replay == data['p21_' + profile]['rows'], 'incomplete replay table')
+        for suite in sorted({r['suite'] for r in replay}):
+            cases = [r for r in replay if r['suite'] == suite]
+            clean = sum(r['status'] == 'clean' for r in cases)
+            errors = sum(r['status'] == 'violations' for r in cases)
+            same = sum(all(r['matched'].values()) for r in cases)
+            full.append(f'| {profile} | {suite} | {len(cases)} | {clean} | {errors} | '
+                        f'{len(cases)-clean-errors} | {same} |')
+    result['full_replay'] = '\n'.join(full)
     def rerun(k):
         return evidence('rerun_' + k, 'ems_replay')
     live = rerun('live')
@@ -235,6 +252,10 @@ def render_blocks(config, data):
     for row in manifest('sources')['credits']:
         credits.append(f"| {row['name']} | {row['role']} | {row['scope']} |")
     result['credits'] = '\n'.join(credits)
+    reading = ['| Tool | Background reading |', '| --- | --- |']
+    for r in manifest('sources')['further_reading']:
+        reading.append(f"| {r['module']} | [{r['title']}]({r['url']}) |")
+    result['reading'] = '\n'.join(reading)
     notices = ['| Repository | Notices | License texts |', '| --- | --- | --- |']
     for name in ['RustEDA'] + [m['name'] for m in config['modules']]:
         base = '..' if name == 'RustEDA' else '../modules/' + name
@@ -258,8 +279,8 @@ def metadata(config):
         body = json.dumps(obj, indent=2, ensure_ascii=False).replace('<', '\\u003c')
         return f'<script type="application/ld+json">\n{body}\n</script>'
 
-    return ('{% if page and page.file.src_uri == "index.md" %}\n' + script(app) +
-            '\n{% elif page and page.file.src_uri == "faq.md" %}\n' +
+    return ('{% if page and page.url == "" %}\n' + script(app) +
+            '\n{% elif page and page.url == "faq/" %}\n' +
             script(faq) + '\n{% endif %}\n')
 
 
@@ -345,9 +366,10 @@ def outputs():
         'docs/receipts.md': ['grid'], 'docs/agents/pilot.md': ['pilot'], 'docs/benchmarks.md': ['summary'],
         'docs/agents/rf.md': ['rf'], 'docs/first-chip.md': ['first', 'counter_limits'],
         'docs/benchmarks/multi-design.md': ['comparison'], 'docs/mixed-signal.md': ['bridge'],
-        'docs/verification.md': ['rules', 'suites', 'profiles'],
-        'docs/how-we-test.md': ['ems_replay'],
+        'docs/verification.md': ['rules', 'suites', 'profiles', 'full_replay'],
+        'docs/how-we-test.md': ['ems_replay'], 'docs/comparisons.md': ['clock_sweep'],
         'docs/acknowledgements.md': ['credits'], 'docs/licenses.md': ['notice_links'],
+        'docs/lineage.md': ['reading'],
     }
     for m in config['modules']:
         name = m['name']

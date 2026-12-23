@@ -9,11 +9,11 @@ from unittest.mock import patch
 
 from audit_receipts import check_drc, check_ems, check_pilot, check_loop, DESIGNS, check_comparison, read_inputs
 from audit_release import IDENTITY, check_notices, fingerprints, validate_commit
-from build_docs import redirects, repository_url, reviewed
+from build_docs import omit_unused_assets, redirects, repository_url, reviewed
 import publish_facts as facts
 from release_data import DOMAIN, ROOT, manifest, read
 import score_candidate as scorer
-from release_site import audit_site, check_link, check_nav, privacy
+from release_site import audit_site, check_community, check_link, check_nav, compare_search, privacy
 
 
 class PublicationTests(unittest.TestCase):
@@ -25,6 +25,111 @@ class PublicationTests(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
+
+    def test_search_requires_text_at_each_unique_location(self):
+        home = {'location': '', 'title': 'RustEDA', 'text': 'First chip'}
+        self.assertEqual(compare_search([home], [dict(home, text='<p>First  chip</p>')]), 1)
+        for changes in ({'text': ''}, {'location': 'lost/'}, {'title': ' '}):
+            with self.assertRaises(ValueError):
+                compare_search([home], [dict(home, **changes)])
+        with self.assertRaises(ValueError):
+            compare_search([home], [home, home])
+
+    def test_theme_exclusions_require_the_reviewed_language_and_asset(self):
+        publication = manifest('publication')
+        with self.assertRaisesRegex(ValueError, 'search assets'):
+            omit_unused_assets(publication, self.root, ['en', 'fr'])
+        with self.assertRaisesRegex(ValueError, 'changed unused theme asset'):
+            omit_unused_assets(publication, self.root, ['en'])
+        publication['unused_theme_assets'] = {'site-notices.txt': 'a' * 64}
+        with self.assertRaisesRegex(ValueError, 'unexpected theme exclusion'):
+            omit_unused_assets(publication, self.root, ['en'])
+
+    def test_dependency_supplements_require_actual_text_and_archive(self):
+        from collect_notices import SUPPLEMENTS, check_supplements
+        rights = manifest('rights')
+        records = check_supplements(rights)
+        key = next(iter(records))
+        with patch('collect_notices.read', return_value=records):
+            records[key]['texts'] = ['LICENSES/absent.txt']
+            with self.assertRaisesRegex(ValueError, 'missing terms'):
+                check_supplements(rights)
+            records[key]['archive_sha256'] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'invalid supplement'):
+                check_supplements(rights)
+        del rights['notices']['.'][SUPPLEMENTS]
+        with self.assertRaisesRegex(ValueError, 'notice register'):
+            check_supplements(rights)
+
+    def test_package_inventory_requires_every_member_and_safe_paths(self):
+        from check_distribution import package_lists, package_paths
+        for paths in ('', 'Cargo.toml\nCargo.toml', 'Cargo.toml\n../x', 'Cargo.toml\n/etc/x'):
+            with self.assertRaisesRegex(ValueError, 'invalid package'):
+                package_paths(paths)
+        member = dict(name='example', version='1.0.0', publish=[], license='Apache-2.0', id='one',
+                      manifest_path=str(self.root / 'driver' / 'Cargo.toml'))
+        data = dict(workspace_members=['one', 'missing'], packages=[member])
+        findings = dict(missing_copyright_info=['driver/kernels/example.ptx'],
+                        missing_licensing_info=['another/LICENSE'])
+        with patch('check_distribution.run', return_value={'exit': 1}):
+            with self.assertRaisesRegex(ValueError, 'incomplete package inventory'):
+                package_lists(self.root, self.root, data, findings)
+        data['workspace_members'] = ['one']
+        out = self.root / 'review'
+        out.mkdir()
+
+        def fake_list(folder, key, workspace, command):
+            self.assertIn('--list', command)
+            self.assertIn('--offline', command)
+            self.assertEqual(command[-1], 'example@1.0.0')
+            (folder / key).write_text('Cargo.toml\nLICENSE\nkernels/example.ptx\n')
+            return {'exit': 0}
+
+        with patch('check_distribution.run', side_effect=fake_list):
+            result = package_lists(self.root, out, data, findings)
+        entry = result['members']['example']
+        self.assertEqual(entry['root_notices'], ['LICENSE'])
+        self.assertEqual(entry['ptx'], ['kernels/example.ptx'])
+        self.assertEqual(entry['reuse_findings'], ['kernels/example.ptx'])
+
+    def test_sweep_rejects_missing_arms_and_promoted_results(self):
+        from sweep_evidence import check_attempts, check_continuations, check_sweep
+        plan = read(ROOT/'benchmarks/fair/protocol.json')
+        original = self.data['clock_sweep']
+        mutations = [
+            lambda rows: rows.pop(),
+            lambda rows: rows[0].update(score=1),
+            lambda rows: rows[1].update(sdc_sha256='0'*64),
+            lambda rows: rows[0].update(post_route_repair=False),
+            lambda rows: rows[1]['coverage'].update(passed=17),
+            lambda rows: rows[1].update(ok=True, status='reported'),
+            lambda rows: rows[1]['coverage'].update(passed=17, failed_or_blocked=-1, partial=1),
+            lambda rows: rows[0]['checks']['lvs'].update(rc=1),
+            lambda rows: rows[9]['checks']['lvs'].update(passed=True),
+            lambda rows: rows[0]['timing']['ss'].update(wns_ns=0.0),
+            lambda rows: rows[0]['timing']['ss'].update(cap_viol=0),
+            lambda rows: rows[2].update(status='reported'),
+            lambda rows: rows[5].update(status='reported'),
+            lambda rows: rows[5].update(timing=rows[0]['timing']),
+            lambda rows: rows[27]['cost'].update(wall_s=0.0),
+            lambda rows: rows[27].update(status='timeout'),
+            lambda rows: rows[27].update(post_route_repair=True),
+        ]
+        for idx, mutate in enumerate(mutations):
+            rows = deepcopy(original['attempts'])
+            mutate(rows)
+            with self.subTest(case=idx), self.assertRaises(ValueError):
+                check_attempts(rows, plan)
+        doc = deepcopy(original)
+        doc['attempts'][0]['cost']['wall_s'] /= 2
+        with self.assertRaisesRegex(ValueError, 'provenance'):
+            check_sweep(doc)
+        with self.assertRaisesRegex(ValueError, 'checkpoint changed'):
+            check_continuations(doc)
+        doc = deepcopy(original)
+        del doc['continuations']
+        with self.assertRaisesRegex(ValueError, 'without a checkpoint'):
+            check_continuations(doc)
 
     def test_reject_incomplete_native_evidence(self):
         def run(modify, code=0):
@@ -139,6 +244,26 @@ class PublicationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'stale derived content'):
                     facts.publish(True)
 
+    def test_full_drc_replay(self):
+        config = manifest('claims')
+        config['metrics']['p21_standard']['source'] = 'p21_maximal'
+        with self.assertRaisesRegex(ValueError, 'incomplete replay table'):
+            facts.render_blocks(config, self.data)
+        data = deepcopy(self.data)
+        rows = data['p21_standard']['rows']
+        rows[1] = rows[0]
+        with self.assertRaisesRegex(ValueError, 'missing P2.1 case'):
+            check_drc(data)
+        data = deepcopy(self.data)
+        match = data['p21_maximal']['rows'][0]['matched']
+        match['status'] = not match['status']
+        with self.assertRaisesRegex(ValueError, 'wrong replay match status'):
+            check_drc(data)
+        data = deepcopy(self.data)
+        data['p21_standard']['rows'][0]['stop'] = 'timeout'
+        with self.assertRaisesRegex(ValueError, 'unverified markers'):
+            check_drc(data)
+
     def test_replay_needs_complete_measurements(self):
         data = deepcopy(self.data)
         data['drc_standard']['rows'].pop()
@@ -193,6 +318,28 @@ class PublicationTests(unittest.TestCase):
             fingerprints({isc: files.pop(isc)}, self.root)
         with self.assertRaisesRegex(ValueError, 'SERV licensing'):
             check_notices(ROOT / 'modules/RustSys', files)
+        for path in ('LICENSES/SHL-0.51.txt', 'third-party/picorv32/LICENSE', 'third-party/MPL-2.0/LICENSE'):
+            root_files = manifest('rights')['notices']['.']
+            root_files.pop(path)
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'hardware or dependency'):
+                check_notices(ROOT, root_files)
+        studio = manifest('rights')['notices']['apps']
+        studio.pop('third-party/MPL-2.0/LICENSE')
+        with self.assertRaisesRegex(ValueError, 'Studio source access'):
+            check_notices(ROOT / 'apps', studio)
+
+    def test_notice_text_must_reach_each_export(self):
+        projects = manifest('rights')['notices']
+        for module in ('RustSys', 'RustSTA', 'RustRCX', 'RustSRAM'):
+            name = 'modules/' + module
+            projects[name].pop('docs/_tools/site-notices.txt')
+            with self.subTest(module=module), self.assertRaisesRegex(ValueError, 'website notices'):
+                check_notices(ROOT / name, projects[name])
+        publication = manifest('publication')
+        publication['files'] = [f for f in publication['files'] if f['destination'] != 'notice.txt']
+        with patch('audit_release.manifest', return_value=publication), self.assertRaisesRegex(
+                ValueError, 'website notices not delivered'):
+            check_notices(ROOT, projects['.'])
 
     def test_unapproved_source(self):
         publication = manifest('publication')
@@ -221,9 +368,22 @@ class PublicationTests(unittest.TestCase):
         publication = manifest('publication')
         unexpected = 'accidental-dump.json'
         (self.root / unexpected).write_text('{}')
-        publication.update(files=[], redirects={}, theme_assets={}, generated=[])
+        publication.update(files=[f for f in publication['files'] if f['source'] == 'CITATION.cff'],
+                           redirects={}, theme_assets={}, generated=[])
+        (self.root / 'CITATION.cff').write_bytes((ROOT / 'CITATION.cff').read_bytes())
         with self.assertRaisesRegex(ValueError, unexpected):
             audit_site(self.root, publication)
+
+    def test_missing_community_documents(self):
+        publication = manifest('publication')
+        publication['files'] = [f for f in publication['files'] if f['source'] != 'CITATION.cff']
+        with self.assertRaisesRegex(ValueError, 'missing citation'):
+            check_community(publication)
+        for name in ('SECURITY.md', 'RELEASING.md'):
+            damaged = deepcopy(publication)
+            del damaged['community'][name]
+            with self.assertRaisesRegex(ValueError, 'community guide set'):
+                check_community(damaged)
 
     def test_path_leaks(self):
         privacy('project/test.v', 'example')

@@ -6,25 +6,31 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
 const root = path.resolve(__dirname, '../..');
-const site = path.resolve(root, process.env.SITE_DIR || '.work/docs-site');
+const pilot = process.argv.includes('--zensical');
+// The standalone comparison supplies the exact file list from its temporary build.
+const trial = process.argv.includes('--standalone') ? JSON.parse(fs.readFileSync(0, 'utf8')) : null;
+const site = path.resolve(root, trial?.site || process.env.SITE_DIR || (pilot ? '.work/docs-zensical' : '.work/docs-site'));
 const publication = require('../../facts/publication.json');
 const pages = publication.files.filter(f => f.kind === 'page').map(f => f.url.replace(/index\.html$/, ''));
-const prefix = '/RustEDA/';
+const prefix = trial ? '/' + trial.module + '/' : '/RustEDA/';
 const all = process.argv.includes('--full');
 const capture = process.argv.includes('--capture');
-const out = path.join(root, '.work/site-checks');
+const out = path.join(root, pilot ? '.work/zensical-checks' : '.work/site-checks');
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.woff2': 'font/woff2', '.gif': 'image/gif'
 };
-const files = new Set(publication.files.map(f => f.url || f.destination)
-  .concat(Object.keys(publication.redirects), Object.keys(publication.theme_assets), Object.keys(publication.generated)));
+const files = new Set(trial ? trial.files : publication.files.map(f => f.url || f.destination)
+  .concat(Object.keys(publication.redirects), Object.keys(pilot ? publication.zensical.theme_assets : publication.theme_assets),
+    Object.keys(publication.generated)));
+if (pilot) files.add('search.json');
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const rel = decodeURIComponent(url.pathname.slice(prefix.length)) + (url.pathname.endsWith('/') ? 'index.html' : '');
-  if (!url.pathname.startsWith(prefix) || !files.has(rel) || !fs.existsSync(path.join(site, rel))) {
+  if (!url.pathname.startsWith(prefix) || !files.has(rel) || !path.resolve(site, rel).startsWith(site + path.sep) ||
+      !fs.existsSync(path.join(site, rel))) {
     res.writeHead(404).end();
     return;
   }
@@ -33,7 +39,7 @@ const server = http.createServer((req, res) => {
 });
 
 const problems = [];
-let visited = 0, audits = 0, tallest = 0, minLabel = Infinity;
+let visited = 0, audits = 0, searches = 0, tableScrolls = 0, tallest = 0, minLabel = Infinity;
 function issue(where, problem, detail) {
   problems.push({ where, problem, detail });
   if (problems.length < 12) console.error(where, problem, JSON.stringify(detail).slice(0, 330));
@@ -85,6 +91,7 @@ async function checkKeys(page, where) {
       if (!await page.locator('.md-sidebar--primary a:focus').count()) issue(where, 'open drawer', []);
       await page.keyboard.press('Escape');
       if (!await page.locator('.eda-menu:focus[aria-expanded="false"]').count()) issue(where, 'close drawer', []);
+      if (trial) return;
     }
     const active = await page.evaluate(() => {
       const a = document.activeElement;
@@ -97,8 +104,49 @@ async function checkKeys(page, where) {
     if (active) reached.push(active);
   }
   if (page.viewportSize().width < 1000 && !drawer) issue(where, 'unreachable navigation menu', []);
+  if (trial) return;
   if (reached.length !== 2 || !reached.every(r => r.focused) || reached[0].title === reached[1].title)
     issue(where, 'keyboard', reached);
+}
+
+async function checkSearch(page, origin, where) {
+  await page.goto(origin + prefix);
+  const query = page.locator('input[aria-label="Search"]:visible');
+  if (pilot) await page.keyboard.press('/');
+  else if (!await query.isVisible()) await page.locator('.md-header label[for="__search"]').click();
+  await query.fill('your first chip');
+  const link = page.locator(pilot ? 'a[role="option"][href*="/first-chip/"]'
+    : '.md-search-result a[href*="/first-chip/"]').first();
+  await link.click({timeout: 6500});
+  await page.waitForURL(url => url.pathname === prefix + 'first-chip/', {timeout: 6500});
+  const title = await page.locator('article h1').first().textContent();
+  if (!title.includes('Your first chip')) issue(where, 'wrong search result', title);
+  searches++;
+}
+
+async function checkSweep(page, where, width) {
+  const sweeps = page.locator('#matched-input-clock-sweep ~ .md-typeset__scrollwrap table');
+  const rows = await sweeps.evaluateAll(tables => tables.map(t => t.tBodies[0].rows.length));
+  if (rows.length !== 12 || rows.some(n => n !== 9)) issue(where, 'missing sweep rows', rows);
+  if (width > 390) return;
+  await page.locator('article a[href$="fair/results.json"]').last().focus();
+  await page.keyboard.press('Tab');
+  const active = page.locator('#matched-input-clock-sweep ~ .md-typeset__scrollwrap .md-typeset__table:focus');
+  if (!await active.count()) return issue(where, 'unreachable table', []);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => document.activeElement.scrollLeft > 0, null, {timeout: 2000});
+  const view = await active.evaluate(async el => {
+    el.scrollLeft = el.scrollWidth;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const box = el.getBoundingClientRect();
+    const row = el.querySelector('tbody tr');
+    const first = row.cells[0].getBoundingClientRect();
+    const last = row.cells[row.cells.length - 1].getBoundingClientRect();
+    return { focus: el.matches(':focus-visible') && parseFloat(getComputedStyle(el).outlineWidth) >= 2,
+      visible: first.left >= box.left && first.right <= last.left && last.right <= box.right + 1 };
+  });
+  if (!view.focus || !view.visible) issue(where, 'scrolling table', view);
+  tableScrolls++;
 }
 
 async function run(browser, origin, width, color, scale) {
@@ -112,13 +160,17 @@ async function run(browser, origin, width, color, scale) {
   let where;
   page.on('pageerror', e => issue(where, 'page error', e.message));
   page.on('response', r => { if (!r.ok()) issue(where, 'resource', [r.url(), r.status()]); });
-  const sample = ['', 'flows/', 'benchmarks/', 'verification/', 'agents/contracts/', 'first-chip/', 'modules/'];
-  const routes = all && scale === 1 ? pages : sample;
+  const sample = ['', 'flows/', 'benchmarks/', 'comparisons/', 'verification/', 'agents/contracts/', 'first-chip/', 'modules/'];
+  const routes = trial ? trial.routes : (all && scale === 1 ? pages : sample);
   for (const route of routes) {
     where = [color, width, scale, route || '/'].join(' ');
     await page.goto(origin + prefix + route);
-    await page.evaluate(() => document.fonts.ready);
-    const home = route === '';
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    const home = !trial && route === '';
+    const report = trial && route.endsWith('.html');
     const layout = await page.evaluate(() => {
       const box = document.documentElement;
       const actions = [...document.querySelectorAll('a.md-button')].map(a => a.getBoundingClientRect());
@@ -127,19 +179,27 @@ async function run(browser, origin, width, color, scale) {
       const moving = document.getAnimations().filter(a => a.playState === 'running').length;
       const clipped = [...document.querySelectorAll('.eda-home table, .eda-home code, .eda-home .md-typeset__table')]
         .some(el => el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0);
-      return { w: box.scrollWidth, h: box.scrollHeight, overlap, moving, clipped,
+      const tables = [...document.querySelectorAll('article table:not([class])')].filter(table => {
+        const viewport = table.parentElement;
+        const wide = viewport.scrollWidth > viewport.clientWidth + 1;
+        return table.scrollWidth > table.clientWidth + 1 || (wide && (
+          getComputedStyle(viewport).overflowX !== 'auto' || viewport.tabIndex !== 0 ||
+          !viewport.getAttribute('aria-label')));
+      }).map(table => table.querySelector('th')?.textContent);
+      return { w: box.scrollWidth, h: box.scrollHeight, overlap, moving, clipped, tables,
         article: !!document.querySelector('article h1'), theme: document.body.dataset.mdColorScheme,
         images: [...document.querySelectorAll('article img')].filter(i => i.loading !== 'lazy' && !i.naturalWidth)
           .map(i => i.getAttribute('src')) };
     });
     visited++;
     if (home) tallest = Math.max(layout.h, tallest);
-    if (layout.w > width || layout.images.length || !layout.article || layout.overlap || layout.moving || layout.clipped ||
-        layout.theme !== (color === 'dark' ? 'slate' : 'default') || (home && layout.h >= 6000))
+    if (layout.w > width || layout.images.length || layout.overlap || layout.moving || layout.tables.length ||
+        (!report && (!layout.article || layout.theme !== (color === 'dark' ? 'slate' : 'default'))) ||
+        (home && (layout.clipped || layout.h >= 6000)))
       issue(where, 'layout', layout);
-    if (sample.includes(route)) await checkCharts(page, where, width);
+    if (!trial && sample.includes(route)) await checkCharts(page, where, width);
     if (home && capture) await page.screenshot({path: path.join(out, color + '-' + width + '.png'), fullPage:true});
-    if (home || (all && width === 1440) || (width === 390 && sample.includes(route))) {
+    if (trial || home || (all && width === 1440) || (width === 390 && sample.includes(route))) {
       audits++;
       await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
       const violations = await page.evaluate(async () => {
@@ -148,23 +208,36 @@ async function run(browser, origin, width, color, scale) {
       });
       for (const v of violations) issue(where, v.id, v.nodes);
     }
-    if (home) await checkKeys(page, where);
+    if (!trial && route === 'comparisons/') await checkSweep(page, where, width);
+    if (trial && route === '' && width === 390) await checkKeys(page, where);
+    if (home) {
+      await checkKeys(page, where);
+      await checkSearch(page, origin, where);
+    }
   }
   await context.close();
 }
 
 async function main() {
-  fs.mkdirSync(out, {recursive:true});
+  if (!trial) fs.mkdirSync(out, {recursive:true});
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch({channel:'chrome', headless:true});
   try {
     for (const color of ['light', 'dark']) {
       // A 1440-pixel screen at 200% page zoom has a 720 CSS-pixel viewport.
-      for (const width of [390, 320, 1440, 720]) await run(browser, origin, width, color, width === 720 ? 2 : 1);
+      for (const width of (trial ? [390, 1440] : [390, 320, 1440, 720]))
+        await run(browser, origin, width, color, width === 720 ? 2 : 1);
+    }
+    if (trial) {
+      if (!visited || visited !== 4 * trial.routes.length || audits !== visited) issue(prefix, 'incomplete run', []);
+      console.log(JSON.stringify({module:trial.module, visited, audits, failures:problems.length}));
+      if (problems.length) process.exitCode = 1;
+      return;
     }
     if (!Number.isFinite(minLabel)) issue('charts', 'missing diagrams', []);
-    const summary = { browser:browser.version(), visited, audits, tallest, minLabel, failures:problems.length };
+    const summary = { browser:browser.version(), visited, audits, searches, tableScrolls, tallest, minLabel,
+      failures:problems.length };
     console.log(JSON.stringify(summary));
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({summary, problems}, null, 2));
     if (problems.length) process.exitCode = 1;
