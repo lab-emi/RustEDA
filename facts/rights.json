@@ -110,7 +110,7 @@
       "LICENSES/OFL-1.1.txt": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
       "LICENSES/Ubuntu-font-1.0.txt": "2f0015108d68627bd788d313f529c21ff4da2c2c42a5e1f3883acc83480f9002",
       "NOTICE": "0c8298b8304ac1a8484213421b07276154feefa8f688b77fcdf7e07614058aa7",
-      "THIRD_PARTY_NOTICES.md": "48a56c12354df5fc5eae4abf343ac1f31b54f98bf3c5edaccbc70fb873fea6e7",
+      "THIRD_PARTY_NOTICES.md": "a0208167defa0d9f761b9aaebe7881561cf3415721b7f509702f0be9bba83b30",
       "deny.toml": "1178acba93ba5e7edabea0fc3ed0dc4e15bcfc399a4234ce388d1feeee149952",
       "third-party/epaint_default_fonts/FONT-SHA256SUMS": "473913f16b9dd2271cab105ee2051d179b45e6b2ae4d341e70b36d4d2b018d0e",
       "third-party/epaint_default_fonts/Hack-Regular.txt": "47c0cccbeec7e8614548cc485588b28149e7874188df5f41b36efebcee285c87",
@@ -120,7 +120,7 @@
       "third-party/epaint_default_fonts/egui-icons.txt": "36dbbfd79d73974f864116879c17dd11559e1340277385f1ac52d8d29a5f5c79",
       "third-party/epaint_default_fonts/emoji-icon-font-mit-license.txt": "b9d2c1d909aa149996fd4c91dcb92b2362a04431640c1d200959da94caf8cde1",
       "third-party/pdk-fixtures.csv": "98310ba08d9142038b75517f60db3f0db897be1ba163fdc6eaec075a727369de",
-      "REUSE.toml": "c3d03bafacb0dca6421494bfb5fb78237b82daaea0cb8e5cad6b97f8e4c091a2"
+      "REUSE.toml": "a331ccd704fb53f749356a51ee4b912079e4cc74e5fad1a95110c25ae3f98d51"
     },
     "modules/RustSRAM": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
