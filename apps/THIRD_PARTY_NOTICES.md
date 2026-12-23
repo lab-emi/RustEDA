@@ -8,7 +8,7 @@ and individual engine notices identify the other inputs.
 Studio uses `option-ext` through the font and directory lookup dependencies.
 For the versions in [Cargo.lock](Cargo.lock), download the linked source archive,
 check the SHA-256 below and extract it with `tar -xf`. The packages use the
-[Mozilla Public License 2.0](LICENSES/MPL-2.0.txt).
+[Mozilla Public License 2.0](third-party/MPL-2.0/LICENSE).
 
 | Component | Where it is used | Source archive SHA-256 |
 | --- | --- | --- |

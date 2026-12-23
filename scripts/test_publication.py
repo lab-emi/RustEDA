@@ -228,11 +228,15 @@ class PublicationTests(unittest.TestCase):
             fingerprints({isc: files.pop(isc)}, self.root)
         with self.assertRaisesRegex(ValueError, 'SERV licensing'):
             check_notices(ROOT / 'modules/RustSys', files)
-        for license_id in ('SHL-0.51', 'ISC', 'MPL-2.0'):
+        for path in ('LICENSES/SHL-0.51.txt', 'third-party/picorv32/LICENSE', 'third-party/MPL-2.0/LICENSE'):
             root_files = manifest('rights')['notices']['.']
-            root_files.pop(f'LICENSES/{license_id}.txt')
-            with self.subTest(license_id=license_id), self.assertRaisesRegex(ValueError, 'hardware or dependency'):
+            root_files.pop(path)
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'hardware or dependency'):
                 check_notices(ROOT, root_files)
+        studio = manifest('rights')['notices']['apps']
+        studio.pop('third-party/MPL-2.0/LICENSE')
+        with self.assertRaisesRegex(ValueError, 'Studio source access'):
+            check_notices(ROOT / 'apps', studio)
 
     def test_notice_text_must_reach_each_export(self):
         projects = manifest('rights')['notices']

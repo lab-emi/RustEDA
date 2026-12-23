@@ -14,7 +14,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/kvark/blade/88b6c64cd7a32dd933acc4e5266808a07143ce84/LICENSE",
     "texts": [
-      "third-party/cargo/blade.txt"
+      "third-party/cargo/blade/LICENSE"
     ]
   },
   "blade-macros-0.3.0": {
@@ -23,7 +23,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/kvark/blade/875b9c87e15e83ed48414c094f9a2b3fb189925d/LICENSE",
     "texts": [
-      "third-party/cargo/blade.txt"
+      "third-party/cargo/blade/LICENSE"
     ]
   },
   "blade-util-0.3.0": {
@@ -32,7 +32,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/kvark/blade/23e378613440513e1045f4e0f7c5979e67645d3b/LICENSE",
     "texts": [
-      "third-party/cargo/blade.txt"
+      "third-party/cargo/blade/LICENSE"
     ]
   },
   "block-0.1.6": {
@@ -41,7 +41,7 @@
     "basis": "registry manifest",
     "review": "Confirm upstream copyright notices. Only MIT terms are available.",
     "texts": [
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "block2-0.5.1": {
@@ -50,7 +50,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt",
     "texts": [
-      "third-party/cargo/objc.txt"
+      "third-party/cargo/objc/LICENSE"
     ]
   },
   "block2-0.6.2": {
@@ -60,8 +60,8 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/b4167b582b2f75f9a1be75495c41b765344fd03c/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/objc-sdk/LICENSE",
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "clipboard-win-5.4.3": {
@@ -70,7 +70,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/DoumanAsh/clipboard-win/ed27008ae5d1f10cfbb266de039f0fb35fd05a56/LICENSE",
     "texts": [
-      "third-party/cargo/clipboard-win.txt"
+      "third-party/cargo/clipboard-win/LICENSE"
     ]
   },
   "clipboard-win-5.5.0": {
@@ -79,7 +79,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/DoumanAsh/clipboard-win/a71229f8eab05000491982a0e6b4b3e66b3e0c6c/LICENSE",
     "texts": [
-      "third-party/cargo/clipboard-win.txt"
+      "third-party/cargo/clipboard-win/LICENSE"
     ]
   },
   "convert_case-0.4.0": {
@@ -89,7 +89,7 @@
     "review": "Confirm upstream copyright notices. Only MIT terms are available.",
     "vcs_commit": "300d9eef9e8c970e15f324afbc3df8b6a4ebbf71",
     "texts": [
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "cranelift-bitset-0.115.1": {
@@ -98,7 +98,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/1bdf2c2b5d2126934bdc7d85b51540c70ada7be9/LICENSE",
     "texts": [
-      "third-party/cargo/wasmtime.txt"
+      "third-party/cargo/wasmtime/LICENSE"
     ]
   },
   "dbgf-0.1.2": {
@@ -108,7 +108,7 @@
     "review": "Confirm upstream copyright notices. Only MIT terms are available.",
     "vcs_commit": "6b0d4dbd662d7c590beae7fd8b38afde55511c48",
     "texts": [
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "dispatch-0.2.0": {
@@ -118,7 +118,7 @@
     "review": "Confirm upstream copyright notices. Only MIT terms are available.",
     "vcs_commit": "82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748",
     "texts": [
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "dispatch2-0.3.1": {
@@ -128,7 +128,7 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/8852b424193ca41602281b3d7540d7c8ed51e49a/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
+      "third-party/cargo/objc-sdk/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -248,7 +248,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/sarah-ek/equator/9d4107bdd6a75598aed4a60fe46200c9e9f4e653/LICENSE",
     "texts": [
-      "third-party/cargo/equator.txt"
+      "third-party/cargo/equator/LICENSE"
     ]
   },
   "equator-macro-0.2.1": {
@@ -257,7 +257,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/sarah-ek/equator/c9061f3da9a7cc53b0d388f26ab6bb95422823c3/LICENSE",
     "texts": [
-      "third-party/cargo/equator.txt"
+      "third-party/cargo/equator/LICENSE"
     ]
   },
   "faer-macros-0.22.1": {
@@ -266,7 +266,7 @@
     "basis": "repository license at crate revision",
     "source": "https://codeberg.org/sarah-quinones/faer/raw/commit/3abde62e83ae0249d1e1eac88829c2d22711fd0e/LICENSE",
     "texts": [
-      "third-party/cargo/faer.txt"
+      "third-party/cargo/faer/LICENSE"
     ]
   },
   "faer-traits-0.23.2": {
@@ -275,7 +275,7 @@
     "basis": "repository license at crate revision",
     "source": "https://codeberg.org/sarah-quinones/faer/raw/commit/7c35f2d82c874289a5e35a9c13654e15b2d24bd4/LICENSE",
     "texts": [
-      "third-party/cargo/faer.txt"
+      "third-party/cargo/faer/LICENSE"
     ]
   },
   "gpu-alloc-0.6.2": {
@@ -284,7 +284,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/zakarumych/gpu-alloc/61020bdcb4eb04fca6bbf748aeb9570e859236e0/COPYING",
     "texts": [
-      "third-party/cargo/gpu-alloc.txt",
+      "third-party/cargo/gpu-alloc/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -294,7 +294,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/zakarumych/gpu-alloc/7ddd1fe576fcfc503347eb97e476a47581479f22/COPYING",
     "texts": [
-      "third-party/cargo/gpu-alloc.txt",
+      "third-party/cargo/gpu-alloc/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -304,7 +304,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/zakarumych/gpu-alloc/7ddd1fe576fcfc503347eb97e476a47581479f22/COPYING",
     "texts": [
-      "third-party/cargo/gpu-alloc.txt",
+      "third-party/cargo/gpu-alloc/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -314,7 +314,7 @@
     "basis": "CC0-1.0 in registry manifest, full terms also in imgref 1.12.3",
     "vcs_commit": "4225763d744183d720f575ae96d04161b4d08ea0",
     "texts": [
-      "third-party/cargo/CC0-1.0.txt"
+      "third-party/cargo/CC0-1.0/LICENSE"
     ]
   },
   "leak-0.1.2": {
@@ -339,7 +339,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-APACHE",
     "texts": [
-      "third-party/cargo/lyon.txt",
+      "third-party/cargo/lyon/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -349,7 +349,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/nical/lyon/994526f2766c7e9bc5bb16687232fd7e8999dbdf/LICENSE-APACHE",
     "texts": [
-      "third-party/cargo/lyon.txt",
+      "third-party/cargo/lyon/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -359,7 +359,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-APACHE",
     "texts": [
-      "third-party/cargo/lyon.txt",
+      "third-party/cargo/lyon/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -369,7 +369,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-APACHE",
     "texts": [
-      "third-party/cargo/lyon.txt",
+      "third-party/cargo/lyon/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -379,7 +379,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/nical/lyon/b456b143215a1942a617c4672776b68b9a30feee/LICENSE-APACHE",
     "texts": [
-      "third-party/cargo/lyon.txt",
+      "third-party/cargo/lyon/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -397,7 +397,7 @@
     "basis": "registry manifest",
     "review": "Confirm upstream copyright notices. Only MIT terms are available.",
     "texts": [
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "matrixcompare-core-0.1.0": {
@@ -406,7 +406,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/Andlon/matrixcompare/d4517f8ecfaa15329652d50607be3f8f20772244/LICENSE",
     "texts": [
-      "third-party/cargo/matrixcompare.txt"
+      "third-party/cargo/matrixcompare/LICENSE"
     ]
   },
   "naga-25.0.1": {
@@ -424,7 +424,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/0beb2d01293b8a9be5f94d65fd86cc6239cc163b/LICENSE",
     "texts": [
-      "third-party/cargo/nano-gemm.txt"
+      "third-party/cargo/nano-gemm/LICENSE"
     ]
   },
   "nano-gemm-c32-0.1.0": {
@@ -433,7 +433,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/3fd0899bcc450daccd9441c93d16213a753bccc2/LICENSE",
     "texts": [
-      "third-party/cargo/nano-gemm.txt"
+      "third-party/cargo/nano-gemm/LICENSE"
     ]
   },
   "nano-gemm-c64-0.1.0": {
@@ -442,7 +442,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/3fd0899bcc450daccd9441c93d16213a753bccc2/LICENSE",
     "texts": [
-      "third-party/cargo/nano-gemm.txt"
+      "third-party/cargo/nano-gemm/LICENSE"
     ]
   },
   "nano-gemm-core-0.1.0": {
@@ -451,7 +451,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/94fdd65f108a9459654b113d6723ad6c64bc9e50/LICENSE",
     "texts": [
-      "third-party/cargo/nano-gemm.txt"
+      "third-party/cargo/nano-gemm/LICENSE"
     ]
   },
   "nano-gemm-f32-0.1.0": {
@@ -460,7 +460,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/d891c53a839db924309765a7c91e6bb6abec0123/LICENSE",
     "texts": [
-      "third-party/cargo/nano-gemm.txt"
+      "third-party/cargo/nano-gemm/LICENSE"
     ]
   },
   "nano-gemm-f64-0.1.0": {
@@ -469,7 +469,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/sarah-ek/nano-gemm/d891c53a839db924309765a7c91e6bb6abec0123/LICENSE",
     "texts": [
-      "third-party/cargo/nano-gemm.txt"
+      "third-party/cargo/nano-gemm/LICENSE"
     ]
   },
   "npyz-0.8.4": {
@@ -478,7 +478,7 @@
     "basis": "npyz and npy notices from crate README",
     "vcs_commit": "1cdb39f4d2b167111b65d6f597398177a9a40a47",
     "texts": [
-      "third-party/cargo/npyz.txt"
+      "third-party/cargo/npyz/LICENSE"
     ]
   },
   "objc-sys-0.3.5": {
@@ -487,7 +487,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt",
     "texts": [
-      "third-party/cargo/objc.txt"
+      "third-party/cargo/objc/LICENSE"
     ]
   },
   "objc2-0.5.3": {
@@ -496,7 +496,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/5237cbf081d04ef75a1f6a207b4018e7c1ae7438/LICENSE.txt",
     "texts": [
-      "third-party/cargo/objc.txt"
+      "third-party/cargo/objc/LICENSE"
     ]
   },
   "objc2-0.6.5": {
@@ -506,8 +506,8 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/d7d2fa23ceaa5e6096c923b081040e5d81b3b9df/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/objc-sdk/LICENSE",
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "objc2-app-kit-0.2.2": {
@@ -516,7 +516,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/LICENSE.txt",
     "texts": [
-      "third-party/cargo/objc.txt"
+      "third-party/cargo/objc/LICENSE"
     ]
   },
   "objc2-app-kit-0.3.2": {
@@ -526,7 +526,7 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
+      "third-party/cargo/objc-sdk/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -537,7 +537,7 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
+      "third-party/cargo/objc-sdk/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -548,7 +548,7 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
+      "third-party/cargo/objc-sdk/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -559,8 +559,8 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/8d214f5477365ffcbcbb7de058c86ed9a518efb7/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/objc-sdk/LICENSE",
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "objc2-foundation-0.2.2": {
@@ -569,7 +569,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/LICENSE.txt",
     "texts": [
-      "third-party/cargo/objc.txt"
+      "third-party/cargo/objc/LICENSE"
     ]
   },
   "objc2-foundation-0.3.2": {
@@ -579,8 +579,8 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/objc-sdk/LICENSE",
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "objc2-metal-0.3.2": {
@@ -590,7 +590,7 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
+      "third-party/cargo/objc-sdk/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -601,7 +601,7 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
+      "third-party/cargo/objc-sdk/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -612,7 +612,7 @@
     "source": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
     "review": "Confirm terms for SDK-derived inputs and applicable copyright notices.",
     "texts": [
-      "third-party/cargo/objc-sdk.txt",
+      "third-party/cargo/objc-sdk/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -658,7 +658,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/sarah-quinones/pulp/5eb07fd7b68edf0a5e19f71737d315f72a510295/LICENSE",
     "texts": [
-      "third-party/cargo/pulp.txt"
+      "third-party/cargo/pulp/LICENSE"
     ]
   },
   "seahash-4.1.0": {
@@ -668,7 +668,7 @@
     "review": "Confirm upstream copyright notices. Only MIT terms are available.",
     "vcs_commit": "94b632aeac099031c373599313d5b5f0acbbaec0",
     "texts": [
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "simd_helpers-0.1.0": {
@@ -678,7 +678,7 @@
     "review": "Confirm upstream copyright notices. Only MIT terms are available.",
     "vcs_commit": "ca1a2f84aa386d758e98f8a609d990263932fb85",
     "texts": [
-      "third-party/cargo/mit-terms.txt"
+      "third-party/cargo/mit-terms/LICENSE"
     ]
   },
   "spirv-0.3.0+sdk-1.3.268.0": {
@@ -723,7 +723,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/nical/rust_debug/93f414cd572b5c2781df93dbdc068ed13443d05a/LICENSE",
     "texts": [
-      "third-party/cargo/rust-debug.txt",
+      "third-party/cargo/rust-debug/LICENSE",
       "LICENSES/Apache-2.0.txt"
     ]
   },
@@ -733,7 +733,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/DioxusLabs/taffy/599b1b7d7410d97e13bafc4c01fbe6d7a9cf060a/LICENSE.md",
     "texts": [
-      "third-party/cargo/taffy.txt"
+      "third-party/cargo/taffy/LICENSE"
     ]
   },
   "wasmtime-jit-icache-coherence-28.0.1": {
@@ -742,7 +742,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/1bdf2c2b5d2126934bdc7d85b51540c70ada7be9/LICENSE",
     "texts": [
-      "third-party/cargo/wasmtime.txt"
+      "third-party/cargo/wasmtime/LICENSE"
     ]
   },
   "xim-ctext-0.3.0": {
@@ -751,7 +751,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/Riey/xim-rs/65f77e44524ba487285a63aac4080faf2c05b4ed/LICENSE",
     "texts": [
-      "third-party/cargo/xim-rs.txt"
+      "third-party/cargo/xim-rs/LICENSE"
     ]
   },
   "xim-parser-0.2.2": {
@@ -760,7 +760,7 @@
     "basis": "repository license at crate revision",
     "source": "https://raw.githubusercontent.com/Riey/xim-rs/7300de35a111de2df1a694bf70454532a8419685/LICENSE",
     "texts": [
-      "third-party/cargo/xim-rs.txt"
+      "third-party/cargo/xim-rs/LICENSE"
     ]
   },
   "zune-inflate-0.2.54": {

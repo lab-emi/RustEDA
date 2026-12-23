@@ -2,7 +2,10 @@
 
 Project code is covered by the [Apache License 2.0](LICENSES/Apache-2.0.txt).
 Retain [NOTICE](NOTICE) and all applicable upstream notices with copies.
-Dependencies and external inputs keep their own terms.
+Dependencies and external inputs keep their own terms. `LICENSES/`
+contains licenses used by files in this checkout. `third-party/` keeps
+separate texts for external components, including the [MPL terms](third-party/MPL-2.0/LICENSE)
+for Studio dependencies.
 
 ## Documentation
 
@@ -20,7 +23,7 @@ The [input index](benchmarks/history/rtl-inputs.json) identifies the RTL by dige
 including the separately prepared PicoRV32 wrapper. The evaluation checkouts
 are external. See the [AES](third-party/secworks/aes/LICENSE) and
 [SHA-256](third-party/secworks/sha256/LICENSE) BSD terms and the
-[PicoRV32 ISC notice](LICENSES/ISC.txt).
+[PicoRV32 ISC notice](third-party/picorv32/LICENSE).
 
 The [PULPissimo harness](integration/pulpissimo_soc/README.md) uses the
 [PULP Platform](https://github.com/pulp-platform/pulpissimo) as an external input.

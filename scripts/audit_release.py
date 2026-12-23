@@ -101,7 +101,7 @@ def check_notices(repo, entries):
     require({'LICENSE', 'LICENSES/Apache-2.0.txt', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'REUSE.toml'} <= entries.keys(),
             f'{repo.name} incomplete project notices')
     if repo == ROOT:
-        require({'LICENSES/SHL-0.51.txt', 'LICENSES/ISC.txt', 'LICENSES/MPL-2.0.txt'} <= entries.keys(),
+        require({'LICENSES/SHL-0.51.txt', 'third-party/picorv32/LICENSE', 'third-party/MPL-2.0/LICENSE'} <= entries.keys(),
                 'missing hardware or dependency license')
         require('docs/site-notices.txt' in entries, 'website notices missing')
         files = manifest('publication')['files']
@@ -127,8 +127,10 @@ def check_notices(repo, entries):
     if repo.name == 'RustSys':
         require('LICENSES/ISC.txt' in entries and 'REUSE.toml' in entries, 'SERV licensing')
     if repo.name == 'apps':
-        require('LICENSES/MPL-2.0.txt' in entries and 'option-ext' in
+        require('third-party/MPL-2.0/LICENSE' in entries and 'option-ext' in
                 (repo / 'THIRD_PARTY_NOTICES.md').read_text(), 'Studio source access')
+        require(entries['third-party/MPL-2.0/LICENSE'] == digest(ROOT / 'third-party/MPL-2.0/LICENSE'),
+                'different Studio and suite MPL terms')
     fingerprints(entries, repo)
     for name in ('CITATION.cff', 'RELEASE.md'):
         path = repo / name
