@@ -159,7 +159,7 @@ def check_outline(name, body, repo):
                 require(line[2:] in ci, f'{name} missing CI command {line}')
 
 
-def check_readme_links(path, repo, body):
+def check_markdown_links(path, repo, body):
     """Check repository-relative links and pass site URLs to the rendered-site audit."""
     links = []
     for href in markdown_links(body):
@@ -205,11 +205,11 @@ def check_readmes(publication):
                 f'{name} banner')
         require(ET.parse(assets / f'{slug}-banner.svg').getroot().get('viewBox') == '0 0 1200 400',
                 name + ' static banner')
-        links.extend(check_readme_links(path, path.parent, body))
-        for item in git('ls-files', '-z', '--', '*/README.md', repo=path.parent).split('\0'):
-            if item:
+        links.extend(check_markdown_links(path, path.parent, body))
+        for item in git('ls-files', '-z', '--', '*.md', repo=path.parent).split('\0'):
+            if item and item != path.name:
                 nested = local(item, path.parent)
-                links.extend(check_readme_links(nested, path.parent, nested.read_text()))
+                links.extend(check_markdown_links(nested, path.parent, nested.read_text()))
     require(len(logos) == 14, 'logo reuse')
     return links
 

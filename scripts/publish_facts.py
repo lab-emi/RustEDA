@@ -285,7 +285,7 @@ def metadata(config):
 
 
 def digest_text(config, files):
-    from build_docs import repository_url
+    from build_docs import heading_fragment, repository_url
     modules = [ROOT / 'modules' / m['name'] for m in config['modules']]
     # Pages publishes only from main. Do not feed the suite commit back into its own digest.
     revisions = {repo: git('rev-parse', 'HEAD', repo=repo) for repo in modules}
@@ -330,7 +330,8 @@ def digest_text(config, files):
                 return match[0]
             target = (path.parent / unquote(url.path)).resolve() if url.path else path
             if target in destinations:
-                href = urlsplit(urljoin(DOMAIN, destinations[target]))._replace(fragment=url.fragment)
+                anchor = heading_fragment(target, url.fragment, site=True)
+                href = urlsplit(urljoin(DOMAIN, destinations[target]))._replace(fragment=anchor)
             else:
                 href = urlsplit(repository_url(target, revisions, url.fragment))
             return '](' + href._replace(query=url.query).geturl() + ')'

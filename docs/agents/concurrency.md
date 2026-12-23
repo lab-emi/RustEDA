@@ -33,7 +33,7 @@ cli=.work/target/RustEDA/release/rusteda
 
 On a disposable schematic, save the revision from `inspect`, apply a valid
 batch and submit it again using the old token. Verify that the second attempt
-left the file unchanged. The [sheet walkthrough](../../modules/RustSchem/docs/cli-and-agents.md#optimistic-concurrency-base-rev)
+left the file unchanged. The [sheet walkthrough](../../modules/RustSchem/docs/cli-and-agents.md#optimistic-concurrency---base-rev)
 has a complete example. A conflicting batch token and CLI token are an
 invalid operation, distinct from a stale revision.
 

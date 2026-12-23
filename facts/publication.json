@@ -357,7 +357,7 @@
       "destination": "modules/rustschem/cli-and-agents.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "c750734a1c364075397f2d969e0a171de699f6ebeede2e2ada5db0773a6625c9",
+      "sha256": "2a97ddd5076ed3bca1d1eba120e9dcd22ad5cebc985ce673952be73589873981",
       "url": "modules/rustschem/cli-and-agents/index.html",
       "archive": false
     },
@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "1ebdb6b210a81ea7244f4e6b9e190e0a276e56c4baa45560e554f557669d52f4"
+      "sha256": "b776f3ba7435cf03aafa1698a0e869f2e8df0de1bc6b026496e268e14d77c607"
     },
     {
       "source": "docs/llms.txt",
@@ -743,7 +743,7 @@
       "destination": "agents/concurrency.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "9766df0905cddee16d28c39113fe91ca73b0653252e8bb204808e06557e7b580",
+      "sha256": "833298b0240328739657f956691d1c326378ee8e78b5031edaeb64d3dd38dccc",
       "url": "agents/concurrency/index.html",
       "archive": false
     },
