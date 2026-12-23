@@ -11,6 +11,8 @@ The [December comparison](benchmarks/multi-design.md) used a 50 ns clock.
 The earlier frequency figure extrapolated from worst slack at that single
 constraint. We withdrew the frequency comparison. Establishing an operating
 limit requires a clock sweep, rerouting and checking each candidate.
+We repeated the flow at [three clock periods](comparisons.md#matched-input-clock-sweep).
+Those results still do not establish an operating frequency.
 
 Three of four designs had `flow_ok=true` under the historical policy.
 PicoRV32 had a strict `LEC004` result even though its physical checks passed.
@@ -29,8 +31,8 @@ area and vias on every design. Its routes were longer on three.
 The earlier interaction-count comparison used a single model and one trial
 with unequal prompts and budgets. The companion task took 35 turns, up
 from 32 and all ten retained flow receipts had `ok=false`.
-We withdrew the efficiency claim. A new experiment must report strict task
-completion and uncertainty before comparing the cost of successful runs.
+We withdrew the efficiency claim. The [preregistered pilot](agents/pilot.md)
+reports strict completion and uncertainty for a narrower task.
 
 ## Mixed signal and RF
 

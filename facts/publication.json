@@ -51,7 +51,7 @@
       "destination": "comparisons.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "786ee0892a5c77547be948f21039b0b76992e527c1d79196ae78a4b903b43608",
+      "sha256": "a13e4eb6bdc2cf678010635de6d0b886ed0d9cc6cbe5f15ae704466faa12f8b8",
       "url": "comparisons/index.html",
       "archive": false
     },
@@ -78,7 +78,7 @@
       "destination": "errata.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "867f462cd06477b64d4d6341479140d15c7f2e2e49f8b0b3c9ab4b03d179627d",
+      "sha256": "1ab655b82a702858033882b9317f7c02bb40d06e6bda0840ec1902b64fc2df6f",
       "url": "errata/index.html",
       "archive": false
     },
@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "75fc82da74a127bc3afd21756fa472f2ac814f71c501fbca0985638ad733c919"
+      "sha256": "aaa10d35a94ad5a3c00cb731e1ab861cf031eb7730ef93ffab49b9a8c491e788"
     },
     {
       "source": "docs/llms.txt",
@@ -525,7 +525,7 @@
       "destination": "stylesheets/rusteda.css",
       "kind": "asset",
       "status": "approved",
-      "sha256": "b4530452290f1d7f052ec716803f5accf04bd4aff099d5b0af50ffd21fd58e37"
+      "sha256": "5f457156c0c8b38e0cb5a0b6490f2750406ff025e63984cde3f6df9570b67a6e"
     },
     {
       "source": "modules/RustEDA-Common/docs/assets/rusteda-common-logo.svg",
@@ -1159,7 +1159,7 @@
       "destination": "javascripts/navigation.js",
       "kind": "asset",
       "status": "approved",
-      "sha256": "c4bffbf037951921cf21e227a408da145c7ec13deeded44bfb1c9df75dbb1a77"
+      "sha256": "0fdec14f0e19022179ea45f69e7e609a8824dea48ae55a8a0dc907b29e75a2f8"
     },
     {
       "source": "docs/site-notices.txt",

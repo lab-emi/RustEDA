@@ -36,7 +36,7 @@ const server = http.createServer((req, res) => {
 });
 
 const problems = [];
-let visited = 0, audits = 0, searches = 0, tallest = 0, minLabel = Infinity;
+let visited = 0, audits = 0, searches = 0, tableScrolls = 0, tallest = 0, minLabel = Infinity;
 function issue(where, problem, detail) {
   problems.push({ where, problem, detail });
   if (problems.length < 12) console.error(where, problem, JSON.stringify(detail).slice(0, 330));
@@ -119,6 +119,31 @@ async function checkSearch(page, origin, where) {
   searches++;
 }
 
+async function checkSweep(page, where, width) {
+  const sweeps = page.locator('#matched-input-clock-sweep ~ .md-typeset__scrollwrap table');
+  const rows = await sweeps.evaluateAll(tables => tables.map(t => t.tBodies[0].rows.length));
+  if (rows.length !== 12 || rows.some(n => n !== 9)) issue(where, 'missing sweep rows', rows);
+  if (width > 390) return;
+  await page.locator('article a[href$="fair/results.json"]').last().focus();
+  await page.keyboard.press('Tab');
+  const active = page.locator('#matched-input-clock-sweep ~ .md-typeset__scrollwrap .md-typeset__table:focus');
+  if (!await active.count()) return issue(where, 'unreachable table', []);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => document.activeElement.scrollLeft > 0, null, {timeout: 2000});
+  const view = await active.evaluate(async el => {
+    el.scrollLeft = el.scrollWidth;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const box = el.getBoundingClientRect();
+    const row = el.querySelector('tbody tr');
+    const first = row.cells[0].getBoundingClientRect();
+    const last = row.cells[row.cells.length - 1].getBoundingClientRect();
+    return { focus: el.matches(':focus-visible') && parseFloat(getComputedStyle(el).outlineWidth) >= 2,
+      visible: first.left >= box.left && first.right <= last.left && last.right <= box.right + 1 };
+  });
+  if (!view.focus || !view.visible) issue(where, 'scrolling table', view);
+  tableScrolls++;
+}
+
 async function run(browser, origin, width, color, scale) {
   const context = await browser.newContext({ viewport: {width, height: scale === 2 ? 450 : 860},
     colorScheme: color, reducedMotion: 'reduce', deviceScaleFactor: scale });
@@ -130,12 +155,15 @@ async function run(browser, origin, width, color, scale) {
   let where;
   page.on('pageerror', e => issue(where, 'page error', e.message));
   page.on('response', r => { if (!r.ok()) issue(where, 'resource', [r.url(), r.status()]); });
-  const sample = ['', 'flows/', 'benchmarks/', 'verification/', 'agents/contracts/', 'first-chip/', 'modules/'];
+  const sample = ['', 'flows/', 'benchmarks/', 'comparisons/', 'verification/', 'agents/contracts/', 'first-chip/', 'modules/'];
   const routes = all && scale === 1 ? pages : sample;
   for (const route of routes) {
     where = [color, width, scale, route || '/'].join(' ');
     await page.goto(origin + prefix + route);
-    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
     const home = route === '';
     const layout = await page.evaluate(() => {
       const box = document.documentElement;
@@ -145,14 +173,22 @@ async function run(browser, origin, width, color, scale) {
       const moving = document.getAnimations().filter(a => a.playState === 'running').length;
       const clipped = [...document.querySelectorAll('.eda-home table, .eda-home code, .eda-home .md-typeset__table')]
         .some(el => el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0);
-      return { w: box.scrollWidth, h: box.scrollHeight, overlap, moving, clipped,
+      const tables = [...document.querySelectorAll('article table:not([class])')].filter(table => {
+        const viewport = table.parentElement;
+        const wide = viewport.scrollWidth > viewport.clientWidth + 1;
+        return table.scrollWidth > table.clientWidth + 1 || (wide && (
+          getComputedStyle(viewport).overflowX !== 'auto' || viewport.tabIndex !== 0 ||
+          !viewport.getAttribute('aria-label')));
+      }).map(table => table.querySelector('th')?.textContent);
+      return { w: box.scrollWidth, h: box.scrollHeight, overlap, moving, clipped, tables,
         article: !!document.querySelector('article h1'), theme: document.body.dataset.mdColorScheme,
         images: [...document.querySelectorAll('article img')].filter(i => i.loading !== 'lazy' && !i.naturalWidth)
           .map(i => i.getAttribute('src')) };
     });
     visited++;
     if (home) tallest = Math.max(layout.h, tallest);
-    if (layout.w > width || layout.images.length || !layout.article || layout.overlap || layout.moving || layout.clipped ||
+    if (layout.w > width || layout.images.length || !layout.article || layout.overlap || layout.moving ||
+        layout.clipped || layout.tables.length ||
         layout.theme !== (color === 'dark' ? 'slate' : 'default') || (home && layout.h >= 6000))
       issue(where, 'layout', layout);
     if (sample.includes(route)) await checkCharts(page, where, width);
@@ -166,6 +202,7 @@ async function run(browser, origin, width, color, scale) {
       });
       for (const v of violations) issue(where, v.id, v.nodes);
     }
+    if (route === 'comparisons/') await checkSweep(page, where, width);
     if (home) {
       await checkKeys(page, where);
       await checkSearch(page, origin, where);
@@ -185,7 +222,8 @@ async function main() {
       for (const width of [390, 320, 1440, 720]) await run(browser, origin, width, color, width === 720 ? 2 : 1);
     }
     if (!Number.isFinite(minLabel)) issue('charts', 'missing diagrams', []);
-    const summary = { browser:browser.version(), visited, audits, searches, tallest, minLabel, failures:problems.length };
+    const summary = { browser:browser.version(), visited, audits, searches, tableScrolls, tallest, minLabel,
+      failures:problems.length };
     console.log(JSON.stringify(summary));
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({summary, problems}, null, 2));
     if (problems.length) process.exitCode = 1;

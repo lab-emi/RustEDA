@@ -1,4 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
+// Only wide tables need an extra Tab stop. Observe the content and its
+// viewport so this also responds to changes in zoom, fonts and navigation.
+window.addEventListener('load', () => {
+  for (const viewport of document.querySelectorAll('article .md-typeset__table')) {
+    const table = viewport.querySelector('table');
+    if (!table) continue;
+    const headers = [...table.querySelectorAll('thead th')].map(th => th.innerText).join(', ');
+    const observer = new ResizeObserver(() => {
+      if (viewport.scrollWidth > viewport.clientWidth + 1) {
+        viewport.tabIndex = 0;
+        viewport.setAttribute('role', 'group');
+        viewport.setAttribute('aria-label', 'Scrollable table. ' + headers);
+      } else {
+        for (const attr of ['tabindex', 'role', 'aria-label']) viewport.removeAttribute(attr);
+      }
+    });
+    observer.observe(table);
+    observer.observe(viewport);
+  }
+});
+
 // Material has a label. Zensical already provides a keyboard button.
 // Both should move focus into the open navigation and return it on close.
 (() => {

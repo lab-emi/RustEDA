@@ -2,6 +2,7 @@
 """Verify the frozen populations and display missing and failed runs beside their costs."""
 from collections import Counter
 import hashlib
+from itertools import groupby
 import json
 import re
 
@@ -230,8 +231,13 @@ def diagnostics(row):
         m = row.get('coverage')
         if not m:
             return 'No coverage report'
-        detail = ', '.join(row['errors'])
-        return f"{m['passed']}/{m['total']} native" + (f' ({detail})' if detail else '')
+        names = {
+            'sta': 'timing', 'lec': 'LEC', 'lec_routed': 'routed LEC', 'ir_drop': 'IR drop',
+            'check_power_grid': 'power grid', 'report_manufacturability': 'summary',
+            'drc_antenna': 'antenna',
+        }
+        detail = ', '.join(names.get(step, step) for step in row['errors'])
+        return f"{m['passed']}/{m['total']} passed" + (f' ({detail})' if detail else '')
     nets = row['antenna_nets']
     if len(nets) == 2:
         return f'{nets[0]} → {nets[1]} antenna nets'
@@ -263,10 +269,15 @@ def corner_extremes(row):
     return worst('wns_ns'), worst('whs_ns'), drv
 
 
-def table(rows, headings):
-    header = '| ' + ' | '.join(headings) + ' |'
-    return [header, '| ' + ' | '.join(['---'] * len(headings)) + ' |',
-            *['| ' + ' | '.join(row) + ' |' for row in rows]]
+def tables(rows, headings):
+    """Keep the units and header close to each design's nine observations."""
+    for i, (design, cases) in enumerate(groupby(rows, key=lambda row: row[0])):
+        if i:
+            yield ''
+        yield '| ' + ' | '.join([design, *headings]) + ' |'
+        yield '| ' + ' | '.join(['---'] * (1 + len(headings))) + ' |'
+        for _, period, arm, *values in cases:
+            yield f'| **{period} ns**<br>{arm} | ' + ' | '.join(values) + ' |'
 
 
 def render(rows, labels):
@@ -293,7 +304,6 @@ def render(rows, labels):
         data = row.get('partial_route', row)
         physical.append(label + [display(data.get('area_um2'), '.1f'), display(data.get('wire_um'), '.1f'),
                                  display(data.get('vias')), *corner_extremes(row)])
-    prefix = ['Design', 'ns', 'Run']
     return '\n'.join([
         f"**{len(rows)} attempts** produced {outcome['reported']} reports, {outcome['failed']} failures, "
         f"{outcome['timeout']} timeouts and {outcome['interrupted']} interruption. We assigned no scores.",
@@ -306,10 +316,12 @@ def render(rows, labels):
         f"Each run used a budget of {plan['threads']} threads and {plan['timeout_s']} seconds. "
         'Wall time covers the outer command, including whatever independent checks it reached. '
         'Peak RSS comes from the same command. A timeout can leave a routed design. '
-        'The last column shows OpenROAD antenna nets before and after repair, native checks '
-        'or a LibreLane diagnostic. A dash means unavailable.',
+        'The last column shows OpenROAD antenna nets before and after repair, RustEDA check counts '
+        'or a LibreLane diagnostic. RustEDA lists all steps with errors in parentheses. '
+        'The summary is the manufacturability report. It adds no check to the denominator. '
+        'A dash means unavailable.',
         '',
-        *table(costs, prefix + ['Outcome', 'Wall s', 'MiB', 'Diagnostic']),
+        *tables(costs, ['Outcome', 'Wall s', 'MiB', 'Diagnostic']),
         '',
         '### Independent checks',
         '',
@@ -317,7 +329,7 @@ def render(rows, labels):
         'Connectivity uses KLayout LVS or Netgen respectively. Yosys checks equivalence between '
         'mapped and routed netlists. That check does not cover RTL to mapped logic.',
         '',
-        *table(verdicts, prefix + ['Geometry', 'Antenna', 'LVS', 'Yosys']),
+        *tables(verdicts, ['Geometry', 'Antenna', 'LVS', 'Yosys']),
         '',
         '### Layout and timing measurements',
         '',
@@ -327,5 +339,5 @@ def render(rows, labels):
         'Different limits can reach their maxima at different corners. '
         'Timeout rows include measurements completed before termination.',
         '',
-        *table(physical, prefix + ['Area µm²', 'Wire µm', 'Vias', 'Setup', 'Hold', 'Slew / cap / fanout']),
+        *tables(physical, ['Area µm²', 'Wire µm', 'Vias', 'Setup', 'Hold', 'Slew / cap / fanout']),
     ])
