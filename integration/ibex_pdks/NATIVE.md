@@ -105,7 +105,9 @@ Set `synthesis.aligned_selects` to `true` to enable RustSys
 `--aligned-selects` when the pinned synthesis binary supports it. RustSys
 can decode dynamic part-selects whose possible bit windows are disjoint.
 The option defaults to `false`. The GF180 delay-goal trial uses this option
-with `synthesis.goal = "delay"`. [Measured power and setup results](../../docs/benchmarks/ibex-three-pdk.md#aligned-select-power-trials)
+with `synthesis.goal = "delay"`. The [historical trial index](../../benchmarks/history/ibex/README.md#aligned-select-trials)
+identifies the archived report and modeled power data. See the [current comparison
+protocol](../../docs/comparisons.md) for the limits on interpreting those results.
 
 ### Directory layout
 

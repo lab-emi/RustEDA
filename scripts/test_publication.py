@@ -13,13 +13,13 @@ from bs4 import BeautifulSoup
 
 from audit_receipts import check_drc, check_ems, check_pilot, check_loop, DESIGNS, check_comparison, read_inputs
 from audit_release import IDENTITY, check_notices, fingerprints, validate_commit
-from build_docs import omit_unused_assets, redirects, repository_url, reviewed
+from build_docs import heading_fragment, omit_unused_assets, redirects, repository_url, reviewed
 import check_rc_profiles as rc
 import publish_facts as facts
 from release_data import DOMAIN, ROOT, manifest, read
 import score_candidate as scorer
 from release_site import (audit_site, check_community, check_html, check_link, check_nav, check_notes,
-                          check_readme_links, compare_search, privacy)
+                          check_markdown_links, compare_search, privacy)
 
 
 class PublicationTests(unittest.TestCase):
@@ -370,6 +370,16 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing source anchor'):
             check_link('index.html', link.replace('--spice', '-spice'), set(), {})
 
+    def test_checkout_and_site_use_the_same_heading(self):
+        doc = ROOT / 'modules/RustSchem/docs/cli-and-agents.md'
+        git_id = 'optimistic-concurrency---base-rev'
+        site_id = 'optimistic-concurrency-base-rev'
+        self.assertEqual(heading_fragment(doc, git_id, site=True), site_id)
+        self.assertEqual(heading_fragment(doc, site_id, site=False), git_id)
+        self.assertEqual(heading_fragment(doc, 'manual-id', site=True), 'manual-id')
+        with self.assertRaisesRegex(ValueError, 'dead anchor'):
+            check_markdown_links(doc.parent / 'GUIDE.md', doc.parent, f'[Sheet]({doc.name}#{site_id})')
+
     def test_unapproved_output(self):
         publication = manifest('publication')
         unexpected = 'accidental-dump.json'
@@ -412,10 +422,10 @@ class PublicationTests(unittest.TestCase):
         (repo / 'index.md').write_text('# Run 16\n')
         body = f'[Record](../index.md#run-16) [Site]({DOMAIN}evidence/)'
         path.write_text(body)
-        self.assertEqual(check_readme_links(path, repo, body), [('index.html', DOMAIN + 'evidence/')])
+        self.assertEqual(check_markdown_links(path, repo, body), [('index.html', DOMAIN + 'evidence/')])
         for bad in ['../missing.json', '../index.md#retired', '../index.md#ret%69red', '../../']:
             with self.subTest(link=bad), self.assertRaisesRegex(ValueError, 'dead (link|anchor)'):
-                check_readme_links(path, repo, f'[Record]({bad})')
+                check_markdown_links(path, repo, f'[Record]({bad})')
 
     def test_redirect_loop(self):
         config = {'files': [], 'redirects': {'index.html': 'old.html#old', 'old.html': 'index.html#new'}}

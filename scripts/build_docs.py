@@ -63,6 +63,22 @@ def reviewed(publication):
     return files
 
 
+def heading_fragment(path, fragment, *, site):
+    """Match the same heading across GitHub and the site's collapsed punctuation."""
+    if not fragment or path.suffix != '.md':
+        return fragment
+    from markdown.extensions.toc import slugify
+    token = unquote(fragment)
+    headings = re.findall(r'(?m)^#+ (.*)', path.read_text())
+    pairs = [(slugify(t, '-'), re.sub(r'[^\w -]', '', t.lower()).replace(' ', '-')) for t in headings]
+    matches = [slug if site else anchor for slug, anchor in pairs if token in (slug, anchor)]
+    if not matches and site:
+        # Explicit HTML ids are checked in the rendered output.
+        return fragment
+    require(len(matches) == 1, f'missing or ambiguous heading: {path.name}#{fragment}')
+    return quote(matches[0])
+
+
 def repository_url(path, revisions, fragment=''):
     require(path.is_relative_to(ROOT) and not any(p.startswith('.') for p in path.relative_to(ROOT).parts),
             f'link outside public tree: {path.name}')
@@ -75,14 +91,7 @@ def repository_url(path, revisions, fragment=''):
     kind = 'tree' if path.is_dir() else 'blob'
     name = 'RustEDA' if repo == ROOT else repo.name
     href = f'https://github.com/lab-emi/{name}/{kind}/{revisions[repo]}/{quote(rel.as_posix())}'
-    if fragment and path.suffix == '.md':
-        # GitHub keeps consecutive spaces after punctuation removal, unlike MkDocs.
-        from markdown.extensions.toc import slugify
-        headings = re.findall(r'(?m)^#+ (.*)', path.read_text())
-        pairs = [(slugify(t, '-'), re.sub(r'[^\w -]', '', t.lower()).replace(' ', '-')) for t in headings]
-        matches = [anchor for slug, anchor in pairs if unquote(fragment) in (slug, anchor)]
-        require(len(matches) == 1, f'missing or ambiguous GitHub heading: {rel}#{fragment}')
-        fragment = quote(matches[0])
+    fragment = heading_fragment(path, fragment, site=False)
     return href + ('#' + fragment if fragment else '')
 
 
@@ -96,10 +105,11 @@ def materialize(files, stage):
             return value
         rel = unquote(url.path)
         target = (src.parent / rel).resolve()
-        suffix = ('?' + url.query if url.query else '') + ('#' + url.fragment if url.fragment else '')
         if target not in files:
             href = urlsplit(repository_url(target, revisions, url.fragment))
             return href._replace(query=url.query).geturl()
+        fragment = heading_fragment(target, url.fragment, site=True)
+        suffix = ('?' + url.query if url.query else '') + ('#' + fragment if fragment else '')
         output = stage / files[target]
         if html and output.suffix == '.md':
             output = output.parent if output.name in ('index.md', 'README.md') else output.with_suffix('')

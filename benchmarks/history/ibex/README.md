@@ -57,3 +57,18 @@ for later experiments.
 - SHA-256 `74344f5add175341d73d48b6119369e22693389f093e0ea2913a2652ff8236bf`
 
 The reference flow failed main DRC. Its diagnostic outputs do not count as a completed run.
+
+## Aligned select trials
+
+The [native profile](../../../integration/ibex_pdks/NATIVE.md) documents how
+to enable the option. The historical report used modeled workloads and
+includes incomplete trials. The original measurements do not establish an
+operating frequency or a current power advantage.
+
+- `docs/benchmarks/ibex-three-pdk.md`
+- Section `Aligned-select power trials`, 53,990 bytes
+- SHA-256 `f18be03a3c604647395e067573351342a8256ee9fa742e1f6f85306326ac47cf`
+
+- `docs/benchmarks/evidence/ibex-three-pdk/aligned-select-power-trials.json`
+- `rusteda.ibex-aligned-select-power-trials.v1`, 183,175 bytes
+- SHA-256 `b6098aad80e85ea20ad2d2a12557446f88e7f9f52a9eccc365f88d263f9dfe3d`
