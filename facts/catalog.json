@@ -459,6 +459,34 @@
       "runner": "benchmarks/ems/measure.py",
       "projection": "benchmarks/ems/project.py",
       "projection_sha256": "26d4b9775025b7625f3fa74a2707e20cf57ef54940e2862b344c8e2e857fc7b5"
+    },
+    "clock_sweep": {
+      "path": "benchmarks/fair/results.json",
+      "sha256": "5c554a596aa47272c594e3c31529452d48e31636fab315aae1fc4d80bc48b377",
+      "format": "rusteda.clock-sweep.v1",
+      "date": "2026-12-22",
+      "host": "/host",
+      "class": "limited",
+      "raw_sha256": "3b89043810a8fb999ebeb97379fb92c627594ccfdf9a3c7baf5359856f6462ee",
+      "seed": null,
+      "tool_identity": {
+        "native": "/native",
+        "reference": "/tools",
+        "process": "/pdk"
+      },
+      "command": "python3 benchmarks/fair/run.py",
+      "continuation": "benchmarks/fair/resume.py",
+      "resumed_on": "2026-12-23",
+      "timing_boundary": "BSD time per arm, including process startup and external checks reached. One attempt. No comparisons of unequal work.",
+      "projections": [
+        "/attempts"
+      ],
+      "scope": "Three tools, four RTL designs, three periods. Diagnostic summaries and all failed attempts on a shared host.",
+      "source_commit": "1a6a8ddc3943d90c3d5b938192b5c4b579a02649",
+      "runner": "benchmarks/fair/run.py",
+      "input_manifest": "benchmarks/fair/protocol.json",
+      "projection": "benchmarks/fair/project.py",
+      "projection_sha256": "065a32803b4a738a073ece9f9d49c914339940389861c811c0bc4a65ead101ab"
     }
   }
 }

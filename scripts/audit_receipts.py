@@ -7,6 +7,7 @@ import hashlib
 from collections import Counter
 import re
 
+from sweep_evidence import check_sweep
 from release_data import ROOT, digest, local, manifest, numeric, read, require
 
 DESIGNS = ('ihp_sha256_core', 'ihp_picorv32_top', 'ihp_aes_core', 'sky130_sha256_core')
@@ -434,9 +435,10 @@ def check():
     check_loop(data['loop'])
     check_pilot(data['pilot'])
     check_drc(data)
+    check_sweep(data['clock_sweep'])
     check_ems(data['ems_live'])
     for key, count in [('lna', 106), ('filter', 52)]:
         require(data[key] == data[key + '_report']['rsi'] and data[key]['total_iterations'] == count,
                 f'{key} simulation record')
     return {**result, 'root_receipts': 8, 'locked_baselines': 5, 'counter_runs': 18, 'loop_attempts': len(data['loop']['attempts']),
-            'pilot_trials': len(data['pilot']['trials'])}
+            'pilot_trials': len(data['pilot']['trials']), 'clock_sweep': len(data['clock_sweep']['attempts'])}

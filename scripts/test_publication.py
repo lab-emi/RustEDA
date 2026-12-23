@@ -61,6 +61,45 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'notice register'):
             check_supplements(rights)
 
+    def test_sweep_rejects_missing_arms_and_promoted_results(self):
+        from sweep_evidence import check_attempts, check_continuations, check_sweep
+        plan = read(ROOT/'benchmarks/fair/protocol.json')
+        original = self.data['clock_sweep']
+        mutations = [
+            lambda rows: rows.pop(),
+            lambda rows: rows[0].update(score=1),
+            lambda rows: rows[1].update(sdc_sha256='0'*64),
+            lambda rows: rows[0].update(post_route_repair=False),
+            lambda rows: rows[1]['coverage'].update(passed=17),
+            lambda rows: rows[1].update(ok=True, status='reported'),
+            lambda rows: rows[1]['coverage'].update(passed=17, failed_or_blocked=-1, partial=1),
+            lambda rows: rows[0]['checks']['lvs'].update(rc=1),
+            lambda rows: rows[9]['checks']['lvs'].update(passed=True),
+            lambda rows: rows[0]['timing']['ss'].update(wns_ns=0.0),
+            lambda rows: rows[0]['timing']['ss'].update(cap_viol=0),
+            lambda rows: rows[2].update(status='reported'),
+            lambda rows: rows[5].update(status='reported'),
+            lambda rows: rows[5].update(timing=rows[0]['timing']),
+            lambda rows: rows[27]['cost'].update(wall_s=0.0),
+            lambda rows: rows[27].update(status='timeout'),
+            lambda rows: rows[27].update(post_route_repair=True),
+        ]
+        for idx, mutate in enumerate(mutations):
+            rows = deepcopy(original['attempts'])
+            mutate(rows)
+            with self.subTest(case=idx), self.assertRaises(ValueError):
+                check_attempts(rows, plan)
+        doc = deepcopy(original)
+        doc['attempts'][0]['cost']['wall_s'] /= 2
+        with self.assertRaisesRegex(ValueError, 'provenance'):
+            check_sweep(doc)
+        with self.assertRaisesRegex(ValueError, 'checkpoint changed'):
+            check_continuations(doc)
+        doc = deepcopy(original)
+        del doc['continuations']
+        with self.assertRaisesRegex(ValueError, 'without a checkpoint'):
+            check_continuations(doc)
+
     def test_reject_incomplete_native_evidence(self):
         def run(modify, code=0):
             r = read(ROOT/'benchmarks/loop/native-example.json')

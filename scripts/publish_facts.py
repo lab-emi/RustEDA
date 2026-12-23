@@ -9,6 +9,7 @@ import re
 import sys
 from urllib.parse import unquote, urljoin, urlsplit
 
+from sweep_evidence import render as render_sweep
 from audit_receipts import DESIGNS, read_inputs
 from generate_diagrams import outputs as diagrams
 from release_data import DOMAIN, ROOT, git, local, manifest, numeric, pointer, require
@@ -200,6 +201,9 @@ def render_blocks(config, data):
         require(surface in metrics[key]['surfaces'], f'unapproved placement of {key}')
         return values[key]
 
+    sweep = evidence('sweep_attempts', 'clock_sweep')
+    require(sweep == data['clock_sweep']['attempts'], 'incomplete sweep')
+    result['clock_sweep'] = render_sweep(sweep, dict(zip(DESIGNS, LABELS, strict=True)))
     decks = evidence('process_suites', 'profiles')
     suites = ('main', 'antenna', 'density', 'latchup')
     rows = ['| Native deck | Main | Antenna | Density | Latch-up |',
@@ -350,7 +354,7 @@ def outputs():
         'docs/agents/rf.md': ['rf'], 'docs/first-chip.md': ['first', 'counter_limits'],
         'docs/benchmarks/multi-design.md': ['comparison'], 'docs/mixed-signal.md': ['bridge'],
         'docs/verification.md': ['rules', 'suites', 'profiles'],
-        'docs/how-we-test.md': ['ems_replay'],
+        'docs/how-we-test.md': ['ems_replay'], 'docs/comparisons.md': ['clock_sweep'],
         'docs/acknowledgements.md': ['credits'], 'docs/licenses.md': ['notice_links'],
         'docs/lineage.md': ['reading'],
     }

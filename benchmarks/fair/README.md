@@ -27,3 +27,35 @@ against the schedule and saves a copy of the pre-restart checkpoint.
 It preserves an interrupted job as an attempt with unknown cost and
 exit status. An uncollected summary or a later job directory stops
 recovery for review. Only untouched jobs run, in their original order.
+
+## Inspect the frozen run
+
+[Results](results.json) record the checkout, selected tools, installed
+process inputs and run order. Use the `commit` in this file for the run,
+then apply [the projection](project.py) from the revision containing the
+results. Retain the original directory printed by the runner.
+
+The original series spanned a host restart. The first 27 recorded
+attempts were checked byte for byte against the saved checkpoint.
+The next OpenROAD job had reached the routing script. No duration,
+resource usage, exit code or final layout was available. Its retained
+file hashes and the recovery script digest are in the results. The
+remaining eight jobs ran in order. There were no replacement attempts.
+
+```sh
+python3 benchmarks/fair/project.py "$RUN_DIRECTORY" > .work/clock-sweep.json
+python3 scripts/audit_release.py receipts --check
+```
+
+The first command verifies the private checkpoint, inputs, logs and layout
+hashes, then emits a new public projection. The second audits the tracked
+result. It reconstructs the runner's original projection digest and checks
+the order, budgets, repairs, corner reports and missing data. Compare a new
+run by design, period and tool. Each run has its own times and paths.
+
+All three arms used the same RTL and period-specific input SDC. The runner
+checks the copied SDC where available. It cannot confirm which constraints
+a failed driver applied. The harness asked for five detailed-route repair
+iterations. Check the repair warning, the actual net counts and independent
+antenna checks before interpreting an OpenROAD result. See the [complete
+tables](../../docs/comparisons.md) for limitations.

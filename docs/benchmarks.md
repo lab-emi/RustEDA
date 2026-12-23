@@ -41,5 +41,5 @@ meanings.
 
 ![Review the inputs, work, checks, costs, timing and independent reference](assets/rusteda-amdahl-breakdown.svg)
 
-See [how the reference tools are used](comparisons.md) and
+See the [matched-input clock sweep](comparisons.md#matched-input-clock-sweep) and
 [how to read check coverage](verification.md).

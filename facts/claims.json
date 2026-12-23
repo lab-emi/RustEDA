@@ -1250,6 +1250,19 @@
       "tier": "fixture",
       "scope": "Project rule entries and literal IHP identifier audit. No semantic parity claim.",
       "exclude": []
+    },
+    "sweep_attempts": {
+      "source": "clock_sweep",
+      "pointer": "/attempts",
+      "formula": "value",
+      "denominator": null,
+      "decimal_places": 4,
+      "surfaces": [
+        "clock_sweep"
+      ],
+      "tier": "limited",
+      "scope": "Three tools, four RTL designs, three periods. Diagnostic summaries and all failed attempts on a shared host.",
+      "exclude": []
     }
   },
   "templates": {
