@@ -61,6 +61,37 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'notice register'):
             check_supplements(rights)
 
+    def test_package_inventory_requires_every_member_and_safe_paths(self):
+        from check_distribution import package_lists, package_paths
+        for paths in ('', 'Cargo.toml\nCargo.toml', 'Cargo.toml\n../x', 'Cargo.toml\n/etc/x'):
+            with self.assertRaisesRegex(ValueError, 'invalid package'):
+                package_paths(paths)
+        member = dict(name='example', version='1.0.0', publish=[], license='Apache-2.0', id='one',
+                      manifest_path=str(self.root / 'driver' / 'Cargo.toml'))
+        data = dict(workspace_members=['one', 'missing'], packages=[member])
+        findings = dict(missing_copyright_info=['driver/kernels/example.ptx'],
+                        missing_licensing_info=['another/LICENSE'])
+        with patch('check_distribution.run', return_value={'exit': 1}):
+            with self.assertRaisesRegex(ValueError, 'incomplete package inventory'):
+                package_lists(self.root, self.root, data, findings)
+        data['workspace_members'] = ['one']
+        out = self.root / 'review'
+        out.mkdir()
+
+        def fake_list(folder, key, workspace, command):
+            self.assertIn('--list', command)
+            self.assertIn('--offline', command)
+            self.assertEqual(command[-1], 'example@1.0.0')
+            (folder / key).write_text('Cargo.toml\nLICENSE\nkernels/example.ptx\n')
+            return {'exit': 0}
+
+        with patch('check_distribution.run', side_effect=fake_list):
+            result = package_lists(self.root, out, data, findings)
+        entry = result['members']['example']
+        self.assertEqual(entry['root_notices'], ['LICENSE'])
+        self.assertEqual(entry['ptx'], ['kernels/example.ptx'])
+        self.assertEqual(entry['reuse_findings'], ['kernels/example.ptx'])
+
     def test_sweep_rejects_missing_arms_and_promoted_results(self):
         from sweep_evidence import check_attempts, check_continuations, check_sweep
         plan = read(ROOT/'benchmarks/fair/protocol.json')

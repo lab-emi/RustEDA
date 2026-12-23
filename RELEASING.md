@@ -69,6 +69,16 @@ first run. Retain the outcome even if there are no receipts.
   Resolve each failed check in `index.json` before release. The optional
   `--offline` mode uses cached advisories. Repeat with current data.
   Keep the raw reports local because they can contain machine paths.
+- Inspect each member under `checks.package-list.members`. The check runs
+  `cargo package --list` offline, including for members that disable
+  publishing. It records Cargo's proposed paths, registry settings, PTX
+  files and the presence of three exact root filenames. The
+  `reuse_findings` list matches proposed paths to the workspace's REUSE
+  findings. It cannot cover generated or renamed files. A repository
+  notice outside a crate can be absent from that crate's file list.
+  Verify the license and notice contents, other filenames and generated
+  files in each actual archive. Withhold PTX until its provenance and
+  redistribution review is complete.
 - Compare each proposed artifact with the [rights register](facts/rights.json)
   and its own file inventory. Collect the [target notices](THIRD_PARTY_NOTICES.md)
   for each selected binary and inspect the actual linked and bundled files.

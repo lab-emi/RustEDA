@@ -36,6 +36,47 @@ def run(folder, key, repo, command):
     return result
 
 
+def package_paths(text):
+    """Cargo also lists generated files, which have no blob in the Git inventory."""
+    paths = text.splitlines()
+    require(len(paths) == len(set(paths)) and 'Cargo.toml' in paths, 'invalid package list')
+    for path in paths:
+        require(not Path(path).is_absolute() and '\\' not in path
+                and not set(path.split('/')) & {'', '.', '..'}, 'invalid package path')
+    return paths
+
+
+def package_lists(workspace, folder, metadata, findings):
+    """List each member separately. A workspace-wide list loses package boundaries."""
+    out = folder / 'packages'
+    out.mkdir()
+    members = set(metadata['workspace_members'])
+    missing = set(findings['missing_copyright_info']) | set(findings['missing_licensing_info'])
+    packages = {}
+    for item in metadata['packages']:
+        if item['id'] not in members:
+            continue
+        name, version = item['name'], item['version']
+        require(name and Path(name).name == name and name not in packages, 'duplicate or invalid member')
+        key = name + '.txt'
+        info = run(out, key, workspace, [
+            'cargo', 'package', '--list', '--locked', '--offline', '--all-features',
+            '--package', f'{name}@{version}',
+        ])
+        info.update(version=version, publish=item['publish'], license=item['license'],
+                    manifest=str(Path(item['manifest_path']).relative_to(workspace)))
+        if not info['exit']:
+            paths = package_paths((out / key).read_text(encoding='utf-8'))
+            info['paths'] = paths
+            info['root_notices'] = sorted(set(paths) & {'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md'})
+            info['ptx'] = [p for p in paths if p.lower().endswith('.ptx')]
+            base = Path(info['manifest']).parent
+            info['reuse_findings'] = [p for p in paths if (base / p).as_posix() in missing]
+        packages[name] = info
+    require(members and len(packages) == len(members), 'incomplete package inventory')
+    return {'exit': int(any(p['exit'] for p in packages.values())), 'members': packages}
+
+
 def review(repo, folder, offline):
     folder.mkdir()
     rev = git('rev-parse', 'HEAD', repo=repo)
@@ -62,6 +103,12 @@ def review(repo, folder, offline):
         checks['reuse'] = run(folder, 'reuse', clone, cmd)
         if repo == ROOT:
             checks['reuse-apps'] = run(folder, 'reuse-apps', clone / 'apps', cmd)
+    findings = checks.get('reuse-apps', checks['reuse']).get('findings')
+    if checks['metadata']['exit'] == 0 and findings is not None:
+        metadata = read(folder / 'metadata', size=64_000_000)
+        checks['package-list'] = package_lists(workspace, folder, metadata, findings)
+    else:
+        checks['package-list'] = {'exit': 1, 'reason': 'metadata or REUSE report unavailable'}
     require(git('rev-parse', 'HEAD', repo=repo) == rev, 'HEAD changed during review')
     return {'revision': rev, 'tree': tracked(repo, rev), 'checks': checks,
             'deny_policy': str(policy.relative_to(ROOT)), 'policy_sha256': digest(policy)}
