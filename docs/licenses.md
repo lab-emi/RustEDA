@@ -43,7 +43,7 @@ The [rights register](../facts/rights.json) separates the documentation
 export from source, package and binary decisions. A documentation build
 does not approve distribution of a binary, layout or technology bundle.
 Package and binary distribution remain on hold. The open items include
-technology inputs, a testbench of uncertain origin and GPU artifacts.
+technology inputs, unconfirmed circuit deck origins and GPU artifacts.
 
 For a new bundle, inventory the exact files and enabled features, include
 the relevant license texts and notices, record changes and verify source

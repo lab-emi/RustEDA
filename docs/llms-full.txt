@@ -1486,6 +1486,16 @@ antenna repair, slew and capacitance margins and clock-net repair.
 We have withdrawn the general speed comparison. RustEDA used more cell
 area and vias on every design. Its routes were longer on three.
 
+## PULPissimo synthesis
+
+We withdrew the SKY130 and IHP full-SoC measurements. The old conversion
+removed width casts inside concatenations, shifting AXI request fields.
+The [input preparation script](https://github.com/lab-emi/RustEDA/blob/main/integration/pulpissimo_soc/prepare.py)
+now preserves the casts. The standalone Ibex core comparison remains
+unverified against the original RTL. The
+[SRAM adapter test](https://github.com/lab-emi/RustEDA/blob/main/integration/pulpissimo_soc/ihp/README.md) checks
+the memory interface independently. It cannot validate the SoC conversion.
+
 ## Automated edits
 
 The earlier interaction-count comparison used a single model and one trial
@@ -1690,7 +1700,7 @@ The [rights register](https://github.com/lab-emi/RustEDA/blob/main/facts/rights.
 export from source, package and binary decisions. A documentation build
 does not approve distribution of a binary, layout or technology bundle.
 Package and binary distribution remain on hold. The open items include
-technology inputs, a testbench of uncertain origin and GPU artifacts.
+technology inputs, unconfirmed circuit deck origins and GPU artifacts.
 
 For a new bundle, inventory the exact files and enabled features, include
 the relevant license texts and notices, record changes and verify source

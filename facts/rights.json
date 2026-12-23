@@ -7,7 +7,7 @@
       "third-party/picorv32/LICENSE": "041ebc727233e5bf096dd41260cbb81014d3d29ca007a15f3b1807d4e9ff288e",
       "third-party/MPL-2.0/LICENSE": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
       "NOTICE": "1ecea6163f4922abf4f3a175c8376b317aaba0a7f79ac31d6df8c00fc2059dd9",
-      "THIRD_PARTY_NOTICES.md": "0a62c2a9384e29be9f7b97e593058f30b842887a85537f04583ea80e7938852a",
+      "THIRD_PARTY_NOTICES.md": "9d868e2dd1cfb7537229af9301c594a6aa53569bc571ea50c0d01d93488f9f5e",
       "third-party/secworks/aes/LICENSE": "81899e14798bc6a06e02f48959e1825b9e631f0415bccf5b74e589dabd7c7f80",
       "third-party/secworks/sha256/LICENSE": "943866e8c0449b472dfebe4d10f0641240abb37778165eb4e68200ce1180890d",
       "docs/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c",
@@ -31,7 +31,7 @@
       "third-party/cargo/gpu-alloc/LICENSE": "12121dfa588677007848ab922a45a1e3248868f6ff063598fceb3141d7897314",
       "third-party/cargo/xim-rs/LICENSE": "efa1224931b98468f5005f77285457f8d2eab0a77a15941aa10abbab1ae9a74e",
       "LICENSES/SHL-0.51.txt": "3a8703a66bc3ac9a0c001549499b2528b01bc0e5a12c6fd968f7551e5b320448",
-      "REUSE.toml": "6149341337d3ce4fe4c46bf1392fd4fc1231ca487edb47e480c352205ea50105"
+      "REUSE.toml": "66712f024cc9501bacb01243eb25a1cf439a3ce3c1ed7981990499c19db5aa66"
     },
     "modules/RustDRC": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -249,10 +249,10 @@
       "external bitcells and reference views"
     ],
     "RustEDA": [
-      "IHP testbench origin",
       "per-target binary and linked artifact review",
       "open copyright and SDK reviews in the Cargo supplements",
-      "incomplete source attributions in the distribution inventory"
+      "incomplete source attributions in the distribution inventory",
+      "historical IHP testbench from 4728ad1 excluded from bundles"
     ],
     "RustLayout": [
       "process data for the RustEMS inductor fixture"

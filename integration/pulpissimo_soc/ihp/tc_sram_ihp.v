@@ -67,7 +67,7 @@ module tc_sram #(
                 .A_REN(sel && !we_i[0]),
                 .A_ADDR(addr_i[9:0]),
                 .A_DIN(wdata_i[31:0]),
-                .A_DLY(1'b0),
+                .A_DLY(1'b1),
                 .A_DOUT(dout_flat[g*32 + 31 -: 32]),
                 .A_BM(be_mask),
                 .A_BIST_CLK(1'b0),
@@ -92,7 +92,7 @@ module tc_sram #(
     always @* begin
         rdata_o = {DataWidth{1'b0}};
         for (i = 0; i < NUM_MACROS; i = i + 1)
-            if (rsel == i)
+            if (rsel == i[3:0])
                 rdata_o = dout_flat[i*32 + 31 -: 32];
     end
 endmodule

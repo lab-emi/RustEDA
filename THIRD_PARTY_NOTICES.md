@@ -30,9 +30,14 @@ The [PULPissimo harness](integration/pulpissimo_soc/README.md) uses the
 The local SoC wrapper keeps its [SHL-0.51](LICENSES/SHL-0.51.txt) header.
 The [SPDX license list](https://github.com/spdx/license-list-data/blob/8ef412df51e71cd92dafdf837676973375627222/text/SHL-0.51.txt)
 supplies the included text. For distribution of this wrapper we select the Apache-2.0 option offered
-by that license. This choice covers no upstream Bender dependencies. The IHP
-testbench entered this repository in commit `4728ad1` with no separate
-copyright notice. Hold it out of release bundles pending confirmation of origin.
+by that license. This choice covers no upstream Bender dependencies. The
+[SRAM testbench](integration/pulpissimo_soc/ihp/sim/tb.v) is a new
+Apache-2.0 implementation based on the [adapter interface](integration/pulpissimo_soc/ihp/tc_sram_ihp.v)
+and its documented behavior. Supply the IHP models separately.
+The original file from `4728ad1` had no separate copyright notice.
+Its origin remains unconfirmed. Exclude that historical version from
+bundles. Its SHA-256 is
+`51201e023b569befbfc62d5373db200e3f18b9f2e50331a41c3af03446fbe77e`.
 
 The [mixed-signal cases](benchmarks/mixed_signal/README.md) contain
 Apache-2.0 marked RTL, SPICE, CDL and Verilog-A inputs. Resolve standard

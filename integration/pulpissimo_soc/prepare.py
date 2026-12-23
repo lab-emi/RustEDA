@@ -11,12 +11,11 @@ flat Verilog file that both RustSys and an external reference can read:
 2. Copy the selected sources and include files, stripping ``translate_off``
    blocks (explicitly non-synthesizable).
 3. Apply the two dependency-source adaptations recorded in the manifest.
-4. Convert with sv2v and remove identity cast helper functions, fatal
-   simulation blocks and modules that are unreachable for the selected
-   Ibex, no-FPU configuration.
+4. Convert with sv2v, preserving width casts. Remove fatal simulation
+   blocks and modules unreachable in the selected Ibex, no-FPU configuration.
 
 This is a benchmark input-preparation step, not an EDA synthesis pass.  It
-never edits the upstream source tree; all changes happen in ``--workdir``.
+uses a local Bender checkout and repairs one dependency manifest there.
 The output is reproducible from the pinned source and the exact tool paths.
 """
 from __future__ import annotations
@@ -200,61 +199,6 @@ def convert(source: Path, prepared: Path, selected: list[Path], include_dirs: li
     run(argv, source)
 
 
-def strip_identity_casts(text: str) -> tuple[str, int]:
-    calls = 0
-    while True:
-        out = []
-        pos = 0
-        removed = 0
-        while True:
-            match = re.search(r"sv2v_cast_[A-Za-z0-9_]+(?=\()", text[pos:])
-            if not match:
-                out.append(text[pos:])
-                break
-            start = pos + match.start()
-            out.append(text[pos:start])
-            open_at = pos + match.end()
-            depth = 0
-            cursor = open_at
-            while cursor < len(text):
-                if text[cursor] == "(":
-                    depth += 1
-                elif text[cursor] == ")":
-                    depth -= 1
-                    if depth == 0:
-                        cursor += 1
-                        break
-                cursor += 1
-            if depth:
-                raise SystemExit("unbalanced sv2v cast")
-            out.append(text[open_at + 1:cursor - 1])
-            removed += 1
-            pos = cursor
-        text = "".join(out)
-        calls += removed
-        if removed == 0:
-            break
-    # Remove the now-unused identity-cast function declarations.
-    lines = text.splitlines(keepends=True)
-    out = []
-    index = 0
-    functions = 0
-    while index < len(lines):
-        match = re.match(
-            r"^\s*function\s+(?:automatic\s+)?(?:signed\s+)?\[[^\]]*\]\s+([A-Za-z0-9_$]+)",
-            lines[index],
-        )
-        if match and "sv2v_cast_" in match.group(1):
-            while index < len(lines) and not re.match(r"^\s*endfunction\b", lines[index]):
-                index += 1
-            index += 1
-            functions += 1
-            continue
-        out.append(lines[index])
-        index += 1
-    return "".join(out), calls + functions
-
-
 def remove_fatal_initials(text: str) -> tuple[str, int]:
     lines = text.splitlines(keepends=True)
     out = []
@@ -357,6 +301,22 @@ def prune_fpu_modules(text: str) -> tuple[str, list[str]]:
     return "".join(out), removed
 
 
+def prepare_converted(text: str) -> tuple[str, dict]:
+    # Width helpers can truncate operands of a concatenation. Expanding
+    # their arguments inline changed the placement of AXI request fields.
+    text, fatals = remove_fatal_initials(text)
+    text, default_indexes = fix_default_index(text)
+    text, apb_repairs = fix_sv2v_apb_interface(text)
+    text, pruned = prune_fpu_modules(text)
+    return text, {
+        "identity_cast_substitutions_or_functions": 0,
+        "removed_fatal_initial_blocks": fatals,
+        "default_index_repairs": default_indexes,
+        "apb_interface_repairs": apb_repairs,
+        "removed_unreachable_modules": pruned,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True, help="pinned PULPissimo checkout")
@@ -386,11 +346,7 @@ def main() -> int:
     convert(source, prepared, selected, stats["include_dir_list"], args.sv2v, output)
 
     text = output.read_text(encoding="utf-8", errors="surrogateescape")
-    text, casts = strip_identity_casts(text)
-    text, fatals = remove_fatal_initials(text)
-    text, default_indexes = fix_default_index(text)
-    text, apb_repairs = fix_sv2v_apb_interface(text)
-    text, pruned = prune_fpu_modules(text)
+    text, conversion = prepare_converted(text)
     # Make the embedded elaboration messages independent of the caller's
     # work directory; they are simulation strings, not logic.
     text = text.replace(str(prepared), "<PULPISSIMO_SRC>")
@@ -425,11 +381,7 @@ def main() -> int:
         },
         "preparation": {
             **{key: value for key, value in stats.items() if key != "include_dir_list"},
-            "identity_cast_substitutions_or_functions": casts,
-            "removed_fatal_initial_blocks": fatals,
-            "default_index_repairs": default_indexes,
-            "apb_interface_repairs": apb_repairs,
-            "removed_unreachable_modules": pruned,
+            **conversion,
             "non_synthesizable_translate_off_blocks_stripped": True,
             "scm_binding_adaptation": "register_file_1w_64b_1r_32b.sv",
         },
