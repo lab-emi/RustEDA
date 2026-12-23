@@ -98,9 +98,11 @@ def rule_inventory():
 
 
 def check_notices(repo, entries):
-    require({'LICENSE', 'LICENSES/Apache-2.0.txt', 'NOTICE', 'THIRD_PARTY_NOTICES.md'} <= entries.keys(),
+    require({'LICENSE', 'LICENSES/Apache-2.0.txt', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'REUSE.toml'} <= entries.keys(),
             f'{repo.name} incomplete project notices')
     if repo == ROOT:
+        require({'LICENSES/SHL-0.51.txt', 'LICENSES/ISC.txt', 'LICENSES/MPL-2.0.txt'} <= entries.keys(),
+                'missing hardware or dependency license')
         require('docs/site-notices.txt' in entries, 'website notices missing')
         files = manifest('publication')['files']
         for src, dest in [('docs/site-notices.txt', 'site-notices.txt'), ('NOTICE', 'notice.txt'),
@@ -189,6 +191,9 @@ def inventory():
                 if 'generator' in row:
                     fingerprints({row['generator']: row['generator_sha256']}, repo)
     rcx = ROOT / 'modules/RustRCX'
+    require(digest(ROOT / 'modules/RustLayout/crates/rustlayout-edit/tests/fixtures/L_b.gds') ==
+            digest(ROOT / 'modules/RustEMS/examples/ihp_28ghz_lna_rsi/evolved/L_b.gds'),
+            'layout editor fixture differs from the RustEMS input register')
     require(digest(rcx/'benchmarks/results.json') == digest(rcx/'docs/benchmarks/results.json'), 'RCX mirror')
     with (rcx / 'third-party/profiles.csv').open() as stream:
         for row in csv.DictReader(stream):

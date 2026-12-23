@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "b4810c63ee874ddd3cde8056c5a76cf9e4b8273c6b523b490cee8fc4e3628d6e"
+      "sha256": "6fdb3f8c868ba222d3e67e688f4c1d7ec4697eba4a6dd937162ccd860bdb936e"
     },
     {
       "source": "docs/llms.txt",
@@ -2280,7 +2280,7 @@
     "CONTRIBUTING.md": "6d1b134c77c4b0dc85c54951c4eae68fb727926c57a9578a3d6b6c6cc5746284",
     "SECURITY.md": "8d83cc3949c9a2801d193c82bb230182da7bf5853aafd51604df1a66e3c1c2e0",
     "CODE_OF_CONDUCT.md": "b0d12a59657ec1d20f0a2d8233d669d208f276a92ec4fd73c66a14eb3aff9c15",
-    "RELEASING.md": "401c21a005cf959cd739adf2d9e2b38357b474cabdc05418a097d167420f6cc4"
+    "RELEASING.md": "4835da8343b5fcdd5b1b25135aede21e9d113054f9ad258850d99815289deecf"
   },
   "zensical": {
     "version": "0.1.7",

@@ -24,8 +24,9 @@ are external. See the [AES](third-party/secworks/aes/LICENSE) and
 
 The [PULPissimo harness](integration/pulpissimo_soc/README.md) uses the
 [PULP Platform](https://github.com/pulp-platform/pulpissimo) as an external input.
-The local SoC wrapper keeps its [SHL-0.51](https://spdx.org/licenses/SHL-0.51.html)
-header. For distribution of this wrapper we select the Apache-2.0 option offered
+The local SoC wrapper keeps its [SHL-0.51](LICENSES/SHL-0.51.txt) header.
+The [SPDX license list](https://github.com/spdx/license-list-data/blob/8ef412df51e71cd92dafdf837676973375627222/text/SHL-0.51.txt)
+supplies the included text. For distribution of this wrapper we select the Apache-2.0 option offered
 by that license. This choice covers no upstream Bender dependencies. The IHP
 testbench entered this repository in commit `4728ad1` with no separate
 copyright notice. Hold it out of release bundles pending confirmation of origin.

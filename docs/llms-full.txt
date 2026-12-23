@@ -211,7 +211,7 @@ claim of foundry approval or measured silicon performance.
 | SKY130A | 97 | Limited native rule set. Equivalent reference coverage is unmeasured. |
 | GF180MCU D | 103 | Preview for the complete flow. Standalone component results remain useful. |
 
-Counts describe entries in [RustDRC decks](https://github.com/lab-emi/RustDRC/tree/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/fixtures/pdk).
+Counts describe entries in [RustDRC decks](https://github.com/lab-emi/RustDRC/tree/2579821c8ffaf487c789d1205c48eb0ada37a825/fixtures/pdk).
 The IHP identifier audit and [counter](https://lab-emi.github.io/RustEDA/first-chip/) use revision `cc9afba5`.
 The separate library selector uses `5cccb161`. A shared identifier does not establish identical geometry,
 connectivity, exceptions or thresholds. Planted faults test the selected
@@ -227,7 +227,7 @@ in an unrelated layout.
 | SKY130A | 76 | 13 | 6 | 2 |
 | GF180MCU D | 73 | 20 | 8 | 2 |
 
-These are [deck entries](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/third-party/deck-rules.csv).
+These are [deck entries](https://github.com/lab-emi/RustDRC/blob/2579821c8ffaf487c789d1205c48eb0ada37a825/third-party/deck-rules.csv).
 The selected suite, switches, input layers and process revision determine
 what actually runs. A rule count is neither a coverage percentage nor a
 count of independent manufacturing requirements.
@@ -253,7 +253,7 @@ trend or agreement with an independent checker.
 [Standard record](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/drc/standard.json) ·
 [Maximal record](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/drc/maximal.json) ·
 [Replay procedure](https://github.com/lab-emi/RustEDA/blob/main/benchmarks/drc/README.md) ·
-[Historical inventory](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/benchmarks/p21-history.json)
+[Historical inventory](https://github.com/lab-emi/RustDRC/blob/2579821c8ffaf487c789d1205c48eb0ada37a825/benchmarks/p21-history.json)
 
 Run the matching KLayout decks separately and compare markers and devices.
 Review the I/O timing exclusions even if the native counter passes.
@@ -682,14 +682,14 @@ restored full run should check the design again or validate the cache.
 ## Narrow a trace
 
 RustDRC draws a legal metal rectangle and a second one five database units
-narrower than the selected width threshold. The [fixture generator](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/tests/mutants_100.rs)
+narrower than the selected width threshold. The [fixture generator](https://github.com/lab-emi/RustDRC/blob/2579821c8ffaf487c789d1205c48eb0ada37a825/tests/mutants_100.rs)
 tests whether the expected width marker appears only on the defective pair
 member. It compares native markers with KLayout and also runs Magic for
 SKY130A. The wider mutation suite exercises synthetic rules and paired
 controls. Neither test establishes coverage of unrelated rule families.
 
 The external test requires the process trees and reference executables in
-[the test setup](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/tests/support/mod.rs). From `modules/RustDRC` run
+[the test setup](https://github.com/lab-emi/RustDRC/blob/2579821c8ffaf487c789d1205c48eb0ada37a825/tests/support/mod.rs). From `modules/RustDRC` run
 
 ```sh
 cargo test --locked --release -p rustdrc-cli --test mutants_100
@@ -729,8 +729,8 @@ The amplifier took 106 iterations. Gain rose and the noise figure fell, while th
 The amplifier experiment couples passive geometry to a circuit model.
 The board experiment adjusts resonator dimensions in a KiCad band-pass
 filter. Compare the initial and final parameters in the
-[amplifier summary](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/examples/ihp_28ghz_lna_rsi/evolved/rsi_summary.json)
-and [filter summary](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/examples/kicad_28ghz_bpf_rsi/evolved/bpf_rsi_summary.json).
+[amplifier summary](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/examples/ihp_28ghz_lna_rsi/evolved/rsi_summary.json)
+and [filter summary](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/examples/kicad_28ghz_bpf_rsi/evolved/bpf_rsi_summary.json).
 
 ## Verify a proposed change
 
@@ -741,8 +741,8 @@ and [filter summary](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0
    the proposed gradient.
 3. Re-evaluate the adjusted geometry, including frequencies outside the
    target band. Keep the original and updated responses together.
-4. Review the [amplifier checks](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/examples/ihp_28ghz_lna_rsi/evolved/signoff_receipt.json)
-   and [filter checks](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/examples/kicad_28ghz_bpf_rsi/evolved/bpf_signoff_receipt.json)
+4. Review the [amplifier checks](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/examples/ihp_28ghz_lna_rsi/evolved/signoff_receipt.json)
+   and [filter checks](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/examples/kicad_28ghz_bpf_rsi/evolved/bpf_signoff_receipt.json)
    for the external comparisons actually recorded. Repeat on the same
    inputs before drawing a conclusion about a new design.
 
@@ -1077,7 +1077,7 @@ base=modules/RustEMS/fixtures/v02/kicad_28ghz_branchline_coupler
   --out "$job/coupler.s4p" --format json
 ```
 
-Use the [port map](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/fixtures/v02/kicad_28ghz_branchline_coupler.ports.json)
+Use the [port map](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/fixtures/v02/kicad_28ghz_branchline_coupler.ports.json)
 to identify the driven port and the order of the four terminals. Inspect
 the frequency units and reference impedance in the Touchstone file.
 
@@ -1290,7 +1290,7 @@ measurement was made in that example.
 | Tool | Correction |
 | --- | --- |
 | RustDRC | IHP has 148 standard and 668 maximal checks. Literal identifiers cover 666 of 903 audited IDs. A match by name does not prove equivalent semantics. |
-| RustLVS | The [SKY130A reports](https://github.com/lab-emi/RustLVS/blob/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/benchmarks/sky130-history.json) belong to different GDS files. The original batch matched 89,043 devices and the recheck matched 89,053. The December table uses the recheck. |
+| RustLVS | The [SKY130A reports](https://github.com/lab-emi/RustLVS/blob/511366097f00c7d39027ab5d55d93ff09d0e2621/benchmarks/sky130-history.json) belong to different GDS files. The original batch matched 89,043 devices and the recheck matched 89,053. The December table uses the recheck. |
 | RustSRAM | The single-port set measured 94 of 108 comparisons, leaving 14 unmeasured. The two-port set measured 58 of 60, leaving 2 unmeasured. |
 | RustLayout | Six fixtures on two backends gave twelve comparisons. Allowing one pixel of tolerance changes the interpretation. The lowest raw intersection over union was 0.75389. |
 | RustSpice | The compact-model comparison included a 0.089% deviation. Agreement within a tolerance does not imply identical floating-point results. |
@@ -1343,7 +1343,7 @@ for open process data.
 
 The [suite notices](https://github.com/lab-emi/RustEDA/blob/main/THIRD_PARTY_NOTICES.md) identify evaluation
 designs, their authors and terms. See [Studio source access](https://github.com/lab-emi/RustEDA/blob/main/apps/THIRD_PARTY_NOTICES.md)
-for covered dependencies and the [SERV inventory](https://github.com/lab-emi/RustSys/blob/def491142491ed647e5d49987b2c5396d66aa109/THIRD_PARTY_NOTICES.md)
+for covered dependencies and the [SERV inventory](https://github.com/lab-emi/RustSys/blob/b9fcfdae7e4d8ef4eb4f097d07bb61a456189d0f/THIRD_PARTY_NOTICES.md)
 for archive credits. Each module records its own inputs and licenses.
 Install process data and reference executables separately. Project
 licensing does not extend to independently installed dependencies.
@@ -1361,7 +1361,7 @@ tests to establish its implemented subset.
 
 | Tool | Background | What to check |
 | --- | --- | --- |
-| [RustEDA-Common](https://lab-emi.github.io/RustEDA/shared-foundation/) | Pratt expression parsing, IEEE 1800 and 1364, Liberty and SDC | The [shared specifications](https://github.com/lab-emi/RustEDA-Common/tree/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/docs/specs) define the consumer contracts. A language edition in the bibliography does not imply full support. |
+| [RustEDA-Common](https://lab-emi.github.io/RustEDA/shared-foundation/) | Pratt expression parsing, IEEE 1800 and 1364, Liberty and SDC | The [shared specifications](https://github.com/lab-emi/RustEDA-Common/tree/f971fb6ac93632764285c3dcee9e75edd0970cd7/docs/specs) define the consumer contracts. A language edition in the bibliography does not imply full support. |
 | [RustSys](https://lab-emi.github.io/RustEDA/modules/rustsys/) | Tseitin encoding, conflict-driven SAT solving, FRAIG reduction and sequential induction | Distinguish a counterexample from an unfinished proof. Yosys, ABC and SBY are separate tools. |
 | [RustSim](https://lab-emi.github.io/RustEDA/modules/rustsim/) | Four-state event simulation and the IEEE 1497 SDF subset | Compare scheduling, timescale and unknown-state handling against the reference stimulus. |
 | [RustSTA](https://lab-emi.github.io/RustEDA/modules/ruststa/) | Elmore delay, Dartu effective capacitance, NLDM and CCS models, common-path pessimism removal and IEEE 1481 SPEF | Compare the constrained endpoint set, corner, parasitics and supported library tables before comparing slack. |
@@ -1380,7 +1380,7 @@ tests to establish its implemented subset.
 
 | Tool | Background | What to check |
 | --- | --- | --- |
-| [RustSchem](https://github.com/lab-emi/RustSchem/blob/284e8cb981aff556ff14237dff3eabe8b4f5fd99/NOTICE) | IEEE 315 symbols and analog drafting conventions from Razavi, Allen and Holberg, Gray and coauthors | Inspect pin order, connectivity and symbol attribution. |
+| [RustSchem](https://github.com/lab-emi/RustSchem/blob/069296ce8d69ccb30a69b927d8bb466f3e2e7266/NOTICE) | IEEE 315 symbols and analog drafting conventions from Razavi, Allen and Holberg, Gray and coauthors | Inspect pin order, connectivity and symbol attribution. |
 | [RustSpice](https://lab-emi.github.io/RustEDA/modules/rustspice/) | SPICE, modified nodal analysis, KLU sparse solves, Gear integration, harmonic balance, periodic steady state and Ozaki-II arithmetic | Record solver, tolerances, device modules and model providers when comparing to ngspice. |
 | [RustEMS](https://lab-emi.github.io/RustEDA/modules/rustems/) | Partial equivalent element circuits, RWG basis functions, mixed-potential integral equations, precorrected FFT, AAA approximation, vector fitting, Hamiltonian passivity tests and adjoint sensitivities | Compare like port planes, meshes and reference impedances. Distinguish simulation from measurements. |
 | [RustSRAM](https://lab-emi.github.io/RustEDA/modules/rustsram/) | Six- and eight-transistor cells and multiport memory organizations | Match ports, corners and characterization conditions. IHP prebuilt macros supplied the comparison views. |
@@ -1445,19 +1445,19 @@ Material sites ship the same browser notices and their own project terms.
 | Repository | Notices | License texts |
 | --- | --- | --- |
 | RustEDA | [Project](https://lab-emi.github.io/RustEDA/notice.txt) · [Third parties](https://github.com/lab-emi/RustEDA/blob/main/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEDA/tree/main/LICENSES) |
-| RustEDA-Common | [Project](https://github.com/lab-emi/RustEDA-Common/blob/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/NOTICE) · [Third parties](https://github.com/lab-emi/RustEDA-Common/blob/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEDA-Common/tree/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/LICENSES) |
-| RustSys | [Project](https://github.com/lab-emi/RustSys/blob/def491142491ed647e5d49987b2c5396d66aa109/NOTICE) · [Third parties](https://github.com/lab-emi/RustSys/blob/def491142491ed647e5d49987b2c5396d66aa109/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSys/tree/def491142491ed647e5d49987b2c5396d66aa109/LICENSES) |
-| RustSim | [Project](https://github.com/lab-emi/RustSim/blob/8b0d0c3c76ae67a5d8288d2f0fb4a56e92076045/NOTICE) · [Third parties](https://github.com/lab-emi/RustSim/blob/8b0d0c3c76ae67a5d8288d2f0fb4a56e92076045/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSim/tree/8b0d0c3c76ae67a5d8288d2f0fb4a56e92076045/LICENSES) |
-| RustROAD | [Project](https://github.com/lab-emi/RustROAD/blob/92f1c93ce52086d236354760bd2bce12e84a9e3e/NOTICE) · [Third parties](https://github.com/lab-emi/RustROAD/blob/92f1c93ce52086d236354760bd2bce12e84a9e3e/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustROAD/tree/92f1c93ce52086d236354760bd2bce12e84a9e3e/LICENSES) |
-| RustSTA | [Project](https://github.com/lab-emi/RustSTA/blob/0ec3d11d2089734dc9fc2867d63d5c2e560b698a/NOTICE) · [Third parties](https://github.com/lab-emi/RustSTA/blob/0ec3d11d2089734dc9fc2867d63d5c2e560b698a/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSTA/tree/0ec3d11d2089734dc9fc2867d63d5c2e560b698a/LICENSES) |
-| RustRCX | [Project](https://github.com/lab-emi/RustRCX/blob/7427c952743ce75f6e1e03c4bb4020561b490a14/NOTICE) · [Third parties](https://github.com/lab-emi/RustRCX/blob/7427c952743ce75f6e1e03c4bb4020561b490a14/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustRCX/tree/7427c952743ce75f6e1e03c4bb4020561b490a14/LICENSES) |
-| RustDRC | [Project](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/NOTICE) · [Third parties](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustDRC/tree/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/LICENSES) |
-| RustLVS | [Project](https://github.com/lab-emi/RustLVS/blob/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/NOTICE) · [Third parties](https://github.com/lab-emi/RustLVS/blob/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLVS/tree/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/LICENSES) |
-| RustLayout | [Project](https://github.com/lab-emi/RustLayout/blob/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/NOTICE) · [Third parties](https://github.com/lab-emi/RustLayout/blob/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLayout/tree/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/LICENSES) |
-| RustSchem | [Project](https://github.com/lab-emi/RustSchem/blob/284e8cb981aff556ff14237dff3eabe8b4f5fd99/NOTICE) · [Third parties](https://github.com/lab-emi/RustSchem/blob/284e8cb981aff556ff14237dff3eabe8b4f5fd99/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSchem/tree/284e8cb981aff556ff14237dff3eabe8b4f5fd99/LICENSES) |
-| RustSpice | [Project](https://github.com/lab-emi/RustSpice/blob/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/NOTICE) · [Third parties](https://github.com/lab-emi/RustSpice/blob/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSpice/tree/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/LICENSES) |
-| RustEMS | [Project](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/NOTICE) · [Third parties](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEMS/tree/275278ac1808eded1a0fd834faf965056ee746e2/LICENSES) |
-| RustSRAM | [Project](https://github.com/lab-emi/RustSRAM/blob/363de6a323b2f1fd6136329d15bd4e233e6f2520/NOTICE) · [Third parties](https://github.com/lab-emi/RustSRAM/blob/363de6a323b2f1fd6136329d15bd4e233e6f2520/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSRAM/tree/363de6a323b2f1fd6136329d15bd4e233e6f2520/LICENSES) |
+| RustEDA-Common | [Project](https://github.com/lab-emi/RustEDA-Common/blob/f971fb6ac93632764285c3dcee9e75edd0970cd7/NOTICE) · [Third parties](https://github.com/lab-emi/RustEDA-Common/blob/f971fb6ac93632764285c3dcee9e75edd0970cd7/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEDA-Common/tree/f971fb6ac93632764285c3dcee9e75edd0970cd7/LICENSES) |
+| RustSys | [Project](https://github.com/lab-emi/RustSys/blob/b9fcfdae7e4d8ef4eb4f097d07bb61a456189d0f/NOTICE) · [Third parties](https://github.com/lab-emi/RustSys/blob/b9fcfdae7e4d8ef4eb4f097d07bb61a456189d0f/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSys/tree/b9fcfdae7e4d8ef4eb4f097d07bb61a456189d0f/LICENSES) |
+| RustSim | [Project](https://github.com/lab-emi/RustSim/blob/067039fa19d2d8642ee7875f9ce38bb1ee78e13b/NOTICE) · [Third parties](https://github.com/lab-emi/RustSim/blob/067039fa19d2d8642ee7875f9ce38bb1ee78e13b/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSim/tree/067039fa19d2d8642ee7875f9ce38bb1ee78e13b/LICENSES) |
+| RustROAD | [Project](https://github.com/lab-emi/RustROAD/blob/564ec196fbe03c5738cc2ff77c7618678e235afc/NOTICE) · [Third parties](https://github.com/lab-emi/RustROAD/blob/564ec196fbe03c5738cc2ff77c7618678e235afc/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustROAD/tree/564ec196fbe03c5738cc2ff77c7618678e235afc/LICENSES) |
+| RustSTA | [Project](https://github.com/lab-emi/RustSTA/blob/66e440bf1f1e9c855991a871266e4bce141b8991/NOTICE) · [Third parties](https://github.com/lab-emi/RustSTA/blob/66e440bf1f1e9c855991a871266e4bce141b8991/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSTA/tree/66e440bf1f1e9c855991a871266e4bce141b8991/LICENSES) |
+| RustRCX | [Project](https://github.com/lab-emi/RustRCX/blob/93dc407a70a643a1b0beddaa92ee710b1bae550e/NOTICE) · [Third parties](https://github.com/lab-emi/RustRCX/blob/93dc407a70a643a1b0beddaa92ee710b1bae550e/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustRCX/tree/93dc407a70a643a1b0beddaa92ee710b1bae550e/LICENSES) |
+| RustDRC | [Project](https://github.com/lab-emi/RustDRC/blob/2579821c8ffaf487c789d1205c48eb0ada37a825/NOTICE) · [Third parties](https://github.com/lab-emi/RustDRC/blob/2579821c8ffaf487c789d1205c48eb0ada37a825/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustDRC/tree/2579821c8ffaf487c789d1205c48eb0ada37a825/LICENSES) |
+| RustLVS | [Project](https://github.com/lab-emi/RustLVS/blob/511366097f00c7d39027ab5d55d93ff09d0e2621/NOTICE) · [Third parties](https://github.com/lab-emi/RustLVS/blob/511366097f00c7d39027ab5d55d93ff09d0e2621/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLVS/tree/511366097f00c7d39027ab5d55d93ff09d0e2621/LICENSES) |
+| RustLayout | [Project](https://github.com/lab-emi/RustLayout/blob/e1cbc4ecebdd951f304b9ee8ec69f25559b36864/NOTICE) · [Third parties](https://github.com/lab-emi/RustLayout/blob/e1cbc4ecebdd951f304b9ee8ec69f25559b36864/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLayout/tree/e1cbc4ecebdd951f304b9ee8ec69f25559b36864/LICENSES) |
+| RustSchem | [Project](https://github.com/lab-emi/RustSchem/blob/069296ce8d69ccb30a69b927d8bb466f3e2e7266/NOTICE) · [Third parties](https://github.com/lab-emi/RustSchem/blob/069296ce8d69ccb30a69b927d8bb466f3e2e7266/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSchem/tree/069296ce8d69ccb30a69b927d8bb466f3e2e7266/LICENSES) |
+| RustSpice | [Project](https://github.com/lab-emi/RustSpice/blob/b30c7a363107e766b529a807dede03983d987161/NOTICE) · [Third parties](https://github.com/lab-emi/RustSpice/blob/b30c7a363107e766b529a807dede03983d987161/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSpice/tree/b30c7a363107e766b529a807dede03983d987161/LICENSES) |
+| RustEMS | [Project](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/NOTICE) · [Third parties](https://github.com/lab-emi/RustEMS/blob/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEMS/tree/15314d90fd16a8a5036d534a6ba8f2a8cb3c5a66/LICENSES) |
+| RustSRAM | [Project](https://github.com/lab-emi/RustSRAM/blob/dbcfba217eac1858f0bed31ce65b49f6369ef292/NOTICE) · [Third parties](https://github.com/lab-emi/RustSRAM/blob/dbcfba217eac1858f0bed31ce65b49f6369ef292/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSRAM/tree/dbcfba217eac1858f0bed31ce65b49f6369ef292/LICENSES) |
 
 [Studio](https://github.com/lab-emi/RustEDA/blob/main/apps/NOTICE) has a separate [dependency and source guide](https://github.com/lab-emi/RustEDA/blob/main/apps/THIRD_PARTY_NOTICES.md),
 including source access for `option-ext`. Check the font notices for

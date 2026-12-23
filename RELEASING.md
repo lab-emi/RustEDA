@@ -60,6 +60,15 @@ first run. Retain the outcome even if there are no receipts.
 
 ## Review distribution and citation
 
+- Run `python3 scripts/check_distribution.py` from a clean recursive
+  checkout with Cargo, cargo-deny and REUSE installed. The private
+  directory it prints contains each repository's Git object IDs, modes,
+  revisions and results for `cargo metadata`, `cargo tree`, `cargo deny`
+  and `reuse lint`. The app tree has an additional REUSE check. Workspaces
+  without their own deny policy use the [suite policy](scripts/distribution-deny.toml).
+  Resolve each failed check in `index.json` before release. The optional
+  `--offline` mode uses cached advisories. Repeat with current data.
+  Keep the raw reports local because they can contain machine paths.
 - Compare each proposed artifact with the [rights register](facts/rights.json)
   and its own file inventory. Collect the [target notices](THIRD_PARTY_NOTICES.md)
   for each selected binary and inspect the actual linked and bundled files.

@@ -228,6 +228,11 @@ class PublicationTests(unittest.TestCase):
             fingerprints({isc: files.pop(isc)}, self.root)
         with self.assertRaisesRegex(ValueError, 'SERV licensing'):
             check_notices(ROOT / 'modules/RustSys', files)
+        for license_id in ('SHL-0.51', 'ISC', 'MPL-2.0'):
+            root_files = manifest('rights')['notices']['.']
+            root_files.pop(f'LICENSES/{license_id}.txt')
+            with self.subTest(license_id=license_id), self.assertRaisesRegex(ValueError, 'hardware or dependency'):
+                check_notices(ROOT, root_files)
 
     def test_notice_text_must_reach_each_export(self):
         projects = manifest('rights')['notices']
