@@ -1343,7 +1343,7 @@ for open process data.
 
 The [suite notices](https://github.com/lab-emi/RustEDA/blob/main/THIRD_PARTY_NOTICES.md) identify evaluation
 designs, their authors and terms. See [Studio source access](https://github.com/lab-emi/RustEDA/blob/main/apps/THIRD_PARTY_NOTICES.md)
-for covered dependencies and the [SERV inventory](https://github.com/lab-emi/RustSys/blob/cd79ba1a7d07e60b6453318d11bce077f5d65929/THIRD_PARTY_NOTICES.md)
+for covered dependencies and the [SERV inventory](https://github.com/lab-emi/RustSys/blob/362d5d37079f9bd7b6432810214a70014b9dd648/THIRD_PARTY_NOTICES.md)
 for archive credits. Each module records its own inputs and licenses.
 Install process data and reference executables separately. Project
 licensing does not extend to independently installed dependencies.
@@ -1430,33 +1430,34 @@ neither implementation fidelity nor measured agreement with the authors.
 
 # Licenses, notices and trademarks
 
-Start with the [suite license](https://lab-emi.github.io/RustEDA/license.txt), [NOTICE](https://github.com/lab-emi/RustEDA/blob/main/NOTICE) and
+Start with the [suite license](https://lab-emi.github.io/RustEDA/license.txt), [NOTICE](https://lab-emi.github.io/RustEDA/notice.txt) and
 [third-party notices](https://github.com/lab-emi/RustEDA/blob/main/THIRD_PARTY_NOTICES.md). The project uses
 Apache-2.0 for its own code. Designs, test data, fonts, libraries and
 external installations retain their own terms.
 
 The [website notices](https://lab-emi.github.io/RustEDA/site-notices.txt) identify the theme, icons, search
-engine and other browser components. Keep that file and the project
-license with an offline copy.
+engine and other browser components. Keep `site-notices.txt`,
+`license.txt` and `notice.txt` with offline copies. The four standalone
+Material sites ship the same browser notices and their own project terms.
 
 ## Find the applicable record
 
 | Repository | Notices | License texts |
 | --- | --- | --- |
-| RustEDA | [Project](https://github.com/lab-emi/RustEDA/blob/main/NOTICE) · [Third parties](https://github.com/lab-emi/RustEDA/blob/main/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEDA/tree/main/LICENSES) |
+| RustEDA | [Project](https://lab-emi.github.io/RustEDA/notice.txt) · [Third parties](https://github.com/lab-emi/RustEDA/blob/main/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEDA/tree/main/LICENSES) |
 | RustEDA-Common | [Project](https://github.com/lab-emi/RustEDA-Common/blob/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/NOTICE) · [Third parties](https://github.com/lab-emi/RustEDA-Common/blob/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEDA-Common/tree/66f2a72f422b8f8d5ed8f8e33e73bf9a2988b77e/LICENSES) |
-| RustSys | [Project](https://github.com/lab-emi/RustSys/blob/cd79ba1a7d07e60b6453318d11bce077f5d65929/NOTICE) · [Third parties](https://github.com/lab-emi/RustSys/blob/cd79ba1a7d07e60b6453318d11bce077f5d65929/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSys/tree/cd79ba1a7d07e60b6453318d11bce077f5d65929/LICENSES) |
+| RustSys | [Project](https://github.com/lab-emi/RustSys/blob/362d5d37079f9bd7b6432810214a70014b9dd648/NOTICE) · [Third parties](https://github.com/lab-emi/RustSys/blob/362d5d37079f9bd7b6432810214a70014b9dd648/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSys/tree/362d5d37079f9bd7b6432810214a70014b9dd648/LICENSES) |
 | RustSim | [Project](https://github.com/lab-emi/RustSim/blob/8b0d0c3c76ae67a5d8288d2f0fb4a56e92076045/NOTICE) · [Third parties](https://github.com/lab-emi/RustSim/blob/8b0d0c3c76ae67a5d8288d2f0fb4a56e92076045/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSim/tree/8b0d0c3c76ae67a5d8288d2f0fb4a56e92076045/LICENSES) |
 | RustROAD | [Project](https://github.com/lab-emi/RustROAD/blob/92f1c93ce52086d236354760bd2bce12e84a9e3e/NOTICE) · [Third parties](https://github.com/lab-emi/RustROAD/blob/92f1c93ce52086d236354760bd2bce12e84a9e3e/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustROAD/tree/92f1c93ce52086d236354760bd2bce12e84a9e3e/LICENSES) |
-| RustSTA | [Project](https://github.com/lab-emi/RustSTA/blob/74c003e1c94170ca89a029b2a769445d9fd509ea/NOTICE) · [Third parties](https://github.com/lab-emi/RustSTA/blob/74c003e1c94170ca89a029b2a769445d9fd509ea/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSTA/tree/74c003e1c94170ca89a029b2a769445d9fd509ea/LICENSES) |
-| RustRCX | [Project](https://github.com/lab-emi/RustRCX/blob/fda82448be565f6fdff050de8ad5d15e425d6b2b/NOTICE) · [Third parties](https://github.com/lab-emi/RustRCX/blob/fda82448be565f6fdff050de8ad5d15e425d6b2b/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustRCX/tree/fda82448be565f6fdff050de8ad5d15e425d6b2b/LICENSES) |
+| RustSTA | [Project](https://github.com/lab-emi/RustSTA/blob/8b834e4571414b6793e5083cac12d2bf5d6d01ae/NOTICE) · [Third parties](https://github.com/lab-emi/RustSTA/blob/8b834e4571414b6793e5083cac12d2bf5d6d01ae/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSTA/tree/8b834e4571414b6793e5083cac12d2bf5d6d01ae/LICENSES) |
+| RustRCX | [Project](https://github.com/lab-emi/RustRCX/blob/7427c952743ce75f6e1e03c4bb4020561b490a14/NOTICE) · [Third parties](https://github.com/lab-emi/RustRCX/blob/7427c952743ce75f6e1e03c4bb4020561b490a14/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustRCX/tree/7427c952743ce75f6e1e03c4bb4020561b490a14/LICENSES) |
 | RustDRC | [Project](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/NOTICE) · [Third parties](https://github.com/lab-emi/RustDRC/blob/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustDRC/tree/32ca9744fe5e806e6301f9d3a7e79f469846d4d1/LICENSES) |
 | RustLVS | [Project](https://github.com/lab-emi/RustLVS/blob/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/NOTICE) · [Third parties](https://github.com/lab-emi/RustLVS/blob/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLVS/tree/c9e742b891e8ad9626b5fae3f6b8e6c633d39320/LICENSES) |
 | RustLayout | [Project](https://github.com/lab-emi/RustLayout/blob/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/NOTICE) · [Third parties](https://github.com/lab-emi/RustLayout/blob/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustLayout/tree/2e813284f5c9bef05572a83f4fdee5f2fc265ad3/LICENSES) |
 | RustSchem | [Project](https://github.com/lab-emi/RustSchem/blob/284e8cb981aff556ff14237dff3eabe8b4f5fd99/NOTICE) · [Third parties](https://github.com/lab-emi/RustSchem/blob/284e8cb981aff556ff14237dff3eabe8b4f5fd99/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSchem/tree/284e8cb981aff556ff14237dff3eabe8b4f5fd99/LICENSES) |
 | RustSpice | [Project](https://github.com/lab-emi/RustSpice/blob/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/NOTICE) · [Third parties](https://github.com/lab-emi/RustSpice/blob/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSpice/tree/ddd2a6a1b270053479e9dc2b05413d01e47e4dc0/LICENSES) |
 | RustEMS | [Project](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/NOTICE) · [Third parties](https://github.com/lab-emi/RustEMS/blob/275278ac1808eded1a0fd834faf965056ee746e2/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustEMS/tree/275278ac1808eded1a0fd834faf965056ee746e2/LICENSES) |
-| RustSRAM | [Project](https://github.com/lab-emi/RustSRAM/blob/525b4a21e2dd615f71c95ef10574c991cb52da0b/NOTICE) · [Third parties](https://github.com/lab-emi/RustSRAM/blob/525b4a21e2dd615f71c95ef10574c991cb52da0b/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSRAM/tree/525b4a21e2dd615f71c95ef10574c991cb52da0b/LICENSES) |
+| RustSRAM | [Project](https://github.com/lab-emi/RustSRAM/blob/363de6a323b2f1fd6136329d15bd4e233e6f2520/NOTICE) · [Third parties](https://github.com/lab-emi/RustSRAM/blob/363de6a323b2f1fd6136329d15bd4e233e6f2520/THIRD_PARTY_NOTICES.md) | [License directory](https://github.com/lab-emi/RustSRAM/tree/363de6a323b2f1fd6136329d15bd4e233e6f2520/LICENSES) |
 
 [Studio](https://github.com/lab-emi/RustEDA/blob/main/apps/NOTICE) has a separate [dependency and source guide](https://github.com/lab-emi/RustEDA/blob/main/apps/THIRD_PARTY_NOTICES.md),
 including source access for `option-ext`. Check the font notices for

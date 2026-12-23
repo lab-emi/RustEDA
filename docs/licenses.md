@@ -6,8 +6,9 @@ Apache-2.0 for its own code. Designs, test data, fonts, libraries and
 external installations retain their own terms.
 
 The [website notices](site-notices.txt) identify the theme, icons, search
-engine and other browser components. Keep that file and the project
-license with an offline copy.
+engine and other browser components. Keep `site-notices.txt`,
+`license.txt` and `notice.txt` with offline copies. The four standalone
+Material sites ship the same browser notices and their own project terms.
 
 ## Find the applicable record
 

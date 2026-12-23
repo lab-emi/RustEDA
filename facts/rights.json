@@ -10,7 +10,7 @@
       "THIRD_PARTY_NOTICES.md": "58b4c885f9d33e20a546389a4c744456200fc5bc386226846462f41bf3d1a546",
       "third-party/secworks/aes/LICENSE": "81899e14798bc6a06e02f48959e1825b9e631f0415bccf5b74e589dabd7c7f80",
       "third-party/secworks/sha256/LICENSE": "943866e8c0449b472dfebe4d10f0641240abb37778165eb4e68200ce1180890d",
-      "docs/site-notices.txt": "cdd8818b0b021b858c192ca089b8ec9979a16817ab5107a8be0b53b7aedecb05",
+      "docs/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c",
       "third-party/cargo/CC0-1.0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
       "third-party/cargo/blade.txt": "8e9e23a134d00ae1760811ca60482b2e98b2db9154ffda66e58791796aa24ca1",
       "third-party/cargo/equator.txt": "97d3424e347e8fa236806725ce9837bb453d4dfc9ce1d4733fd6023a8038000a",
@@ -88,9 +88,10 @@
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "f583fccb367be0b1c6c9f71dbc294b5352173a0093bb7735262c607caedc24a4",
-      "THIRD_PARTY_NOTICES.md": "4b41399ecc027fb7db7eba4036063acadd66a4456ffa7093ae45d4c34c268fbc",
+      "THIRD_PARTY_NOTICES.md": "0c9cbb7799530b9724a60f6453aca719f271918e9bb65bf0e312dd60f9d87d55",
       "deny.toml": "7ab33b0bc0cd2e5abe86a69f07102c5f42d38e248b855f01e5ae8db3aa0aa391",
-      "third-party/profiles.csv": "5e4c39704a3582e98720d0a20af811d5de946ac24105d473df84e99ea9698266"
+      "third-party/profiles.csv": "5e4c39704a3582e98720d0a20af811d5de946ac24105d473df84e99ea9698266",
+      "docs/_tools/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c"
     },
     "modules/RustROAD": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -116,16 +117,18 @@
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "8960945c8053dffd9b7ccc617f4e54e45be572f13100cc99cba8440754e2fe47",
-      "THIRD_PARTY_NOTICES.md": "c431e10d7680bdcc3e8699a3048de1dbdecb1258cda43d9f469be6c6d95e4f19",
-      "deny.toml": "ff6c79cadeab81a23199cf7b2c2c5771cee0885e11fd3c1651b5cadce7d52baa"
+      "THIRD_PARTY_NOTICES.md": "5b82bf2f9269ff3393f631b0efb7d97239b0bd1a6f6bffb220e718b19ca85e4c",
+      "deny.toml": "ff6c79cadeab81a23199cf7b2c2c5771cee0885e11fd3c1651b5cadce7d52baa",
+      "docs/_tools/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c"
     },
     "modules/RustSTA": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "LICENSES/Apache-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "NOTICE": "1d229f303b57daefabb1630a915fd913622b407090620518732a7855910bb197",
       "REUSE.toml": "69799dda61ba4213c7b45aab1a3c3fbbdf4ba7e4cd0fa43020b270ee47f05c18",
-      "THIRD_PARTY_NOTICES.md": "e253fca8c9406ef33e76b742fd87c657817e05003d0a020ae4e65fc3e5172c0e",
-      "deny.toml": "aba118a7b2ccc5e43243c73cf060d3e904c8fea797e355c8af015b94f3f6e0f2"
+      "THIRD_PARTY_NOTICES.md": "1b8518b4c5d01292d528be992a4bba3d532c994ecfb8c8ed5c31814ab678f698",
+      "deny.toml": "aba118a7b2ccc5e43243c73cf060d3e904c8fea797e355c8af015b94f3f6e0f2",
+      "docs/_tools/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c"
     },
     "modules/RustSchem": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -166,9 +169,10 @@
       "LICENSES/ISC.txt": "d9a1bd691f04280a8369a4aa69b6be20c0e2ee6d164a17ad8a8ef49da8ea0ea9",
       "NOTICE": "85d7cc8db15330daf42a7d6f1a197dbb78f4a021d74af1597495d47d10089b5f",
       "REUSE.toml": "15ab5e02d6722d94609fa981993f3ab814643915fda9d5d15f72ab2fd82cffc7",
-      "THIRD_PARTY_NOTICES.md": "137bfe4ab84ee23e3bd4c539eb573779590efb076a50e00706aba835ea0ff7b7",
+      "THIRD_PARTY_NOTICES.md": "848b0dbb15e54d751c161df10a0acf51e2107f6dff4e5eef5aebc704baf69aec",
       "deny.toml": "aba118a7b2ccc5e43243c73cf060d3e904c8fea797e355c8af015b94f3f6e0f2",
-      "verification/benchmarks/open-hardware/serv-members.json": "4c6e137a7a19fd70a236f2f9623c1f6021cfb05f3d26a6fd819da4259001b545"
+      "verification/benchmarks/open-hardware/serv-members.json": "4c6e137a7a19fd70a236f2f9623c1f6021cfb05f3d26a6fd819da4259001b545",
+      "docs/_tools/site-notices.txt": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c"
     },
     "apps": {
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",

@@ -1,11 +1,11 @@
-RustEDA documentation site
-==========================
+RustEDA documentation sites
+===========================
 
-The site includes static files from Material for MkDocs 9.8.3. We use a
-custom page template, stylesheet, navigation script and project artwork.
-The theme bundles and their source maps are unmodified. We omit the
-unused search language packs and the default favicon. RustEDA's own
-license is in license.txt next to this file.
+The Material builds use static files from Material for MkDocs 9.8.3
+with project stylesheets and artwork. The theme bundles and their source
+maps are unmodified. We omit unused search language packs and the default
+favicon. Keep license.txt, notice.txt and site-notices.txt together.
+The third-party components retain the terms below.
 
 The component list follows the distributed source maps and the theme's
 package lock at https://github.com/squidfunk/mkdocs-material/tree/9.8.3

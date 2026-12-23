@@ -229,6 +229,19 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'SERV licensing'):
             check_notices(ROOT / 'modules/RustSys', files)
 
+    def test_notice_text_must_reach_each_export(self):
+        projects = manifest('rights')['notices']
+        for module in ('RustSys', 'RustSTA', 'RustRCX', 'RustSRAM'):
+            name = 'modules/' + module
+            projects[name].pop('docs/_tools/site-notices.txt')
+            with self.subTest(module=module), self.assertRaisesRegex(ValueError, 'website notices'):
+                check_notices(ROOT / name, projects[name])
+        publication = manifest('publication')
+        publication['files'] = [f for f in publication['files'] if f['destination'] != 'notice.txt']
+        with patch('audit_release.manifest', return_value=publication), self.assertRaisesRegex(
+                ValueError, 'website notices not delivered'):
+            check_notices(ROOT, projects['.'])
+
     def test_unapproved_source(self):
         publication = manifest('publication')
         publication['excluded'].pop()

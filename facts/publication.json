@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "9a4076c87b47cafb3801a1e3211889741d7694f5053312ffc682c1a7d01a91a0"
+      "sha256": "7a619ba5e50cbcee4e9d36a15dd0a73b5770be6685acef9a5f2c906c9efd8f84"
     },
     {
       "source": "docs/llms.txt",
@@ -1107,7 +1107,7 @@
       "destination": "licenses.md",
       "kind": "page",
       "status": "approved",
-      "sha256": "709ade7c776b4837a0cd87ae9745cf75d73779a71a52a2983a93bb12383a32ca",
+      "sha256": "8ece6dcffc0fc16a85648125658cabc89df6e04ab3549a4e66217b2ffa042d1c",
       "url": "licenses/index.html",
       "archive": false
     },
@@ -1166,7 +1166,7 @@
       "destination": "site-notices.txt",
       "kind": "download",
       "status": "approved",
-      "sha256": "cdd8818b0b021b858c192ca089b8ec9979a16817ab5107a8be0b53b7aedecb05"
+      "sha256": "d49a8ba834fb0f47662056cd1c293918db0a2e4de2cab798586410d373b86b4c"
     },
     {
       "source": "CITATION.cff",
@@ -1174,6 +1174,13 @@
       "kind": "download",
       "status": "approved",
       "sha256": "b4e685039e31c7e9e76a6579cc2b3a9e180e7a1c9bdb9bf917aa2b25a237de24"
+    },
+    {
+      "source": "NOTICE",
+      "destination": "notice.txt",
+      "kind": "download",
+      "status": "approved",
+      "sha256": "1ecea6163f4922abf4f3a175c8376b317aaba0a7f79ac31d6df8c00fc2059dd9"
     }
   ],
   "configuration": {
@@ -1304,6 +1311,8 @@
     "modules/RustLayout/docs/benchmarks.md",
     "modules/RustLayout/docs/benchmarks/receipt.json",
     "modules/RustLayout/docs/mkdocs.yml",
+    "modules/RustRCX/docs/_tools/package_material.py",
+    "modules/RustRCX/docs/_tools/site-notices.txt",
     "modules/RustRCX/docs/architecture.md",
     "modules/RustRCX/docs/assets/favicon.svg",
     "modules/RustRCX/docs/assets/rusteda-logo.svg",
@@ -1464,6 +1473,8 @@
     "modules/RustROAD/docs/signoff.md",
     "modules/RustROAD/docs/tap-budget.md",
     "modules/RustROAD/docs/tap-integration.md",
+    "modules/RustSRAM/docs/_tools/package_material.py",
+    "modules/RustSRAM/docs/_tools/site-notices.txt",
     "modules/RustSRAM/docs/architecture.md",
     "modules/RustSRAM/docs/assets/favicon.svg",
     "modules/RustSRAM/docs/assets/rusteda-logo.svg",
@@ -1487,9 +1498,11 @@
     "modules/RustSTA/docs/_tools/check_site.py",
     "modules/RustSTA/docs/_tools/foundation_paths.py",
     "modules/RustSTA/docs/_tools/generate_brand.py",
+    "modules/RustSTA/docs/_tools/package_material.py",
     "modules/RustSTA/docs/_tools/post_build.py",
     "modules/RustSTA/docs/_tools/pre_build.py",
     "modules/RustSTA/docs/_tools/rc_report.py",
+    "modules/RustSTA/docs/_tools/site-notices.txt",
     "modules/RustSTA/docs/_tools/spef_report.py",
     "modules/RustSTA/docs/about/maintaining-docs.md",
     "modules/RustSTA/docs/adr/0001-gpu-runtimes-and-native-cuda.md",
@@ -1613,7 +1626,9 @@
     "modules/RustSys/docs/_tools/check_site.py",
     "modules/RustSys/docs/_tools/foundation_paths.py",
     "modules/RustSys/docs/_tools/generate_brand.py",
+    "modules/RustSys/docs/_tools/package_material.py",
     "modules/RustSys/docs/_tools/pre_build.py",
+    "modules/RustSys/docs/_tools/site-notices.txt",
     "modules/RustSys/docs/about/maintaining-docs.md",
     "modules/RustSys/docs/adr/0001-bit-level-core.md",
     "modules/RustSys/docs/adr/0002-gpu-runtimes-and-native-cuda.md",

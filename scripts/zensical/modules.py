@@ -27,7 +27,7 @@ def stage_sources(module, work):
     require('hooks' not in config, f'unexpected site hooks in {module.name}')
     paths = subprocess.check_output(['git', 'ls-files', '-z', '--', '.'], cwd=docs)
     for name in paths.decode().split('\0'):
-        if name in ('', 'mkdocs.yml', 'requirements.in', 'requirements.txt'):
+        if not name or Path(name).parts[0] in ('mkdocs.yml', 'requirements.in', 'requirements.txt', '_tools'):
             continue
         file = docs/name
         require(file.resolve() == file and file.is_file(), f'unsafe module input {name}')
@@ -64,7 +64,13 @@ def compare_module(module, work, material_python, variant):
         if post.exists():
             subprocess.run([sys.executable, post, site], cwd=module, check=True, timeout=60)
         require(not any(p.is_symlink() for p in site.rglob('*')), f'symlink in {name} output')
-        if site == candidate:
+        if site == baseline:
+            subprocess.run([python, module/'docs/_tools/package_material.py', site],
+                           cwd=module, check=True, timeout=60)
+            for source, output in [(module/'LICENSE', 'license.txt'), (module/'NOTICE', 'notice.txt'),
+                                   (ROOT/'docs/site-notices.txt', 'site-notices.txt')]:
+                require(source.read_bytes() == (site/output).read_bytes(), f'{name} missing {output}')
+        else:
             for page in site.rglob('index.html'):
                 align_tabs(page, page.relative_to(site).as_posix(), config['nav'], destinations)
         subprocess.run([sys.executable, check, site, '--site-prefix', f'/{name}/'], check=True, timeout=60)

@@ -102,9 +102,17 @@ def check_notices(repo, entries):
             f'{repo.name} incomplete project notices')
     if repo == ROOT:
         require('docs/site-notices.txt' in entries, 'website notices missing')
-        require(any(f['source'] == 'docs/site-notices.txt' and f['destination'] == 'site-notices.txt'
-                    and f['sha256'] == entries['docs/site-notices.txt'] and f['kind'] == 'download'
-                    for f in manifest('publication')['files']), 'website notices not delivered')
+        files = manifest('publication')['files']
+        for src, dest in [('docs/site-notices.txt', 'site-notices.txt'), ('NOTICE', 'notice.txt'),
+                          ('LICENSE', 'license.txt')]:
+            require(any(f['source'] == src and f['destination'] == dest and f['sha256'] == entries[src]
+                        and f['kind'] == 'download' for f in files), f'website notices not delivered: {src}')
+    elif f'modules/{repo.name}' in LOCKED_DOCS:
+        require(entries.get('docs/_tools/site-notices.txt') == digest(ROOT/'docs/site-notices.txt'),
+                f'{repo.name} website notices missing or stale')
+        require(digest(repo/'docs/_tools/package_material.py') ==
+                digest(ROOT/'modules/RustSTA/docs/_tools/package_material.py'),
+                f'{repo.name} standalone export checks differ')
     if repo.name in ('RustROAD', 'RustLayout', 'RustSchem'):
         require({'LICENSES/Ubuntu-font-1.0.txt', 'LICENSES/OFL-1.1.txt', 'LICENSES/MIT.txt',
                  'LICENSES/LicenseRef-Hack.txt', 'third-party/epaint_default_fonts/SHA256SUMS',
