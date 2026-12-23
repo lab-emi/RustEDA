@@ -17,6 +17,12 @@ path = [
     "benchmarks/mixed_signal/**/*.json", "integration/**/*.md", "integration/**/*.py",
     "integration/**/*.tcl", "integration/**/*.sh", "integration/ibex*/**/*.sv",
     "integration/tools.example.toml", "integration/evidence/*.json", "integration/paired_bench/*.json",
+    # RustEDA experiment controls and a path/digest index only.
+    "integration/library-catalog.json",
+    "integration/paired_bench/plans/gf180-same-signoff.json",
+    "integration/paired_bench/plans/ihp-same-signoff.json",
+    "integration/paired_bench/plans/sky130-clean-single-binary.json",
+    "integration/paired_bench/plans/sky130-same-signoff.json",
     "integration/ibex_host_benchmark/ez130/reconstructed.sha256", "integration/ibex*/**/*.sdc",
     "integration/ibex*/**/config.json.in", "integration/ibex*/**/config.json",
     "integration/ibex*/**/contract*.json", "integration/ibex*/**/*recipe-pins.json",

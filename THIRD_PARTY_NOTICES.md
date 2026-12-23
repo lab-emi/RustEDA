@@ -39,6 +39,13 @@ Apache-2.0 marked RTL, SPICE, CDL and Verilog-A inputs. Resolve standard
 includes, PDK models and OSDI modules from their providers. The case licenses
 do not grant rights to those dependencies.
 
+The project's [library catalog](integration/library-catalog.json) records
+paths and hashes for locally installed Liberty files. The four historical
+plans for the [paired benchmark harness](integration/paired_bench/bench.py)
+describe how the project selected inputs, allocated resources and ran
+comparisons. The project license covers the catalog and plans. Referenced
+libraries, tools and designs retain their own terms.
+
 ## RC extraction profiles
 
 The [source register](modules/RustRCX/third-party/profiles.csv) ties the
