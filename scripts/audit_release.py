@@ -110,8 +110,13 @@ def check_notices(repo, entries):
     elif f'modules/{repo.name}' in LOCKED_DOCS:
         require(entries.get('docs/_tools/site-notices.txt') == digest(ROOT/'docs/site-notices.txt'),
                 f'{repo.name} website notices missing or stale')
-        require(digest(repo/'docs/_tools/package_material.py') ==
-                digest(ROOT/'modules/RustSTA/docs/_tools/package_material.py'),
+        def export_check(module):
+            owner = module.name if module.name in ('RustSTA', 'RustSys') else 'RustEDA'
+            header = f'# SPDX-FileCopyrightText: 2026 {owner} contributors'
+            text = (module/'docs/_tools/package_material.py').read_text()
+            require(text.splitlines()[2] == header, f'{module.name} export checker attribution')
+            return text.replace(header, '', 1)
+        require(export_check(repo) == export_check(ROOT/'modules/RustSTA'),
                 f'{repo.name} standalone export checks differ')
     if repo.name in ('RustROAD', 'RustLayout', 'RustSchem'):
         require({'LICENSES/Ubuntu-font-1.0.txt', 'LICENSES/OFL-1.1.txt', 'LICENSES/MIT.txt',

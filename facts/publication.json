@@ -511,7 +511,7 @@
       "destination": "llms-full.txt",
       "kind": "asset",
       "status": "approved",
-      "sha256": "7a619ba5e50cbcee4e9d36a15dd0a73b5770be6685acef9a5f2c906c9efd8f84"
+      "sha256": "b4810c63ee874ddd3cde8056c5a76cf9e4b8273c6b523b490cee8fc4e3628d6e"
     },
     {
       "source": "docs/llms.txt",
