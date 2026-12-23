@@ -19,7 +19,7 @@ import publish_facts as facts
 from release_data import DOMAIN, ROOT, manifest, read
 import score_candidate as scorer
 from release_site import (audit_site, check_community, check_html, check_link, check_nav, check_notes,
-                          compare_search, privacy)
+                          check_readme_links, compare_search, privacy)
 
 
 class PublicationTests(unittest.TestCase):
@@ -404,6 +404,18 @@ class PublicationTests(unittest.TestCase):
         for link in ['missing/', '#unknown', DOMAIN + 'removed.html', 'javascript:void(0)']:
             with self.subTest(link=link), self.assertRaises(ValueError):
                 check_link('index.html', link, targets, targets)
+
+    def test_nested_readme_links(self):
+        repo = self.root / 'repo'
+        path = repo / 'guide/README.md'
+        path.parent.mkdir(parents=True)
+        (repo / 'index.md').write_text('# Run 16\n')
+        body = f'[Record](../index.md#run-16) [Site]({DOMAIN}evidence/)'
+        path.write_text(body)
+        self.assertEqual(check_readme_links(path, repo, body), [('index.html', DOMAIN + 'evidence/')])
+        for bad in ['../missing.json', '../index.md#retired', '../index.md#ret%69red', '../../']:
+            with self.subTest(link=bad), self.assertRaisesRegex(ValueError, 'dead (link|anchor)'):
+                check_readme_links(path, repo, f'[Record]({bad})')
 
     def test_redirect_loop(self):
         config = {'files': [], 'redirects': {'index.html': 'old.html#old', 'old.html': 'index.html#new'}}

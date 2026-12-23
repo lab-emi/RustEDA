@@ -1,5 +1,9 @@
 # Ibex / SG13G2 / EZ130 verification inputs
 
+The campaign results below are historical. The [record index](../../benchmarks/history/ibex/README.md)
+lists incomplete comparisons. See the [current protocol](../../docs/comparisons.md)
+for the requirements for a new comparison.
+
 `prepare.py` creates a fresh, locked benchmark directory from an already checked
 out pinned Ibex source and the installed PDKs. It verifies the source revisions
 and EZ130 TT identity, records the converter and output hashes, and refuses a
@@ -210,7 +214,7 @@ lists each edit:
   post-GRT design repair is enabled instead (`RUN_POST_GRT_DESIGN_REPAIR=true`).
 
 With these deviations the repository recipe reproduces run16-class QoR
-(run16 values from the [2026-10-30 receipt](../../docs/benchmarks/ibex-sg13g2-ez130.json)):
+(run16 values from the [2026-10-30 record](../../benchmarks/history/ibex/README.md#run-16)):
 233,909.2 µm² standard-cell area and 33.25 % final non-filler density (run16:
 233,909.222 µm², 33.2521 %), 1,679,076.6 µm of routed signal wire (run16:
 1,678,598.6 µm) and 301,099 vias (run16: 301,859). The layout passes every
@@ -221,9 +225,9 @@ byte-identical across two complete native runs on the host. The run does not
 reach R20/R21's QoR; those recipe inputs are not in the repository
 ([campaign note](campaigns/early-20261101/README.md)).
 
-[Host results](https://lab-emi.github.io/RustEDA/benchmarks/#ibex-host-campaign-2026-11-02) ·
-[Receipt](../../docs/benchmarks/ibex-sg13g2-ez130-host-20261102.json) ·
-[run16 receipt](../../docs/benchmarks/ibex-sg13g2-ez130.json) ·
+[Host notes](../ibex_host_benchmark/README.md#results--2026-11-02) ·
+[Receipt record](../../benchmarks/history/ibex/README.md#host-2026-11-02) ·
+[run16 record](../../benchmarks/history/ibex/README.md#run-16) ·
 [Harness and reproduction commands](../ibex_host_benchmark/README.md)
 
 ## Host campaign · 2026-11-13
@@ -234,9 +238,8 @@ below, including the route topology controls of 2026-11-12) ran through
 on another 4-vCPU cloud host beside LibreLane 3.0.17 Classic, from freshly
 prepared inputs and with every engine built from its pinned commit with Rust
 1.100.0. For the first time `run_native.sh` ran the step graph with the Rust
-executor `rusteda flow exec` instead of `producer.py`. Results, receipt and
-method: [benchmark page](https://lab-emi.github.io/RustEDA/benchmarks/#ibex-host-campaign-2026-11-13) ·
-[receipt](../../docs/benchmarks/ibex-sg13g2-ez130-host-20261113.json).
+executor `rusteda flow exec` instead of `producer.py`. See the [host notes](../ibex_host_benchmark/README.md#results--2026-11-13)
+and [receipt record](../../benchmarks/history/ibex/README.md#host-2026-11-13).
 
 - The producer completed all 114 manifest steps in 717.301 s (`timing_accuracy`
   0.2697 ps; its own foundry DRC, antenna DRC, LVS and macro contract passed),
@@ -266,9 +269,8 @@ method: [benchmark page](https://lab-emi.github.io/RustEDA/benchmarks/#ibex-host
 The committed recipe (superproject `397bfa6`, with every setting of the next
 section) ran through [`../ibex_host_benchmark/final_campaign.sh`](../ibex_host_benchmark/README.md)
 on a 4-vCPU cloud host beside LibreLane 3.0.17 Classic, from freshly prepared
-inputs and with every engine built from its pinned commit. Results, receipt and
-method: [benchmark page](https://lab-emi.github.io/RustEDA/benchmarks/#ibex-host-campaign-2026-11-05) ·
-[receipt](../../docs/benchmarks/ibex-sg13g2-ez130-host-20261105.json).
+inputs and with every engine built from its pinned commit. See the [host notes](../ibex_host_benchmark/README.md#results--2026-11-05)
+and [receipt record](../../benchmarks/history/ibex/README.md#host-2026-11-05).
 
 - The producer completed all 114 manifest steps in 888.896 s (`timing_accuracy`
   0.1639 ps; its own foundry DRC, antenna DRC, LVS and macro contract passed),
@@ -625,9 +627,9 @@ brackets:
   (apart from 0.2 s of renders), so the difference is the host, not the
   work (LibreLane's flow: 2,444.8 s, on the host of 2026-11-02).
 
-  Stage seconds of the three runs, paired with LibreLane's published steps as
-  in [`docs/benchmarks.md`](../../docs/benchmarks.md) (LibreLane in
-  brackets): synthesis 3.4, 3.8 and 4.0 (110.6); placement and CTS 20.2, 23.9
+  Stage times in seconds follow the pairing from the
+  [November 2 campaign](../../benchmarks/history/ibex/README.md#host-2026-11-02).
+  LibreLane times appear in brackets. Synthesis took 3.4, 3.8 and 4.0 (110.6); placement and CTS 20.2, 23.9
   and 25.4 (36.5); repair before detailed routing, the frontend STA and ECO
   rounds, 27.7, 36.9 and 37.0 (39.9: the resizer row, which holds all four of
   LibreLane's repair steps); routing 241.9, 294.5 and 304.9 (1,865.8); repair
@@ -833,8 +835,8 @@ renames `ANTENNA_<n>` diodes to close numbering gaps, because a gap made
 `repair_antennas` crash (SIGSEGV) after any deletion.
 
 That attempt closed timing but failed foundry main DRC, so it is reported as a
-non-completion with no waiver; see the [benchmark](../../docs/benchmarks.md).
+non-completion with no waiver.
 The recipe generator, launcher and measurement scripts are local evidence under
 `.work/ibex-closure-a2a-20261029/`, bound by hash in the
-[receipt](../../docs/benchmarks/ibex-sg13g2-ez130.json). That generator patches
+[run16 record](../../benchmarks/history/ibex/README.md#run-16). That generator patches
 the pre-fix sources, so a new reference run needs a regenerated recipe.

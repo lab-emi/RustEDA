@@ -8,13 +8,11 @@ It drives the recipe in [`../ibex_sg13g2_ez130`](../ibex_sg13g2_ez130/README.md)
 and the stock LibreLane Classic flow from the same prepared inputs, then applies
 the same independent gate scripts to both final layouts.
 
-Results, scope and the module-by-module comparison are published on the
-[benchmark page](../../docs/benchmarks.md) and in the machine-readable receipts
-[`docs/benchmarks/ibex-sg13g2-ez130-host-20261113.json`](../../docs/benchmarks/ibex-sg13g2-ez130-host-20261113.json)
-(newest),
-[`docs/benchmarks/ibex-sg13g2-ez130-host-20261105.json`](../../docs/benchmarks/ibex-sg13g2-ez130-host-20261105.json)
-and
-[`docs/benchmarks/ibex-sg13g2-ez130-host-20261102.json`](../../docs/benchmarks/ibex-sg13g2-ez130-host-20261102.json).
+The results below are historical. Each host comparison was incomplete.
+The [record index](../../benchmarks/history/ibex/README.md) gives the original
+revisions, paths and digests. The [November 13 projection](../../benchmarks/history/librelane/ihp.json)
+preserves the reviewed measurements without local paths. For new comparisons,
+use the [current protocol](../../docs/comparisons.md).
 
 ## Results · 2026-11-13
 
@@ -60,9 +58,8 @@ OpenRCX extraction (1.00×). The benchmark page lists every stage, gate and
 module comparison, including the two module head-to-heads RustEDA loses:
 RustROAD's extraction against OpenRCX and RustSTA's peak memory at 4 threads.
 
-[Host campaign results](https://lab-emi.github.io/RustEDA/benchmarks/#ibex-host-campaign-2026-11-13) ·
-[Receipt and evidence inventory](../../docs/benchmarks/ibex-sg13g2-ez130-host-20261113.json) ·
-[Same-load comparisons](../../docs/benchmarks/evidence/ibex-host-20261113-same-load/summary.json)
+[Host record](../../benchmarks/history/ibex/README.md#host-2026-11-13) ·
+[Same-load record](../../benchmarks/history/ibex/README.md#same-load-2026-11-13)
 
 ## Results · 2026-11-05
 
@@ -103,9 +100,8 @@ frontend STA and ECO stage at 0.49× LibreLane's four resizer steps and
 native DEF at 1.36× that of LibreLane's; the benchmark page lists every
 stage, gate and module comparison.
 
-[Host campaign results](https://lab-emi.github.io/RustEDA/benchmarks/#ibex-host-campaign-2026-11-05) ·
-[Receipt and evidence inventory](../../docs/benchmarks/ibex-sg13g2-ez130-host-20261105.json) ·
-[Same-load comparisons](../../docs/benchmarks/evidence/ibex-host-20261105-same-load/summary.json)
+[Host record](../../benchmarks/history/ibex/README.md#host-2026-11-05) ·
+[Same-load record](../../benchmarks/history/ibex/README.md#same-load-2026-11-05)
 
 ## Results · 2026-11-02
 
@@ -139,8 +135,7 @@ page, with a place, CTS and route stage comparison taken from the two flows;
 their netlists and repair differ, so that one is not an identical task and has
 no quotient.
 
-[Host campaign results](https://lab-emi.github.io/RustEDA/benchmarks/#ibex-host-campaign-2026-11-02) ·
-[Receipt and evidence inventory](../../docs/benchmarks/ibex-sg13g2-ez130-host-20261102.json)
+[Host record](../../benchmarks/history/ibex/README.md#host-2026-11-02)
 
 ## Native backend steps · 2026-11-13
 
@@ -208,7 +203,7 @@ compares `postroute-repair` with the Python runner on the protocol fixture
 | `synth_bench.sh` | Synthesis head-to-head on the prepared RTL: RustSys running the native frontend's workspace sequence (2 threads) and its single-command direct mode (all CPUs), against Yosys running LibreLane 3.0.17's own synthesis script with the run's step configuration. One warm-up plus `REPS` interleaved runs per contender under GNU time. |
 | `module_bench.py` | Replays commands recorded by a completed native producer, on the same inputs: RustROAD `extract` against OpenRCX, the RustSTA pipeline of `signoff_timing.py` against its two OpenSTA processes, RustROAD `export-gds` against KLayout's LEF/DEF reader. One warm-up plus `--reps` interleaved runs at each `--threads` value; writes `module-bench.json`. RustROAD sizes its pool only from its global `--threads` option (default 2; `RAYON_NUM_THREADS` does not size it), so the extraction replay sets `--threads` to each listed value on the recorded `extract` command (the 2026-11-02 campaign's recorded command passed none, so its 4-thread RustROAD rows were a second 2-thread sample). The GDS replay runs the recorded `export-gds` command unchanged (no `--threads`: the default 2-thread pool) and is not repeated per thread count. |
 | `final_campaign.sh` | The timed campaign, one stage at a time: native producer, shared gates on its layout, LibreLane through `Checker.XOR`, shared gates on its layout, then the synthesis, module and SPICE head-to-heads. Each stage starts once the one-minute load average is below 0.5 (at most 20 min wait). |
-| `make_receipt.py` | Builds `docs/benchmarks/ibex-sg13g2-ez130-host-<YYYYMMDD>.json` (the `--date` value without dashes) and its evidence directory (each file at most 2 MiB) from a completed campaign directory, recomputing DEF, density and netlist QoR. Ratios are filled only when both flows pass every gate; missing values stay null. The RustEDA configuration text and `rustroad_threads` record the thread count each RustROAD step actually ran with, read from the producer's recorded commands and repair inputs (`default` for a recorded command without `--threads`, the default 2-thread pool; null and `not recorded` when a step left no record). The native end-to-end time counts each check once: when the producer ran `be_main`, `be_antenna` or `be_lvs` to completion as the identical check of a shared gate (same script, deck SHA-256, rule selection, switches, KLayout command line up to the run's own workspace paths, and the same GDS, netlist, CDL and helper bytes), that gate's shared time is not added again (`producer_identical_checks`, recorded in the receipt with the reason for every gate it does not cover); latch-up, simulation, equivalence and density, which the producer does not run, are always added. The LVS identity is input and verdict identity: it ignores only the producer's shorter deadline and its expected-hash preconditions, and it does not compare the LVS databases, because KLayout's LVS database is not byte-deterministic (two shared runs on the same layout differ in layer-index order). A parallel group's steps count their elapsed span once in the stage table. When the producer runs the covered checks concurrently (`foundry_check_schedule.mode` `concurrent`, e.g. `be_main` beside `be_antenna` then `be_lvs` on a four-CPU host), the native end-to-end time contains their elapsed span while LibreLane's shared gates run one at a time, so the receipt reports both conventions: `end_to_end_speedup` charges LibreLane's shared main/antenna DRC and LVS on the native producer's schedule (`end_to_end_seconds_native_check_schedule`, e.g. max(drc, antenna + lvs)), and `end_to_end_speedup_serial_checks` charges both flows those checks one after another (`end_to_end_seconds_serial_checks` on the native side). The shared `extraction` and `timing` gates are never added on the native side (`COMPLETION_GATES`): the producer's `be_openrcx` and `be_timing` run the same scripts, but unlike the foundry checks that identity is not checked by the receipt; LibreLane is charged both gates on top of its in-flow RCX and STA, as in the published end-to-end scope (`docs/benchmarks.md`). Unit tests: `tests/test_make_receipt.py`. |
+| `make_receipt.py` | Builds `docs/benchmarks/ibex-sg13g2-ez130-host-<YYYYMMDD>.json` (the `--date` value without dashes) and its evidence directory (each file at most 2 MiB) from a completed campaign directory, recomputing DEF, density and netlist QoR. Ratios are filled only when both flows pass every gate; missing values stay null. The RustEDA configuration text and `rustroad_threads` record the thread count each RustROAD step actually ran with, read from the producer's recorded commands and repair inputs (`default` for a recorded command without `--threads`, the default 2-thread pool; null and `not recorded` when a step left no record). The native end-to-end time counts each check once: when the producer ran `be_main`, `be_antenna` or `be_lvs` to completion as the identical check of a shared gate (same script, deck SHA-256, rule selection, switches, KLayout command line up to the run's own workspace paths, and the same GDS, netlist, CDL and helper bytes), that gate's shared time is not added again (`producer_identical_checks`, recorded in the receipt with the reason for every gate it does not cover); latch-up, simulation, equivalence and density, which the producer does not run, are always added. The LVS identity is input and verdict identity: it ignores only the producer's shorter deadline and its expected-hash preconditions, and it does not compare the LVS databases, because KLayout's LVS database is not byte-deterministic (two shared runs on the same layout differ in layer-index order). A parallel group's steps count their elapsed span once in the stage table. When the producer runs the covered checks concurrently (`foundry_check_schedule.mode` `concurrent`, e.g. `be_main` beside `be_antenna` then `be_lvs` on a four-CPU host), the native end-to-end time contains their elapsed span while LibreLane's shared gates run one at a time, so the receipt reports both conventions: `end_to_end_speedup` charges LibreLane's shared main/antenna DRC and LVS on the native producer's schedule (`end_to_end_seconds_native_check_schedule`, e.g. max(drc, antenna + lvs)), and `end_to_end_speedup_serial_checks` charges both flows those checks one after another (`end_to_end_seconds_serial_checks` on the native side). The shared `extraction` and `timing` gates are never added on the native side (`COMPLETION_GATES`): the producer's `be_openrcx` and `be_timing` run the same scripts, but unlike the foundry checks that identity is not checked by the receipt; LibreLane is charged both gates on top of its in-flow RCX and STA, following the historical campaign convention. Unit tests: `tests/test_make_receipt.py`. |
 | `ez130/restore.sh` | Rebuilds the EZ130 8T v1.1 tree from public mirrors: restores the citation placeholder in the mirrored files, rebuilds the tech LEF, strips the cell GDS, then checks every file with `sha256sum -c reconstructed.sha256`. |
 | `ez130/rebuild_tech_lef.py` | Rebuilds the SG13G2 tech LEF from the public SG13CMOS5L retarget, taking the removed layer, via and rule text from IHP's SG13G2 stdcell tech LEF at commit `3b59002e`. |
 | `ez130/strip_prboundary.py` | KLayout script that removes the `189/4` boundary shapes the retarget added to the cell GDS. |
