@@ -3,6 +3,7 @@
 """Plant publication errors without modifying the checkout or creating test commits."""
 from copy import deepcopy
 from hashlib import sha256
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -13,6 +14,7 @@ from bs4 import BeautifulSoup
 from audit_receipts import check_drc, check_ems, check_pilot, check_loop, DESIGNS, check_comparison, read_inputs
 from audit_release import IDENTITY, check_notices, fingerprints, validate_commit
 from build_docs import omit_unused_assets, redirects, repository_url, reviewed
+import check_rc_profiles as rc
 import publish_facts as facts
 from release_data import DOMAIN, ROOT, manifest, read
 import score_candidate as scorer
@@ -407,6 +409,40 @@ class PublicationTests(unittest.TestCase):
         config = {'files': [], 'redirects': {'index.html': 'old.html#old', 'old.html': 'index.html#new'}}
         with self.assertRaisesRegex(ValueError, 'invalid redirect'):
             redirects(config, self.root)
+
+    def test_rc_inputs_and_archives_are_pinned(self):
+        record = manifest('rights')['rc_profiles']
+        groups = rc.inventory(record)
+        self.assertEqual(sum(map(len, groups.values())), 10)
+        key, entry = next(iter(record['assets'].items()))
+        entry['url'] += '.other'
+        with self.assertRaisesRegex(ValueError, 'RC archive identity'):
+            rc.inventory(record)
+        file = self.root / 'archive'
+        file.write_bytes(b'wrong')
+        with self.assertRaisesRegex(ValueError, 'RC archive checksum'):
+            rc.materialize(file, dict(entry, bytes=5), groups[key], self.root)
+
+    def test_rc_profile_relocation_cannot_change_coefficients_or_inputs(self):
+        original = rc.RCX / 'fixtures/pdk/sky130-rc-nom.json'
+        profile = read(original)
+        for source in profile['sources']:
+            suffix = source['path'].split('/' + profile['pdk_version'] + '/')[1]
+            source['path'] = str(self.root / 'sky130/versions' / profile['pdk_version'] / suffix)
+        rebuilt = self.root / 'rebuilt.json'
+        rebuilt.write_text(json.dumps(profile))
+        rc.compare(original, rebuilt, self.root)
+        for changed in ('path', 'digest', 'coefficient'):
+            data = deepcopy(profile)
+            if changed == 'path':
+                data['sources'][0]['path'] += '.other'
+            elif changed == 'digest':
+                data['sources'][0]['sha256'] = '0' * 64
+            else:
+                data['layers'][0]['area_cap_pf_per_um2'] += 1
+            rebuilt.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                rc.compare(original, rebuilt, self.root)
 
     def test_retired_urls(self):
         # Sorted routes in the pre-redesign export, minus pages that kept their URL.

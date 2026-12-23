@@ -39,6 +39,30 @@ Apache-2.0 marked RTL, SPICE, CDL and Verilog-A inputs. Resolve standard
 includes, PDK models and OSDI modules from their providers. The case licenses
 do not grant rights to those dependencies.
 
+## RC extraction profiles
+
+The [source register](modules/RustRCX/third-party/profiles.csv) ties the
+six profiles in RustRCX and RustROAD to ten data files. The [archive
+records](facts/rights.json) identify the corresponding Ciel releases for
+[SKY130](https://github.com/fossi-foundation/ciel-releases/releases/tag/sky130-f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7)
+and [GF180MCU](https://github.com/fossi-foundation/ciel-releases/releases/tag/gf180mcu-f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7).
+Use the listed versions for reproduction. Another technology file can
+change the extracted capacitances.
+
+To repeat the check, obtain the four archives listed in `rc_profiles.assets`
+under their respective terms. Save them under the listed relative names
+in a private directory. With Python 3.13 and `zstd` on the path, run
+
+```sh
+python3 scripts/check_rc_profiles.py "$ARCHIVE_DIR"
+```
+
+The [checker](scripts/check_rc_profiles.py) verifies the archive and
+member digests before running the RustROAD generator in a temporary
+directory. It compares all six profiles after accounting for the new
+source directory. Keep process inputs out of the distribution until
+their redistribution terms have been reviewed.
+
 ## Workbench
 
 See [Studio's notice](apps/NOTICE) and [covered source](apps/THIRD_PARTY_NOTICES.md).

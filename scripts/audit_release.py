@@ -142,6 +142,7 @@ def check_notices(repo, entries):
 
 
 def inventory():
+    from check_rc_profiles import inventory as rc_inventory
     from collect_notices import check_supplements
 
     rights = manifest('rights')
@@ -197,11 +198,7 @@ def inventory():
             digest(ROOT / 'modules/RustEMS/examples/ihp_28ghz_lna_rsi/evolved/L_b.gds'),
             'layout editor fixture differs from the RustEMS input register')
     require(digest(rcx/'benchmarks/results.json') == digest(rcx/'docs/benchmarks/results.json'), 'RCX mirror')
-    with (rcx / 'third-party/profiles.csv').open() as stream:
-        for row in csv.DictReader(stream):
-            for folder in (rcx, ROOT / 'modules/RustROAD'):
-                fingerprints({'fixtures/pdk/' + row['profile']: row['profile_sha256']}, folder)
-            fingerprints({row['rustroad_builder']: row['inspected_builder_sha256']}, ROOT / 'modules/RustROAD')
+    rc_inventory(rights['rc_profiles'])
     source_credits()
     rule_inventory()
     return dict(repositories=14, locks=len(locks), binary_distribution='hold', references=42,
