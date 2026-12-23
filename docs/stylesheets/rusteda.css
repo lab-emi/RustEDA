@@ -163,6 +163,21 @@
   text-decoration-thickness: .075em;
 }
 .md-typeset a:hover { text-decoration-thickness: .13em; }
+.md-typeset a[id^="note-"] { scroll-margin-block: 7rem; }
+/* Keep the module in every accessible name. Show it inside the link on arrival. */
+.md-typeset a[id^="note-"]:not(:target) > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.md-typeset a[id^="note-"]:target {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  font-weight: 700;
+}
 :is(a, button, input, select, [tabindex]):focus-visible {
   outline: 3px solid var(--md-typeset-a-color) !important;
   outline-offset: 3px;

@@ -52,7 +52,11 @@ python -m http.server 8000 --directory .work/docs-site
 4. Review the intended destination and content before recording each SHA-256
    in `facts/publication.json`. Use `shasum -a 256 FILE` or `sha256sum FILE`.
    Exclude working notes explicitly. New files and changed inputs fail the
-   build until classified. Keep redirects pointed at a current page.
+   build until classified. For a retired page, add a source link with a
+   unique `note-` ID to the [archive](archive.md). Map the old HTML path
+   to that fragment in `redirects`. Point copies of a shared specification
+   to its RustEDA Common entry. Review changes to the retired URL list
+   against the previous export before updating its test fingerprint.
 5. Repeat the checks above. The publication check builds a second copy and
    compares the HTML and search index. Inspect the site at narrow widths,
    in both color schemes and with reduced motion enabled.
@@ -70,7 +74,9 @@ The test serves the export on loopback. It checks narrow and wide
 layouts, reduced motion, keyboard focus, light and dark colors, chart
 label sizes and the effective viewport at double zoom. It runs axe on
 the rendered pages and saves a report and optional screenshots under
-`.work/site-checks/`. Omit `--full` for a shorter sample. Inspect the
+`.work/site-checks/`. The full run follows every retired URL at a width
+of 390 CSS pixels and checks that the target link is visible and highlighted.
+Omit `--full` for a shorter sample. Inspect the
 screenshots and use the site with a keyboard. Automated tests cover
 only some accessibility requirements.
 
